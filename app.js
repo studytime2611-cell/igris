@@ -25,6 +25,7 @@ const seed=()=>({
   settings:{name:'IGRIS',currentRank:'4 Lakh',upcomingRank:'10k',geminiKey:'',notifyEnabled:true,soundEnabled:true,theme:'light',dailyGoals:{mins:120,qs:40,missions:3},timerWall:'soft'}
 });
 
+let practiceSheetQuery='', practiceSheetGroupOpen={sources:true,topics:false};
 let db=load(), current='dashboard', missionTab='open', mistakeTab='open', practiceTab='quiz', trackTab='Physics', strengthFilter='All', vaultFilter='All', attemptChapterFilter='All', selectedQuizSubject=null, analysisTab='Physics';
 let timerSeconds=25*60, timerInitial=25*60, timerRunning=false, timerInterval=null, clockInterval=null, quizClockInterval=null, reminderInterval=null, toastTimer=null;
 let activeQuiz=null, activeQuizMeta={subject:'All',chapter:'All'}, quizIdx=0, quizScore=0, quizAnswered=false, quizPickedIdx=null, quizWrongList=[], quizElapsedSec=0, retestIdx=0, aiOutput='';
@@ -266,6 +267,11 @@ window.setPracticeSheetSubject = sub => {
   practiceSheetSubject = sub;
   practiceSheetBook = null;
   render();
+};
+window.setPracticeSheetQuery = q => { practiceSheetQuery = (q||'').trim(); keepScroll(render); };
+window.togglePracticeSheetGroup = g => {
+  practiceSheetGroupOpen[g] = !practiceSheetGroupOpen[g];
+  keepScroll(render);
 };
 window.setPracticeSheetBook = book => {
   practiceSheetBook = book;
@@ -2573,12 +2579,18 @@ function practiceView(){
         if(practiceSheetBook && !books.includes(practiceSheetBook)) practiceSheetBook = null;
         const activeBook = practiceSheetBook || books[0];
         const bookSheets = subSheets.filter(s=>s.book===activeBook);
-        return `
-          <div class="actions" style="flex-wrap:wrap;margin-bottom:12px;gap:6px">
-            ${books.map(b=>`<button type="button" class="btn ${b===activeBook?'':'ghost'}" style="padding:6px 12px" onclick="setPracticeSheetBook('${esc(b)}')">${esc(b)}</button>`).join('')}
-          </div>
-          <div class="eyebrow" style="margin-bottom:8px">${esc(activeBook)} • ${bookSheets.length} sheet(s)</div>
-          ${bookSheets.map(s=>{
+        const qStr = (practiceSheetQuery||'').toLowerCase();
+        const filtered = qStr ? bookSheets.filter(s =>
+          (s.chapter||'').toLowerCase().includes(qStr) ||
+          (s.book||'').toLowerCase().includes(qStr) ||
+          (s.id||'').toLowerCase().includes(qStr)
+        ) : bookSheets;
+
+        const isTopic = s => /^topic\s*·/i.test(s.chapter||'') || (s.group==='topics') || /topic_/i.test(s.dataKey||'');
+        const sources = filtered.filter(s => !isTopic(s));
+        const topics  = filtered.filter(s => isTopic(s));
+
+        const sheetCard = (s) => {
             const qs = getPracticeSheetQuestions(s);
             const n = qs.length || s.count || 0;
             const counts = {Imp:0,Easy:0,Medium:0,Hard:0};
@@ -2586,22 +2598,49 @@ function practiceView(){
             const progKey = 'sheet:'+s.id;
             const prog = (db.quizProgress||{})[progKey];
             const progNote = prog && prog.idx < (prog.ids||[]).length ? ` · ▶ Q${(prog.idx||0)+1}/${(prog.ids||[]).length}` : '';
+            const title = (s.chapter||'').replace(/^Topic\s*·\s*/i,'');
             return `<div class="list-item" style="align-items:flex-start;flex-wrap:wrap">
               <div style="flex:1;min-width:180px">
-                <b>${esc(s.chapter)}</b>
-                <div class="muted" style="margin-top:3px">${esc(s.subject)} · ${esc(s.book)} · ${n} Q${progNote}</div>
+                <b>${esc(title)}</b>
+                <div class="muted" style="margin-top:3px">${n} Q${progNote}</div>
                 <div class="actions" style="margin-top:8px;flex-wrap:wrap;gap:5px">
                   <button type="button" class="btn" style="padding:5px 10px" onclick="startPracticeSheet('${s.id}','All')">All (${n})</button>
                   ${['Imp','Easy','Medium','Hard'].map(m=>{
                     const c=counts[m]||0;
-                    if(!c) return `<button type="button" class="btn ghost" disabled style="padding:5px 10px;opacity:.4" title="Is sheet me abhi ${m} tagged Q nahi — quiz me TAG se change karo">${m} (0)</button>`;
+                    if(!c) return `<button type="button" class="btn ghost" disabled style="padding:5px 10px;opacity:.4">${m} (0)</button>`;
                     return `<button type="button" class="btn ghost" style="padding:5px 10px;${markBadgeStyle(m)}" onclick="startPracticeSheet('${s.id}','${m}')">${m} (${c})</button>`;
                   }).join('')}
                 </div>
-                <p class="muted" style="font-size:10px;margin:6px 0 0;line-height:1.5">Tip: Easy/Medium/Hard ke liye quiz ke andar question pe <b>TAG</b> buttons use karo — count yahan update ho jayega.</p>
               </div>
             </div>`;
-          }).join('')}
+        };
+
+        const groupBlock = (key, label, list, openDefault) => {
+          if(!list.length) return '';
+          const open = practiceSheetGroupOpen[key] !== undefined ? practiceSheetGroupOpen[key] : openDefault;
+          const totalQ = list.reduce((a,s)=>a+(s.count||0),0);
+          return `<details class="group" style="margin-bottom:10px" ${open?'open':''} ontoggle="practiceSheetGroupOpen['${key}']=this.open">
+            <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+              <span><b>${esc(label)}</b> <span class="muted" style="font-size:11px">· ${list.length} sheet${list.length===1?'':'s'} · ${totalQ} Q</span></span>
+              <span class="muted" style="font-size:11px">${open?'▾':'▸'}</span>
+            </summary>
+            <div style="padding:8px 2px 4px">${list.map(sheetCard).join('')}</div>
+          </details>`;
+        };
+
+        return `
+          <div class="actions" style="flex-wrap:wrap;margin-bottom:12px;gap:6px">
+            ${books.map(b=>`<button type="button" class="btn ${b===activeBook?'':'ghost'}" style="padding:6px 12px" onclick="setPracticeSheetBook('${esc(b)}')">${esc(b)}</button>`).join('')}
+          </div>
+          <div class="actions" style="margin-bottom:12px;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="search" value="${esc(practiceSheetQuery)}" placeholder="Search sheets…" oninput="setPracticeSheetQuery(this.value)" style="flex:1;min-width:180px;max-width:320px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit">
+            <span class="muted" style="font-size:11px">${esc(activeBook)} · ${filtered.length}/${bookSheets.length} shown</span>
+          </div>
+          ${filtered.length ? `
+            ${groupBlock('sources','Source packs', sources, true)}
+            ${groupBlock('topics','Topic drills', topics, false)}
+            ${!sources.length && !topics.length ? filtered.map(sheetCard).join('') : ''}
+          ` : `<div class="empty">No sheet match “${esc(practiceSheetQuery)}”.</div>`}
         `;
       })()}
     </div>
