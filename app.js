@@ -75,6 +75,14 @@ const PRACTICE_SHEET_CATALOG = [
     dataKey: 'cell_cycle_ncert'
   },
   {
+    id: 'bio-ncert-living-world',
+    subject: 'Biology',
+    book: 'NCERT to NCERT',
+    chapter: 'The Living World',
+    count: 108,
+    dataKey: 'the_living_world_ncert'
+  },
+  {
     id: 'phy-allen-basic-math',
     subject: 'Physics',
     book: 'Allen module',
