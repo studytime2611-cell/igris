@@ -67,36 +67,132 @@ const SAMPLE_JSON=JSON.stringify([
    Clicking a sheet starts the same quiz runner as Bulk JSON Practice. */
 const PRACTICE_SHEET_CATALOG = [
   {
-    id: 'bio-ncert-cell-cycle',
-    subject: 'Biology',
-    book: 'NCERT to NCERT',
-    chapter: 'Cell cycle and cell division',
+    id: "bio-ncert-cell-cycle",
+    subject: "Biology",
+    book: "NCERT to NCERT",
+    chapter: "Cell cycle and cell division",
     count: 139,
-    dataKey: 'cell_cycle_ncert'
+    dataKey: "cell_cycle_ncert"
   },
   {
-    id: 'bio-ncert-living-world',
-    subject: 'Biology',
-    book: 'NCERT to NCERT',
-    chapter: 'The Living World',
+    id: "bio-ncert-living-world",
+    subject: "Biology",
+    book: "NCERT to NCERT",
+    chapter: "The Living World",
     count: 108,
-    dataKey: 'the_living_world_ncert'
+    dataKey: "the_living_world_ncert"
   },
   {
-    id: 'phy-allen-basic-math',
-    subject: 'Physics',
-    book: 'Allen module',
-    chapter: 'Basic Mathematics used in Physics',
+    id: "phy-allen-basic-math",
+    subject: "Physics",
+    book: "Allen module",
+    chapter: "Basic Mathematics used in Physics",
     count: 27,
-    dataKey: 'allen_basic_math'
+    dataKey: "allen_basic_math"
   },
   {
-    id: 'phy-allen-vectors',
-    subject: 'Physics',
-    book: 'Allen module',
-    chapter: 'Vectors',
+    id: "phy-allen-vectors",
+    subject: "Physics",
+    book: "Allen module",
+    chapter: "Vectors",
     count: 41,
-    dataKey: 'allen_vectors'
+    dataKey: "allen_vectors"
+  },
+  {
+    id: "chem-periodic-class-notes",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Class Notes",
+    count: 80,
+    dataKey: "chem_periodic_class_notes"
+  },
+  {
+    id: "chem-periodic-kattar-neet",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Kattar NEET",
+    count: 60,
+    dataKey: "chem_periodic_kattar_neet"
+  },
+  {
+    id: "chem-periodic-magic-remedy-01",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Magic Remedy 01",
+    count: 15,
+    dataKey: "chem_periodic_magic_remedy_01"
+  },
+  {
+    id: "chem-periodic-magic-remedy-02",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Magic Remedy 02",
+    count: 15,
+    dataKey: "chem_periodic_magic_remedy_02"
+  },
+  {
+    id: "chem-periodic-all-170",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Full Pack (All 170)",
+    count: 170,
+    dataKey: "chem_periodic_all_170"
+  },
+  {
+    id: "chem-periodic-topic-electronic-configuration",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 Electronic configuration",
+    count: 48,
+    dataKey: "chem_periodic_topic_electronic_configuration"
+  },
+  {
+    id: "chem-periodic-topic-periodic-table-periods-groups",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 Periodic table (periods & groups)",
+    count: 29,
+    dataKey: "chem_periodic_topic_periodic_table_periods_groups"
+  },
+  {
+    id: "chem-periodic-topic-general-periodicity",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 General periodicity",
+    count: 25,
+    dataKey: "chem_periodic_topic_general_periodicity"
+  },
+  {
+    id: "chem-periodic-topic-s-p-d-f-block-character",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 s/p/d/f block & character",
+    count: 19,
+    dataKey: "chem_periodic_topic_s_p_d_f_block_character"
+  },
+  {
+    id: "chem-periodic-topic-ionisation-enthalpy",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 Ionisation enthalpy",
+    count: 18,
+    dataKey: "chem_periodic_topic_ionisation_enthalpy"
+  },
+  {
+    id: "chem-periodic-topic-atomic-ionic-radius",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 Atomic & ionic radius",
+    count: 17,
+    dataKey: "chem_periodic_topic_atomic_ionic_radius"
+  },
+  {
+    id: "chem-periodic-topic-electron-gain-enthalpy",
+    subject: "Chemistry",
+    book: "Classification and Periodicity",
+    chapter: "Topic \u00b7 Electron gain enthalpy",
+    count: 11,
+    dataKey: "chem_periodic_topic_electron_gain_enthalpy"
   }
 ];
 let practiceSheetSubject = 'Biology';
@@ -121,6 +217,8 @@ function quizImgCandidates(src){
     s,
     s.replace(/^\.\//,''),
     'images/physics/' + base,
+    'images/chemistry/' + base,
+    './images/chemistry/' + base,
     './images/physics/' + base,
     'images/' + base,
     base,
