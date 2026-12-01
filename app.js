@@ -143,7 +143,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-electronic-configuration",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 Electronic configuration",
+    chapter: "Topic \\u00b7 Electronic configuration",
     count: 48,
     dataKey: "chem_periodic_topic_electronic_configuration"
   },
@@ -151,7 +151,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-periodic-table-periods-groups",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 Periodic table (periods & groups)",
+    chapter: "Topic \\u00b7 Periodic table (periods & groups)",
     count: 29,
     dataKey: "chem_periodic_topic_periodic_table_periods_groups"
   },
@@ -159,7 +159,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-general-periodicity",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 General periodicity",
+    chapter: "Topic \\u00b7 General periodicity",
     count: 25,
     dataKey: "chem_periodic_topic_general_periodicity"
   },
@@ -167,7 +167,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-s-p-d-f-block-character",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 s/p/d/f block & character",
+    chapter: "Topic \\u00b7 s/p/d/f block & character",
     count: 19,
     dataKey: "chem_periodic_topic_s_p_d_f_block_character"
   },
@@ -175,7 +175,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-ionisation-enthalpy",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 Ionisation enthalpy",
+    chapter: "Topic \\u00b7 Ionisation enthalpy",
     count: 18,
     dataKey: "chem_periodic_topic_ionisation_enthalpy"
   },
@@ -183,7 +183,7 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-atomic-ionic-radius",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 Atomic & ionic radius",
+    chapter: "Topic \\u00b7 Atomic & ionic radius",
     count: 17,
     dataKey: "chem_periodic_topic_atomic_ionic_radius"
   },
@@ -191,9 +191,49 @@ const PRACTICE_SHEET_CATALOG = [
     id: "chem-periodic-topic-electron-gain-enthalpy",
     subject: "Chemistry",
     book: "Classification and Periodicity",
-    chapter: "Topic \u00b7 Electron gain enthalpy",
+    chapter: "Topic \\u00b7 Electron gain enthalpy",
     count: 11,
     dataKey: "chem_periodic_topic_electron_gain_enthalpy"
+  },
+  {
+    id: "msl-final-revision",
+    subject: "Physics",
+    book: "Motion in straight line",
+    chapter: "Final Revision",
+    count: 70,
+    dataKey: "msl_final_revision"
+  },
+  {
+    id: "msl-topic-distance-displacement-average-speed",
+    subject: "Physics",
+    book: "Motion in straight line",
+    chapter: "Topic \u00b7 Distance, displacement & average speed",
+    count: 38,
+    dataKey: "msl_topic_distance_displacement_average_speed"
+  },
+  {
+    id: "msl-topic-general-1d-motion",
+    subject: "Physics",
+    book: "Motion in straight line",
+    chapter: "Topic \u00b7 General 1D motion",
+    count: 16,
+    dataKey: "msl_topic_general_1d_motion"
+  },
+  {
+    id: "msl-topic-velocity-time-position-time-graphs",
+    subject: "Physics",
+    book: "Motion in straight line",
+    chapter: "Topic \u00b7 Velocity-time / position-time graphs",
+    count: 8,
+    dataKey: "msl_topic_velocity_time_position_time_graphs"
+  },
+  {
+    id: "msl-topic-free-fall-gravity",
+    subject: "Physics",
+    book: "Motion in straight line",
+    chapter: "Topic \u00b7 Free fall / gravity",
+    count: 5,
+    dataKey: "msl_topic_free_fall_gravity"
   }
 ];
 let practiceSheetSubject = 'Biology';
@@ -218,6 +258,8 @@ function quizImgCandidates(src){
     s,
     s.replace(/^\.\//,''),
     'images/physics/' + base,
+    'images/physics/msl/' + base,
+    './images/physics/msl/' + base,
     'images/chemistry/' + base,
     './images/chemistry/' + base,
     './images/physics/' + base,
@@ -257,7 +299,7 @@ function getPracticeSheetQuestions(sheet){
     ans: typeof q.ans === 'number' ? q.ans : 0,
     mark: normalizeMark(q.mark || q.tag || 'Imp'),
     exp: q.exp || '',
-    img: q.img || '',
+    img: q.img || q.image || '',
     sheetId: sheet.id,
     book: sheet.book
   }));
