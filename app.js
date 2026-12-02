@@ -22,8 +22,61 @@ const seed=()=>({
   quizzes:[],
   quizAttempts:[],
   upcomingTests:[],
+  xp:0,
+  xpHistory:[],
+  lastStreakXpDate:null,
   settings:{name:'IGRIS',currentRank:'4 Lakh',upcomingRank:'10k',geminiKey:'',notifyEnabled:true,soundEnabled:true,theme:'light',dailyGoals:{mins:120,qs:40,missions:3},timerWall:'soft'}
 });
+
+/* ===== XP / Rank System ===== */
+const XP_DIFFICULTY = {easy:10, medium:15, hard:20};
+const XP_RANKS = [
+  {min:0,    title:'Recruit',        tag:'Rookie'},
+  {min:100,  title:'Cadet',          tag:'Rising'},
+  {min:250,  title:'Lieutenant',     tag:'Focused'},
+  {min:500,  title:'Captain',        tag:'Consistent'},
+  {min:1000, title:'Major',          tag:'Serious'},
+  {min:2000, title:'Colonel',        tag:'Elite'},
+  {min:3500, title:'General',        tag:'Command'},
+  {min:5000, title:'Legend',         tag:'AIIMS Bound'},
+  {min:8000, title:'Grandmaster',    tag:'Top 100'},
+  {min:12000,title:'Immortal',       tag:'AIR Legend'}
+];
+function getXpRank(xp){
+  let r = XP_RANKS[0];
+  for(const x of XP_RANKS){ if((xp||0) >= x.min) r = x; }
+  return r;
+}
+function nextXpRank(xp){
+  const cur = getXpRank(xp);
+  const idx = XP_RANKS.findIndex(x => x.title === cur.title);
+  return XP_RANKS[idx+1] || null;
+}
+function addXp(amount, reason){
+  if(!amount || amount <= 0) return;
+  db.xp = (db.xp || 0) + amount;
+  db.xpHistory = db.xpHistory || [];
+  db.xpHistory.unshift({amount, reason: reason||'XP', date: today(), at: Date.now()});
+  if(db.xpHistory.length > 80) db.xpHistory.length = 80;
+  const rank = getXpRank(db.xp);
+  const prev = getXpRank(db.xp - amount);
+  if(rank.title !== prev.title){
+    toast(`🎖️ Rank Up! ${rank.title} (${rank.tag}) • +${amount} XP`);
+    playSfx('sparkle');
+  }else{
+    toast(`+${amount} XP • ${reason||''}`.trim());
+  }
+  save();
+}
+function timerXpForMins(mins){
+  if(mins < 25) return 5;
+  if(mins < 45) return 8;
+  if(mins < 60) return 12;
+  if(mins < 90) return 15;
+  if(mins < 120) return 20;
+  if(mins < 180) return 28;
+  return 35;
+}
 
 let practiceSheetQuery='', practiceSheetGroupOpen={sources:true,topics:false};
 let db=load(), current='dashboard', missionTab='open', mistakeTab='open', practiceTab='quiz', trackTab='Physics', strengthFilter='All', vaultFilter='All', attemptChapterFilter='All', selectedQuizSubject=null, analysisTab='Physics';
@@ -434,6 +487,9 @@ function load(){
       saveQuizzesBucket(merged.quizzes);
     }
     merged.topics=merged.topics&&typeof merged.topics==='object'?merged.topics:{};
+    merged.xp = typeof merged.xp === 'number' ? merged.xp : 0;
+    merged.xpHistory = Array.isArray(merged.xpHistory) ? merged.xpHistory : [];
+    merged.lastStreakXpDate = merged.lastStreakXpDate || null;
     return merged;
   }catch(e){return seed()}
 }
@@ -661,6 +717,10 @@ const TIMER_WALLS=[
   {id:'guts',label:'🗡️ Guts'},
   {id:'anya',label:'🥜 Anya'},
   {id:'shinchan',label:'🖍️ Shinchan'},
+  {id:'lbsnaa',label:'🦁 LBSNAA'},
+  {id:'aiimsmotiv',label:'🩺 AIIMS Motiv'},
+  {id:'aiimsnagpur',label:'🏥 AIIMS Nagpur'},
+  {id:'iasfirst',label:'🎖️ First IAS'},
   {id:'vrainforest',label:'🌧️ Rain forest',video:'wall-vid-rainforest.mp4'},
   {id:'vheavyrain',label:'🌧️ Heavy rain',video:'wall-vid-heavyrain.mp4'},
   {id:'vrainywindow',label:'🪟 Rainy window',video:'wall-vid-rainywindow.mp4'},
@@ -1035,7 +1095,10 @@ function navigate(v){
 function title(s){document.getElementById('viewTitle').textContent=s}
 function stat(label,value,note){return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`}
 function progress(label,done,total){let p=total?Math.round(done/total*100):0;return `<div class="progress-row"><div class="progress-meta"><span>${label}</span><span>${p}%</span></div><div class="bar"><span style="width:${p}%"></span></div></div>`}
-function todayTasks(){return db.tasks.filter(t=>isDaily(t)&&t.date===today())}
+function todayTasks(){
+  // Include incomplete daily tasks from past days (carry-over / overdue)
+  return db.tasks.filter(t => isDaily(t) && (t.date === today() || (!t.done && t.date < today())));
+}
 function totalMinutes(){return db.sessions.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0)}
 function totalQuestionsToday(){
   let n = db.sessions.filter(s=>s.date===today()).reduce((a,s)=>a+(s.questions||0),0);
@@ -1149,9 +1212,13 @@ function backlogDueList(){
 
 function dashboard(){
   title('Dashboard');
-  let tasks=todayTasks(),done=tasks.filter(t=>t.done).length,mins=totalMinutes(),qCount=totalQuestionsToday(),openMistakes=db.mistakes.filter(m=>!m.closed).length;
+  let tasks=todayTasks(),done=tasks.filter(t=>t.done).length,mins=totalMinutes(),qCount=totalQuestionsToday();
   const curRank=esc(db.settings.currentRank||'4 Lakh'), upRank=esc(db.settings.upcomingRank||'10k');
   const dueList=backlogDueList().slice(0,5);
+  const xp = db.xp || 0;
+  const xpRank = getXpRank(xp);
+  const nextR = nextXpRank(xp);
+  const xpToNext = nextR ? Math.max(0, nextR.min - xp) : 0;
   return `<div class="hero">
     <div class="hero-row">
       <div>
@@ -1180,7 +1247,7 @@ function dashboard(){
     ${stat('STREAK',streakLabel(),'6h focus or 60% missions daily')}
     ${stat('MISSIONS COMPLETED',`${done}/${tasks.length}`,'Today’s task progress')}
     ${stat('FOCUS TIME',`${Math.floor(mins/60)}h ${mins%60}m`,`${qCount} Qs logged today`)}
-    ${stat('OPEN MISTAKES',openMistakes,`${db.mistakes.length} total tracked`)}
+    ${stat('TOTAL XP',xp,`${xpRank.title} · ${nextR ? xpToNext+' to '+nextR.title : 'Max rank'}`)}
   </div>
   ${revisionQueueHTML()}
   <div class="two-col">
@@ -1266,13 +1333,17 @@ function taskHTML(t){
   if(stage==='closed'){
     return `<div class="task"><span class="task-text">${esc(t.text)}</span>${tag}${sub}<button type="button" class="btn secondary mini" title="Open list me wapas" onclick="moveTask('${t.id}','open')">↩</button><button type="button" class="btn mini" title="Aaj ke daily mission me daalo" onclick="moveTask('${t.id}','today')">＋</button>${del}</div>`;
   }
-  const carried=t.date<today();
-  const old=carried?`<span class="tag gold">Carried over • ${dateText(t.date)}</span>`:'';
+  const dueDays = t.date < today() ? daysBetween(t.date, today()) : 0;
+  const old = dueDays > 0
+    ? `<span class="tag gold">${dueDays} day${dueDays>1?'s':''} due</span>`
+    : '';
+  const diff = (t.difficulty || 'medium').toLowerCase();
+  const diffTag = `<span class="tag ${diff==='hard'?'red':diff==='easy'?'green':'blue'}">${diff==='hard'?'Hard':diff==='easy'?'Easy':'Med'} · ${XP_DIFFICULTY[diff]||15}XP</span>`;
   const rem=t.reminderAt?`<span class="reminder-chip">⏰ ${esc(formatReminderLabel(t.reminderAt))}${t.reminded?' • Sent':''}</span>`:'';
   const remActions=t.reminderAt?`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Snooze 10m" onclick="snoozeTaskReminder('${t.id}',10)">+10m</button><button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Clear reminder" onclick="clearTaskReminder('${t.id}')">🔕</button>`:'';
   const fBtn=t.focusMins?`<button type="button" class="btn secondary" style="padding:2px 7px;font-size:10px" onclick="startMissionFocus('${t.id}')">▶ ${t.focusMins}m</button>`:'';
   const back=`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Closed list me wapas" onclick="moveTask('${t.id}','closed')">↩</button>`;
-  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${old}${rem}${remActions}${fBtn}${sub}${back}${del}</label>`;
+  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${diffTag}${old}${rem}${remActions}${fBtn}${sub}${back}${del}</label>`;
 }
 
 function groupedMissionsHTML(list,emptyMsg){
@@ -1395,10 +1466,13 @@ function missions(){
           <div class="field"><label>MISSION TYPE TAG</label><select name="missionType" onchange="this.dataset.manual='1'"><option value="Practice">Practice</option><option value="Revision">Revision</option><option value="Lecture">Lecture</option></select></div>
         </div>
         <div class="form-grid">
+          <div class="field"><label>DIFFICULTY (XP)</label><select name="difficulty"><option value="easy">Easy · 10 XP</option><option value="medium" selected>Medium · 15 XP</option><option value="hard">Hard · 20 XP</option></select></div>
           <div class="field"><label>FOCUS DURATION (MINS)</label><input name="focusMins" type="number" min="1" max="720" placeholder="e.g. 45"></div>
-          <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
         </div>
-        <div class="field"><label>ADD TO</label><select name="stage">${opt('open','Open list (3-week target)')}${opt('closed','Closed list (queue)')}${opt('today','Today (daily mission)')}</select></div>
+        <div class="form-grid">
+          <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
+          <div class="field"><label>ADD TO</label><select name="stage">${opt('open','Open list (3-week target)')}${opt('closed','Closed list (queue)')}${opt('today','Today (daily mission)')}</select></div>
+        </div>
         <div class="actions" style="margin-top:4px">
           <button type="submit" class="btn">＋ Add mission</button>
           <button type="button" class="btn secondary" onclick="requestBrowserNotifyPermission()">🔔 Top Alert (${esc(notifyStatus)})</button>
@@ -1688,11 +1762,13 @@ function finishTimer(){
   }else{
     db.sessions.push({id:crypto.randomUUID(),date:today(),subject:'Focus Timer',minutes:completedMins,questions:0,topic:'Completed flip timer session'});
   }
+  const xpGain = timerXpForMins(completedMins);
+  addXp(xpGain, `Focus ${completedMins}m`);
   save();
   syncFocusMedia();
   playSfx('ohno');
-  toast(`Focus complete! ${completedMins} min session logged.`);
-  sendTopNotification('⏰ IGRIS Focus Complete!',`${completedMins} min focus session logged.`,'igris-focus-timer',{requireInteraction:true,renotify:true,silent:false,vibrate:[300,150,300,150,600]});
+  toast(`Focus complete! ${completedMins} min • +${xpGain} XP`);
+  sendTopNotification('⏰ IGRIS Focus Complete!',`${completedMins} min focus session logged. +${xpGain} XP`,'igris-focus-timer',{requireInteraction:true,renotify:true,silent:false,vibrate:[300,150,300,150,600]});
   render();
 }
 function timerTick(){
@@ -2299,8 +2375,10 @@ function saveQuizAttemptIfDone(){
     wrongItems:quizWrongList.slice()
   });
   if(activeQuizKey&&db.quizProgress)delete db.quizProgress[activeQuizKey];
+  // +1 XP per question attempted
+  addXp(total, `Quiz ${total}Q`);
   save();
-  toast(`Attempt saved (${acc}% • ${avgSec}s/Q)!`);
+  toast(`Attempt saved (${acc}% • ${avgSec}s/Q) • +${total} XP`);
 }
 
 const WHY_OPTS=['Silly mistake','Concept gap','Lack of revision','Not reading properly','Calculation','Formula recall','Other'];
@@ -3589,15 +3667,27 @@ function dayQualifiesLive(dateKey){
 function streak(){
   db.streakDays=db.streakDays||{};
   let changed=false;
+  let newlyLocked = null;
   const q=k=>{
     if(db.streakDays[k])return true;
-    if(dayQualifiesLive(k)){db.streakDays[k]=true;changed=true;return true}
+    if(dayQualifiesLive(k)){
+      db.streakDays[k]=true;
+      changed=true;
+      newlyLocked = k;
+      return true;
+    }
     return false;
   };
   let d=new Date(),c=0;
   const key=()=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   if(!q(key()))d.setDate(d.getDate()-1);
   while(q(key())){c++;d.setDate(d.getDate()-1)}
+  // Streak day bonus: +10 XP once when a new day gets locked
+  if(newlyLocked && db.lastStreakXpDate !== newlyLocked){
+    db.lastStreakXpDate = newlyLocked;
+    addXp(10, 'Daily streak 🔥');
+    changed = true;
+  }
   if(changed)save();
   return c;
 }
@@ -3897,6 +3987,53 @@ window.seedAnalysisTopicsToPractice=()=>{
   if(current==='practice')render();
 };
 
+function xpView(){
+  title('XP & Command Ranks');
+  const xp = db.xp || 0;
+  const rank = getXpRank(xp);
+  const next = nextXpRank(xp);
+  const progressToNext = next ? Math.min(100, Math.round(((xp - rank.min) / (next.min - rank.min)) * 100)) : 100;
+  const history = (db.xpHistory || []).slice(0, 15);
+  return `<div class="stats">
+    ${stat('TOTAL XP', xp, rank.tag)}
+    ${stat('COMMAND RANK', rank.title, next ? `${next.min - xp} XP to ${next.title}` : 'Max rank unlocked')}
+    ${stat('NEXT MILESTONE', next ? next.min : '—', next ? next.title : 'You are at the top')}
+    ${stat('STREAK', streakLabel(), 'Daily streak bonus +10 XP')}
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin:0 0 10px"><h2>Progress to next rank</h2><small>${rank.title} → ${next ? next.title : 'MAX'}</small></div>
+    <div class="progress-row">
+      <div class="progress-meta"><span>${xp} XP</span><span>${next ? next.min + ' XP' : 'Max'}</span></div>
+      <div class="bar"><span style="width:${progressToNext}%"></span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin:0 0 10px"><h2>All Command Ranks</h2><small>XP THRESHOLDS</small></div>
+    ${XP_RANKS.map(r => {
+      const unlocked = xp >= r.min;
+      const isCurrent = rank.title === r.title;
+      return `<div class="list-item" style="${isCurrent ? 'background:var(--soft);border-radius:8px;padding:10px 8px' : ''}">
+        <span>${unlocked ? '✅' : '🔒'} <b>${esc(r.title)}</b> <span class="tag ${isCurrent?'gold':unlocked?'green':''}">${esc(r.tag)}</span></span>
+        <span class="muted">${r.min} XP${isCurrent ? ' • YOU' : ''}</span>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <div class="section-head" style="margin:0 0 10px"><h2>Recent XP</h2><small>LAST 15</small></div>
+    ${history.length ? history.map(h => `<div class="list-item"><span>+${h.amount} · ${esc(h.reason||'XP')}</span><span class="muted">${esc(h.date)}</span></div>`).join('') : '<div class="empty">Complete missions, focus sessions or quizzes to earn XP.</div>'}
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>How XP works</h3>
+    <p class="muted" style="font-size:12px;line-height:1.7;margin:0">
+      • Easy mission = 10 XP · Medium = 15 XP · Hard = 20 XP<br>
+      • Focus timer finish = 5–35 XP (depends on duration)<br>
+      • Quiz attempt = 1 XP per question<br>
+      • Daily streak lock = +10 XP bonus<br>
+      Ranks unlock automatically as your total XP grows. Keep stacking.
+    </p>
+  </div>`;
+}
+
 function analysisView(){
   title('NEET Analysis');
   const sub=analysisTab in NEET_ANALYSIS?analysisTab:'Physics';
@@ -4092,7 +4229,7 @@ function mockLabView(){
 
 function render(){
   try{
-    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,mistakes,revision,tests,mocklab:mockLabView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,tests,mocklab:mockLabView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
@@ -4127,6 +4264,7 @@ function bindForms(){
     const fMins=parseInt(f.focusMins?.value,10);
     const mType=f.missionType?.value||suggestMissionType(f.text.value)||'Practice';
     const stage=f.stage?.value||'today';
+    const difficulty=(f.difficulty?.value||'medium').toLowerCase();
     const taskDate=stage==='today'&&remVal&&/^\d{4}-\d{2}-\d{2}/.test(remVal)?remVal.slice(0,10):today();
     db.tasks.push({
       id:crypto.randomUUID(),
@@ -4135,6 +4273,7 @@ function bindForms(){
       text:f.text.value.trim(),
       subject:f.subject.value,
       missionType:mType,
+      difficulty: ['easy','medium','hard'].includes(difficulty) ? difficulty : 'medium',
       done:false,
       ...(fMins>0?{focusMins:fMins}:{}),
       ...(remVal?{reminderAt:remVal,reminded:false}:{})
@@ -4221,11 +4360,17 @@ function bindForms(){
 window.toggleTask=(id,v)=>{
   const t=db.tasks.find(x=>x.id===id);
   if(t){
+    const wasDone = !!t.done;
     t.done=v;t.doneAt=v?today():null;
     if(!t.stage)t.stage='today';
+    if(v && !wasDone){
+      const diff = (t.difficulty || 'medium').toLowerCase();
+      const pts = XP_DIFFICULTY[diff] || 15;
+      addXp(pts, `${diff} mission`);
+    }
   }
   save();render();
-  if(t&&v)toast('Done ✅ — Done list me date ke saath add ho gaya.');
+  if(t&&v)toast('Done ✅ — XP added');
 };
 window.moveTask=(id,stage)=>{
   const t=db.tasks.find(x=>x.id===id);if(!t)return;

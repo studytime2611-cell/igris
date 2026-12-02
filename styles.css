@@ -578,3 +578,50 @@ html.theme-dark .modal-overlay{background:rgba(6,6,10,.92)}
 
 /* Twemoji fallback images (only used when system emoji font is missing) */
 img.emoji{height:1.1em;width:1.1em;margin:0 .06em;vertical-align:-0.18em;display:inline-block}
+
+/* ===== New motivational timer walls (LBSNAA / AIIMS / IAS) ===== */
+.timer-full.wall-lbsnaa,
+.timer-full.wall-aiimsmotiv,
+.timer-full.wall-aiimsnagpur,
+.timer-full.wall-iasfirst{
+  background-color:#0a0a10;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+.timer-full.wall-lbsnaa{background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('wall-lbsnaa.jpg')}
+.timer-full.wall-aiimsmotiv{background-image:linear-gradient(rgba(0,0,0,.40),rgba(0,0,0,.55)),url('wall-aiims-motiv.jpg')}
+.timer-full.wall-aiimsnagpur{background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.50)),url('wall-aiims-nagpur.jpg')}
+.timer-full.wall-iasfirst{background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.50)),url('wall-ias-first.jpg')}
+
+.timer-full.wall-lbsnaa .tf-time,
+.timer-full.wall-aiimsmotiv .tf-time,
+.timer-full.wall-aiimsnagpur .tf-time,
+.timer-full.wall-iasfirst .tf-time{
+  color:#fff;
+  text-shadow:0 4px 28px #000c,0 0 40px #e33b4b55;
+}
+.timer-full.wall-lbsnaa .tf-state,
+.timer-full.wall-aiimsmotiv .tf-state,
+.timer-full.wall-aiimsnagpur .tf-state,
+.timer-full.wall-iasfirst .tf-state{color:#f0c4cc}
+.timer-full.wall-lbsnaa .tf-label,
+.timer-full.wall-aiimsmotiv .tf-label,
+.timer-full.wall-aiimsnagpur .tf-label,
+.timer-full.wall-iasfirst .tf-label{color:#ffe08a}
+.timer-full.wall-lbsnaa .tf-wall-chip,
+.timer-full.wall-aiimsmotiv .tf-wall-chip,
+.timer-full.wall-aiimsnagpur .tf-wall-chip,
+.timer-full.wall-iasfirst .tf-wall-chip,
+.timer-full.wall-lbsnaa .btn.ghost,
+.timer-full.wall-aiimsmotiv .btn.ghost,
+.timer-full.wall-aiimsnagpur .btn.ghost,
+.timer-full.wall-iasfirst .btn.ghost{
+  background:rgba(0,0,0,.5);
+  color:#fff;
+  border-color:rgba(255,255,255,.25);
+}
+.timer-full.wall-lbsnaa .tf-wall-chip.active,
+.timer-full.wall-aiimsmotiv .tf-wall-chip.active,
+.timer-full.wall-aiimsnagpur .tf-wall-chip.active,
+.timer-full.wall-iasfirst .tf-wall-chip.active{background:#e33b4b;color:#fff}
