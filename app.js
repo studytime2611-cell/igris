@@ -31,16 +31,16 @@ const seed=()=>({
 /* ===== XP / Rank System ===== */
 const XP_DIFFICULTY = {easy:10, medium:15, hard:20};
 const XP_RANKS = [
-  {min:0,    title:'Recruit',        tag:'Rookie'},
-  {min:100,  title:'Cadet',          tag:'Rising'},
-  {min:250,  title:'Lieutenant',     tag:'Focused'},
-  {min:500,  title:'Captain',        tag:'Consistent'},
-  {min:1000, title:'Major',          tag:'Serious'},
-  {min:2000, title:'Colonel',        tag:'Elite'},
-  {min:3500, title:'General',        tag:'Command'},
-  {min:5000, title:'Legend',         tag:'AIIMS Bound'},
-  {min:8000, title:'Grandmaster',    tag:'Top 100'},
-  {min:12000,title:'Immortal',       tag:'AIR Legend'}
+  {min:0,     title:'Recruit',      tag:'Rookie',       emoji:'🪙'},
+  {min:100,   title:'Cadet',        tag:'Rising',       emoji:'🥉'},
+  {min:250,   title:'Lieutenant',   tag:'Focused',      emoji:'🥈'},
+  {min:500,   title:'Captain',      tag:'Consistent',   emoji:'🥇'},
+  {min:1000,  title:'Major',        tag:'Serious',      emoji:'🏅'},
+  {min:2000,  title:'Colonel',      tag:'Elite',        emoji:'🎖️'},
+  {min:3500,  title:'General',      tag:'Command',      emoji:'⚔️'},
+  {min:5000,  title:'Legend',       tag:'AIIMS Bound',  emoji:'🗡️'},
+  {min:8000,  title:'Grandmaster',  tag:'Top 100',      emoji:'🏆'},
+  {min:12000, title:'Immortal',     tag:'AIR Legend',   emoji:'💎'}
 ];
 function getXpRank(xp){
   let r = XP_RANKS[0];
@@ -52,20 +52,41 @@ function nextXpRank(xp){
   const idx = XP_RANKS.findIndex(x => x.title === cur.title);
   return XP_RANKS[idx+1] || null;
 }
-function addXp(amount, reason){
-  if(!amount || amount <= 0) return;
-  db.xp = (db.xp || 0) + amount;
+/** amount can be negative (untick / wrong answer). meta optional: {taskId, name} */
+function addXp(amount, reason, meta={}){
+  if(!amount) return;
+  const prevXp = db.xp || 0;
+  db.xp = Math.max(0, prevXp + amount);
   db.xpHistory = db.xpHistory || [];
-  db.xpHistory.unshift({amount, reason: reason||'XP', date: today(), at: Date.now()});
+  db.xpHistory.unshift({
+    amount,
+    reason: reason || 'XP',
+    date: today(),
+    at: Date.now(),
+    taskId: meta.taskId || null,
+    name: meta.name || null
+  });
   if(db.xpHistory.length > 80) db.xpHistory.length = 80;
   const rank = getXpRank(db.xp);
-  const prev = getXpRank(db.xp - amount);
-  if(rank.title !== prev.title){
-    toast(`🎖️ Rank Up! ${rank.title} (${rank.tag}) • +${amount} XP`);
+  const prevRank = getXpRank(prevXp);
+  if(rank.title !== prevRank.title && amount > 0){
+    toast(`${rank.emoji} Rank Up! ${rank.title} (${rank.tag}) • +${amount} XP`);
     playSfx('sparkle');
+  }else if(amount > 0){
+    toast(`+${amount} XP 🌼 • ${reason||''}`.trim());
   }else{
-    toast(`+${amount} XP • ${reason||''}`.trim());
+    toast(`${amount} XP • ${reason||''}`.trim());
   }
+  save();
+}
+function removeXpForTask(taskId){
+  if(!taskId) return;
+  db.xpHistory = db.xpHistory || [];
+  const idx = db.xpHistory.findIndex(h => h.taskId === taskId && h.amount > 0);
+  if(idx === -1) return;
+  const entry = db.xpHistory[idx];
+  db.xp = Math.max(0, (db.xp || 0) - entry.amount);
+  db.xpHistory.splice(idx, 1);
   save();
 }
 function timerXpForMins(mins){
@@ -1247,7 +1268,7 @@ function dashboard(){
     ${stat('STREAK',streakLabel(),'6h focus or 60% missions daily')}
     ${stat('MISSIONS COMPLETED',`${done}/${tasks.length}`,'Today’s task progress')}
     ${stat('FOCUS TIME',`${Math.floor(mins/60)}h ${mins%60}m`,`${qCount} Qs logged today`)}
-    ${stat('TOTAL XP',xp,`${xpRank.title} · ${nextR ? xpToNext+' to '+nextR.title : 'Max rank'}`)}
+    ${stat('TOTAL XP 🌼',xp,`${xpRank.emoji} ${xpRank.title} · ${nextR ? xpToNext+' to '+nextR.title : 'Max rank'}`)}
   </div>
   ${revisionQueueHTML()}
   <div class="two-col">
@@ -2375,10 +2396,8 @@ function saveQuizAttemptIfDone(){
     wrongItems:quizWrongList.slice()
   });
   if(activeQuizKey&&db.quizProgress)delete db.quizProgress[activeQuizKey];
-  // +1 XP per question attempted
-  addXp(total, `Quiz ${total}Q`);
   save();
-  toast(`Attempt saved (${acc}% • ${avgSec}s/Q) • +${total} XP`);
+  toast(`Attempt saved (${acc}% • ${avgSec}s/Q)!`);
 }
 
 const WHY_OPTS=['Silly mistake','Concept gap','Lack of revision','Not reading properly','Calculation','Formula recall','Other'];
@@ -2503,7 +2522,12 @@ window.submitQuizAnswer=()=>{
     quizAnswers[quizIdx] = {picked: choiceIdx, correct: false, mistakeId: m.id};
     save();
   }
-  if(isCorrect)playSfx('sparkle');
+  if(isCorrect){
+    playSfx('sparkle');
+    addXp(2, 'Quiz correct');
+  }else{
+    addXp(-1, 'Quiz wrong');
+  }
   clearQuizPace();
   recomputeQuizScore();
   if(quizIdx+1>=activeQuiz.length)saveQuizAttemptIfDone();else saveQuizProgress();
@@ -3995,15 +4019,15 @@ function xpView(){
   const progressToNext = next ? Math.min(100, Math.round(((xp - rank.min) / (next.min - rank.min)) * 100)) : 100;
   const history = (db.xpHistory || []).slice(0, 15);
   return `<div class="stats">
-    ${stat('TOTAL XP', xp, rank.tag)}
-    ${stat('COMMAND RANK', rank.title, next ? `${next.min - xp} XP to ${next.title}` : 'Max rank unlocked')}
-    ${stat('NEXT MILESTONE', next ? next.min : '—', next ? next.title : 'You are at the top')}
+    ${stat('TOTAL XP 🌼', xp, rank.tag)}
+    ${stat('COMMAND RANK', `${rank.emoji} ${rank.title}`, next ? `${next.min - xp} XP to ${next.title}` : 'Max rank unlocked')}
+    ${stat('NEXT MILESTONE', next ? next.min : '—', next ? `${next.emoji} ${next.title}` : 'You are at the top')}
     ${stat('STREAK', streakLabel(), 'Daily streak bonus +10 XP')}
   </div>
   <div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin:0 0 10px"><h2>Progress to next rank</h2><small>${rank.title} → ${next ? next.title : 'MAX'}</small></div>
+    <div class="section-head" style="margin:0 0 10px"><h2>Progress to next rank</h2><small>${rank.emoji} ${rank.title} → ${next ? next.emoji+' '+next.title : 'MAX'}</small></div>
     <div class="progress-row">
-      <div class="progress-meta"><span>${xp} XP</span><span>${next ? next.min + ' XP' : 'Max'}</span></div>
+      <div class="progress-meta"><span>${xp} XP 🌼</span><span>${next ? next.min + ' XP' : 'Max'}</span></div>
       <div class="bar"><span style="width:${progressToNext}%"></span></div>
     </div>
   </div>
@@ -4013,22 +4037,27 @@ function xpView(){
       const unlocked = xp >= r.min;
       const isCurrent = rank.title === r.title;
       return `<div class="list-item" style="${isCurrent ? 'background:var(--soft);border-radius:8px;padding:10px 8px' : ''}">
-        <span>${unlocked ? '✅' : '🔒'} <b>${esc(r.title)}</b> <span class="tag ${isCurrent?'gold':unlocked?'green':''}">${esc(r.tag)}</span></span>
+        <span>${unlocked ? '✅' : '🔒'} ${r.emoji} <b>${esc(r.title)}</b> <span class="tag ${isCurrent?'gold':unlocked?'green':''}">${esc(r.tag)}</span></span>
         <span class="muted">${r.min} XP${isCurrent ? ' • YOU' : ''}</span>
       </div>`;
     }).join('')}
   </div>
   <div class="card">
     <div class="section-head" style="margin:0 0 10px"><h2>Recent XP</h2><small>LAST 15</small></div>
-    ${history.length ? history.map(h => `<div class="list-item"><span>+${h.amount} · ${esc(h.reason||'XP')}</span><span class="muted">${esc(h.date)}</span></div>`).join('') : '<div class="empty">Complete missions, focus sessions or quizzes to earn XP.</div>'}
+    ${history.length ? history.map(h => {
+      const sign = h.amount > 0 ? '+' : '';
+      const namePart = h.name ? ` · ${esc(h.name)}` : '';
+      return `<div class="list-item"><span>${sign}${h.amount} · ${esc(h.reason||'XP')}${namePart}</span><span class="muted">${esc(h.date)}</span></div>`;
+    }).join('') : '<div class="empty">Complete missions, focus sessions or quizzes to earn XP.</div>'}
   </div>
   <div class="card" style="margin-top:14px">
     <h3>How XP works</h3>
     <p class="muted" style="font-size:12px;line-height:1.7;margin:0">
       • Easy mission = 10 XP · Medium = 15 XP · Hard = 20 XP<br>
       • Focus timer finish = 5–35 XP (depends on duration)<br>
-      • Quiz attempt = 1 XP per question<br>
+      • Quiz: Correct = +2 XP · Wrong = −1 XP<br>
       • Daily streak lock = +10 XP bonus<br>
+      • Untick a completed mission → XP is removed<br>
       Ranks unlock automatically as your total XP grows. Keep stacking.
     </p>
   </div>`;
@@ -4364,13 +4393,17 @@ window.toggleTask=(id,v)=>{
     t.done=v;t.doneAt=v?today():null;
     if(!t.stage)t.stage='today';
     if(v && !wasDone){
+      // Mark complete → award XP
       const diff = (t.difficulty || 'medium').toLowerCase();
       const pts = XP_DIFFICULTY[diff] || 15;
-      addXp(pts, `${diff} mission`);
+      addXp(pts, `${diff} mission`, {taskId: t.id, name: t.text});
+    }else if(!v && wasDone){
+      // Untick → remove the XP that was given for this task
+      removeXpForTask(t.id);
+      toast('Mission reopened • XP removed');
     }
   }
   save();render();
-  if(t&&v)toast('Done ✅ — XP added');
 };
 window.moveTask=(id,stage)=>{
   const t=db.tasks.find(x=>x.id===id);if(!t)return;
