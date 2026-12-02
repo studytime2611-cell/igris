@@ -194,6 +194,30 @@ const PRACTICE_SHEET_CATALOG = [
     chapter: "Topic \u00b7 Electron gain enthalpy",
     count: 11,
     dataKey: "chem_periodic_topic_electron_gain_enthalpy"
+  },
+  {
+    id: "phy-msl-book",
+    subject: "Physics",
+    book: "Motion in a Straight Line",
+    chapter: "Book · Topicwise / PYQ",
+    count: 110,
+    dataKey: "phy_msl_book"
+  },
+  {
+    id: "phy-msl-kpp02",
+    subject: "Physics",
+    book: "Motion in a Straight Line",
+    chapter: "KPP-02 Final Revision",
+    count: 74,
+    dataKey: "phy_msl_kpp02"
+  },
+  {
+    id: "phy-msl-kpp03",
+    subject: "Physics",
+    book: "Motion in a Straight Line",
+    chapter: "KPP-03 Motion in a Plane",
+    count: 84,
+    dataKey: "phy_msl_kpp03"
   }
 ];
 let practiceSheetSubject = 'Biology';
