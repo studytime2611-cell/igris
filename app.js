@@ -18,6 +18,8 @@ const seed=()=>({
   mistakes:[],
   revisions:[],
   tests:[],
+  mockLabs:[],
+  testAnalyses:[],
   vault:[],
   quizzes:[],
   quizAttempts:[],
@@ -109,6 +111,7 @@ let timerEndAt=0, timerLabel='', wakeLock=null, ongoingNotifLast=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
 let mockLabFix=8, mockLabFocusId=null;
+let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
 let skipDrill=false, drillNet=0, drillForced=0, drillRight=0, drillWrong=0, drillSkip=0;
 let mockBuild={step:'subject', subjects:['Physics','Chemistry','Biology'], chapters:[], source:'both', count:45};
 let quizReview=new Set(); // question ids marked for review in active quiz
@@ -511,6 +514,10 @@ function load(){
     merged.xp = typeof merged.xp === 'number' ? merged.xp : 0;
     merged.xpHistory = Array.isArray(merged.xpHistory) ? merged.xpHistory : [];
     merged.lastStreakXpDate = merged.lastStreakXpDate || null;
+    merged.mockLabs = Array.isArray(merged.mockLabs) ? merged.mockLabs : [];
+    merged.testAnalyses = Array.isArray(merged.testAnalyses) ? merged.testAnalyses : [];
+    merged.upcomingTests = Array.isArray(merged.upcomingTests) ? merged.upcomingTests : [];
+    merged.tests = Array.isArray(merged.tests) ? merged.tests : [];
     return merged;
   }catch(e){return seed()}
 }
@@ -3661,11 +3668,176 @@ window.startCustomMock=()=>{
   toast(`Custom mock started: ${n} questions`);
 };
 
-function tests(){
-  title('Mock Tests');
-  let avg=db.tests.length?Math.round(db.tests.reduce((a,t)=>a+t.score,0)/db.tests.length):0;
-  return `<div class="stats">${stat('TESTS TAKEN',db.tests.length,'Total recorded')}${stat('AVERAGE SCORE',avg,'Out of 720')}${stat('BEST SCORE',db.tests.length?Math.max(...db.tests.map(t=>t.score)):0,'Out of 720')}${stat('LATEST ACCURACY',db.tests.length?db.tests[db.tests.length-1].accuracy+'%':'—','As entered')}</div>${mockBuilderHTML()}${upcomingTestsHTML()}<div class="two-col"><div class="card"><h3>Record mock test</h3><form id="testForm" oninput="autoCalcMockScore()"><div class="field"><label>TEST NAME</label><input name="name" placeholder="e.g. Full syllabus test 04" required></div><div class="form-grid"><div class="field"><label>SCORE ( / 720 )</label><input name="score" type="number" min="0" max="720" required></div><div class="field"><label>ACCURACY (%)</label><input name="accuracy" type="number" min="0" max="100" placeholder="e.g. 72"></div></div><div class="form-grid"><div class="field"><label>PHYSICS</label><input name="physics" type="number" min="0" max="180" placeholder="Score"></div><div class="field"><label>CHEMISTRY</label><input name="chemistry" type="number" min="0" max="180" placeholder="Score"></div></div><div class="field"><label>BIOLOGY</label><input name="biology" type="number" min="0" max="360" placeholder="Score"></div><div class="field"><label>ATTACH TEST PAPER / ANALYSIS (IMAGE OR PDF, OPTIONAL)</label><input type="file" name="file" accept="image/*,application/pdf"></div><label style="display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0 14px"><input type="checkbox" name="analysisDone" style="width:auto"> Analysis done ✅</label><button class="btn">Save test</button></form></div><div class="card"><h3>Test history</h3>${db.tests.length?`<div class="table-wrap"><table><thead><tr><th>TEST</th><th>SCORE</th><th>P / C / B</th><th>ACCURACY</th><th>DATE</th><th>ANALYSIS</th><th></th></tr></thead><tbody>${db.tests.slice().reverse().map(t=>{const pcb=(t.physics||t.chemistry||t.biology)?`${t.physics||0} / ${t.chemistry||0} / ${t.biology||0}`:'—';return `<tr><td>${esc(t.name)}</td><td><b>${t.score}</b></td><td><span class="muted">${pcb}</span></td><td>${t.accuracy||'—'}%</td><td>${t.date}</td><td style="white-space:nowrap"><button type="button" class="tag ${t.analysisDone?'green':''}" style="cursor:pointer;${t.analysisDone?'':'background:#4a1019;color:#fca5a5;border-color:#ef4444'}" onclick="toggleTestAnalysis('${t.id}')">${t.analysisDone?'✅ Done':'● Pending'}</button>${t.fileId?` <button type="button" class="icon-btn" style="padding:3px 7px" title="Open file" onclick="previewFile('${t.fileId}')">📎</button>`:''}</td><td><button class="icon-btn" onclick="removeTest('${t.id}')">×</button></td></tr>`}).join('')}</tbody></table></div>${db.tests.slice().reverse().slice(0,3).map(t=>`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b style="font-size:11px">${esc(t.name)}</b><p class="muted" style="font-size:10px">${t.analysis?esc(t.analysis):(t.analysisDone?'Analysis done.':'Analysis pending.')}</p></div>`).join('')}`:'<div class="empty">No mock tests recorded yet.</div>'}</div></div>`;
+function allMockPapers(){
+  // Unified list from both old systems so no data is lost
+  const fromTests = (db.tests||[]).map(t=>({
+    id:t.id, name:t.name, date:t.date||today(), source:'quick',
+    score:t.score||0, accuracy:t.accuracy||0,
+    physics:t.physics, chemistry:t.chemistry, biology:t.biology,
+    analysisDone:!!t.analysisDone, fileId:t.fileId, fileName:t.fileName, fileType:t.fileType,
+    analysis:t.analysis||''
+  }));
+  const fromLab = (db.mockLabs||[]).map(m=>{
+    const t=labTotals(m);
+    return {
+      id:m.id, name:m.name, date:m.date||today(), source:'detailed',
+      score:t.score, accuracy:Math.round(t.accuracy*100),
+      physics:m.physics, chemistry:m.chemistry, botany:m.botany, zoology:m.zoology,
+      analysisDone:!!m.analysisDone, fileId:m.fileId, fileName:m.fileName, fileType:m.fileType
+    };
+  });
+  return [...fromTests, ...fromLab].sort((a,b)=> (b.date+b.name).localeCompare(a.date+a.name));
 }
+window.setTestCenterTab=t=>{testCenterTab=t;render()};
+window.setTestLogMode=m=>{testLogMode=m;render()};
+
+function testCenterView(){
+  title('Test Center');
+  const papers=allMockPapers();
+  const scores=papers.map(p=>p.score).filter(s=>s>0);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const best=scores.length?Math.max(...scores):0;
+  const latest=papers[0]||null;
+  const tabs=`<div class="tabs three" style="margin-bottom:14px">
+    <button type="button" class="tab ${testCenterTab==='upcoming'?'active':''}" onclick="setTestCenterTab('upcoming')">Upcoming</button>
+    <button type="button" class="tab ${testCenterTab==='log'?'active':''}" onclick="setTestCenterTab('log')">Log Paper</button>
+    <button type="button" class="tab ${testCenterTab==='history'?'active':''}" onclick="setTestCenterTab('history')">History & Trends</button>
+  </div>`;
+
+  if(testCenterTab==='upcoming'){
+    return `<div class="stats">
+      ${stat('UPCOMING',(db.upcomingTests||[]).length,'Scheduled tests')}
+      ${stat('PAPERS LOGGED',papers.length,'Quick + Detailed')}
+      ${stat('AVERAGE',avg||'—','Out of 720')}
+      ${stat('BEST',best||'—','All time')}
+    </div>${tabs}${upcomingTestsHTML()}${mockBuilderHTML()}`;
+  }
+
+  if(testCenterTab==='log'){
+    const modeTabs=`<div class="actions" style="margin-bottom:12px">
+      <button type="button" class="btn ${testLogMode==='detailed'?'':'secondary'}" onclick="setTestLogMode('detailed')">Detailed (Right/Wrong)</button>
+      <button type="button" class="btn ${testLogMode==='quick'?'':'secondary'}" onclick="setTestLogMode('quick')">Quick Score</button>
+    </div>`;
+    if(testLogMode==='detailed'){
+      return `<div class="stats">
+        ${stat('LATEST',latest?latest.score:'—',latest?esc(latest.name):'Log a paper')}
+        ${stat('PAPERS',papers.length,'Combined')}
+        ${stat('AVERAGE',avg||'—','Out of 720')}
+        ${stat('BEST',best||'—','Out of 720')}
+      </div>${tabs}${modeTabs}
+      <div class="card"><h3>Log paper — Detailed (+4 / −1)</h3>
+        <form id="mockLabForm">
+          <div class="form-grid">
+            <div class="field"><label>NAME</label><input name="name" required placeholder="Full syllabus 10"></div>
+            <div class="field"><label>DATE</label><input name="date" type="date" value="${today()}" required></div>
+          </div>
+          <div class="lab-grid">
+            ${LAB_KEYS.map(([k,label,cap])=>`<fieldset class="sub-group-box" style="margin:0"><div class="sub-group-title">${label} · ${cap} Q</div><div class="form-grid"><div class="field"><label>RIGHT</label><input name="${k}C" inputmode="numeric" value="0"></div><div class="field"><label>WRONG</label><input name="${k}W" inputmode="numeric" value="0"></div></div></fieldset>`).join('')}
+          </div>
+          <div class="field" style="margin-top:10px"><label>ATTACH PAPER / OMR (OPTIONAL)</label><input type="file" name="file" accept="image/*,application/pdf"></div>
+          <button class="btn" style="margin-top:12px">Save paper</button>
+        </form>
+      </div>`;
+    }
+    // quick mode
+    return `<div class="stats">
+      ${stat('LATEST',latest?latest.score:'—',latest?esc(latest.name):'Log a paper')}
+      ${stat('PAPERS',papers.length,'Combined')}
+      ${stat('AVERAGE',avg||'—','Out of 720')}
+      ${stat('BEST',best||'—','Out of 720')}
+    </div>${tabs}${modeTabs}
+    <div class="card"><h3>Log paper — Quick score</h3>
+      <form id="testForm" oninput="autoCalcMockScore()">
+        <div class="field"><label>TEST NAME</label><input name="name" placeholder="e.g. Full syllabus test 04" required></div>
+        <div class="form-grid">
+          <div class="field"><label>SCORE ( / 720 )</label><input name="score" type="number" min="0" max="720" required></div>
+          <div class="field"><label>ACCURACY (%)</label><input name="accuracy" type="number" min="0" max="100" placeholder="e.g. 72"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>PHYSICS</label><input name="physics" type="number" min="0" max="180" placeholder="Score"></div>
+          <div class="field"><label>CHEMISTRY</label><input name="chemistry" type="number" min="0" max="180" placeholder="Score"></div>
+        </div>
+        <div class="field"><label>BIOLOGY</label><input name="biology" type="number" min="0" max="360" placeholder="Score"></div>
+        <div class="field"><label>ATTACH TEST PAPER / ANALYSIS (IMAGE OR PDF, OPTIONAL)</label><input type="file" name="file" accept="image/*,application/pdf"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0 14px"><input type="checkbox" name="analysisDone" style="width:auto"> Analysis done ✅</label>
+        <button class="btn">Save test</button>
+      </form>
+    </div>`;
+  }
+
+  // history + trends
+  const list=labList();
+  const labScores=list.map(m=>labTotals(m).score);
+  const lt=list.length?labTotals(list.at(-1)):null;
+  const prev=list.length>1?labTotals(list.at(-2)):null;
+  const delta=lt&&prev?lt.score-prev.score:0;
+  const projected=labProject(labScores);
+  const target=db.settings.mockTarget??650;
+  const focused=list.find(m=>m.id===mockLabFocusId)||list.at(-1);
+  const ft=focused?labTotals(focused):null;
+  const weak=list.length?labWeak(list.at(-1)):null;
+  const band=lt?labBand(lt.score):null;
+  const flip=ft?Math.max(0,Math.min(ft.wrong,mockLabFix)):0;
+  const flipped=ft?Math.min(720,ft.score+flip*5):0;
+  const labels=list.map(m=>new Date(m.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+
+  return `<div class="stats">
+    ${stat('LATEST',lt?lt.score:'—',list.length?`${esc(list.at(-1).name)} · ${delta>=0?'+':''}${delta}`:'Need detailed paper')}
+    ${stat('BEST',labScores.length?Math.max(...labScores):best,'All papers')}
+    ${stat('MEAN',labScores.length?Math.round(labMean(labScores)):avg,'Detailed mean preferred')}
+    ${stat('TARGET GAP',lt?Math.max(0,target-lt.score):'—',`Target ${target}`)}
+  </div>${tabs}
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin:0 0 8px"><h2>Target</h2><small>OUT OF 720</small></div>
+    <div class="actions" style="align-items:center">
+      <input type="number" min="0" max="720" value="${target}" style="max-width:120px" onchange="setMockTarget(this.value)">
+      <span class="muted">${lt?`Gap ${Math.max(0,target-lt.score)} marks`:'Set your real target score.'}</span>
+    </div>
+  </div>
+  ${list.length?`<div class="grid2">
+    <div class="card"><h3>Score trend (Detailed papers)</h3>${lineChart(labels,labScores,720)}</div>
+    <div class="card"><h3>Unofficial band</h3><p style="font-size:22px;font-weight:800;margin:8px 0 6px">${band?band[0]:'—'}</p><p class="muted" style="font-size:12px;line-height:1.6">${band?band[1]:'Log a detailed paper first.'}</p>
+      ${lt?`<div class="list-item"><span>Accuracy</span><b>${Math.round(lt.accuracy*100)}%</b></div>
+      <div class="list-item"><span>Attempted</span><b>${lt.attempted} / 180</b></div>
+      <div class="list-item"><span>Burned on wrongs</span><b style="color:var(--red)">−${lt.burned}</b></div>
+      <div class="list-item"><span>Softest subject</span><b>${weak?weak[1]:'—'}</b></div>`:''}
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;border-color:#51212b">
+    <h3>Rank gap plan (this week)</h3>
+    <p style="font-size:13px;line-height:1.7;margin:8px 0 0">${esc(labGapPlan(lt,weak,target))}</p>
+  </div>
+  ${ft?`<div class="card" style="margin-top:14px">
+    <h3>If wrongs become rights</h3>
+    <p style="font-size:32px;font-weight:800;margin:10px 0 0">${flipped}</p>
+    <p class="muted" style="font-size:12px">+${flipped-ft.score} if ${flip} wrongs flip · now ${ft.score}</p>
+    <input class="lab-range" type="range" min="0" max="${Math.max(1,ft.wrong)}" value="${flip}" oninput="setMockLabFix(this.value)">
+  </div>`:''}`:''}
+  <div class="card" style="margin-top:14px"><h3>All papers (Quick + Detailed)</h3>
+    ${papers.length?`<div class="table-wrap"><table><thead><tr><th>PAPER</th><th>MODE</th><th>SCORE</th><th>ACC</th><th>DATE</th><th>ANALYSIS</th><th></th></tr></thead><tbody>
+      ${papers.map(p=>`<tr>
+        <td><b>${esc(p.name)}</b></td>
+        <td><span class="tag ${p.source==='detailed'?'blue':'gold'}">${p.source==='detailed'?'Detailed':'Quick'}</span></td>
+        <td><b>${p.score}</b></td>
+        <td>${p.accuracy||'—'}%</td>
+        <td>${esc(p.date)}</td>
+        <td>
+          <button type="button" class="tag ${p.analysisDone?'green':''}" style="cursor:pointer" onclick="goAnalyseTest('${p.id}','${p.source}')">${p.analysisDone?'✅ Done':'● Analyse'}</button>
+          ${p.fileId?` <button type="button" class="icon-btn" onclick="previewFile('${p.fileId}')">📎</button>`:''}
+        </td>
+        <td><button class="icon-btn" onclick="${p.source==='detailed'?`deleteMockLab('${p.id}')`:`removeTest('${p.id}')`}">×</button></td>
+      </tr>`).join('')}
+    </tbody></table></div>`:'<div class="empty">No papers yet. Log from the Log Paper tab.</div>'}
+  </div>`;
+}
+
+window.goAnalyseTest=(id,source)=>{
+  analysisFocusTestId=id;
+  // mark pending open
+  navigate('testanalysis');
+};
+
+function tests(){ return testCenterView(); }
 function dayKeys(n){return Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1-i));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}
 function dayLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'})}
 function barChart(labels,vals,id){const W=420,H=170,pt=20,pb=26,n=vals.length,max=Math.max(...vals,1),bw=W/n;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04a5b"/><stop offset="1" stop-color="#7c1d2a"/></linearGradient></defs><line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;vals.forEach((v,i)=>{const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="url(#${id})"/>`;if(v)o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}</text>`;o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`});return o+'</svg>'}
@@ -4177,88 +4349,190 @@ window.setMockLabFix=v=>{mockLabFix=parseInt(v,10)||0;render()};
 window.deleteMockLab=id=>{db.mockLabs=(db.mockLabs||[]).filter(x=>x.id!==id);if(mockLabFocusId===id)mockLabFocusId=null;save();render();toast('Paper removed.')};
 
 function mockLabView(){
-  title('Mock Lab');
-  const list=labList();
-  const scores=list.map(m=>labTotals(m).score);
-  const latest=list.at(-1)||null;
-  const prev=list.at(-2)||null;
-  const lt=latest?labTotals(latest):null;
-  const delta=latest&&prev?lt.score-labTotals(prev).score:0;
-  const avg=Math.round(labMean(scores));
-  const best=scores.length?Math.max(...scores):0;
-  const projected=labProject(scores);
-  const target=db.settings.mockTarget??650;
-  const focused=list.find(m=>m.id===mockLabFocusId)||latest;
-  const ft=focused?labTotals(focused):null;
-  const weak=latest?labWeak(latest):null;
-  const band=lt?labBand(lt.score):null;
-  const flip=ft?Math.max(0,Math.min(ft.wrong,mockLabFix)):0;
-  const flipped=ft?Math.min(720,ft.score+flip*5):0;
-  const labels=list.map(m=>new Date(m.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}));
+  // Redirect old route to unified Test Center
+  testCenterTab = 'history';
+  return testCenterView();
+}
+
+function getAnalysisForTest(testId){
+  db.testAnalyses = db.testAnalyses || [];
+  let a = db.testAnalyses.find(x => x.testId === testId);
+  if(!a){
+    const papers = allMockPapers();
+    const p = papers.find(x => x.id === testId) || {name:'Unknown', date:today()};
+    a = {id: crypto.randomUUID(), testId, testName: p.name, date: p.date, items: []};
+    db.testAnalyses.push(a);
+    save();
+  }
+  return a;
+}
+
+window.setAnalysisFocusTest = id => {
+  analysisFocusTestId = id || null;
+  render();
+};
+
+window.addAnalysisItem = async (testId) => {
+  const form = document.getElementById('analysisItemForm');
+  if(!form) return;
+  const qNum = (form.qNum.value || '').trim();
+  const type = form.qType.value;
+  const why = form.whyWrong.value;
+  const whyOther = (form.whyOther.value || '').trim();
+  const correctAns = (form.correctAns.value || '').trim();
+  const explanation = (form.explanation.value || '').trim();
+  if(!qNum && !form.qPhoto.files[0]){
+    toast('Question number ya photo me se ek zaroor do.');
+    return;
+  }
+  if(!correctAns){
+    toast('Correct answer likhna zaroori hai.');
+    return;
+  }
+  let fileMeta = {};
+  if(form.qPhoto.files[0]){
+    try{
+      const saved = await storeFile(form.qPhoto.files[0]);
+      fileMeta = {fileId: saved.id, fileName: saved.name, fileType: saved.type};
+    }catch(e){
+      toast('Photo save nahi hui, bina photo ke continue.');
+    }
+  }
+  const a = getAnalysisForTest(testId);
+  a.items.push({
+    id: crypto.randomUUID(),
+    qNum: qNum || null,
+    type,
+    why,
+    whyOther: why === 'Other' ? whyOther : '',
+    correctAns,
+    explanation,
+    ...fileMeta
+  });
+  // mark parent paper analysisDone
+  const t = (db.tests||[]).find(x=>x.id===testId);
+  if(t) t.analysisDone = true;
+  const m = (db.mockLabs||[]).find(x=>x.id===testId);
+  if(m) m.analysisDone = true;
+  save();
+  form.reset();
+  render();
+  toast('Missed question added to analysis.');
+};
+
+window.deleteAnalysisItem = (testId, itemId) => {
+  const a = (db.testAnalyses||[]).find(x=>x.testId===testId);
+  if(!a) return;
+  a.items = a.items.filter(i => i.id !== itemId);
+  save();
+  render();
+  toast('Item removed.');
+};
+
+function testAnalysisView(){
+  title('Test Analysis');
+  const papers = allMockPapers();
+  db.testAnalyses = db.testAnalyses || [];
+
+  // auto pick latest if none selected
+  if(!analysisFocusTestId && papers.length){
+    analysisFocusTestId = papers[0].id;
+  }
+  const focusId = analysisFocusTestId;
+  const focusPaper = papers.find(p => p.id === focusId) || null;
+  const analysis = focusId ? getAnalysisForTest(focusId) : null;
+
+  const select = `<div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin:0 0 10px"><h2>Select test</h2><small>HAR TEST KA ALAG ANALYSIS</small></div>
+    ${papers.length ? `<select onchange="setAnalysisFocusTest(this.value)" style="max-width:100%">
+      ${papers.map(p => `<option value="${p.id}" ${p.id===focusId?'selected':''}>${esc(p.date)} · ${esc(p.name)} · ${p.score} marks (${p.source})</option>`).join('')}
+    </select>` : '<div class="empty">Pehle Test Center me paper log karo.</div>'}
+  </div>`;
+
+  if(!focusPaper){
+    return `<div class="stats">${stat('TESTS',0,'Log from Test Center')}${stat('ANALYSED',0,'—')}${stat('MISSED Qs',0,'—')}${stat('PENDING',0,'—')}</div>${select}
+    <div class="card"><div class="empty">Koi paper nahi mila. Test Center → Log Paper se pehle ek mock save karo.</div></div>`;
+  }
+
+  const totalMissed = analysis.items.length;
+  const byType = {Recall:0, Application:0, Analysis:0};
+  const byWhy = {};
+  analysis.items.forEach(i => {
+    if(byType[i.type] !== undefined) byType[i.type]++;
+    byWhy[i.why] = (byWhy[i.why]||0) + 1;
+  });
+
   return `<div class="stats">
-    ${stat('LATEST',lt?lt.score:'—',latest?`${esc(latest.name)} · ${delta>=0?'+':''}${delta} vs previous`:'Log right and wrong')}
-    ${stat('BEST',best||'—',`${list.length} papers`)}
-    ${stat('MEAN',list.length?avg:'—','All Mock Lab papers')}
-    ${stat('IF SLOPE HOLDS',list.length?projected:'—',lt?`${projected-lt.score>=0?'+':''}${projected-lt.score} from latest`:'Need a paper')}
+    ${stat('SELECTED', focusPaper.score, esc(focusPaper.name))}
+    ${stat('MISSED LOGGED', totalMissed, 'In this analysis')}
+    ${stat('RECALL', byType.Recall, 'Memory gaps')}
+    ${stat('APPLICATION', byType.Application, 'Concept use')}
   </div>
+  ${select}
   <div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin:0 0 8px"><h2>Target</h2><small>OUT OF 720</small></div>
-    <div class="actions" style="align-items:center">
-      <input type="number" min="0" max="720" value="${target}" style="max-width:120px" onchange="setMockTarget(this.value)">
-      <span class="muted">${lt?`Gap ${Math.max(0,target-lt.score)} marks`:'Set the score you are actually writing for.'}</span>
-    </div>
-  </div>
-  ${list.length?`<div class="grid2">
-    <div class="card"><h3>Score trend</h3>${lineChart(labels,scores,720)}<p class="muted" style="font-size:10px;margin-top:8px">Solid line is the paper. Not a 3-test average — that lives in the mean card.</p></div>
-    <div class="card"><h3>Unofficial band</h3><p style="font-size:22px;font-weight:800;margin:8px 0 6px">${band[0]}</p><p class="muted" style="font-size:12px;line-height:1.6">${band[1]}</p>
-      <div class="list-item"><span>Accuracy</span><b>${Math.round(lt.accuracy*100)}%</b></div>
-      <div class="list-item"><span>Attempted</span><b>${lt.attempted} / 180</b></div>
-      <div class="list-item"><span>Burned on wrongs</span><b style="color:var(--red)">−${lt.burned}</b></div>
-      <div class="list-item"><span>Left blank</span><b>${lt.skipped} Q · up to ${lt.left}</b></div>
-      <div class="list-item"><span>Softest subject</span><b>${weak[1]}</b></div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px;border-color:#51212b">
-    <h3>Rank gap plan (this week)</h3>
-    <p style="font-size:13px;line-height:1.7;margin:8px 0 0">${esc(labGapPlan(lt,weak,target))}</p>
-  </div>
-  <div class="grid2" style="margin-top:14px">
-    <div class="card">
-      <div class="section-head" style="margin-top:0"><h2>Subject split</h2>
-        <select onchange="setMockLabFocus(this.value)" style="max-width:220px">${list.map(m=>`<option value="${m.id}" ${m.id===(focused&&focused.id)?'selected':''}>${esc(m.date)} · ${esc(m.name)}</option>`).join('')}</select>
-      </div>
-      ${LAB_KEYS.map(([k,label,cap,max])=>{const a=focused[k]||{c:0,w:0};const sc=labPart(a);const w=Math.max(0,Math.min(100,sc/max*100));return `<div class="progress-row"><div class="progress-meta"><span>${label}</span><span>${a.c} right · ${a.w} wrong · ${sc}/${max}</span></div><div class="bar"><span style="width:${w}%"></span></div></div>`}).join('')}
-    </div>
-    <div class="card">
-      <h3>If wrongs become rights</h3>
-      <p class="muted" style="font-size:12px;line-height:1.6">One converted mistake is 5 marks: you stop losing 1 and start gaining 4.</p>
-      <p style="font-size:32px;font-weight:800;margin:10px 0 0">${flipped}</p>
-      <p class="muted" style="font-size:12px">+${flipped-ft.score} if ${flip} wrongs flip · now ${ft.score} · ${ft.wrong} wrongs on this paper</p>
-      <input class="lab-range" type="range" min="0" max="${Math.max(1,ft.wrong)}" value="${flip}" oninput="setMockLabFix(this.value)">
-      <p class="muted" style="font-size:12px;margin-top:8px">${target-flipped>0?`${target-flipped} still short of ${target}.`:`That fix clears ${target} on this paper.`}</p>
-      <p class="muted" style="font-size:12px;line-height:1.6;margin-top:10px">${lt.accuracy<0.75?`${weak[1]} is the softest percent, and accuracy is ${Math.round(lt.accuracy*100)}%. Cutting wrongs there moves the total faster than attempting the ${lt.skipped} left blank.`:`${Math.round(lt.accuracy*100)}% accuracy is usable. ${weak[1]} is still the drag.`}</p>
-    </div>
-  </div>
-  <div class="card" style="margin-top:14px"><h3>Papers</h3><div class="table-wrap"><table><thead><tr><th>PAPER</th><th>P</th><th>C</th><th>BOT</th><th>ZOO</th><th>SCORE</th><th>ACC</th><th></th></tr></thead><tbody>
-    ${list.slice().reverse().map(m=>{const t=labTotals(m);return `<tr><td><b>${esc(m.name)}</b><div class="muted">${esc(m.date)}</div></td>${LAB_KEYS.map(([k])=>`<td>${labPart(m[k])}</td>`).join('')}<td><b>${t.score}</b></td><td>${Math.round(t.accuracy*100)}%</td><td><button class="icon-btn" onclick="deleteMockLab('${m.id}')">×</button></td></tr>`}).join('')}
-  </tbody></table></div></div>`:'<div class="card"><div class="empty">No Mock Lab papers yet. Neeche right / wrong daalo — Physics aur Chemistry 45, Botany aur Zoology 45. +4 / −1.</div></div>'}
-  <div class="card" style="margin-top:14px"><h3>Log a paper</h3>
-    <form id="mockLabForm">
+    <div class="section-head" style="margin:0 0 8px"><h2>Add missed question</h2><small>PW STYLE ANALYSIS</small></div>
+    <p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 12px">Question number likho <b>ya</b> us question ki photo attach karo. Type + reason + correct answer zaroor bhara.</p>
+    <form id="analysisItemForm" onsubmit="event.preventDefault();addAnalysisItem('${focusId}')">
       <div class="form-grid">
-        <div class="field"><label>NAME</label><input name="name" required placeholder="Full syllabus 10"></div>
-        <div class="field"><label>DATE</label><input name="date" type="date" value="${today()}" required></div>
+        <div class="field"><label>QUESTION # (OPTIONAL IF PHOTO)</label><input name="qNum" placeholder="e.g. 45 or Q-12"></div>
+        <div class="field"><label>OR ATTACH QUESTION PHOTO</label><input type="file" name="qPhoto" accept="image/*"></div>
       </div>
-      <div class="lab-grid">
-        ${LAB_KEYS.map(([k,label,cap])=>`<fieldset class="sub-group-box" style="margin:0"><div class="sub-group-title">${label} · ${cap} Q</div><div class="form-grid"><div class="field"><label>RIGHT</label><input name="${k}C" inputmode="numeric" value="0"></div><div class="field"><label>WRONG</label><input name="${k}W" inputmode="numeric" value="0"></div></div></fieldset>`).join('')}
+      <div class="form-grid">
+        <div class="field"><label>TYPE OF QUESTION</label>
+          <select name="qType">
+            <option value="Recall">Recall</option>
+            <option value="Application">Application</option>
+            <option value="Analysis">Analysis</option>
+          </select>
+        </div>
+        <div class="field"><label>WHY WRONG?</label>
+          <select name="whyWrong">
+            <option value="Simple mistake">Simple mistake</option>
+            <option value="Don't understand the question or concept">Don't understand the question or concept</option>
+            <option value="I don't remember this being covered">I don't remember this being covered</option>
+            <option value="Other">Other (explain)</option>
+          </select>
+        </div>
       </div>
-      <button class="btn" style="margin-top:12px">Save paper</button>
+      <div class="field"><label>OTHER REASON (IF SELECTED)</label><input name="whyOther" placeholder="Optional detail"></div>
+      <div class="field"><label>CORRECT ANSWER</label><input name="correctAns" required placeholder="What is the right option / value?"></div>
+      <div class="field"><label>WHY IS IT CORRECT? (EXPLANATION)</label><textarea name="explanation" placeholder="Short reason / concept / formula"></textarea></div>
+      <button type="submit" class="btn">＋ Add to analysis</button>
     </form>
+  </div>
+  <div class="card">
+    <div class="section-head" style="margin:0 0 10px"><h2>Missed questions — ${esc(focusPaper.name)}</h2><small>${totalMissed} ITEMS</small></div>
+    ${totalMissed ? analysis.items.map((it,idx) => `
+      <div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div>
+            <b>#${idx+1}</b>
+            ${it.qNum ? `<span class="tag blue">Q ${esc(it.qNum)}</span>` : ''}
+            <span class="tag gold">${esc(it.type)}</span>
+            <span class="tag red">${esc(it.why)}</span>
+          </div>
+          <button type="button" class="icon-btn" onclick="deleteAnalysisItem('${focusId}','${it.id}')">×</button>
+        </div>
+        ${it.fileId ? `<button type="button" class="btn secondary" style="padding:6px 10px;align-self:flex-start" onclick="previewFile('${it.fileId}')">📷 Open question photo</button>` : ''}
+        ${it.whyOther ? `<div class="muted" style="font-size:11px">Note: ${esc(it.whyOther)}</div>` : ''}
+        <div style="font-size:12px"><b>Correct:</b> ${esc(it.correctAns)}</div>
+        ${it.explanation ? `<div class="muted" style="font-size:11px;line-height:1.6">${esc(it.explanation)}</div>` : ''}
+      </div>
+    `).join('') : '<div class="empty">Abhi koi missed question nahi. Upar form se add karo.</div>'}
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Pattern summary</h3>
+    <div class="list-item"><span>Recall misses</span><b>${byType.Recall}</b></div>
+    <div class="list-item"><span>Application misses</span><b>${byType.Application}</b></div>
+    <div class="list-item"><span>Analysis misses</span><b>${byType.Analysis}</b></div>
+    ${Object.keys(byWhy).length ? Object.entries(byWhy).map(([k,v])=>`<div class="list-item"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : ''}
+    <p class="muted" style="font-size:12px;line-height:1.6;margin-top:10px">Agar mostly <b>Simple mistake</b> hai to accuracy drill + calm attempt. Agar <b>Don't understand</b> zyada hai to concept revision priority. <b>Not covered</b> → syllabus gap fill karo.</p>
   </div>`;
 }
 
 function render(){
   try{
-    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,tests,mocklab:mockLabView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
@@ -4368,10 +4642,12 @@ function bindForms(){
     let meta=null;
     const file=f.file&&f.file.files[0];
     if(file){try{meta=await storeFile(file)}catch(_){toast('File save nahi hui, bina file ke save kar raha hoon.')}}
-    db.tests.push({id:crypto.randomUUID(),date:today(),name:f.name.value.trim(),score:finalScore,accuracy:+f.accuracy.value||0,physics:p,chemistry:c,biology:b,analysis:'',analysisDone:!!(f.analysisDone&&f.analysisDone.checked),...(meta?{fileId:meta.id,fileName:meta.name,fileType:meta.type}:{})});
-    save();render();toast('Mock test saved.');
+    const tid=crypto.randomUUID();
+    db.tests.push({id:tid,date:today(),name:f.name.value.trim(),score:finalScore,accuracy:+f.accuracy.value||0,physics:p,chemistry:c,biology:b,analysis:'',analysisDone:!!(f.analysisDone&&f.analysisDone.checked),...(meta?{fileId:meta.id,fileName:meta.name,fileType:meta.type}:{})});
+    analysisFocusTestId=tid;
+    save();render();toast('Test saved in Test Center.');
   });
-  bind('mockLabForm',f=>{
+  bind('mockLabForm',async f=>{
     const paper={id:crypto.randomUUID(),name:f.name.value.trim(),date:f.date.value||today()};
     for(const [k,label,cap] of LAB_KEYS){
       const c=Math.floor(Number(f[k+'C'].value)||0);
@@ -4379,10 +4655,18 @@ function bindForms(){
       if(c<0||w<0||c+w>cap){toast(`${label}: right + wrong cannot pass ${cap}.`);return}
       paper[k]={c,w};
     }
+    const file=f.file&&f.file.files[0];
+    if(file){
+      try{
+        const meta=await storeFile(file);
+        paper.fileId=meta.id; paper.fileName=meta.name; paper.fileType=meta.type;
+      }catch(_){toast('File save nahi hui, bina file ke save kar raha hoon.')}
+    }
     db.mockLabs=db.mockLabs||[];
     db.mockLabs.push(paper);
     mockLabFocusId=paper.id;
-    save();render();toast('Mock Lab paper saved.');
+    analysisFocusTestId=paper.id;
+    save();render();toast('Paper saved in Test Center.');
   });
 }
 
