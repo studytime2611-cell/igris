@@ -161,6 +161,41 @@ const PRACTICE_SHEET_CATALOG = [
     dataKey: "the_living_world_ncert"
   },
   {
+    id: "bio-allen-soa-all",
+    subject: "Biology",
+    book: "Allen module",
+    chapter: "Structural Organisation in Animals — Full Pack",
+    count: 43,
+    dataKey: "bio_soa_allen_all"
+  },
+  {
+    id: "bio-allen-soa-tissues",
+    subject: "Biology",
+    book: "Allen module",
+    chapter: "Topic · Animal tissues",
+    count: 23,
+    dataKey: "bio_soa_allen_topic_tissues",
+    group: "topics"
+  },
+  {
+    id: "bio-allen-soa-cockroach",
+    subject: "Biology",
+    book: "Allen module",
+    chapter: "Topic · Cockroach",
+    count: 12,
+    dataKey: "bio_soa_allen_topic_cockroach",
+    group: "topics"
+  },
+  {
+    id: "bio-allen-soa-frog",
+    subject: "Biology",
+    book: "Allen module",
+    chapter: "Topic · Frog",
+    count: 8,
+    dataKey: "bio_soa_allen_topic_frog",
+    group: "topics"
+  },
+  {
     id: "phy-allen-basic-math",
     subject: "Physics",
     book: "Allen module",
