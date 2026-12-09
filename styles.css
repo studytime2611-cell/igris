@@ -625,3 +625,41 @@ img.emoji{height:1.1em;width:1.1em;margin:0 .06em;vertical-align:-0.18em;display
 .timer-full.wall-aiimsmotiv .tf-wall-chip.active,
 .timer-full.wall-aiimsnagpur .tf-wall-chip.active,
 .timer-full.wall-iasfirst .tf-wall-chip.active{background:#e33b4b;color:#fff}
+
+/* ===== Dark theme: mission board + chapter blocks (fix white cards) ===== */
+html.theme-dark .sub-group-box{
+  background:#0c0c12 !important;
+  border-color:var(--line) !important;
+  color:var(--text);
+}
+html.theme-dark .sub-group-head{border-bottom-color:#2a2935}
+html.theme-dark .sub-group-title{color:var(--text)}
+html.theme-dark .type-block{
+  background:#12121a !important;
+  border-color:#2a2935 !important;
+  color:var(--text);
+}
+html.theme-dark .type-block-head{color:#c4c1cb}
+html.theme-dark .type-block .list-item,
+html.theme-dark .type-block .muted{color:var(--muted)}
+html.theme-dark .type-block b,
+html.theme-dark .type-block span{color:var(--text)}
+html.theme-dark .mission-item,
+html.theme-dark .task-row{color:var(--text)}
+html.theme-dark .track th,
+html.theme-dark .track td{color:var(--text);border-color:var(--line)}
+html.theme-dark .track th:first-child,
+html.theme-dark .track td:first-child{background:var(--panel);color:var(--text)}
+html.theme-dark details.group,
+html.theme-dark details.group summary{background:transparent;color:var(--text)}
+html.theme-dark .tag{background:#27151b;color:#e98a95;border-color:#4a2a32}
+html.theme-dark .tag.gold{background:#292316;color:#fde68a;border-color:#785a1c}
+html.theme-dark .tag.blue{background:#152033;color:#93c5fd;border-color:#1e3a5f}
+html.theme-dark .tag.green{background:#103827;color:#86efac;border-color:#166534}
+html.theme-dark .tag.purple{background:#1f1830;color:#c4b5fd;border-color:#4c1d95}
+html.theme-dark .tag.red{background:#3a1218;color:#fca5a5;border-color:#7f1d2a}
+html.theme-dark .progress-meta span{color:var(--muted)}
+html.theme-dark .streak-cell.miss{background:#1a1a24;border-color:#333}
+html.theme-dark .streak-cell.ok{background:#103827;border-color:#22c55e}
+html.theme-dark .streak-cell.freeze{background:#1a2438;border-color:#3b82f6}
+html.theme-dark .streak-cell.today{box-shadow:0 0 0 2px #e33b4b55}

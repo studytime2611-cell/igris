@@ -26,6 +26,7 @@ const seed=()=>({
   upcomingTests:[],
   practiceLogs:[],
   practiceTargets:[],
+  streakFreezes:{},
   xp:0,
   xpHistory:[],
   lastStreakXpDate:null,
@@ -588,6 +589,8 @@ function load(){
     merged.tests = Array.isArray(merged.tests) ? merged.tests : [];
     merged.practiceLogs = Array.isArray(merged.practiceLogs) ? merged.practiceLogs : [];
     merged.practiceTargets = Array.isArray(merged.practiceTargets) ? merged.practiceTargets : [];
+    merged.streakFreezes = merged.streakFreezes && typeof merged.streakFreezes==='object' ? merged.streakFreezes : {};
+    merged.streakDays = merged.streakDays && typeof merged.streakDays==='object' ? merged.streakDays : {};
     return merged;
   }catch(e){return seed()}
 }
@@ -1359,8 +1362,8 @@ function dashboard(){
         ${tasks.length?tasks.map(t=>taskHTML(t)).join(''):'<div class="empty">No missions added yet. Create your first daily target.</div>'}
         <div class="actions" style="margin-top:12px"><button class="btn" onclick="navigate('missions')">Manage missions</button></div>
       </div>
-      <div class="section-head"><h2>Focus — last 7 days</h2><small>MINUTES</small></div>
-      <div class="card">${barChart(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)),'bar-focus')}</div>
+      <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
+      <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
       <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
       <div class="card">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
     </div>
@@ -3915,6 +3918,32 @@ function tests(){ return testCenterView(); }
 function dayKeys(n){return Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1-i));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}
 function dayLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'})}
 function barChart(labels,vals,id){const W=420,H=170,pt=20,pb=26,n=vals.length,max=Math.max(...vals,1),bw=W/n;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04a5b"/><stop offset="1" stop-color="#7c1d2a"/></linearGradient></defs><line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;vals.forEach((v,i)=>{const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="url(#${id})"/>`;if(v)o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}</text>`;o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`});return o+'</svg>'}
+/** Focus chart in hours with color bands: <5h red, 5–10h yellow, 10h+ green/blue */
+function barChartHours(labels,minsArr){
+  const hrs=minsArr.map(m=>Math.round((m/60)*10)/10);
+  const W=420,H=180,pt=22,pb=28,n=hrs.length,max=Math.max(...hrs,10),bw=W/n;
+  const colorFor=h=>{
+    if(h>=10) return '#22c55e'; // green
+    if(h>=5) return '#eab308';  // yellow
+    if(h>0) return '#ef4444';   // red
+    return '#33323d';
+  };
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  // guide lines at 5h and 10h
+  [5,10].forEach(g=>{
+    if(g>max) return;
+    const y=pt+(H-pt-pb)*(1-g/max);
+    o+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${g>=10?'#22c55e33':'#eab30833'}" stroke-dasharray="4 4"/>`;
+  });
+  o+=`<line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;
+  hrs.forEach((v,i)=>{
+    const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;
+    o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="${colorFor(v)}"/>`;
+    if(v) o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}h</text>`;
+    o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`;
+  });
+  return o+'</svg>';
+}
 function lineChart(labels,vals,max){const W=420,H=190,pl=30,pr=12,pt=20,pb=26,n=vals.length,step=n>1?(W-pl-pr)/(n-1):0,X=i=>n>1?pl+i*step:W/2,Y=v=>pt+(H-pt-pb)*(1-v/max);let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;[0,.25,.5,.75,1].forEach(f=>{const y=Y(max*f);o+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#272731"/><text x="${pl-5}" y="${y+3}" text-anchor="end" class="cl">${Math.round(max*f)}</text>`});if(n>1)o+=`<polyline fill="none" stroke="#e33b4b" stroke-width="2.2" stroke-linejoin="round" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;vals.forEach((v,i)=>{o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#09090d" stroke="#f04a5b" stroke-width="2"/><text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" class="cv">${v}</text><text x="${X(i)}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`});return o+'</svg>'}
 function hbars(items,unit=''){const max=Math.max(...items.map(x=>x.value),1);return items.map(x=>`<div class="progress-row"><div class="progress-meta"><span>${esc(x.label)}</span><span>${x.value}${unit}</span></div><div class="bar"><span style="width:${x.value/max*100}%"></span></div></div>`).join('')}
 function dayFocusMins(dateKey){
@@ -3932,33 +3961,88 @@ function dayQualifiesLive(dateKey){
   const p=dayTasksProgress(dateKey);
   return p.total>0 && p.pct>=0.6;
 }
-/** Once a day qualifies it stays locked in (db.streakDays) — adding/deleting missions later can't undo it.
- *  If today has no target / hasn't qualified yet, the streak shows up to yesterday (no reset to 0). */
+function dateKeyFromDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+/** Current calendar week keys Sun → Sat */
+function weekSunSatKeys(refDate){
+  const d=refDate?new Date(refDate):new Date();
+  const sun=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());
+  const keys=[];
+  for(let i=0;i<7;i++){
+    const x=new Date(sun);x.setDate(sun.getDate()+i);
+    keys.push(dateKeyFromDate(x));
+  }
+  return keys;
+}
+function weekIdFromKey(k){
+  const d=new Date(k+'T12:00:00');
+  const sun=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());
+  return dateKeyFromDate(sun);
+}
+function freezesUsedInWeek(weekId){
+  db.streakFreezes=db.streakFreezes||{};
+  return Object.keys(db.streakFreezes).filter(k=>db.streakFreezes[k]&&weekIdFromKey(k)===weekId).length;
+}
+function dayStreakOk(k){
+  db.streakDays=db.streakDays||{};
+  db.streakFreezes=db.streakFreezes||{};
+  return !!(db.streakDays[k]||db.streakFreezes[k]||dayQualifiesLive(k));
+}
+/**
+ * Continuous streak with 1 freeze token per week.
+ * Missed day can auto-freeze once/week so a long streak doesn't die to 0.
+ */
 function streak(){
   db.streakDays=db.streakDays||{};
+  db.streakFreezes=db.streakFreezes||{};
   let changed=false;
-  let newlyLocked = null;
-  const q=k=>{
-    if(db.streakDays[k])return true;
-    if(dayQualifiesLive(k)){
+  let newlyLocked=null;
+
+  // Lock any recent day that qualifies (last 60 days)
+  const scan=new Date();
+  for(let i=0;i<60;i++){
+    const k=dateKeyFromDate(scan);
+    if(!db.streakDays[k]&&dayQualifiesLive(k)){
       db.streakDays[k]=true;
+      if(db.streakFreezes[k]) delete db.streakFreezes[k];
       changed=true;
-      newlyLocked = k;
-      return true;
+      if(i===0) newlyLocked=k;
     }
-    return false;
-  };
-  let d=new Date(),c=0;
-  const key=()=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  if(!q(key()))d.setDate(d.getDate()-1);
-  while(q(key())){c++;d.setDate(d.getDate()-1)}
-  // Streak day bonus: +10 XP once when a new day gets locked
-  if(newlyLocked && db.lastStreakXpDate !== newlyLocked){
-    db.lastStreakXpDate = newlyLocked;
-    addXp(10, 'Daily streak 🔥');
-    changed = true;
+    scan.setDate(scan.getDate()-1);
   }
-  if(changed)save();
+
+  // Auto-freeze yesterday if missed and weekly freeze still available
+  const y=new Date(); y.setDate(y.getDate()-1);
+  const yk=dateKeyFromDate(y);
+  if(!dayStreakOk(yk)){
+    const wid=weekIdFromKey(yk);
+    if(freezesUsedInWeek(wid)<1){
+      db.streakFreezes[yk]=true;
+      changed=true;
+    }
+  }
+
+  // Count continuous chain backwards
+  let d=new Date(), c=0;
+  const todayK=dateKeyFromDate(d);
+  if(!dayStreakOk(todayK)) d.setDate(d.getDate()-1);
+  for(let i=0;i<400;i++){
+    const k=dateKeyFromDate(d);
+    if(db.streakDays[k]||dayQualifiesLive(k)){
+      if(!db.streakDays[k]){ db.streakDays[k]=true; changed=true; }
+      c++; d.setDate(d.getDate()-1); continue;
+    }
+    if(db.streakFreezes[k]){ c++; d.setDate(d.getDate()-1); continue; }
+    break;
+  }
+
+  if(newlyLocked && db.lastStreakXpDate!==newlyLocked){
+    db.lastStreakXpDate=newlyLocked;
+    addXp(10,'Daily streak 🔥');
+    changed=true;
+  }
+  if(changed) save();
   return c;
 }
 function streakLabel(){
@@ -3966,8 +4050,18 @@ function streakLabel(){
 }
 function updateStreakBadge(){
   const el=document.getElementById('streakBadge');
-  if(el)el.textContent=streakLabel();
+  if(el) el.textContent=streakLabel();
 }
+window.manualFreezeDay=()=>{
+  const k=today();
+  db.streakFreezes=db.streakFreezes||{};
+  db.streakDays=db.streakDays||{};
+  if(db.streakDays[k]||dayQualifiesLive(k)){ toast('Aaj already complete — freeze ki zarurat nahi'); return; }
+  const wid=weekIdFromKey(k);
+  if(freezesUsedInWeek(wid)>=1 && !db.streakFreezes[k]){ toast('Is week ka 1 freeze already use ho chuka ❄️'); return; }
+  db.streakFreezes[k]=true;
+  save(); render(); toast('Today frozen ❄️ • streak safe');
+};
 function dailyGoalsHTML(){
   db.settings=db.settings||{};
   const g=db.settings.dailyGoals||{mins:120,qs:40,missions:3};
@@ -4002,25 +4096,36 @@ window.editDailyGoals=()=>{
   save();render();toast('Daily goals updated');
 };
 function streakStripHTML(){
-  const keys=[];
-  for(let i=6;i>=0;i--){
-    const d=new Date();d.setDate(d.getDate()-i);
-    keys.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
-  }
+  // Always show current week Sunday → Saturday
+  const keys=weekSunSatKeys();
+  const todayK=today();
   db.streakDays=db.streakDays||{};
-  // lock today's status if qualifies
-  streak();
+  db.streakFreezes=db.streakFreezes||{};
+  streak(); // lock + auto-freeze
+  const wid=weekIdFromKey(todayK);
+  const freezesLeft=Math.max(0,1-freezesUsedInWeek(wid));
   const cells=keys.map(k=>{
+    const isToday=k===todayK;
+    const frozen=!!db.streakFreezes[k];
     const ok=!!db.streakDays[k]||dayQualifiesLive(k);
+    const future=k>todayK;
+    let bg='#1a1a24', bd='#333', icon='·', cls='miss';
+    if(future){ bg='#14141c'; bd='#2a2a35'; icon='·'; cls='miss'; }
+    else if(ok){ bg='#103827'; bd='#22c55e'; icon='🔥'; cls='ok'; }
+    else if(frozen){ bg='#1a2438'; bd='#3b82f6'; icon='❄️'; cls='freeze'; }
     const lab=new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'});
     return `<div style="text-align:center;flex:1">
-      <div style="width:28px;height:28px;margin:0 auto;border-radius:8px;display:grid;place-items:center;font-size:12px;background:${ok?'#103827':'#1a1a24'};border:1px solid ${ok?'#22c55e':'#333'}">${ok?'🔥':'·'}</div>
-      <div class="muted" style="font-size:9px;margin-top:4px">${lab}</div>
+      <div class="streak-cell ${cls}${isToday?' today':''}" style="width:30px;height:30px;margin:0 auto;border-radius:8px;display:grid;place-items:center;font-size:13px;background:${bg};border:1px solid ${bd};${isToday?'box-shadow:0 0 0 2px #e33b4b55':''}">${icon}</div>
+      <div class="muted" style="font-size:9px;margin-top:4px;${isToday?'color:var(--text);font-weight:700':''}">${lab}</div>
     </div>`;
   }).join('');
   return `<div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin-top:0"><h3>🔥 7-day streak</h3><small>${streakLabel()} • 6h focus OR 60% missions</small></div>
+    <div class="section-head" style="margin-top:0">
+      <h3>🔥 Weekly streak</h3>
+      <small>${streakLabel()} • Sun→Sat • freeze left: ${freezesLeft}/1</small>
+    </div>
     <div class="actions" style="justify-content:space-between">${cells}</div>
+    <p class="muted" style="font-size:10px;line-height:1.6;margin:10px 0 0">🔥 done · ❄️ freeze (1/week auto if miss) · · pending/miss. Long streak freeze pe break nahi hota. <button type="button" class="btn ghost" style="padding:3px 8px;font-size:10px;margin-left:6px" onclick="manualFreezeDay()">Freeze today ❄️</button></p>
   </div>`;
 }
 function revisionQueueHTML(){
@@ -4096,7 +4201,7 @@ function analytics(){
   const fSub=['Physics','Chemistry','Biology'].map(s=>({label:s,value:db.sessions.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0)}));
   const sk=streak();
   return `<div class="stats">${stat('TOTAL FOCUS',`${Math.floor(totMin/60)}h ${totMin%60}m`,`${totQ} total MCQs logged`)}${stat('MISSIONS CLOSED',closedAll,'All time')}${stat('STREAK',`${sk} day${sk===1?'':'s'} 🔥`,'6h focus or 60% missions')}${stat('BEST SCORE',best,'Out of 720')}</div>
-  <div class="grid2"><div class="card"><h3>Focus minutes — last 7 days</h3>${barChart(lab,focus7,'bar-f2')}</div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
+  <div class="grid2"><div class="card"><h3>Focus hours — last 7 days</h3>${barChartHours(lab,focus7)}<p class="muted" style="font-size:10px;margin-top:8px">&lt;5h red · 5–10h yellow · 10h+ green</p></div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mock test score trend</h3>${last.length?lineChart(last.map((t,i)=>'T'+(db.tests.length-last.length+i+1)),last.map(t=>t.score),720):'<div class="empty">Record a mock test to see your trend.</div>'}</div><div class="card"><h3>Subject-wise mock average (%)</h3>${db.tests.length?hbars(subAvg,'%'):'<div class="empty">Add subject scores in a mock test to see this.</div>'}<h3 style="margin-top:22px">Focus time by subject (min)</h3>${totMin?hbars(fSub):'<div class="empty">Log focus sessions to see this.</div>'}</div></div>
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mistakes by subject</h3>${db.mistakes.length?hbars(mSub):'<div class="empty">No mistakes recorded yet.</div>'}</div><div class="card"><h3>Mistakes by type</h3>${types.length?hbars(types):'<div class="empty">No mistakes recorded yet.</div>'}<p class="muted" style="font-size:10px;margin-top:14px">Open: ${db.mistakes.filter(m=>!m.closed).length} • Fixed: ${db.mistakes.filter(m=>m.closed).length}</p></div></div>
   ${mistakeInsightsHTML()}
