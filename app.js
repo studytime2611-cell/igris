@@ -135,8 +135,7 @@ function timerXpForMins(mins){
 }
 
 let practiceSheetQuery='', practiceSheetGroupOpen={sources:true,topics:false};
-let db=load(), current='dashboard', missionTab='open', mistakeTab='open', practiceTab='quiz', trackTab='Physics', strengthFilter='All', vaultFilter='All', attemptChapterFilter='All', selectedQuizSubject=null, analysisTab='Physics';
-let timerSeconds=25*60, timerInitial=25*60, timerRunning=false, timerInterval=null, clockInterval=null, quizClockInterval=null, reminderInterval=null, toastTimer=null;
+let db=load(), current='dashboard', missionTab='closed', mistakeTab='open', practiceTab='quiz', trackTab='Physics', strengthFilter='All', vaultFilter='All', attemptChapterFilter='All', selectedQuizSubject=null, analysisTab='Physics';let timerSeconds=25*60, timerInitial=25*60, timerRunning=false, timerInterval=null, clockInterval=null, quizClockInterval=null, reminderInterval=null, toastTimer=null;
 let activeQuiz=null, activeQuizMeta={subject:'All',chapter:'All'}, quizIdx=0, quizScore=0, quizAnswered=false, quizPickedIdx=null, quizWrongList=[], quizElapsedSec=0, retestIdx=0, aiOutput='';
 let quizAnswers={};
 let topBannerHidden=false, activeReminderTaskId=null;
@@ -1432,11 +1431,8 @@ function taskHTML(t){
   if(t.done){
     return `<label class="task done"><input type="checkbox" checked onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}<span class="tag green">✅ ${esc(shortDate(t.doneAt||t.date))}</span>${sub}${del}</label>`;
   }
-  if(stage==='open'){
-    return `<div class="task"><span class="task-text">${esc(t.text)}</span>${tag}${sub}<button type="button" class="btn mini" title="Closed list me daalo" onclick="moveTask('${t.id}','closed')">＋</button>${del}</div>`;
-  }
-  if(stage==='closed'){
-    return `<div class="task"><span class="task-text">${esc(t.text)}</span>${tag}${sub}<button type="button" class="btn secondary mini" title="Open list me wapas" onclick="moveTask('${t.id}','open')">↩</button><button type="button" class="btn mini" title="Aaj ke daily mission me daalo" onclick="moveTask('${t.id}','today')">＋</button>${del}</div>`;
+  if(stage==='open'||stage==='closed'){
+    return `<div class="task"><span class="task-text">${esc(t.text)}</span>${tag}${sub}<button type="button" class="btn mini" title="Aaj ke daily mission me daalo" onclick="moveTask('${t.id}','today')">＋</button>${del}</div>`;
   }
   const dueDays = t.date < today() ? daysBetween(t.date, today()) : 0;
   const old = dueDays > 0
@@ -1528,37 +1524,45 @@ window.onMissionDescInput=el=>{
 };
 
 function missionTabsHTML(counts){
-  const tabs=[['open','Open'],['closed','Closed'],['today','Today'],['done','Done']];
-  return `<div class="tabs four">${tabs.map(([k,l])=>`<button type="button" class="tab ${missionTab===k?'active':''}" onclick="setMissionTab('${k}')">${l} <b>${counts[k]}</b></button>`).join('')}</div>`;
+  const tabs=[['closed','🔐 Closed'],['today','Today'],['done','✅ Done']];
+  return `<div class="tabs three">${tabs.map(([k,l])=>`<button type="button" class="tab ${missionTab===k?'active':''}" onclick="setMissionTab('${k}')">${l} <b>${counts[k]}</b></button>`).join('')}</div>`;
+}
+
+function migrateOpenMissionsToClosed(){
+  let n=0;
+  for(const t of (db.tasks||[])){
+    if(!t.done && t.stage==='open'){ t.stage='closed'; n++; }
+  }
+  if(n) save();
+  return n;
 }
 
 function missions(){
   title('Daily Missions');
+  // One-time style migration: old Open list → Closed queue
+  migrateOpenMissionsToClosed();
   const tdy=today();
   const lists={
-    open:db.tasks.filter(t=>t.stage==='open'&&!t.done),
-    closed:db.tasks.filter(t=>t.stage==='closed'&&!t.done),
+    closed:db.tasks.filter(t=>(t.stage==='closed'||t.stage==='open')&&!t.done),
     today:db.tasks.filter(t=>isDaily(t)&&(!t.done||(t.doneAt||t.date)===tdy)).sort((a,b)=>a.date.localeCompare(b.date)),
     done:db.tasks.filter(t=>t.done).sort((a,b)=>(b.doneAt||b.date).localeCompare(a.doneAt||a.date))
   };
-  if(!['open','closed','today','done'].includes(missionTab))missionTab='open';
-  const counts={open:lists.open.length,closed:lists.closed.length,today:lists.today.filter(t=>!t.done).length,done:lists.done.length};
+  if(!['closed','today','done'].includes(missionTab)) missionTab='closed';
+  const counts={closed:lists.closed.length,today:lists.today.filter(t=>!t.done).length,done:lists.done.length};
   const tt=todayTasks(),td=tt.filter(t=>t.done).length,list=lists[missionTab];
-  const heads={open:'Open — 3-week target',closed:'Closed — queue',today:'Today — daily missions',done:'Done'};
+  const heads={closed:'🔐 Closed — queue',today:'Today — daily missions',done:'✅ Done'};
   const hints={
-    open:'Poore 3-week ka target yaha likho. Jo target pakadna hai uske aage ＋ dabao → Closed list me chala jayega.',
-    closed:'Ye selected targets hain. ＋ dabao → aaj ke daily mission (Today) me add ho jayega. ↩ se Open me wapas.',
+    closed:'Upcoming targets yahan. ＋ dabao → aaj ke daily mission (Today) me add ho jayega.',
     today:'Aaj ke missions. ✅ tick karo → Done list me date ke saath chala jayega.',
     done:'Complete hue missions, date ke saath. Untick karoge to wapas Today me aa jayega.'
   };
   const empty={
-    open:'Open list khali hai. Right side se apna 3-week target add karo.',
-    closed:'Closed list khali hai. Open list ke ＋ se target yaha lao.',
+    closed:'Closed list khali hai. Right side se naya mission add karo.',
     today:'Aaj ka koi mission nahi. Closed list ke ＋ se add karo (streak ke liye zaruri hai 🔥).',
     done:'Abhi koi done mission nahi. Today me ✅ tick karo.'
   }[missionTab];
   const notifyStatus=('Notification' in window)?Notification.permission:'unsupported';
-  const addTo=missionTab==='done'?'open':missionTab;
+  const addTo=missionTab==='done'?'closed':missionTab;
   const opt=(v,l)=>`<option value="${v}" ${addTo===v?'selected':''}>${l}</option>`;
   return `<div class="section-head"><h2>Mission Board</h2><small>${dateText()} • ${td}/${tt.length} TODAY</small></div>
   <div class="two-col">
@@ -1576,7 +1580,7 @@ function missions(){
         </div>
         <div class="form-grid">
           <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
-          <div class="field"><label>ADD TO</label><select name="stage">${opt('open','Open list (3-week target)')}${opt('closed','Closed list (queue)')}${opt('today','Today (daily mission)')}</select></div>
+          <div class="field"><label>ADD TO</label><select name="stage">${opt('closed','🔐 Closed (queue)')}${opt('today','Today (daily mission)')}</select></div>
         </div>
         <div class="actions" style="margin-top:4px">
           <button type="submit" class="btn">＋ Add mission</button>
@@ -1586,7 +1590,7 @@ function missions(){
       <div class="actions" style="margin-top:12px">
         <button type="button" class="btn secondary" onclick="generateWeakMissions()">⚔ Weak chapters → missions</button>
       </div>
-      <p class="muted" style="font-size:10px;line-height:1.6;margin-top:16px">Flow: Open (3-week target) ＋→ Closed ＋→ Today ✅→ Done. Har list Physics, Chemistry, Biology me banti hai — subject ke andar Practice, Revision, Lecture blocks. Weak-auto missions seedhe Today me aate hain.</p>
+      <p class="muted" style="font-size:10px;line-height:1.6;margin-top:16px">Flow: 🔐 Closed (queue) ＋→ Today ✅→ Done. Har list Physics, Chemistry, Biology me banti hai — subject ke andar Practice, Revision, Lecture blocks. Weak-auto missions seedhe Today me aate hain.</p>
     </div>
   </div>`;
 }
@@ -5006,7 +5010,8 @@ function bindForms(){
     if(remVal&&('Notification' in window)&&Notification.permission==='default')requestBrowserNotifyPermission(false);
     const fMins=parseInt(f.focusMins?.value,10);
     const mType=f.missionType?.value||suggestMissionType(f.text.value)||'Practice';
-    const stage=f.stage?.value||'today';
+    let stage=f.stage?.value||'today';
+    if(stage==='open') stage='closed';
     const difficulty=(f.difficulty?.value||'medium').toLowerCase();
     const taskDate=stage==='today'&&remVal&&/^\d{4}-\d{2}-\d{2}/.test(remVal)?remVal.slice(0,10):today();
     db.tasks.push({
@@ -5030,7 +5035,7 @@ function bindForms(){
     missionTab=stage;
     checkDueReminders();
     render();
-    const where={open:'Open list',closed:'Closed list',today:'Today'}[stage];
+    const where={closed:'🔐 Closed',today:'Today',open:'🔐 Closed'}[stage]||stage;
     toast(fMins>0?`Mission (${mType}) & ${fMins}m focus saved → ${where}.`:`Mission (${mType}) added → ${where}.`);
   });
   bind('sessionForm',f=>{
@@ -5131,10 +5136,11 @@ window.toggleTask=(id,v)=>{
 };
 window.moveTask=(id,stage)=>{
   const t=db.tasks.find(x=>x.id===id);if(!t)return;
+  if(stage==='open') stage='closed';
   t.stage=stage;
   if(stage==='today'){t.date=today();t.done=false;t.doneAt=null}
   save();render();
-  toast(stage==='closed'?'Closed list me add 🎯':stage==='today'?'Aaj ke daily mission me add ✅':'Open list me wapas.');
+  toast(stage==='closed'?'🔐 Closed queue me add':stage==='today'?'Aaj ke daily mission me add ✅':'Updated');
 };
 window.setMissionTab=t=>{missionTab=t;render()};
 window.setMistakeTab=t=>{mistakeTab=t;render()};

@@ -646,10 +646,43 @@ html.theme-dark .type-block b,
 html.theme-dark .type-block span{color:var(--text)}
 html.theme-dark .mission-item,
 html.theme-dark .task-row{color:var(--text)}
-html.theme-dark .track th,
-html.theme-dark .track td{color:var(--text);border-color:var(--line)}
+html.theme-dark .track-wrap{
+  background:var(--panel) !important;
+  border-color:var(--line) !important;
+}
+html.theme-dark .track{
+  background:var(--panel) !important;
+  color:var(--text);
+}
+html.theme-dark .track th{
+  background:#14141d !important;
+  color:var(--muted) !important;
+  border-bottom-color:var(--line) !important;
+}
+html.theme-dark .track th small{color:#c4c1cb !important}
+html.theme-dark .track td{
+  background:var(--panel) !important;
+  color:var(--text) !important;
+  border-bottom-color:var(--line) !important;
+}
 html.theme-dark .track th:first-child,
-html.theme-dark .track td:first-child{background:var(--panel);color:var(--text)}
+html.theme-dark .track td:first-child{
+  background:#12121a !important;
+  color:var(--text) !important;
+  border-right-color:var(--line) !important;
+}
+html.theme-dark .track tr:hover td{background:#181822 !important}
+html.theme-dark .track input,
+html.theme-dark .track select{
+  background:#0c0c12 !important;
+  color:var(--text) !important;
+  border-color:#33323d !important;
+}
+html.theme-dark .track .chk,
+html.theme-dark .track button.chk{
+  background:#1a1a24;
+  border-color:#333;
+}
 html.theme-dark details.group,
 html.theme-dark details.group summary{background:transparent;color:var(--text)}
 html.theme-dark .tag{background:#27151b;color:#e98a95;border-color:#4a2a32}
