@@ -27,6 +27,7 @@ const seed=()=>({
   practiceLogs:[],
   practiceTargets:[],
   streakFreezes:{},
+  breakLogs:[],
   xp:0,
   xpHistory:[],
   lastStreakXpDate:null,
@@ -140,6 +141,7 @@ let activeQuiz=null, activeQuizMeta={subject:'All',chapter:'All'}, quizIdx=0, qu
 let quizAnswers={};
 let topBannerHidden=false, activeReminderTaskId=null;
 let timerEndAt=0, timerLabel='', wakeLock=null, ongoingNotifLast=0;
+let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
 let mockLabFix=8, mockLabFocusId=null;
@@ -590,6 +592,7 @@ function load(){
     merged.practiceTargets = Array.isArray(merged.practiceTargets) ? merged.practiceTargets : [];
     merged.streakFreezes = merged.streakFreezes && typeof merged.streakFreezes==='object' ? merged.streakFreezes : {};
     merged.streakDays = merged.streakDays && typeof merged.streakDays==='object' ? merged.streakDays : {};
+    merged.breakLogs = Array.isArray(merged.breakLogs) ? merged.breakLogs : [];
     return merged;
   }catch(e){return seed()}
 }
@@ -1770,7 +1773,7 @@ function focus(){
   <div class="two-col">
     <div class="card timer-wrap">
       <div class="timer-top-bar">
-        <div class="timer-state" id="timerState">${timerRunning?'FOCUS SESSION ACTIVE':'READY WHEN YOU ARE'}</div>
+        <div class="timer-state" id="timerState">${timerRunning?'FOCUS SESSION ACTIVE':(breakMode?'ON BREAK ☕':'READY WHEN YOU ARE')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick="toggleTimerFullscreen(true)">⛶ Full screen</button><button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick="requestBrowserNotifyPermission()">🔔 Alert: ${esc(notifyStatus)}</button><button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick="toggleAppSound()">${(db.settings&&db.settings.soundEnabled===false)?'🔇 Sound OFF':'🔊 Sound ON'}</button><button type="button" class="btn ghost" id="rainBtn" style="padding:4px 9px;font-size:10px" onclick="toggleRainSound()">${rainLabel()}</button></div>
       </div>
       <div class="timer-flip-wrap">
@@ -1781,9 +1784,23 @@ function focus(){
         <div class="timer-flip-unit"><div class="timer-flip-val" id="tSecs">${s}</div><div class="timer-flip-lbl">SECS</div></div>
       </div>
       <div class="actions" style="justify-content:center;margin-bottom:14px">
-        <button type="button" class="btn" id="startTimer">${timerRunning?'Pause':'Start focus'}</button>
+        <button type="button" class="btn" id="startTimer">${timerRunning?'Pause':(breakMode?'End break · Start focus':'Start focus')}</button>
         <button type="button" class="btn secondary" id="resetTimer">Reset</button>
       </div>
+      <div style="text-align:center;margin:0 0 12px">
+        <div style="font:700 18px Manrope;color:var(--text)">Today · ${todayFocusLabel()}</div>
+        <div class="muted" style="font-size:11px;margin-top:4px">${totalQuestionsToday()} Qs logged · focus sessions only</div>
+      </div>
+      ${(!timerRunning)?`<div class="card" style="margin:0 0 12px;padding:12px;border-style:dashed">
+        <div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:12px">☕ Break</h3><small>${breakMode?'IN BREAK':'After pause / finish'}</small></div>
+        ${breakMode?`<p style="font-size:13px;margin:0 0 8px">Break chal raha hai ${breakSeconds?`· <b id="breakCountdown">${fmtClock(breakSeconds)} left</b>`:''}</p>`:'<p class="muted" style="font-size:11px;margin:0 0 8px">Timer pause/finish ke baad break start hota hai. Countdown optional.</p>'}
+        <div class="actions" style="justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(5)">5 min</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(10)">10 min</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(15)">15 min</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(25)">25 min</button>
+        </div>
+      </div>`:''}
       <div class="actions" style="justify-content:center">
         <button type="button" class="btn ghost" onclick="setTimer(25)">25 min</button>
         <button type="button" class="btn ghost" onclick="setTimer(50)">50 min</button>
@@ -1814,6 +1831,10 @@ function focus(){
           <button type="submit" class="btn">Save session</button>
         </form>
       </div></details>
+      <div class="section-head"><h2>Break log</h2><small>LAST 7 DAYS · YPT STYLE</small></div>
+      <div class="card" style="margin-bottom:12px">
+        ${(()=>{const logs=recentBreakLogs(7); if(!logs.length) return '<div class="empty">Break log khali hai. Pause/finish ke baad break lo, phir focus start par tag save hoga.</div>'; return logs.map(b=>`<div class="list-item"><div><b>${esc(b.tag||'Break')}</b><div class="muted" style="font-size:10px">${esc(b.date)}${b.note?' · '+esc(b.note):''}</div></div><span class="tag gold">${b.mins}m</span></div>`).join('')})()}
+      </div>
       <div class="section-head"><h2>Today's sessions</h2><small id="todaySessionsMeta">${totalMinutes()} MIN • ${totalQuestionsToday()} Qs</small></div>
       <div id="todaySessionsList">${todaySessionsHTML()}</div>
     </div>
@@ -1884,6 +1905,7 @@ function finishTimer(){
   playSfx('ohno');
   toast(`Focus complete! ${completedMins} min • +${xpGain} XP`);
   sendTopNotification('⏰ IGRIS Focus Complete!',`${completedMins} min focus session logged. +${xpGain} XP`,'igris-focus-timer',{requireInteraction:true,renotify:true,silent:false,vibrate:[300,150,300,150,600]});
+  enterBreakMode();
   render();
 }
 function timerTick(){
@@ -1898,6 +1920,94 @@ function timerTick(){
     if(timerMissionId&&Date.now()-lastMissionFlush>15000){lastMissionFlush=Date.now();flushMissionSession()}
   }catch(e){console.error('timerTick',e)}
 }
+
+const BREAK_TAGS=['Restroom','Meal','Walk','Nap','Phone/Scroll','Water','Other'];
+function todayFocusLabel(){
+  const mins=totalMinutes();
+  const h=Math.floor(mins/60), m=mins%60;
+  return h>0?`${h}h ${m}m`:`${m}m`;
+}
+function pruneBreakLogs(){
+  db.breakLogs=db.breakLogs||[];
+  const cut=new Date(); cut.setDate(cut.getDate()-14);
+  const cutKey=cut.toISOString().slice(0,10);
+  db.breakLogs=db.breakLogs.filter(b=>(b.date||'')>=cutKey);
+}
+function recentBreakLogs(days=7){
+  pruneBreakLogs();
+  const cut=new Date(); cut.setDate(cut.getDate()-(days-1));
+  const cutKey=cut.toISOString().slice(0,10);
+  return (db.breakLogs||[]).filter(b=>(b.date||'')>=cutKey).slice().sort((a,b)=>(b.date+String(b.at||'')).localeCompare(a.date+String(a.at||'')));
+}
+function clearBreakTimer(){
+  clearInterval(breakInterval); breakInterval=null; breakEndAt=0; breakSeconds=0;
+}
+function enterBreakMode(){
+  breakMode=true;
+  if(!breakStartedAt) breakStartedAt=Date.now();
+  setTimerStateText('ON BREAK ☕');
+  try{
+    sendTopNotification('☕ IGRIS · On break',`Focus paused • Today ${todayFocusLabel()}`,'igris-focus-timer',{silent:true,requireInteraction:false});
+  }catch(_){}
+}
+function startBreakCountdown(mins){
+  mins=Math.max(1,Math.min(60,parseInt(mins,10)||10));
+  enterBreakMode();
+  breakSeconds=mins*60;
+  breakEndAt=Date.now()+breakSeconds*1000;
+  clearInterval(breakInterval);
+  breakInterval=setInterval(()=>{
+    if(!breakMode){clearBreakTimer();return}
+    breakSeconds=Math.max(0,Math.ceil((breakEndAt-Date.now())/1000));
+    const el=document.getElementById('breakCountdown');
+    if(el) el.textContent=fmtClock(breakSeconds)+' left';
+    if(breakSeconds<=0){
+      clearBreakTimer();
+      try{
+        sendTopNotification('⏰ Break over!','Wapas focus start karo 💪','igris-break-done',{requireInteraction:true,renotify:true,silent:false,vibrate:[200,100,200]});
+        playSfx('ohno');
+      }catch(_){}
+      toast('Break over — focus start karo');
+      const st=document.getElementById('timerState'); if(st) st.textContent='BREAK OVER — READY';
+    }else if(breakSeconds%15===0){
+      try{sendTopNotification(`☕ Break • ${fmtClock(breakSeconds)} left`,'Break chal raha hai','igris-focus-timer',{silent:true})}catch(_){}
+    }
+  },1000);
+  toast(`${mins} min break started`);
+  render();
+}
+window.startBreakCountdown=startBreakCountdown;
+function saveBreakLog(mins, tag, note){
+  if(mins<1) return;
+  db.breakLogs=db.breakLogs||[];
+  db.breakLogs.push({
+    id:crypto.randomUUID(),
+    date:today(),
+    at:new Date().toISOString(),
+    mins,
+    tag:tag||'Other',
+    note:(note||'').trim()
+  });
+  pruneBreakLogs();
+  save();
+}
+/** Call when leaving break (resume focus). Optional log prompt. */
+function endBreakBeforeFocus(){
+  clearBreakTimer();
+  if(!breakStartedAt && !breakMode){ breakMode=false; return; }
+  const mins=breakStartedAt?Math.max(0,Math.round((Date.now()-breakStartedAt)/60000)):0;
+  breakStartedAt=0;
+  breakMode=false;
+  if(mins>=1){
+    const tag=prompt(`Break ${mins} min ho gaya.\nKya kiya? (Cancel = skip log)\n\nOptions: ${BREAK_TAGS.join(' / ')}`,'Restroom');
+    if(tag!==null){
+      const cleaned=String(tag).trim()||'Other';
+      saveBreakLog(mins, cleaned, '');
+      toast(`Break logged · ${mins}m · ${cleaned}`);
+    }
+  }
+}
+
 function startTimer(){
   if(timerRunning){
     timerTick();
@@ -1911,8 +2021,13 @@ function startTimer(){
     setTimerStateText('PAUSED');
     updateTimerDOM();
     refreshFocusPanels();
+    // YPT-style: pause = enter break mode
+    enterBreakMode();
+    refreshFocusPanels();
     return;
   }
+  // Resuming / starting focus — close any break first
+  endBreakBeforeFocus();
   if(timerSeconds<=0)timerSeconds=timerInitial;
   timerRunning=true;
   if(timerMissionId)runStartedAt=Date.now();
@@ -4212,6 +4327,26 @@ function analytics(){
   const sk=streak();
   return `<div class="stats">${stat('TOTAL FOCUS',`${Math.floor(totMin/60)}h ${totMin%60}m`,`${totQ} total MCQs logged`)}${stat('MISSIONS CLOSED',closedAll,'All time')}${stat('STREAK',`${sk} day${sk===1?'':'s'} 🔥`,'6h focus or 60% missions')}${stat('BEST SCORE',best,'Out of 720')}</div>
   <div class="grid2"><div class="card"><h3>Focus hours — last 7 days</h3>${barChartHours(lab,focus7)}<p class="muted" style="font-size:10px;margin-top:8px">&lt;5h red · 5–10h yellow · 10h+ green</p></div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
+  ${(()=>{
+    const now=new Date();
+    const y=now.getFullYear(), m=now.getMonth();
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    const labels=[], vals=[];
+    for(let d=1;d<=daysInMonth;d++){
+      const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      labels.push(String(d));
+      vals.push(db.sessions.filter(x=>x.date===key).reduce((a,x)=>a+x.minutes,0));
+    }
+    const monthName=now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    const tot=vals.reduce((a,b)=>a+b,0);
+    const totH=(tot/60).toFixed(1);
+    const active=vals.filter(v=>v>0).length;
+    return `<div class="card" style="margin-top:14px">
+      <div class="section-head" style="margin-top:0"><h3>📅 Month · ${monthName}</h3><small>${totH}h total · ${active} active days</small></div>
+      ${barChartHours(labels, vals)}
+      <p class="muted" style="font-size:10px;margin-top:8px">Har bar ek din · same colour bands (&lt;5h red · 5–10h yellow · 10h+ green)</p>
+    </div>`;
+  })()}
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mock test score trend</h3>${last.length?lineChart(last.map((t,i)=>'T'+(db.tests.length-last.length+i+1)),last.map(t=>t.score),720):'<div class="empty">Record a mock test to see your trend.</div>'}</div><div class="card"><h3>Subject-wise mock average (%)</h3>${db.tests.length?hbars(subAvg,'%'):'<div class="empty">Add subject scores in a mock test to see this.</div>'}<h3 style="margin-top:22px">Focus time by subject (min)</h3>${totMin?hbars(fSub):'<div class="empty">Log focus sessions to see this.</div>'}</div></div>
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mistakes by subject</h3>${db.mistakes.length?hbars(mSub):'<div class="empty">No mistakes recorded yet.</div>'}</div><div class="card"><h3>Mistakes by type</h3>${types.length?hbars(types):'<div class="empty">No mistakes recorded yet.</div>'}<p class="muted" style="font-size:10px;margin-top:14px">Open: ${db.mistakes.filter(m=>!m.closed).length} • Fixed: ${db.mistakes.filter(m=>m.closed).length}</p></div></div>
   ${mistakeInsightsHTML()}
