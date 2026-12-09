@@ -1793,12 +1793,16 @@ function focus(){
       </div>
       ${(!timerRunning)?`<div class="card" style="margin:0 0 12px;padding:12px;border-style:dashed">
         <div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:12px">☕ Break</h3><small>${breakMode?'IN BREAK':'After pause / finish'}</small></div>
-        ${breakMode?`<p style="font-size:13px;margin:0 0 8px">Break chal raha hai ${breakSeconds?`· <b id="breakCountdown">${fmtClock(breakSeconds)} left</b>`:''}</p>`:'<p class="muted" style="font-size:11px;margin:0 0 8px">Timer pause/finish ke baad break start hota hai. Countdown optional.</p>'}
+        ${breakMode?`<p style="font-size:13px;margin:0 0 8px;text-align:center">Break chal raha hai · <b id="breakCountdown">${fmtClock(breakSeconds)} left${breakEndAt?' · ends '+breakEndText():''}</b></p>`:'<p class="muted" style="font-size:11px;margin:0 0 8px">Timer pause/finish ke baad break lo. Preset ya custom minutes.</p>'}
         <div class="actions" style="justify-content:center;flex-wrap:wrap">
-          <button type="button" class="btn ghost" onclick="startBreakCountdown(5)">5 min</button>
-          <button type="button" class="btn ghost" onclick="startBreakCountdown(10)">10 min</button>
-          <button type="button" class="btn ghost" onclick="startBreakCountdown(15)">15 min</button>
-          <button type="button" class="btn ghost" onclick="startBreakCountdown(25)">25 min</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(5)">5m</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(10)">10m</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(15)">15m</button>
+          <button type="button" class="btn ghost" onclick="startBreakCountdown(25)">25m</button>
+        </div>
+        <div class="custom-time-row" style="margin-top:10px;justify-content:center">
+          <input type="number" id="customBreakMin" min="1" max="180" placeholder="Custom break mins" style="max-width:140px">
+          <button type="button" class="btn secondary" onclick="applyCustomBreak()">Set break</button>
         </div>
       </div>`:''}
       <div class="actions" style="justify-content:center">
@@ -1950,17 +1954,35 @@ function enterBreakMode(){
     sendTopNotification('☕ IGRIS · On break',`Focus paused • Today ${todayFocusLabel()}`,'igris-focus-timer',{silent:true,requireInteraction:false});
   }catch(_){}
 }
+function breakEndText(){
+  if(!breakEndAt) return '';
+  return new Date(breakEndAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+function pushBreakNotif(force){
+  if(!breakMode || !breakEndAt) return;
+  const left=Math.max(0,Math.ceil((breakEndAt-Date.now())/1000));
+  const endTxt=breakEndText();
+  try{
+    sendTopNotification(
+      `☕ Break • ${fmtClock(left)} left`,
+      `Ends at ${endTxt} · phir focus start karo`,
+      'igris-focus-timer',
+      {silent:true, requireInteraction:true}
+    );
+  }catch(_){}
+}
 function startBreakCountdown(mins){
-  mins=Math.max(1,Math.min(60,parseInt(mins,10)||10));
+  mins=Math.max(1,Math.min(180,parseInt(mins,10)||10));
   enterBreakMode();
   breakSeconds=mins*60;
   breakEndAt=Date.now()+breakSeconds*1000;
   clearInterval(breakInterval);
+  pushBreakNotif(true);
   breakInterval=setInterval(()=>{
     if(!breakMode){clearBreakTimer();return}
     breakSeconds=Math.max(0,Math.ceil((breakEndAt-Date.now())/1000));
     const el=document.getElementById('breakCountdown');
-    if(el) el.textContent=fmtClock(breakSeconds)+' left';
+    if(el) el.textContent=fmtClock(breakSeconds)+' left · ends '+breakEndText();
     if(breakSeconds<=0){
       clearBreakTimer();
       try{
@@ -1969,14 +1991,21 @@ function startBreakCountdown(mins){
       }catch(_){}
       toast('Break over — focus start karo');
       const st=document.getElementById('timerState'); if(st) st.textContent='BREAK OVER — READY';
-    }else if(breakSeconds%15===0){
-      try{sendTopNotification(`☕ Break • ${fmtClock(breakSeconds)} left`,'Break chal raha hai','igris-focus-timer',{silent:true})}catch(_){}
+    }else if(breakSeconds%10===0){
+      pushBreakNotif(false);
     }
   },1000);
-  toast(`${mins} min break started`);
+  toast(`${mins} min break · ends ${breakEndText()}`);
   render();
 }
 window.startBreakCountdown=startBreakCountdown;
+window.applyCustomBreak=()=>{
+  const inp=document.getElementById('customBreakMin');
+  const v=parseInt(inp&&inp.value,10);
+  if(!v||v<1||v>180){toast('Break 1–180 min me daalo');return}
+  startBreakCountdown(v);
+};
+
 function saveBreakLog(mins, tag, note){
   if(mins<1) return;
   db.breakLogs=db.breakLogs||[];
@@ -4044,17 +4073,22 @@ function dayKeys(n){return Array.from({length:n},(_,i)=>{const d=new Date();d.se
 function dayLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'})}
 function barChart(labels,vals,id){const W=420,H=170,pt=20,pb=26,n=vals.length,max=Math.max(...vals,1),bw=W/n;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04a5b"/><stop offset="1" stop-color="#7c1d2a"/></linearGradient></defs><line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;vals.forEach((v,i)=>{const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="url(#${id})"/>`;if(v)o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}</text>`;o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`});return o+'</svg>'}
 /** Focus chart in hours with color bands: <5h red, 5–10h yellow, 10h+ green/blue */
-function barChartHours(labels,minsArr){
+function barChartHours(labels,minsArr,opts){
+  opts=opts||{};
   const hrs=minsArr.map(m=>Math.round((m/60)*10)/10);
-  const W=420,H=180,pt=22,pb=28,n=hrs.length,max=Math.max(...hrs,10),bw=W/n;
+  const W=Math.max(420, opts.wide?560:420), H=180, pt=22, pb=28, n=hrs.length;
+  if(!n) return '<div class="empty">No data</div>';
+  const max=Math.max(...hrs, opts.minMax||10), bw=W/n;
   const colorFor=h=>{
-    if(h>=10) return '#22c55e'; // green
-    if(h>=5) return '#eab308';  // yellow
-    if(h>0) return '#ef4444';   // red
-    return '#33323d';
+    if(h>=10) return '#22c55e';
+    if(h>=5) return '#eab308';
+    if(h>0) return '#ef4444';
+    return '#2a2935';
   };
+  // label every k-th day when many bars
+  const labelEvery = opts.labelEvery || (n>14 ? 2 : 1);
+  const showVal = opts.showAllValues !== false;
   let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
-  // guide lines at 5h and 10h
   [5,10].forEach(g=>{
     if(g>max) return;
     const y=pt+(H-pt-pb)*(1-g/max);
@@ -4062,10 +4096,12 @@ function barChartHours(labels,minsArr){
   });
   o+=`<line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;
   hrs.forEach((v,i)=>{
-    const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;
-    o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="${colorFor(v)}"/>`;
-    if(v) o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}h</text>`;
-    o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`;
+    const h=(H-pt-pb)*v/max, x=i*bw+bw*.12, y=H-pb-h;
+    const barW=Math.max(bw*.76, 2);
+    o+=`<rect x="${x}" y="${y}" width="${barW}" height="${v?Math.max(h,2):0}" rx="3" fill="${colorFor(v)}"/>`;
+    if(v && showVal && (n<=16 || v>=5)) o+=`<text x="${x+barW/2}" y="${y-4}" text-anchor="middle" class="cv" font-size="9">${v}h</text>`;
+    if(i%labelEvery===0 || i===n-1)
+      o+=`<text x="${x+barW/2}" y="${H-8}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`;
   });
   return o+'</svg>';
 }
@@ -4330,9 +4366,10 @@ function analytics(){
   ${(()=>{
     const now=new Date();
     const y=now.getFullYear(), m=now.getMonth();
-    const daysInMonth=new Date(y,m+1,0).getDate();
+    const todayD=now.getDate();
     const labels=[], vals=[];
-    for(let d=1;d<=daysInMonth;d++){
+    // Only 1 → today (future days hide — clean chart)
+    for(let d=1;d<=todayD;d++){
       const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       labels.push(String(d));
       vals.push(db.sessions.filter(x=>x.date===key).reduce((a,x)=>a+x.minutes,0));
@@ -4341,10 +4378,11 @@ function analytics(){
     const tot=vals.reduce((a,b)=>a+b,0);
     const totH=(tot/60).toFixed(1);
     const active=vals.filter(v=>v>0).length;
+    const avg=active?(tot/active/60).toFixed(1):'0';
     return `<div class="card" style="margin-top:14px">
-      <div class="section-head" style="margin-top:0"><h3>📅 Month · ${monthName}</h3><small>${totH}h total · ${active} active days</small></div>
-      ${barChartHours(labels, vals)}
-      <p class="muted" style="font-size:10px;margin-top:8px">Har bar ek din · same colour bands (&lt;5h red · 5–10h yellow · 10h+ green)</p>
+      <div class="section-head" style="margin-top:0"><h3>📅 Month · ${monthName}</h3><small>${totH}h total · ${active} active days · avg ${avg}h/active</small></div>
+      ${barChartHours(labels, vals, {labelEvery: todayD>12?2:1, wide:true})}
+      <p class="muted" style="font-size:10px;margin-top:8px">1 → aaj tak · &lt;5h red · 5–10h yellow · 10h+ green</p>
     </div>`;
   })()}
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mock test score trend</h3>${last.length?lineChart(last.map((t,i)=>'T'+(db.tests.length-last.length+i+1)),last.map(t=>t.score),720):'<div class="empty">Record a mock test to see your trend.</div>'}</div><div class="card"><h3>Subject-wise mock average (%)</h3>${db.tests.length?hbars(subAvg,'%'):'<div class="empty">Add subject scores in a mock test to see this.</div>'}<h3 style="margin-top:22px">Focus time by subject (min)</h3>${totMin?hbars(fSub):'<div class="empty">Log focus sessions to see this.</div>'}</div></div>
