@@ -1353,7 +1353,6 @@ function dashboard(){
     ${stat('FOCUS TIME',`${Math.floor(mins/60)}h ${mins%60}m`,`${qCount} Qs logged today`)}
     ${stat('TOTAL XP 🌼',xp,`${xpRank.emoji} ${xpRank.title} · ${nextR ? xpToNext+' to '+nextR.title : 'Max rank'}`)}
   </div>
-  ${revisionQueueHTML()}
   <div class="two-col">
     <div>
       <div class="section-head"><h2>Today's Missions</h2><small>${dateText()}</small></div>
@@ -1361,10 +1360,6 @@ function dashboard(){
         ${tasks.length?tasks.map(t=>taskHTML(t)).join(''):'<div class="empty">No missions added yet. Create your first daily target.</div>'}
         <div class="actions" style="margin-top:12px"><button class="btn" onclick="navigate('missions')">Manage missions</button></div>
       </div>
-      <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
-      <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
-      <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
-      <div class="card">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
     </div>
     <div>
       <div class="section-head"><h2>Quick Actions</h2><small>COMMAND SHORTCUTS</small></div>
@@ -1376,11 +1371,22 @@ function dashboard(){
           <button class="btn secondary" onclick="navigate('vault')">🗂 Study Vault</button>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
+  <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
+  <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
+  <div class="card">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
+  ${revisionQueueHTML()}
+  <div class="two-col" style="margin-top:14px">
+    <div>
       <div class="section-head"><h2>Revision Due & Weak Backlog</h2><small>PRIORITY QUEUE</small></div>
       <div class="card">
         ${dueList.length?dueList.map(w=>`<div class="list-item"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.sub)} • ${esc(w.reason)}</div></div><span class="tag gold">DUE</span></div>`).join(''):'<div class="empty">No weak or revision-due chapters flagged right now.</div>'}
         ${dueList.length?`<div class="actions" style="margin-top:10px"><button type="button" class="btn" onclick="generateWeakMissions()">＋ Auto missions from weak chapters</button></div>`:''}
       </div>
+    </div>
+    <div>
       <div class="section-head"><h2>Recent Activity</h2><small>LATEST RECORDS</small></div>
       <div class="card">${recentActivity()}</div>
     </div>
