@@ -24,11 +24,43 @@ const seed=()=>({
   quizzes:[],
   quizAttempts:[],
   upcomingTests:[],
+  practiceLogs:[],
+  practiceTargets:[],
   xp:0,
   xpHistory:[],
   lastStreakXpDate:null,
   settings:{name:'IGRIS',currentRank:'4 Lakh',upcomingRank:'10k',geminiKey:'',notifyEnabled:true,soundEnabled:true,theme:'light',dailyGoals:{mins:120,qs:40,missions:3},timerWall:'soft'}
 });
+
+/* ===== Practice Log sources (subject-wise) ===== */
+const PRACTICE_SOURCES = {
+  Physics: [
+    'Allen module 🥀',
+    'NCERT PUNCH 👊',
+    'Pw MODULE ⚡',
+    'KPP 🔥',
+    'Mr ⭐',
+    'Neet PYQ 🍂',
+    'Jee PYQ 🪻'
+  ],
+  Chemistry: [
+    'Allen module 🥀',
+    'NCERT PUNCH 👊',
+    'Pw MODULE ⚡',
+    'Practice sheet ✨',
+    'Magic remedy ⚡',
+    'Class notes question ❓',
+    'Neet PYQ 🍂'
+  ],
+  Biology: [
+    'Allen module 🥀',
+    'NCERT to NCERT',
+    'NCERT PUNCH 👊',
+    'Pw MODULE ⚡',
+    'Neet PYQ 🍂',
+    'MTG fingertips 🍁'
+  ]
+};
 
 /* ===== XP / Rank System ===== */
 const XP_DIFFICULTY = {easy:10, medium:15, hard:20};
@@ -112,6 +144,7 @@ let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
+let practiceLogTab='log', practiceLogSubject='Biology', practiceLogFilterSource='All';
 let skipDrill=false, drillNet=0, drillForced=0, drillRight=0, drillWrong=0, drillSkip=0;
 let mockBuild={step:'subject', subjects:['Physics','Chemistry','Biology'], chapters:[], source:'both', count:45};
 let quizReview=new Set(); // question ids marked for review in active quiz
@@ -553,6 +586,8 @@ function load(){
     merged.testAnalyses = Array.isArray(merged.testAnalyses) ? merged.testAnalyses : [];
     merged.upcomingTests = Array.isArray(merged.upcomingTests) ? merged.upcomingTests : [];
     merged.tests = Array.isArray(merged.tests) ? merged.tests : [];
+    merged.practiceLogs = Array.isArray(merged.practiceLogs) ? merged.practiceLogs : [];
+    merged.practiceTargets = Array.isArray(merged.practiceTargets) ? merged.practiceTargets : [];
     return merged;
   }catch(e){return seed()}
 }
@@ -1173,6 +1208,10 @@ function totalQuestionsToday(){
   if(activeQuiz && quizAnswers){
     const answered = Object.values(quizAnswers).filter(x=>x && (x.picked!==undefined)).length;
     n += answered;
+  }
+  // external / module practice log
+  for(const p of (db.practiceLogs||[])){
+    if(p.date===today()) n += (p.questions||0);
   }
   return n;
 }
@@ -4565,9 +4604,270 @@ function testAnalysisView(){
   </div>`;
 }
 
+
+function practiceLogKey(subject, source, chapter){
+  return `${subject}||${source}||${(chapter||'').trim().toLowerCase()}`;
+}
+function practiceDoneMap(){
+  const map = {};
+  for(const p of (db.practiceLogs||[])){
+    const k = practiceLogKey(p.subject, p.source, p.chapter);
+    map[k] = (map[k]||0) + (p.questions||0);
+  }
+  return map;
+}
+function practiceTargetMap(){
+  const map = {};
+  for(const t of (db.practiceTargets||[])){
+    const k = practiceLogKey(t.subject, t.source, t.chapter);
+    map[k] = t;
+  }
+  return map;
+}
+function getPracticeTarget(subject, source, chapter){
+  return (db.practiceTargets||[]).find(t =>
+    t.subject===subject && t.source===source && (t.chapter||'').trim().toLowerCase()===(chapter||'').trim().toLowerCase()
+  ) || null;
+}
+function syllabusChaptersFor(subject){
+  if(typeof NEET_SYLLABUS !== 'undefined' && NEET_SYLLABUS[subject]) return NEET_SYLLABUS[subject];
+  return (db.chapters[subject]||[]).map(c=>c.name);
+}
+
+window.onPracticeLogSubjectChange = el => {
+  practiceLogSubject = el.value;
+  const form = document.getElementById('practiceLogForm');
+  if(!form){ render(); return; }
+  const sources = PRACTICE_SOURCES[practiceLogSubject] || [];
+  const chapters = syllabusChaptersFor(practiceLogSubject);
+  form.source.innerHTML = sources.map(s => `<option value="${s}">${s}</option>`).join('');
+  form.chapter.innerHTML = `<option value="">— select or type below —</option>` + chapters.map(c => `<option value="${c}">${c}</option>`).join('');
+};
+window.setPracticeLogTab = t => { practiceLogTab = t; render(); };
+window.setPracticeLogSubject = s => { practiceLogSubject = s; render(); };
+window.setPracticeLogFilterSource = s => { practiceLogFilterSource = s; render(); };
+
+window.savePracticeLogEntry = () => {
+  const f = document.getElementById('practiceLogForm');
+  if(!f) return;
+  const subject = f.subject.value;
+  const source = f.source.value;
+  const chapter = (f.chapter.value || f.chapterText.value || '').trim();
+  const questions = parseInt(f.questions.value, 10);
+  const note = (f.note.value || '').trim();
+  if(!subject || !source){ toast('Subject aur source select karo'); return; }
+  if(!chapter){ toast('Chapter / topic likho'); return; }
+  if(!questions || questions < 1){ toast('Questions count galat hai'); return; }
+  db.practiceLogs = db.practiceLogs || [];
+  db.practiceLogs.push({
+    id: crypto.randomUUID(),
+    date: f.date.value || today(),
+    subject, source, chapter, questions, note
+  });
+  // optional total target from same form
+  const totalSet = parseInt(f.totalQs.value, 10);
+  if(totalSet && totalSet > 0){
+    let t = getPracticeTarget(subject, source, chapter);
+    if(t) t.total = totalSet;
+    else {
+      db.practiceTargets = db.practiceTargets || [];
+      db.practiceTargets.push({id:crypto.randomUUID(), subject, source, chapter, total: totalSet});
+    }
+  }
+  save(); render(); toast(`+${questions} Qs logged • ${source}`);
+};
+
+window.setPracticeTarget = (subject, source, chapter) => {
+  const cur = getPracticeTarget(subject, source, chapter);
+  const doneMap = practiceDoneMap();
+  const done = doneMap[practiceLogKey(subject, source, chapter)] || 0;
+  const v = prompt(`Total questions in this source for "${chapter}"?\n(Done so far: ${done})`, cur ? cur.total : '');
+  if(v === null) return;
+  const total = parseInt(v, 10);
+  if(Number.isNaN(total) || total < 0){ toast('Invalid total'); return; }
+  if(cur) cur.total = total;
+  else {
+    db.practiceTargets = db.practiceTargets || [];
+    db.practiceTargets.push({id:crypto.randomUUID(), subject, source, chapter, total});
+  }
+  save(); render(); toast('Total updated');
+};
+
+window.deletePracticeLog = id => {
+  db.practiceLogs = (db.practiceLogs||[]).filter(x => x.id !== id);
+  save(); render(); toast('Log removed');
+};
+
+window.deletePracticeTarget = id => {
+  db.practiceTargets = (db.practiceTargets||[]).filter(x => x.id !== id);
+  save(); render(); toast('Target removed');
+};
+
+function practiceLogView(){
+  title('Practice Log');
+  db.practiceLogs = db.practiceLogs || [];
+  db.practiceTargets = db.practiceTargets || [];
+  const subject = practiceLogSubject || 'Biology';
+  const sources = PRACTICE_SOURCES[subject] || [];
+  const chapters = syllabusChaptersFor(subject);
+  const doneMap = practiceDoneMap();
+  const targetMap = practiceTargetMap();
+
+  const todayQs = (db.practiceLogs||[]).filter(p=>p.date===today()).reduce((a,p)=>a+(p.questions||0),0);
+  const weekKeys = [];
+  for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); weekKeys.push(d.toISOString().slice(0,10)); }
+  const weekQs = (db.practiceLogs||[]).filter(p=>weekKeys.includes(p.date)).reduce((a,p)=>a+(p.questions||0),0);
+  const allQs = (db.practiceLogs||[]).reduce((a,p)=>a+(p.questions||0),0);
+
+  const tabs = `<div class="tabs three" style="margin-bottom:14px">
+    <button type="button" class="tab ${practiceLogTab==='log'?'active':''}" onclick="setPracticeLogTab('log')">＋ Log</button>
+    <button type="button" class="tab ${practiceLogTab==='progress'?'active':''}" onclick="setPracticeLogTab('progress')">Progress</button>
+    <button type="button" class="tab ${practiceLogTab==='history'?'active':''}" onclick="setPracticeLogTab('history')">History</button>
+  </div>`;
+
+  const subTabs = `<div class="tabs three" style="margin-bottom:12px">
+    ${['Physics','Chemistry','Biology'].map(s=>`<button type="button" class="tab ${subject===s?'active':''}" onclick="setPracticeLogSubject('${s}')">${s}</button>`).join('')}
+  </div>`;
+
+  if(practiceLogTab === 'log'){
+    return `<div class="stats">
+      ${stat('TODAY', todayQs, 'From practice log')}
+      ${stat('THIS WEEK', weekQs, 'Last 7 days')}
+      ${stat('ALL TIME', allQs, 'All logged Qs')}
+      ${stat('DAILY GOAL', totalQuestionsToday(), 'Includes app + log')}
+    </div>${tabs}${subTabs}
+    <div class="card">
+      <div class="section-head" style="margin-top:0"><h3>Log practice</h3><small>MODULE / BOOK / PYQ — APP KE BAHAR</small></div>
+      <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry()">
+        <div class="form-grid">
+          <div class="field"><label>SUBJECT</label>
+            <select name="subject" onchange="onPracticeLogSubjectChange(this)">
+              ${['Physics','Chemistry','Biology'].map(s=>`<option value="${s}" ${s===subject?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>SOURCE</label>
+            <select name="source" required>
+              ${sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>CHAPTER (LIST)</label>
+            <select name="chapter">
+              <option value="">— select or type below —</option>
+              ${chapters.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>OR TYPE CHAPTER / TOPIC</label>
+            <input name="chapterText" placeholder="e.g. Cell Cycle and Cell Division">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>QUESTIONS SOLVED TODAY</label>
+            <input name="questions" type="number" min="1" max="2000" required placeholder="e.g. 50">
+          </div>
+          <div class="field"><label>DATE</label>
+            <input name="date" type="date" value="${today()}">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>TOTAL Qs IN THIS SOURCE (OPTIONAL)</label>
+            <input name="totalQs" type="number" min="0" max="5000" placeholder="e.g. 200 — kitne total hain">
+          </div>
+          <div class="field"><label>NOTE (OPTIONAL)</label>
+            <input name="note" placeholder="e.g. Exercise 1 only">
+          </div>
+        </div>
+        <button type="submit" class="btn">Save practice log</button>
+      </form>
+      <p class="muted" style="font-size:11px;line-height:1.6;margin-top:12px">Example: NCERT PUNCH 👊 → Cell Cycle → 50 Qs. Next time same source+chapter pe 50 aur log karoge to Progress me <b>100</b> dikhega. Total set karoge to remaining bhi dikhega.</p>
+    </div>`;
+  }
+
+  if(practiceLogTab === 'progress'){
+    // build rows from all keys that have done or target
+    const keys = new Set([...Object.keys(doneMap), ...Object.keys(targetMap)]);
+    let rows = [...keys].map(k => {
+      const [sub, source, chapKey] = k.split('||');
+      if(sub !== subject) return null;
+      if(practiceLogFilterSource !== 'All' && source !== practiceLogFilterSource) return null;
+      const done = doneMap[k] || 0;
+      const tgt = targetMap[k];
+      const total = tgt ? tgt.total : 0;
+      const chapter = tgt ? tgt.chapter : (db.practiceLogs||[]).find(p => practiceLogKey(p.subject,p.source,p.chapter)===k)?.chapter || chapKey;
+      return {sub, source, chapter, done, total, remaining: total ? Math.max(0, total - done) : null, pct: total ? Math.min(100, Math.round(done/total*100)) : null, targetId: tgt?.id};
+    }).filter(Boolean).sort((a,b)=> b.done - a.done);
+
+    return `<div class="stats">
+      ${stat('TODAY', todayQs, 'Logged today')}
+      ${stat('THIS WEEK', weekQs, '7 days')}
+      ${stat('ENTRIES', rows.length, subject)}
+      ${stat('ALL TIME', allQs, 'All subjects')}
+    </div>${tabs}${subTabs}
+    <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
+      ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\'")}')">${esc(s)}</button>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-head" style="margin-top:0"><h3>${esc(subject)} progress</h3><small>SOURCE × CHAPTER • CUMULATIVE</small></div>
+      ${rows.length ? rows.map(r => `
+        <div style="padding:12px 0;border-bottom:1px solid var(--line)">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+            <div>
+              <b style="font-size:13px">${esc(r.chapter)}</b>
+              <div class="muted" style="font-size:11px;margin-top:3px">${esc(r.source)}</div>
+            </div>
+            <div style="text-align:right">
+              <b style="font-size:16px">${r.done}${r.total ? ' / '+r.total : ''}</b>
+              <div class="muted" style="font-size:10px">${r.total ? (r.remaining===0 ? '✅ Complete' : r.remaining+' left') : 'Total not set'}</div>
+            </div>
+          </div>
+          ${r.total ? `<div class="bar" style="margin-top:8px"><span style="width:${r.pct}%;background:${r.pct>=100?'#22c55e':'#3b82f6'}"></span></div>` : ''}
+          <div class="actions" style="margin-top:8px">
+            <button type="button" class="btn secondary" style="padding:5px 10px;font-size:11px" onclick="setPracticeTarget('${r.sub.replace(/'/g,"\\'")}','${r.source.replace(/'/g,"\\'")}','${r.chapter.replace(/'/g,"\\'")}')">${r.total?'Edit total':'Set total Qs'}</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">Abhi is subject me koi log nahi. Log tab se pehle entry daalo.</div>'}
+    </div>`;
+  }
+
+  // history
+  let logs = (db.practiceLogs||[]).slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+  if(subject) logs = logs.filter(p => p.subject === subject);
+  if(practiceLogFilterSource !== 'All') logs = logs.filter(p => p.source === practiceLogFilterSource);
+
+  return `<div class="stats">
+    ${stat('TODAY', todayQs, 'Logged today')}
+    ${stat('THIS WEEK', weekQs, '7 days')}
+    ${stat('ENTRIES', logs.length, subject)}
+    ${stat('ALL TIME', allQs, 'All subjects')}
+  </div>${tabs}${subTabs}
+  <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
+    ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\'")}')">${esc(s)}</button>`).join('')}
+  </div>
+  <div class="card">
+    <div class="section-head" style="margin-top:0"><h3>History</h3><small>NEWEST FIRST</small></div>
+    ${logs.length ? logs.map(p => `
+      <div class="list-item" style="align-items:flex-start">
+        <div>
+          <b style="font-size:12px">${esc(p.chapter)}</b>
+          <div class="muted" style="font-size:10px;margin-top:3px">${esc(p.source)} · ${esc(p.subject)} · ${esc(p.date)}</div>
+          ${p.note ? `<div class="muted" style="font-size:10px;margin-top:2px">${esc(p.note)}</div>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <b class="tag blue">${p.questions} Qs</b>
+          <button type="button" class="icon-btn" onclick="deletePracticeLog('${p.id}')">×</button>
+        </div>
+      </div>
+    `).join('') : '<div class="empty">No practice logs yet.</div>'}
+  </div>`;
+}
+
+
 function render(){
   try{
-    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
