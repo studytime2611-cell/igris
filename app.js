@@ -28,6 +28,7 @@ const seed=()=>({
   practiceTargets:[],
   streakFreezes:{},
   breakLogs:[],
+  customPracticeSources:{Physics:[],Chemistry:[],Biology:[]},
   xp:0,
   xpHistory:[],
   lastStreakXpDate:null,
@@ -593,6 +594,12 @@ function load(){
     merged.streakFreezes = merged.streakFreezes && typeof merged.streakFreezes==='object' ? merged.streakFreezes : {};
     merged.streakDays = merged.streakDays && typeof merged.streakDays==='object' ? merged.streakDays : {};
     merged.breakLogs = Array.isArray(merged.breakLogs) ? merged.breakLogs : [];
+    merged.customPracticeSources = merged.customPracticeSources && typeof merged.customPracticeSources==='object'
+      ? merged.customPracticeSources
+      : {Physics:[],Chemistry:[],Biology:[]};
+    for(const s of ['Physics','Chemistry','Biology']){
+      if(!Array.isArray(merged.customPracticeSources[s])) merged.customPracticeSources[s]=[];
+    }
     return merged;
   }catch(e){return seed()}
 }
@@ -4922,13 +4929,70 @@ function syllabusChaptersFor(subject){
   return (db.chapters[subject]||[]).map(c=>c.name);
 }
 
+function practiceSourcesFor(subject){
+  const base = PRACTICE_SOURCES[subject] || [];
+  db.customPracticeSources = db.customPracticeSources || {Physics:[],Chemistry:[],Biology:[]};
+  const custom = Array.isArray(db.customPracticeSources[subject]) ? db.customPracticeSources[subject] : [];
+  // unique, custom after built-in
+  const seen = new Set(base);
+  const extra = custom.filter(s => s && !seen.has(s));
+  return [...base, ...extra];
+}
+function sourceSelectHTML(subject, selected){
+  const sources = practiceSourcesFor(subject);
+  const opts = sources.map(s => `<option value="${esc(s)}" ${s===selected?'selected':''}>${esc(s)}</option>`).join('');
+  return opts + `<option value="__add_new__">＋ Add new source…</option>`;
+}
+window.onPracticeLogSourceChange = el => {
+  if(el.value !== '__add_new__') return;
+  const form = document.getElementById('practiceLogForm');
+  const subject = (form && form.subject.value) || practiceLogSubject || 'Physics';
+  const name = prompt('Naya source name likho (e.g. Allen Sheet-03 / Aakash module):');
+  if(!name || !name.trim()){
+    // revert to first source
+    const list = practiceSourcesFor(subject);
+    el.value = list[0] || '';
+    return;
+  }
+  const cleaned = name.trim();
+  db.customPracticeSources = db.customPracticeSources || {Physics:[],Chemistry:[],Biology:[]};
+  db.customPracticeSources[subject] = db.customPracticeSources[subject] || [];
+  const already = (PRACTICE_SOURCES[subject]||[]).includes(cleaned) || db.customPracticeSources[subject].includes(cleaned);
+  if(!already){
+    db.customPracticeSources[subject].push(cleaned);
+    save();
+  }
+  // rebuild options with new source selected
+  el.innerHTML = sourceSelectHTML(subject, cleaned).replace(/&amp;/g,'&');
+  // sourceSelectHTML uses esc which encodes - for option values we need raw in DOM
+  el.innerHTML = '';
+  for(const s of practiceSourcesFor(subject)){
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    if(s === cleaned) o.selected = true;
+    el.appendChild(o);
+  }
+  const add = document.createElement('option');
+  add.value = '__add_new__'; add.textContent = '＋ Add new source…';
+  el.appendChild(add);
+  el.value = cleaned;
+  toast('Source added · ' + cleaned);
+};
 window.onPracticeLogSubjectChange = el => {
   practiceLogSubject = el.value;
   const form = document.getElementById('practiceLogForm');
   if(!form){ render(); return; }
-  const sources = PRACTICE_SOURCES[practiceLogSubject] || [];
+  const sources = practiceSourcesFor(practiceLogSubject);
   const chapters = syllabusChaptersFor(practiceLogSubject);
-  form.source.innerHTML = sources.map(s => `<option value="${s}">${s}</option>`).join('');
+  form.source.innerHTML = '';
+  for(const s of sources){
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s;
+    form.source.appendChild(o);
+  }
+  const add = document.createElement('option');
+  add.value = '__add_new__'; add.textContent = '＋ Add new source…';
+  form.source.appendChild(add);
   form.chapter.innerHTML = `<option value="">— select or type below —</option>` + chapters.map(c => `<option value="${c}">${c}</option>`).join('');
 };
 window.setPracticeLogTab = t => { practiceLogTab = t; render(); };
@@ -4943,7 +5007,16 @@ window.savePracticeLogEntry = () => {
   const chapter = (f.chapter.value || f.chapterText.value || '').trim();
   const questions = parseInt(f.questions.value, 10);
   const note = (f.note.value || '').trim();
+  if(source === '__add_new__'){ toast('Pehle source select / add karo'); return; }
   if(!subject || !source){ toast('Subject aur source select karo'); return; }
+  // persist custom source if new
+  db.customPracticeSources = db.customPracticeSources || {Physics:[],Chemistry:[],Biology:[]};
+  const builtins = PRACTICE_SOURCES[subject] || [];
+  if(source && !builtins.includes(source)){
+    db.customPracticeSources[subject] = db.customPracticeSources[subject] || [];
+    if(!db.customPracticeSources[subject].includes(source))
+      db.customPracticeSources[subject].push(source);
+  }
   if(!chapter){ toast('Chapter / topic likho'); return; }
   if(!questions || questions < 1){ toast('Questions count galat hai'); return; }
   db.practiceLogs = db.practiceLogs || [];
@@ -4996,7 +5069,7 @@ function practiceLogView(){
   db.practiceLogs = db.practiceLogs || [];
   db.practiceTargets = db.practiceTargets || [];
   const subject = practiceLogSubject || 'Biology';
-  const sources = PRACTICE_SOURCES[subject] || [];
+  const sources = practiceSourcesFor(subject);
   const chapters = syllabusChaptersFor(subject);
   const doneMap = practiceDoneMap();
   const targetMap = practiceTargetMap();
@@ -5034,8 +5107,9 @@ function practiceLogView(){
             </select>
           </div>
           <div class="field"><label>SOURCE</label>
-            <select name="source" required>
+            <select name="source" required onchange="onPracticeLogSourceChange(this)">
               ${sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+              <option value="__add_new__">＋ Add new source…</option>
             </select>
           </div>
         </div>
