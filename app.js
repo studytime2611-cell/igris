@@ -1,5 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
+const APP_VERSION='2026.12.10-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -562,6 +563,7 @@ function saveQuizzesBucket(list){
     localStorage.setItem(QUIZ_KEY,JSON.stringify(Array.isArray(list)?list:[]));
   }catch(e){
     console.warn('quiz save failed',e);
+    try{igrisSaveFailed(e)}catch(_){}
   }
 }
 function load(){
@@ -601,7 +603,10 @@ function load(){
       if(!Array.isArray(merged.customPracticeSources[s])) merged.customPracticeSources[s]=[];
     }
     return merged;
-  }catch(e){return seed()}
+  }catch(e){
+    try{const raw=localStorage.getItem(KEY);if(raw){localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);window.__igrisCorruptLoad=true}}catch(_){}
+    return seed();
+  }
 }
 function save(){
   try{
@@ -610,7 +615,7 @@ function save(){
     const slimDb={...db,quizzes:[]};
     localStorage.setItem(KEY,JSON.stringify(slimDb));
   }
-  catch(e){console.warn('save failed',e);try{toast('Storage full — export backup / clear old quizzes.')}catch(_){}}
+  catch(e){console.warn('save failed',e);try{igrisSaveFailed(e)}catch(_){try{toast('Storage full — export backup / clear old quizzes.')}catch(_){}}}
 }
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){
@@ -648,7 +653,7 @@ window.toggleAppSound=()=>{
   syncFocusMedia();
 };
 
-async function requestBrowserNotifyPermission(showToast=true){
+async function askNotifyPermission(showToast=true){
   if(!('Notification' in window)){
     if(showToast)toast('Browser notifications are not supported here.');
     return false;
@@ -669,7 +674,7 @@ async function requestBrowserNotifyPermission(showToast=true){
   }
   return ok;
 }
-window.requestBrowserNotifyPermission=()=>requestBrowserNotifyPermission(true);
+window.requestBrowserNotifyPermission=()=>askNotifyPermission(true);
 
 async function sendTopNotification(titleText,bodyText,tag='igris-top',opts={}){
   if(!('Notification' in window))return 'Notification not supported';
@@ -683,7 +688,8 @@ async function sendTopNotification(titleText,bodyText,tag='igris-top',opts={}){
       const reg=await navigator.serviceWorker.getRegistration();
       if(reg){await reg.showNotification(titleText,o);return null}
     }
-    new Notification(titleText,o);
+    const n=new Notification(titleText,o);
+    n.onclick=()=>{try{window.focus();n.close()}catch(_){}};
     return null;
   }catch(e){return String(e&&e.message||e)}
 }
@@ -723,25 +729,27 @@ function formatReminderLabel(isoLocal){
   return dt.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 }
 
-function showReminderAlert(task){
+function showReminderAlert(task,opts={}){
   activeReminderTaskId=task.id;
   const bar=document.getElementById('reminderAlertBar');
   const tEl=document.getElementById('reminderAlertTitle');
   const bEl=document.getElementById('reminderAlertBody');
   const openBtn=document.getElementById('reminderOpenBtn');
   if(bar && tEl && bEl){
-    tEl.textContent=`MISSION REMINDER • ${task.subject||'GENERAL'}`;
-    bEl.textContent=`${task.text} (${formatReminderLabel(task.reminderAt)})`;
+    tEl.textContent=opts.title||`MISSION REMINDER • ${task.subject||'GENERAL'}`;
+    bEl.textContent=opts.body||`${task.text} (${formatReminderLabel(task.reminderAt)})`;
     bar.hidden=false;
   }
   if(openBtn){
+    openBtn.textContent=opts.openLabel||'Open Missions';
     openBtn.onclick=()=>{
       dismissReminderAlert();
-      navigate('missions');
+      navigate(opts.view||'missions');
+      if(opts.after){try{opts.after()}catch(_){}}
     };
   }
-  toast(`Reminder: ${task.text}`);
-  sendTopNotification(`IGRIS Mission Reminder (${task.subject||'General'})`,task.text,'igris-mission-reminder',{requireInteraction:true,renotify:true});
+  toast(opts.toast||`Reminder: ${task.text}`);
+  if(!opts.noPush)sendTopNotification(opts.pushTitle||`IGRIS Mission Reminder (${task.subject||'General'})`,opts.pushBody||task.text,opts.tag||'igris-mission-reminder',{requireInteraction:true,renotify:true});
 }
 
 window.dismissReminderAlert=()=>{
@@ -791,14 +799,24 @@ function checkDueReminders(){
     db.settings.lastRevAlert=today();
     changed=true;
     const first=dueRev[0];
+    const more=dueRev.length>1?` (+${dueRev.length-1} more)`:'';
     showReminderAlert({
       id:'rev-'+first.id,
       subject:first.subject||'Revision',
-      text:`Spaced revision due: ${first.chapter} (+${dueRev.length>1?(dueRev.length-1)+' more':''})`,
+      text:`Spaced revision due: ${first.chapter}${more}`,
       reminderAt:today()
+    },{
+      title:`REVISION DUE • ${(first.subject||'REVISION').toUpperCase()}`,
+      body:`${first.chapter}${more} — spaced revision ka time ho gaya.`,
+      toast:`Revision due: ${first.chapter}${more}`,
+      pushTitle:'IGRIS Revision Due',
+      pushBody:`${dueRev.length} chapter(s) need spaced revision`,
+      tag:'igris-revision',
+      view:'revision',
+      openLabel:'Open Revision'
     });
-    sendTopNotification('IGRIS Revision Due',`${dueRev.length} chapter(s) need spaced revision`,'igris-revision',{requireInteraction:true});
   }
+  try{if(checkUpcomingTests())changed=true}catch(e){console.warn('upcoming test check',e)}
   if(changed)save();
 }
 
@@ -1232,6 +1250,7 @@ function totalQuestionsToday(){
   return n;
 }
 function examDate(){return db.settings.examDate||'2027-05-02'}
+function examYear(){return String(examDate()).slice(0,4)}
 
 function getCountdownParts(){
   const [y,m,d]=examDate().split('-').map(Number);
@@ -1255,7 +1274,7 @@ function countdown(){
   const pace=days>30&&total?`<div class="cd-note">Chapters left: <b>${left}</b> of ${total}. Aim for about <b>${(left/Math.max(Math.floor((days-30)/7),1)).toFixed(1)}</b> chapters/week to finish 30 days early.</div>`:'';
   return `<div class="card countdown">
     <div>
-      <div class="eyebrow">NEET 2027 LIVE COUNTDOWN • ${custom?'YOUR DATE':'TENTATIVE'}: ${dt}</div>
+      <div class="eyebrow">NEET ${examYear()} LIVE COUNTDOWN • ${custom?'YOUR DATE':'TENTATIVE'}: ${dt}</div>
       <div class="flip-group">
         <div class="flip-unit"><div class="flip-val" id="cdDays">${pad2(days)}</div><div class="flip-lbl">DAYS</div></div>
         <div class="flip-unit"><div class="flip-val" id="cdHrs">${pad2(hrs)}</div><div class="flip-lbl">HRS</div></div>
@@ -1291,7 +1310,7 @@ function startLiveCountdown(){
 window.setExamDate=()=>{
   const v=document.getElementById('examDateInput').value;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('Pick a valid date.');return}
-  db.settings.examDate=v;db.settings.examDateSet=true;save();render();toast('Exam date saved.');
+  db.settings.examDate=v;db.settings.examDateSet=true;save();render();try{igrisSyncExamYear()}catch(_){}toast('Exam date saved.');
 };
 
 window.editRanks=()=>{
@@ -1340,8 +1359,8 @@ function dashboard(){
   return `<div class="hero">
     <div class="hero-row">
       <div>
-        <div class="eyebrow">SYSTEM INITIALIZED • NEET 2027</div>
-        <h1>Welcome back, 𓆩⚔️𓆪 IGRIS 💙</h1>
+        <div class="eyebrow">SYSTEM INITIALIZED • NEET ${examYear()}</div>
+        <h1>Welcome back, 𓆩⚔️𓆪 Warrior 💙</h1>
         <p>Your mission is not to be perfect. Your mission is to show up, learn from errors, and make the next attempt better.</p>
       </div>
       <div class="rank-box">
@@ -1372,7 +1391,7 @@ function dashboard(){
       <div class="section-head"><h2>Today's Missions</h2><small>${dateText()}</small></div>
       <div class="card">
         ${tasks.length?tasks.map(t=>taskHTML(t)).join(''):'<div class="empty">No missions added yet. Create your first daily target.</div>'}
-        <div class="actions" style="margin-top:12px"><button class="btn" onclick="navigate('missions')">Manage missions</button></div>
+        <div class="actions" style="margin-top:12px"><button class="btn" onclick="navigate('missions')">Manage missions</button> <button class="btn secondary" onclick="shareDailyReport()">📲 Share today's report</button></div>
       </div>
     </div>
     <div>
@@ -1894,7 +1913,7 @@ function fmtClock(sec){const {h,m,s}=timerParts(sec);return (+h>0?h+':':'')+m+':
 function updateOngoingNotif(force){
   if(!timerRunning)return;
   const now=Date.now();
-  if(!force && now-ongoingNotifLast<15000)return;
+  if(!force && now-ongoingNotifLast<igrisNotifGap())return;
   ongoingNotifLast=now;
   const endTxt=new Date(timerEndAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   sendTopNotification(`⏳ Focus • ${fmtClock(timerSeconds)} left`,`${timerLabel?timerLabel+' • ':''}Ends at ${endTxt}`,'igris-focus-timer',{silent:true,requireInteraction:true});
@@ -1945,13 +1964,13 @@ function todayFocusLabel(){
 function pruneBreakLogs(){
   db.breakLogs=db.breakLogs||[];
   const cut=new Date(); cut.setDate(cut.getDate()-14);
-  const cutKey=cut.toISOString().slice(0,10);
+  const cutKey=dateKeyFromDate(cut);
   db.breakLogs=db.breakLogs.filter(b=>(b.date||'')>=cutKey);
 }
 function recentBreakLogs(days=7){
   pruneBreakLogs();
   const cut=new Date(); cut.setDate(cut.getDate()-(days-1));
-  const cutKey=cut.toISOString().slice(0,10);
+  const cutKey=dateKeyFromDate(cut);
   return (db.breakLogs||[]).filter(b=>(b.date||'')>=cutKey).slice().sort((a,b)=>(b.date+String(b.at||'')).localeCompare(a.date+String(a.at||'')));
 }
 function clearBreakTimer(){
@@ -2002,7 +2021,7 @@ function startBreakCountdown(mins){
       }catch(_){}
       toast('Break over — focus start karo');
       const st=document.getElementById('timerState'); if(st) st.textContent='BREAK OVER — READY';
-    }else if(breakSeconds%10===0){
+    }else if(breakSeconds%(igrisNotifGap()===60000?60:10)===0){
       pushBreakNotif(false);
     }
   },1000);
@@ -3742,7 +3761,18 @@ function daysUntil(iso){
   return Math.round((t-t0)/86400000);
 }
 function upcomingTestsHTML(){
-  const list=(db.upcomingTests||[]).slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const nowKey=today();
+  const list=(db.upcomingTests||[]).slice().sort((a,b)=>{
+    const ap=a.date<nowKey,bp=b.date<nowKey;
+    if(ap!==bp)return ap?1:-1;
+    const k=(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+    return ap?-k:k;
+  });
+  const perm=('Notification' in window)?Notification.permission:'unsupported';
+  const alertLine=perm==='granted'
+    ?'<div class="muted" style="font-size:10px;line-height:1.6;margin-bottom:10px">🔔 Alerts ON: 1 din pehle, 1 ghanta pehle aur test time par notification aayega (app/browser open rehna chahiye).</div>'
+    :perm==='unsupported'?''
+    :`<div style="margin-bottom:10px"><button type="button" class="btn secondary" style="padding:6px 10px" onclick="requestBrowserNotifyPermission()">🔔 Test alerts allow karo</button>${perm==='denied'?'<div class="muted" style="font-size:10px;margin-top:6px">Browser me blocked hai. Address bar ke lock icon se Notifications allow karo.</div>':''}</div>`;
   const chip=n=>n<0?`<span class="tag">Passed ${-n}d ago</span>`:n===0?'<span class="tag">TODAY</span>':n===1?'<span class="tag gold">Tomorrow</span>':`<span class="tag blue">in ${n} days</span>`;
   return `<div class="section-head" style="margin-top:6px"><h2>Upcoming tests</h2><small>DATE • SYLLABUS</small></div>
   <div class="two-col" style="margin-bottom:22px">
@@ -3761,7 +3791,8 @@ function upcomingTestsHTML(){
     </div>
     <div class="card">
       <h3>Scheduled (${list.length})</h3>
-      ${list.length?list.map(t=>`<div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px">
+      ${alertLine}
+      ${list.length?list.map(t=>`<div class="list-item" style="flex-direction:column;align-items:stretch;gap:8px${daysUntil(t.date)<0?';opacity:.55':''}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
           <div><b style="font-size:12px">${esc(t.name)}</b><div class="muted" style="font-size:10px;margin-top:3px">${dateText(t.date)}${t.time?' • '+esc(t.time):''}</div></div>
           ${chip(daysUntil(t.date))}
@@ -4534,7 +4565,7 @@ window.markChapterAnalysisDone=(sub,ch,force)=>{
   save();render();
   toast(next?`${ch}: all topics ticked.`:`${ch}: ticks cleared.`);
 };
-function seedAnalysisTopicsToPractice(){
+function seedAnalysisTopicsCore(){
   db.topics=db.topics||{};
   let added=0;
   for(const sub of ['Physics','Chemistry','Biology']){
@@ -4551,7 +4582,7 @@ function seedAnalysisTopicsToPractice(){
   return added;
 }
 window.seedAnalysisTopicsToPractice=()=>{
-  const n=seedAnalysisTopicsToPractice();
+  const n=seedAnalysisTopicsCore();
   toast(n?`${n} high-yield topics Practice me add ho gaye.`:'Saare analysis topics pehle se Practice me hain.');
   if(current==='practice')render();
 };
@@ -5080,7 +5111,7 @@ function practiceLogView(){
 
   const todayQs = (db.practiceLogs||[]).filter(p=>p.date===today()).reduce((a,p)=>a+(p.questions||0),0);
   const weekKeys = [];
-  for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); weekKeys.push(d.toISOString().slice(0,10)); }
+  for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); weekKeys.push(dateKeyFromDate(d)); }
   const weekQs = (db.practiceLogs||[]).filter(p=>weekKeys.includes(p.date)).reduce((a,p)=>a+(p.questions||0),0);
   const allQs = (db.practiceLogs||[]).reduce((a,p)=>a+(p.questions||0),0);
 
@@ -5264,7 +5295,7 @@ function bindForms(){
   const bind=(id,fn)=>{const el=document.getElementById(id);if(el)el.onsubmit=async e=>{e.preventDefault();await fn(el)}};
   bind('taskForm',f=>{
     const remVal=(f.reminderAt?.value||'').trim();
-    if(remVal&&('Notification' in window)&&Notification.permission==='default')requestBrowserNotifyPermission(false);
+    if(remVal&&('Notification' in window)&&Notification.permission==='default')askNotifyPermission(false);
     const fMins=parseInt(f.focusMins?.value,10);
     const mType=f.missionType?.value||suggestMissionType(f.text.value)||'Practice';
     let stage=f.stage?.value||'today';
@@ -5334,8 +5365,11 @@ function bindForms(){
       try{meta=await storeFile(file)}catch(_){toast('File save nahi hui, bina file ke save kar raha hoon.')}
     }
     db.upcomingTests=db.upcomingTests||[];
-    db.upcomingTests.push({id:crypto.randomUUID(),name:f.name.value.trim(),date:f.date.value,time:f.time.value||'',syllabus:f.syllabus.value.trim(),...(meta?{fileId:meta.id,fileName:meta.name,fileType:meta.type}:{})});
-    save();render();toast('Upcoming test added.');
+    const rec={id:crypto.randomUUID(),name:f.name.value.trim(),date:f.date.value,time:f.time.value||'',syllabus:f.syllabus.value.trim(),...(meta?{fileId:meta.id,fileName:meta.name,fileType:meta.type}:{})};
+    rec.notified=igrisPassedTestStages(rec);
+    db.upcomingTests.push(rec);
+    if(('Notification' in window)&&Notification.permission==='default')askNotifyPermission(false);
+    save();render();toast('Upcoming test added. Alerts: 1 din / 1 ghanta pehle + test time.');
   });
   bind('testForm',async f=>{
     const p=+f.physics.value||0,c=+f.chemistry.value||0,b=+f.biology.value||0;
@@ -5408,13 +5442,13 @@ window.deleteChapter=(s,id)=>{if(!confirm('Delete this chapter and all its ticks
 window.removeItem=(list,id)=>{db[list]=db[list].filter(x=>x.id!==id);save();render();toast('Record removed.')};
 
 const exportBtnEl=document.getElementById('exportBtn');
-if(exportBtnEl)exportBtnEl.onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`igris-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded.')};
+if(exportBtnEl)exportBtnEl.onclick=()=>igrisExportBackup();
 try{
   if(!db.syllabusLoaded&&Object.values(db.chapters||{}).every(a=>!(a&&a.length)))loadSyllabus(true);
 }catch(e){console.warn('syllabus seed',e)}
 try{
   if(!db.analysisTopicsSeeded){
-    seedAnalysisTopicsToPractice();
+    seedAnalysisTopicsCore();
     db.analysisTopicsSeeded=true;
     save();
   }
@@ -5507,3 +5541,363 @@ document.addEventListener('visibilitychange',async()=>{
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* =====================================================================
+   IGRIS long-term safety pack (v2026.12.10-1)
+   - update system (version.json check + one-tap update)
+   - backup reminder, save-failure alert, storage meter, iOS tip
+   - share daily report, exam-year labels
+   Everything here is wrapped in try/catch so it can never break the app.
+   ===================================================================== */
+function igrisBarHost(){
+  let h=document.getElementById('igrisBars');
+  if(h)return h;
+  if(!document.getElementById('igrisBarsCss')){
+    const st=document.createElement('style');
+    st.id='igrisBarsCss';
+    st.textContent='#igrisBars{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:8px;max-width:520px;margin:0 auto;pointer-events:none}'
+      +'.igris-bar{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;font:12px/1.5 system-ui,-apple-system,sans-serif;background:#1d1a26;color:#f3f1f8;border:1px solid #4a4560;box-shadow:0 10px 30px #0007}'
+      +'.igris-bar.warn{border-color:#d7b96e}.igris-bar.danger{border-color:#e0626f;background:#2a1519}.igris-bar.info{border-color:#6aa7ff}'
+      +'.igris-bar .t{flex:1 1 200px}'
+      +'.igris-bar button{font:600 11px system-ui,-apple-system,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #ffffff40;background:#ffffff14;color:inherit;cursor:pointer}'
+      +'.igris-bar button.pri{background:#e8b94a;color:#1a1305;border-color:#e8b94a}';
+    document.head.appendChild(st);
+  }
+  h=document.createElement('div');
+  h.id='igrisBars';
+  document.body.appendChild(h);
+  return h;
+}
+function igrisDismissBar(id){
+  try{const el=document.querySelector('#igrisBars [data-bar="'+id+'"]');if(el)el.remove()}catch(_){}
+}
+function igrisShowBar(o){
+  const host=igrisBarHost();
+  igrisDismissBar(o.id);
+  const bar=document.createElement('div');
+  bar.className='igris-bar '+(o.tone||'info');
+  bar.setAttribute('data-bar',o.id);
+  const t=document.createElement('span');
+  t.className='t';
+  t.textContent=o.text;
+  bar.appendChild(t);
+  (o.buttons||[]).forEach((b,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.textContent=b.label;
+    if(i===0)btn.className='pri';
+    btn.onclick=()=>{try{b.onClick()}catch(e){console.warn(e)}};
+    bar.appendChild(btn);
+  });
+  host.appendChild(bar);
+}
+
+/* ---------- backup ---------- */
+function igrisExportBackup(){
+  try{
+    try{save()}catch(_){}
+    const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='igris-backup-'+today()+'.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    try{localStorage.setItem('igris-last-backup',String(Date.now()))}catch(_){}
+    igrisDismissBar('backup');
+    igrisDismissBar('savefail');
+    toast('Backup downloaded ✅ Isse Drive / WhatsApp me bhi save kar lo.');
+  }catch(e){toast('Backup fail: '+(e&&e.message||e))}
+}
+window.igrisExportBackup=igrisExportBackup;
+
+let _igrisSaveFailAt=0;
+function igrisSaveFailed(){
+  const now=Date.now();
+  if(now-_igrisSaveFailAt<30000)return;
+  _igrisSaveFailAt=now;
+  igrisShowBar({id:'savefail',tone:'danger',
+    text:'⚠️ Storage full — naya data SAVE NAHI ho raha! Abhi backup download karo, phir Practice me purane MCQs / quizzes delete karo.',
+    buttons:[{label:'💾 Backup lo',onClick:igrisExportBackup}]});
+}
+
+function igrisBackupReminder(){
+  try{
+    const now=Date.now();
+    let first=+localStorage.getItem('igris-first-seen')||0;
+    if(!first){first=now;localStorage.setItem('igris-first-seen',String(now))}
+    const hasData=(db.tasks&&db.tasks.length)||(db.sessions&&db.sessions.length)||(db.practiceLogs&&db.practiceLogs.length);
+    if(!hasData)return;
+    const lastRaw=+localStorage.getItem('igris-last-backup')||0;
+    const last=lastRaw||first;
+    const snooze=+localStorage.getItem('igris-backup-snooze')||0;
+    const days=Math.floor((now-last)/864e5);
+    if(days<7||now<snooze)return;
+    igrisShowBar({id:'backup',tone:'warn',
+      text:'💾 '+(lastRaw?days+' din se backup nahi liya.':'Abhi tak backup nahi liya.')+' Phone/browser reset hua toh sab data ja sakta hai.',
+      buttons:[
+        {label:'💾 Backup lo',onClick:igrisExportBackup},
+        {label:'Baad me',onClick:()=>{try{localStorage.setItem('igris-backup-snooze',String(Date.now()+2*864e5))}catch(_){}igrisDismissBar('backup')}}
+      ]});
+  }catch(_){}
+}
+
+function igrisCheckStorage(){
+  try{
+    let n=0;
+    [KEY,QUIZ_KEY].forEach(k=>{const v=localStorage.getItem(k);if(v)n+=v.length});
+    const pct=Math.round(n/2500000*100);
+    if(pct<70)return;
+    if(localStorage.getItem('igris-storage-warn')===today())return;
+    localStorage.setItem('igris-storage-warn',today());
+    igrisShowBar({id:'storage',tone:pct>=90?'danger':'warn',
+      text:'🗄️ App ka storage ~'+Math.min(pct,100)+'% bhar chuka hai. Backup lo aur Practice me purane MCQs delete kar do, warna naya data save hona band ho sakta hai.',
+      buttons:[{label:'💾 Backup lo',onClick:igrisExportBackup},{label:'Theek hai',onClick:()=>igrisDismissBar('storage')}]});
+  }catch(_){}
+}
+
+async function igrisRequestPersist(){
+  try{
+    if(!navigator.storage||!navigator.storage.persist)return;
+    if(await navigator.storage.persisted())return;
+    if(localStorage.getItem('igris-persist-day')===today())return;
+    localStorage.setItem('igris-persist-day',today());
+    await navigator.storage.persist();
+  }catch(_){}
+}
+
+function igrisIosTip(){
+  try{
+    const ua=navigator.userAgent||'';
+    const isIos=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    if(!isIos||standalone||localStorage.getItem('igris-ios-tip'))return;
+    igrisShowBar({id:'ios',tone:'warn',
+      text:'📱 iPhone tip: Share → "Add to Home Screen" karo. Safari me 7 din site na kholne par browser data hata sakta hai; Home Screen app me aisa nahi hota.',
+      buttons:[{label:'Samajh gaya',onClick:()=>{try{localStorage.setItem('igris-ios-tip','1')}catch(_){}igrisDismissBar('ios')}}]});
+  }catch(_){}
+}
+
+/* ---------- exam year labels ---------- */
+function igrisSyncExamYear(){
+  try{
+    document.querySelectorAll('.sidebar-bottom small').forEach(el=>{
+      el.textContent=el.textContent.replace(/NEET \d{4}/,'NEET '+examYear());
+    });
+  }catch(_){}
+}
+
+/* ---------- update system ---------- */
+let _igrisLatest='';
+let _igrisShownFor='';
+let _igrisLastUpdChk=0;
+async function igrisCheckUpdate(manual){
+  _igrisLastUpdChk=Date.now();
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('http '+r.status);
+    const j=await r.json();
+    const latest=String((j&&j.version)||'');
+    if(latest&&latest!==APP_VERSION){
+      let tried='';
+      try{tried=localStorage.getItem('igris-upd-tried')||''}catch(_){}
+      if(!manual&&tried===latest){console.warn('update loop guard: version.json says',latest,'but app is',APP_VERSION);return 'stuck'}
+      _igrisLatest=latest;
+      if(_igrisShownFor!==latest||manual){
+        _igrisShownFor=latest;
+        igrisShowBar({id:'update',tone:'info',
+          text:'🆕 Naya update aaya (v'+latest+')'+(j.notes?': '+String(j.notes).slice(0,140):''),
+          buttons:[{label:'🔄 Update karo',onClick:igrisApplyUpdate},{label:'Baad me',onClick:()=>igrisDismissBar('update')}]});
+      }
+      return 'new';
+    }
+    if(manual)toast('Latest version chal raha hai ✅ (v'+APP_VERSION+')');
+    return 'same';
+  }catch(e){
+    if(manual)toast('Update check nahi ho paya (internet check karo).');
+    return 'err';
+  }
+}
+async function igrisApplyUpdate(){
+  try{
+    if(typeof timerRunning!=='undefined'&&timerRunning&&!confirm('Focus timer chal raha hai. Update ke liye page reload hoga. Phir bhi update karein?'))return;
+    toast('Updating… ⏳');
+    try{save()}catch(_){}
+    try{localStorage.setItem('igris-upd-tried',_igrisLatest||'')}catch(_){}
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister().catch(()=>{})));
+    }
+    if(window.caches){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+    try{
+      const res=await fetch('index.html?t='+Date.now(),{cache:'reload'});
+      const html=await res.text();
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const urls=[...doc.querySelectorAll('script[src],link[rel="stylesheet"]')]
+        .map(el=>new URL(el.getAttribute('src')||el.getAttribute('href'),location.href))
+        .filter(u=>u.origin===location.origin)
+        .map(u=>u.href);
+      await Promise.allSettled(urls.map(u=>fetch(u,{cache:'reload'})));
+    }catch(_){}
+    try{localStorage.setItem('igris-boot-v',_igrisLatest||String(Date.now()))}catch(_){}
+    location.reload();
+  }catch(e){
+    toast('Update fail hua. Page ko ek baar manually refresh karo.');
+  }
+}
+window.igrisCheckUpdate=igrisCheckUpdate;
+window.igrisApplyUpdate=igrisApplyUpdate;
+
+function igrisInitFooter(){
+  try{
+    const f=document.querySelector('footer');
+    if(!f||document.getElementById('igrisVerLink'))return;
+    const sp=document.createElement('span');sp.textContent='•';
+    const a=document.createElement('a');
+    a.id='igrisVerLink';a.href='#';a.textContent='v'+APP_VERSION;a.title='Update check karo';
+    a.style.cssText='color:inherit;text-decoration:underline;cursor:pointer';
+    a.onclick=e=>{e.preventDefault();igrisCheckUpdate(true)};
+    f.appendChild(document.createTextNode(' '));f.appendChild(sp);f.appendChild(document.createTextNode(' '));f.appendChild(a);
+  }catch(_){}
+}
+
+/* ---------- share today's report (for YPT / WhatsApp) ---------- */
+window.shareDailyReport=async()=>{
+  try{
+    db.settings=db.settings||{};
+    let nm=db.settings.shareName||'';
+    if(!nm){
+      const a=prompt('Group me kaunsa naam dikhana hai? (sirf ek baar puchhunga)','');
+      if(a===null)return;
+      nm=String(a).trim().slice(0,30);
+      if(nm){db.settings.shareName=nm;save()}
+    }
+    const tasks=todayTasks(),done=tasks.filter(t=>t.done).length;
+    const xr=getXpRank(db.xp||0);
+    const cd=getCountdownParts();
+    const lines=[
+      '⚔️ '+(nm||'Warrior')+' • Aaj ka report',
+      '📅 '+dateText(),
+      '⏱️ Focus: '+todayFocusLabel(),
+      '✅ Missions: '+done+'/'+tasks.length,
+      '📝 MCQs: '+totalQuestionsToday(),
+      '🔥 Streak: '+streakLabel(),
+      (xr&&xr.title?((xr.emoji||'🎖️')+' '+xr.title):'')
+    ];
+    if(cd.days>0)lines.push('⏳ NEET '+examYear()+': '+cd.days+' din baaki');
+    const text=lines.filter(Boolean).join('\n');
+    if(navigator.share){
+      try{await navigator.share({text});return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    try{await navigator.clipboard.writeText(text);toast('Report copy ho gayi 📋 Group me paste kar do')}
+    catch(_){prompt('Copy karke group me paste karo:',text)}
+  }catch(e){toast('Report nahi ban payi.');console.warn(e)}
+};
+
+/* ---------- boot ---------- */
+(function igrisBoot(){
+  try{
+    if(/[?&]u=\d+/.test(location.search)&&history.replaceState)history.replaceState(null,'',location.pathname+location.hash);
+  }catch(_){}
+  try{
+    const prev=localStorage.getItem('igris-last-version');
+    if(prev&&prev!==APP_VERSION)setTimeout(()=>toast('✅ Updated to v'+APP_VERSION),1200);
+    localStorage.setItem('igris-last-version',APP_VERSION);
+  }catch(_){}
+  igrisInitFooter();
+  igrisSyncExamYear();
+  setTimeout(()=>{
+    if(window.__igrisCorruptLoad){
+      igrisShowBar({id:'corrupt',tone:'danger',
+        text:'⚠️ Saved data padhne me error aaya. Purani raw copy browser me bacha ke rakhi hai. Backup file ho toh Import karo.',
+        buttons:[{label:'⇩ Import backup',onClick:()=>{const b=document.getElementById('importBtn');if(b)b.click()}},{label:'Theek hai',onClick:()=>igrisDismissBar('corrupt')}]});
+    }
+    igrisCheckStorage();
+    igrisCheckUpdate(false);
+  },2500);
+  setTimeout(igrisBackupReminder,4500);
+  setTimeout(igrisIosTip,6500);
+  setTimeout(igrisRequestPersist,8000);
+  setInterval(()=>igrisCheckUpdate(false),20*60*1000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&Date.now()-_igrisLastUpdChk>5*60*1000)igrisCheckUpdate(false);
+  });
+})();
+
+/* =====================================================================
+   Upcoming-test reminders + background-tab heartbeat (laptop fix)
+   ===================================================================== */
+function testStartMs(t){
+  if(!t||!t.date)return NaN;
+  const [y,m,d]=String(t.date).split('-').map(Number);
+  const [hh,mm]=String(t.time||'09:00').split(':').map(Number);
+  return new Date(y,(m||1)-1,d||1,hh||0,mm||0,0,0).getTime();
+}
+function testStages(t){
+  const s=testStartMs(t);
+  return [{k:'d1',at:s-864e5},{k:'h1',at:s-36e5},{k:'h0',at:s}];
+}
+function igrisPassedTestStages(t){
+  const now=Date.now(),o={};
+  testStages(t).forEach(st=>{if(!Number.isNaN(st.at)&&st.at<=now)o[st.k]=now});
+  return o;
+}
+function checkUpcomingTests(){
+  const list=db.upcomingTests||[];
+  if(!list.length)return false;
+  const now=Date.now();
+  for(const t of list){
+    const start=testStartMs(t);
+    if(Number.isNaN(start)||now>start+6*36e5)continue;
+    t.notified=t.notified||{};
+    const due=testStages(t).filter(st=>now>=st.at&&!t.notified[st.k]);
+    if(!due.length)continue;
+    due.forEach(st=>{t.notified[st.k]=now});   // fire only the latest stage if the app was closed for a while
+    const k=due[due.length-1].k;
+    const when=`${dateText(t.date)}${t.time?' • '+t.time:''}`;
+    const syl=t.syllabus?` Syllabus: ${String(t.syllabus).replace(/\s+/g,' ').slice(0,90)}`:'';
+    const msg={
+      d1:{title:'TEST KAL HAI',head:`📝 Kal test hai: ${t.name}`,body:`${when}.${syl}`},
+      h1:{title:'TEST 1 GHANTE ME',head:`⏳ 1 ghante me test: ${t.name}`,body:`${when}. Ab last revision aur ready ho jao.`},
+      h0:{title:'TEST START',head:`🚨 Test ka time ho gaya: ${t.name}`,body:`${when}. All the best, Warrior! 💪`}
+    }[k];
+    showReminderAlert({id:'test-'+t.id,subject:'Test',text:t.name},{
+      title:msg.title+' • '+String(t.name).toUpperCase().slice(0,40),
+      body:msg.body,
+      toast:msg.head,
+      pushTitle:msg.head,
+      pushBody:msg.body,
+      tag:'igris-test-'+t.id,
+      view:'testcenter',
+      openLabel:'Open Test Center',
+      after:()=>{if(typeof setTestCenterTab==='function')setTestCenterTab('upcoming')}
+    });
+    return true;   // one alert per tick; others fire on the next tick
+  }
+  return false;
+}
+function igrisNotifGap(){
+  try{return (matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches)?60000:15000}catch(_){return 15000}
+}
+/* Chrome throttles setInterval in background tabs (≈1/min). A Worker heartbeat is not throttled,
+   so timer-finish and reminders still fire on time when the laptop tab is hidden. */
+function igrisStartHeartbeat(){
+  try{
+    if(window.__igrisHB||!window.Worker||!window.Blob||!window.URL)return;
+    const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},1000)'],{type:'text/javascript'})));
+    window.__igrisHB=w;
+    let last=0;
+    w.onmessage=()=>{
+      if(!document.hidden)return;
+      try{timerTick()}catch(_){}
+      const now=Date.now();
+      if(now-last>=15000){last=now;try{checkDueReminders()}catch(_){}}
+    };
+  }catch(e){console.warn('heartbeat',e)}
+}
+igrisStartHeartbeat();
