@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.10-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.10-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1379,6 +1379,7 @@ function dashboard(){
   </div>
   ${countdown()}
   ${dailyGoalsHTML()}
+  ${quickLogHTML()}
   ${streakStripHTML()}
   <div class="stats">
     ${stat('STREAK',streakLabel(),'6h focus or 60% missions daily')}
@@ -1409,8 +1410,8 @@ function dashboard(){
   <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
   <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
   <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
-  <div class="card">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
-  ${revisionQueueHTML()}
+  <div class="card" style="margin-bottom:14px">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
+  ${revRadarRowHTML()}
   <div class="two-col" style="margin-top:14px">
     <div>
       <div class="section-head"><h2>Revision Due & Weak Backlog</h2><small>PRIORITY QUEUE</small></div>
@@ -4331,7 +4332,7 @@ function streakStripHTML(){
     <p class="muted" style="font-size:10px;line-height:1.6;margin:10px 0 0">🔥 done · ❄️ freeze (1/week auto if miss) · · pending/miss. Long streak freeze pe break nahi hota. <button type="button" class="btn ghost" style="padding:3px 8px;font-size:10px;margin-left:6px" onclick="manualFreezeDay()">Freeze today ❄️</button></p>
   </div>`;
 }
-function revisionQueueHTML(){
+function revisionQueueHTML(embedded){
   let due=[];
   try{due=typeof dueRevisionsList==='function'?dueRevisionsList().slice(0,6):[]}catch(_){due=[]}
   if(!due.length){
@@ -4343,7 +4344,7 @@ function revisionQueueHTML(){
     if(!weak.length)return '';
     due=weak;
   }
-  return `<div class="card" style="margin-bottom:14px">
+  return `<div class="card" style="margin-bottom:${embedded?0:14}px${embedded?';height:100%':''}">
     <div class="section-head" style="margin-top:0"><h3>📚 Revision queue</h3><small>SPACED + WEAK</small></div>
     ${due.map(r=>`<div class="list-item"><div><b>${esc(r.chapter||r.name||'')}</b><div class="muted">${esc(r.subject||'')} ${r.reason?('• '+esc(r.reason)):''}</div></div><button type="button" class="btn secondary" style="padding:4px 8px;font-size:10px" onclick="navigate('revision')">Open</button></div>`).join('')}
   </div>`;
@@ -5132,6 +5133,7 @@ function practiceLogView(){
       ${stat('ALL TIME', allQs, 'All logged Qs')}
       ${stat('DAILY GOAL', totalQuestionsToday(), 'Includes app + log')}
     </div>${tabs}${subTabs}
+    ${quickLogHTML()}
     <div class="card">
       <div class="section-head" style="margin-top:0"><h3>Log practice</h3><small>MODULE / BOOK / PYQ — APP KE BAHAR</small></div>
       <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry()">
@@ -5901,3 +5903,161 @@ function igrisStartHeartbeat(){
   }catch(e){console.warn('heartbeat',e)}
 }
 igrisStartHeartbeat();
+
+/* =====================================================================
+   Weak Chapter Radar (beside Revision queue) + Quick Log (1-tap practice)
+   NOTE: only function declarations / window props here (boot render runs before this block).
+   ===================================================================== */
+function igrisNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+function igrisSameChapter(a,b){
+  a=igrisNorm(a);b=igrisNorm(b);
+  if(!a||!b)return false;
+  if(a===b)return true;
+  return a.length>=5&&b.length>=5&&(a.includes(b)||b.includes(a));
+}
+function weakRadarList(limit){
+  limit=limit||5;
+  const items=[];
+  const get=(sub,name)=>{
+    for(const o of items){
+      if((!sub||!o.sub||o.sub==='General'||o.sub===sub)&&igrisSameChapter(o.name,name))return o;
+    }
+    const o={sub:sub||'General',name:String(name),score:0,why:[]};
+    items.push(o);return o;
+  };
+  // a) chapters marked weak in Subject HQ
+  for(const sub of Object.keys(db.chapters||{})){
+    for(const c of (db.chapters[sub]||[])){
+      const wt=(c.weakTopics||'').trim();
+      if(c.strength==='Weak'||wt){
+        const o=get(sub,c.name);
+        o.score+=4;
+        o.why.push(wt?'Weak: '+wt.slice(0,28):'Marked weak');
+      }
+    }
+  }
+  // b) open mistakes
+  try{
+    for(const m of mistakeInsights()){
+      const ch=String(m.chapter||'');
+      if(!ch||ch==='General'||ch==='Quiz Practice')continue;
+      const weakN=Object.entries(m.types||{}).filter(([k])=>WEAKISH_TYPES.includes(k)).reduce((a,[,n])=>a+n,0);
+      const o=get(m.sub,ch);
+      o.score+=Math.min(m.total,6)+Math.min(weakN,3);
+      o.why.push(m.total+' open mistake'+(m.total>1?'s':''));
+    }
+  }catch(_){}
+  // c) overdue / due-today spaced revisions
+  try{
+    for(const r of dueRevisionsList()){
+      if(!r.chapter)continue;
+      const o=get(r.subject,r.chapter);
+      const red=r.pending&&r.pending.state==='red';
+      o.score+=red?3:2;
+      o.why.push(red?'Revision overdue':'Revision due today');
+    }
+  }catch(_){}
+  // d) practice gap (only for chapters that already look weak)
+  const tk=today();
+  for(const o of items){
+    if(o.score<=0)continue;
+    let last='';
+    for(const p of (db.practiceLogs||[])){
+      if(igrisSameChapter(p.chapter,o.name)&&(!o.sub||o.sub==='General'||p.subject===o.sub)&&(p.date||'')>last)last=p.date;
+    }
+    if(!last){o.score+=2;o.why.push('Practice nahi hui')}
+    else{
+      const gap=Math.round((new Date(tk+'T12:00:00')-new Date(last+'T12:00:00'))/864e5);
+      if(gap>=10){o.score+=2;o.why.push('Practice '+gap+'d pehle')}
+    }
+  }
+  return items.filter(o=>o.score>=3).sort((a,b)=>b.score-a.score||String(a.name).localeCompare(String(b.name))).slice(0,limit);
+}
+function weakRadarHTML(){
+  const list=weakRadarList(5);
+  const enc=x=>encodeURIComponent(String(x||'')).replace(/'/g,'%27');
+  const body=list.length
+    ?list.map(o=>`<div class="list-item"><div><b>${esc(o.name)}</b><div class="muted">${esc(o.sub)} • ${esc(o.why.slice(0,3).join(' • '))}</div></div><button type="button" class="btn secondary" style="padding:4px 8px;font-size:10px;white-space:nowrap" onclick="addRadarMission('${enc(o.sub)}','${enc(o.name)}')">＋ Mission</button></div>`).join('')
+     +`<div class="actions" style="margin-top:10px"><button type="button" class="btn" style="padding:6px 10px" onclick="addRadarTop3()">＋ Top 3 as today's missions</button></div>`
+    :'<div class="empty">Abhi koi weak chapter nahi 🎉 Subject HQ me chapter ko Weak mark karo ya Mistake Hunter me galtiyan log karo, radar khud suggest karega.</div>';
+  return `<div class="card" style="margin-bottom:0;height:100%">
+    <div class="section-head" style="margin-top:0"><h3>🎯 Weak chapter radar</h3><small>FIX TODAY</small></div>
+    ${body}
+  </div>`;
+}
+function revRadarRowHTML(){
+  try{
+    if(!document.getElementById('igrisRrCss')){
+      const st=document.createElement('style');st.id='igrisRrCss';
+      st.textContent='.rr-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;align-items:stretch}.rr-row>div{min-width:0}@media(max-width:760px){.rr-row{grid-template-columns:1fr}}';
+      document.head.appendChild(st);
+    }
+  }catch(_){}
+  const rq=revisionQueueHTML(true);
+  const rd=weakRadarHTML();
+  return rq?`<div class="rr-row"><div>${rq}</div><div>${rd}</div></div>`:`<div style="margin-bottom:14px">${rd}</div>`;
+}
+function igrisAddWeakMission(sub,name){
+  const exists=db.tasks.some(t=>!t.done&&isDaily(t)&&t.date===today()&&String(t.text||'').includes(name));
+  if(exists)return false;
+  db.tasks.push({id:crypto.randomUUID(),date:today(),text:`${name}: 20 MCQ + short revision`,subject:sub||'General',stage:'today',missionType:'Practice',done:false,focusMins:45,source:'radar'});
+  return true;
+}
+window.addRadarMission=(sub,name)=>{
+  sub=decodeURIComponent(sub||'');name=decodeURIComponent(name||'');
+  if(!name)return;
+  const added=igrisAddWeakMission(sub,name);
+  save();render();
+  toast(added?`Mission added for today: ${name} ✅`:'Ye mission aaj ke liye pehle se hai.');
+};
+window.addRadarTop3=()=>{
+  let n=0;
+  for(const o of weakRadarList(3))if(igrisAddWeakMission(o.sub,o.name))n++;
+  save();render();
+  toast(n?`${n} mission(s) added for today ✅`:'Top 3 pehle se aaj ke missions me hain.');
+};
+
+/* ---------- Quick log ---------- */
+function recentPracticeCombos(max){
+  const seen=new Set(),out=[],logs=db.practiceLogs||[];
+  for(let i=logs.length-1;i>=0&&out.length<(max||5);i--){
+    const p=logs[i];
+    if(!p||!p.subject||!p.source||!p.chapter)continue;
+    const k=[p.subject,p.source,p.chapter].map(x=>String(x).toLowerCase()).join('|');
+    if(seen.has(k))continue;
+    seen.add(k);out.push({subject:p.subject,source:p.source,chapter:p.chapter});
+  }
+  return out;
+}
+function quickLogHTML(){
+  const combos=recentPracticeCombos(5);
+  if(!combos.length){
+    return `<div class="card" style="margin-bottom:14px"><div class="section-head" style="margin-top:0"><h3>⚡ Quick log</h3><small>1 TAP</small></div><div class="muted" style="font-size:12px;line-height:1.6">Practice Log me ek baar entry daalo, phir yahan se "same as last" questions 1 tap me add honge. <button type="button" class="btn secondary" style="padding:4px 8px;font-size:10px;margin-left:6px" onclick="navigate('practicelog')">Open Practice Log</button></div></div>`;
+  }
+  const idx=Math.min(Math.max(0,window.__qlIdx||0),combos.length-1);
+  const opts=combos.map((c,i)=>`<option value="${i}"${i===idx?' selected':''}>${esc(c.subject)} • ${esc(c.source)} • ${esc(c.chapter)}</option>`).join('');
+  return `<div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>⚡ Quick log</h3><small>SAME AS LAST • 1 TAP</small></div>
+    <div class="actions" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="qlCombo" onchange="setQuickLogCombo(this.value)" style="flex:1 1 220px;min-width:0">${opts}</select>
+      ${[10,20,30,40].map(n=>`<button type="button" class="btn" style="padding:6px 12px" onclick="quickLogAdd(${n})">+${n}</button>`).join('')}
+      <button type="button" class="btn secondary" style="padding:6px 12px" onclick="quickLogAdd(0)">Custom</button>
+    </div>
+  </div>`;
+}
+window.setQuickLogCombo=i=>{window.__qlIdx=parseInt(i,10)||0};
+window.quickLogAdd=n=>{
+  const combos=recentPracticeCombos(5);
+  const c=combos[Math.min(Math.max(0,window.__qlIdx||0),combos.length-1)];
+  if(!c){toast('Pehle Practice Log me ek entry daalo.');return}
+  if(!n){
+    const v=prompt(`Kitne questions? (${c.chapter})`,'15');
+    if(v===null)return;
+    n=parseInt(v,10);
+  }
+  if(!n||n<1||n>500){toast('Questions 1 se 500 ke beech likho.');return}
+  db.practiceLogs=db.practiceLogs||[];
+  db.practiceLogs.push({id:crypto.randomUUID(),date:today(),subject:c.subject,source:c.source,chapter:c.chapter,questions:n,note:'quick log'});
+  save();render();
+  toast(`+${n} Qs logged • ${c.chapter} (${c.source})`);
+};
