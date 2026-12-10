@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.10-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.10-4'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1379,7 +1379,6 @@ function dashboard(){
   </div>
   ${countdown()}
   ${dailyGoalsHTML()}
-  ${quickLogHTML()}
   ${streakStripHTML()}
   <div class="stats">
     ${stat('STREAK',streakLabel(),'6h focus or 60% missions daily')}
@@ -1405,6 +1404,7 @@ function dashboard(){
           <button class="btn secondary" onclick="navigate('vault')">🗂 Study Vault</button>
         </div>
       </div>
+      ${quickLogHTML()}
     </div>
   </div>
   <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
@@ -1866,10 +1866,15 @@ function focus(){
           <button type="submit" class="btn">Save session</button>
         </form>
       </div></details>
-      <div class="section-head"><h2>Break log</h2><small>LAST 7 DAYS · YPT STYLE</small></div>
-      <div class="card" style="margin-bottom:12px">
-        ${(()=>{const logs=recentBreakLogs(7); if(!logs.length) return '<div class="empty">Break log khali hai. Pause/finish ke baad break lo, phir focus start par tag save hoga.</div>'; return logs.map(b=>`<div class="list-item"><div><b>${esc(b.tag||'Break')}</b><div class="muted" style="font-size:10px">${esc(b.date)}${b.note?' · '+esc(b.note):''}</div></div><span class="tag gold">${b.mins}m</span></div>`).join('')})()}
-      </div>
+      <details class="group" style="margin-top:8px;margin-bottom:12px">
+        <summary style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer">
+          <span><b>Break log</b> <span class="muted" style="font-size:10px;font-weight:400">LAST 7 DAYS · YPT STYLE</span></span>
+          <span class="tag gold" style="font-size:10px">${(()=>{const n=(recentBreakLogs(7)||[]).length;return n?n+' entries':'empty'})()}</span>
+        </summary>
+        <div class="group-body" style="padding-bottom:8px">
+          ${(()=>{const logs=recentBreakLogs(7); if(!logs.length) return '<div class="empty">Break log khali hai. Pause/finish ke baad break lo, phir focus start par tag save hoga.</div>'; return logs.map(b=>`<div class="list-item"><div><b>${esc(b.tag||'Break')}</b><div class="muted" style="font-size:10px">${esc(b.date)}${b.note?' · '+esc(b.note):''}</div></div><span class="tag gold">${b.mins}m</span></div>`).join('')})()}
+        </div>
+      </details>
       <div class="section-head"><h2>Today's sessions</h2><small id="todaySessionsMeta">${totalMinutes()} MIN • ${totalQuestionsToday()} Qs</small></div>
       <div id="todaySessionsList">${todaySessionsHTML()}</div>
     </div>
@@ -5133,7 +5138,6 @@ function practiceLogView(){
       ${stat('ALL TIME', allQs, 'All logged Qs')}
       ${stat('DAILY GOAL', totalQuestionsToday(), 'Includes app + log')}
     </div>${tabs}${subTabs}
-    ${quickLogHTML()}
     <div class="card">
       <div class="section-head" style="margin-top:0"><h3>Log practice</h3><small>MODULE / BOOK / PYQ — APP KE BAHAR</small></div>
       <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry()">
