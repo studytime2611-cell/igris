@@ -623,7 +623,7 @@ function toast(s){
 }
 function dateText(d=today()){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
 
-const SFX={ohno:'sfx-ohno.mp3',aachi:'sfx-aachi.mp3',sparkle:'sfx-sparkle.wav',guitar:'sfx-guitar.wav'};
+const SFX={ohno:'sfx-ohno.mp3',aachi:'sfx-aachi.mp3',sparkle:'sfx-sparkle.wav',guitar:'sfx-guitar.wav',bell:'sfx-bell.wav'};
 const sfxCache={};
 function playSfx(name){
   try{
@@ -5379,6 +5379,7 @@ window.toggleTask=(id,v)=>{
     t.done=v;t.doneAt=v?today():null;
     if(!t.stage)t.stage='today';
     if(v && !wasDone){
+      playSfx('bell');
       // Mark complete → award XP
       const diff = (t.difficulty || 'medium').toLowerCase();
       const pts = XP_DIFFICULTY[diff] || 15;
