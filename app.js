@@ -836,7 +836,11 @@ const TIMER_WALLS=[
   {id:'vrainywindow',label:'🪟 Rainy window',video:'wall-vid-rainywindow.mp4'},
   {id:'vmilkyway',label:'🌌 Milky Way',video:'wall-vid-milkyway.mp4'},
   {id:'vmatterhorn',label:'🏔️ Matterhorn',video:'wall-vid-matterhorn.mp4'},
-  {id:'vtunnel',label:'🚇 Tunnel',video:'wall-vid-tunnel.mp4'}
+  {id:'vtunnel',label:'🚇 Tunnel',video:'wall-vid-tunnel.mp4'},
+  {id:'vblackhole',label:'🕳️ Black hole',video:'wall-vid-blackhole.mp4'},
+  {id:'vnebula',label:'🌠 Nebula',video:'wall-vid-nebula.mp4'},
+  {id:'vmeteor',label:'☄️ Meteor shower',video:'wall-vid-meteor.mp4'},
+  {id:'vclouds',label:'☁️ Clouds',video:'wall-vid-clouds.mp4'}
 ];
 const VIDEO_WALL_IDS=TIMER_WALLS.filter(w=>w.video).map(w=>w.id);
 function applyTimerWallpaper(el){
