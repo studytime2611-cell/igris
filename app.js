@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-5'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.11-6'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3599,7 +3599,7 @@ function retestListHTML(list){
   list.slice().reverse().forEach(m=>{const ch=String(m.chapter||'General').trim()||'General';const k='rt|'+(m.subject||'')+'|'+ch.toLowerCase();(g[k]=g[k]||{key:k,subject:m.subject||'',chapter:ch,list:[]}).list.push(m)});
   const arr=Object.values(g).sort((a,b)=>b.list.length-a.list.length||a.chapter.localeCompare(b.chapter));
   return `<div class="muted" style="font-size:10px;margin-bottom:8px">${list.length} open • ${arr.length} chapters (chapter pe tap karke kholo)</div><div class="rt-scroll">`
-    +arr.map(x=>`<details class="group" data-key="${esc(x.key)}" ${mistakeOpenGroups.has(x.key)?'open':''} ontoggle="toggleMistakeGroup(this)"><summary><span><b>📂 ${esc(x.chapter)}</b> <span class="muted" style="font-size:10px">${esc(x.subject)}</span></span><span class="tag">${x.list.length} open</span></summary><div class="group-body">${x.list.map(m=>`<div class="list-item rt-row"><div class="rt-txt" title="${esc(m.error||'')}">${esc(String(m.error||'').replace(/^Wrong MCQ\s*/i,''))}</div><div class="rt-act"><span class="tag">${esc(m.type||'Untagged')}</span><button type="button" class="btn secondary" style="padding:4px 9px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button></div></div>`).join('')}</div></details>`).join('')+'</div>';
+    +arr.map(x=>`<details class="group" data-key="${esc(x.key)}" ${mistakeOpenGroups.has(x.key)?'open':''} ontoggle="toggleMistakeGroup(this)"><summary><span><b>📂 ${esc(x.chapter)}</b> <span class="muted" style="font-size:10px">${esc(x.subject)}</span></span><span class="tag">${x.list.length} open</span></summary><div class="group-body">${x.list.map(m=>`<div class="list-item rt-row"><div class="rt-txt" title="tap = poora text" onclick="this.classList.toggle('open')">${esc(String(m.error||'').replace(/^Wrong MCQ\s*/i,''))}</div><div class="rt-act"><span class="tag">${esc(m.type||'Untagged')}</span><button type="button" class="btn secondary" style="padding:4px 9px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button></div></div>`).join('')}</div></details>`).join('')+'</div>';
 }
 function mistakeGroupsHTML(ml){
   const g={};

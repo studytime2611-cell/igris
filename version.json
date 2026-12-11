@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.11-5",
-  "notes": "Compact grouped Open Mistakes list, revision history remove, premium button glow, softer section top-line."
+  "version": "2026.12.11-6",
+  "notes": "Fix: Open Mistakes list no longer stretches/shrinks layout when a chapter group opens; tap a row for full text."
 }

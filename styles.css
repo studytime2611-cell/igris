@@ -801,3 +801,12 @@ html.theme-dark .btn.secondary,html.theme-dark .btn.ghost{box-shadow:inset 0 1px
 @media (hover:hover){
   .btn.secondary:hover,.btn.ghost:hover{border-color:var(--gl-line);box-shadow:0 0 16px -6px var(--gl-a),inset 0 1px 0 rgba(255,255,255,.07)}
 }
+
+/* v3.1 fix: long one-line text must never widen its grid column */
+.two-col>*,.grid2>*{min-width:0}
+.rt-scroll,.rt-scroll details.group,.rt-scroll .group-body,.rt-row{min-width:0;max-width:100%}
+.rt-scroll{overflow-x:hidden}
+.rt-scroll details.group>summary>span:first-child{min-width:0}
+.rt-txt{cursor:pointer}
+.rt-txt.open{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5}
+.rt-row:has(.rt-txt.open){align-items:flex-start}
