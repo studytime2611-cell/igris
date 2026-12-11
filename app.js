@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.11-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1903,7 +1903,7 @@ function qtPaint(){
     const f=qtEl(p+'Foc');if(f){try{f.textContent=timerRunning?('Focus timer ▶ '+fmtClock(timerSeconds)+' left'):''}catch(_){}}
   });
 }
-function qtRefresh(){const b=qtEl('qtBox');if(b)b.innerHTML=qtInner();try{qtFullSync()}catch(_){}qtPaint()}
+function qtRefresh(){const b=qtEl('qtBox');if(b){b.innerHTML=qtInner();b.classList.toggle('qt-live',qt.phase==='run'&&qt.run)}try{qtFullSync()}catch(_){}qtPaint()}
 function qtTick(){
   if(qt.phase!=='run'||!qt.run)return;
   const now=Date.now();qt.t+=Math.max(0,(now-qt.last)/1000);qt.last=now;
@@ -2049,6 +2049,7 @@ function updateTimerDOM(){
   if(es)es.textContent=s;
   const b1=document.getElementById('startTimer');
   if(b1)b1.textContent=timerRunning?'Pause':'Start focus';
+  try{document.body.classList.toggle('timer-live',!!timerRunning)}catch(_){}
   updateTopFocusUI();
   updateTimerFullDOM();
   syncFocusMedia();

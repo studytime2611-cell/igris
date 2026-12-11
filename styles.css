@@ -696,3 +696,44 @@ html.theme-dark .streak-cell.miss{background:#1a1a24;border-color:#333}
 html.theme-dark .streak-cell.ok{background:#103827;border-color:#22c55e}
 html.theme-dark .streak-cell.freeze{background:#1a2438;border-color:#3b82f6}
 html.theme-dark .streak-cell.today{box-shadow:0 0 0 2px #e33b4b55}
+
+/* =========================================================
+   IGRIS GLOW LAYER — visual-only, GPU-friendly (v2026.12.11-3)
+   Only transform/opacity are animated. Sweep exists only while a timer runs.
+   No layout/structure/selectors changed. Safe to delete this block to revert.
+   ========================================================= */
+:root{--gl-a:rgba(201,39,56,.20);--gl-line:rgba(201,39,56,.32);--sw-a:#e34a58;--sw-b:#6366f1}
+html.theme-dark{--gl-a:rgba(167,139,250,.26);--gl-line:rgba(167,139,250,.42);--sw-a:#8b5cf6;--sw-b:#38bdf8}
+
+/* soft premium depth */
+.card,.stat,details.group{transition:box-shadow .28s ease,border-color .28s ease}
+html.theme-dark .card,html.theme-dark .stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 10px 28px -20px rgba(0,0,0,.9)}
+.hero{box-shadow:0 20px 50px -32px var(--gl-a)}
+html.theme-dark .hero{box-shadow:0 20px 60px -30px rgba(227,59,75,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+@media (hover:hover){
+  .card:hover,.stat:hover,html.theme-dark .card:hover,html.theme-dark .stat:hover{border-color:var(--gl-line);box-shadow:0 0 0 1px var(--gl-a),0 12px 32px -16px var(--gl-a)}
+}
+
+/* active nav + primary buttons */
+.nav.active,html.theme-dark .nav.active{box-shadow:inset 3px 0 var(--red),0 0 20px -9px var(--gl-a)}
+.btn:not(.secondary):not(.ghost):not(.danger){box-shadow:0 6px 18px -9px var(--gl-a);transition:transform .15s ease,box-shadow .25s ease,filter .2s ease}
+.btn:not(.secondary):not(.ghost):not(.danger):hover{box-shadow:0 8px 24px -8px var(--gl-a)}
+.btn:active{transform:scale(.97)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gl-line);box-shadow:0 0 0 3px var(--gl-a);transition:box-shadow .2s ease}
+.bar span{box-shadow:0 0 10px -2px var(--gl-a)}
+.pulse{animation:gl-pulse 2.6s ease-in-out infinite}
+
+/* running timer / question timer: slow light sweep around the border */
+body.timer-live .card.timer-wrap,#qtBox.qt-live{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 0 30px -12px var(--gl-a)}
+body.timer-live .card.timer-wrap::before,#qtBox.qt-live::before{content:'';position:absolute;z-index:-2;left:50%;top:50%;width:max(170%,720px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 64%,var(--sw-a) 82%,var(--sw-b) 92%,transparent 100%);transform:translate(-50%,-50%);animation:gl-spin 8s linear infinite;will-change:transform;pointer-events:none}
+body.timer-live .card.timer-wrap::after,#qtBox.qt-live::after{content:'';position:absolute;z-index:-1;inset:2px;border-radius:10px;background:var(--panel);pointer-events:none}
+#qtBox.qt-live #qtRing{box-shadow:0 0 28px -8px var(--qt-acc)}
+#qtFullBox{box-shadow:0 0 56px -16px #8b5cf6,inset 0 1px 0 rgba(255,255,255,.08)}
+html.theme-dark .tf-time{text-shadow:0 0 34px rgba(167,139,250,.35)}
+
+@keyframes gl-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes gl-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .pulse,body.timer-live .card.timer-wrap::before,#qtBox.qt-live::before{animation:none}
+  .card,.stat,.btn,details.group{transition:none}
+}
