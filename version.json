@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.11-3",
-  "notes": "Glow layer: soft premium glows, running-timer border sweep, theme-aware. CSS-only, GPU-friendly."
+  "version": "2026.12.11-4",
+  "notes": "Glow v2: stat/section accents, glowing tags, nav text glow, single-hue focus chart."
 }

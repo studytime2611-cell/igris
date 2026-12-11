@@ -737,3 +737,43 @@ html.theme-dark .tf-time{text-shadow:0 0 34px rgba(167,139,250,.35)}
   .pulse,body.timer-live .card.timer-wrap::before,#qtBox.qt-live::before{animation:none}
   .card,.stat,.btn,details.group{transition:none}
 }
+
+/* =========================================================
+   IGRIS GLOW LAYER v2 — accents, tags, nav text glow, chart hue
+   Visual-only. Delete this block to revert to v1 glow.
+   ========================================================= */
+:root{--ch-a:#818cf8;--ch-b:#4f46e5}
+html.theme-dark{--ch-a:#c4b5fd;--ch-b:#7c3aed}
+.bar-hi{filter:drop-shadow(0 0 6px rgba(139,92,246,.5))}
+
+/* stat cards: each gets its own hue (cycle of 4) */
+.stats .stat:nth-child(4n+1){--acc:227,59,75}
+.stats .stat:nth-child(4n+2){--acc:139,92,246}
+.stats .stat:nth-child(4n+3){--acc:56,189,248}
+.stats .stat:nth-child(4n+4){--acc:230,189,104}
+.stats .stat{--acc:227,59,75;box-shadow:inset 0 1px 0 rgba(var(--acc),.22),inset 0 -44px 54px -52px rgba(var(--acc),.16),0 12px 28px -24px rgba(var(--acc),.4)}
+html.theme-dark .stats .stat{box-shadow:inset 0 1px 0 rgba(var(--acc),.4),inset 0 -46px 56px -50px rgba(var(--acc),.3),0 14px 30px -22px rgba(var(--acc),.6)}
+html.theme-dark .stats .stat .stat-value{text-shadow:0 0 20px rgba(var(--acc),.45)}
+html.theme-dark .stats .stat .stat-label{color:rgba(var(--acc),.95);filter:brightness(1.25)}
+@media (hover:hover){.stats .stat:hover{border-color:rgba(var(--acc),.55)}}
+
+/* tags / chips (Rookie, Medium, Hard, due…) — soft glow in their own colour */
+.tag{box-shadow:0 0 10px -5px currentColor,inset 0 0 8px -6px currentColor}
+html.theme-dark .tag{box-shadow:0 0 14px -4px currentColor,inset 0 0 10px -6px currentColor;text-shadow:0 0 8px rgba(255,255,255,.12)}
+
+/* sections: coloured top light + heading glow (--sec set by JS from heading text) */
+.card.sec-acc{border-top-color:rgba(var(--sec),.5);background-image:linear-gradient(180deg,rgba(var(--sec),.07),transparent 42%)}
+html.theme-dark .card.sec-acc{background-image:linear-gradient(180deg,rgba(var(--sec),.12),transparent 46%);box-shadow:inset 0 1px 0 rgba(var(--sec),.4),0 14px 34px -26px rgba(var(--sec),.65)}
+html.theme-dark .card.sec-acc h2,html.theme-dark .card.sec-acc h3{text-shadow:0 0 16px rgba(var(--sec),.5)}
+@media (hover:hover){.card.sec-acc:hover,html.theme-dark .card.sec-acc:hover{border-color:rgba(var(--sec),.55);box-shadow:inset 0 1px 0 rgba(var(--sec),.45),0 16px 38px -22px rgba(var(--sec),.7)}}
+
+/* sidebar: glowing label (not a filled button), colour per section */
+.nav{--nv:227,59,75;transition:text-shadow .25s ease,background .25s ease}
+.nav[data-view=missions]{--nv:251,146,60}.nav[data-view=subjects]{--nv:45,212,191}.nav[data-view=focus]{--nv:139,92,246}
+.nav[data-view=practice]{--nv:56,189,248}.nav[data-view=practicelog]{--nv:96,165,250}.nav[data-view=analysis]{--nv:230,189,104}
+.nav[data-view=xp]{--nv:230,189,104}.nav[data-view=mistakes]{--nv:244,114,182}.nav[data-view=revision]{--nv:167,139,250}
+.nav[data-view=testcenter]{--nv:251,146,60}.nav[data-view=testanalysis]{--nv:45,212,191}.nav[data-view=vault]{--nv:96,165,250}
+.nav[data-view=aitutor]{--nv:139,92,246}.nav[data-view=analytics]{--nv:56,189,248}
+.nav:hover{text-shadow:0 0 12px rgba(var(--nv),.4)}
+.nav.active,html.theme-dark .nav.active{background:linear-gradient(90deg,rgba(var(--nv),.15),rgba(var(--nv),.02) 85%);box-shadow:inset 3px 0 rgb(var(--nv)),0 0 22px -12px rgba(var(--nv),.8);color:var(--text);text-shadow:0 0 12px rgba(var(--nv),.3)}
+html.theme-dark .nav.active{color:#fff;text-shadow:0 0 14px rgba(var(--nv),.75)}

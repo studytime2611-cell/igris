@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.11-4'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1410,7 +1410,7 @@ function dashboard(){
       ${quickLogHTML()}
     </div>
   </div>
-  <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • &lt;5h red · 5–10h yellow · 10h+ green</small></div>
+  <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • deeper shade = more hours (5h · 10h marks)</small></div>
   <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
   <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
   <div class="card" style="margin-bottom:14px">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
@@ -4297,17 +4297,17 @@ function barChartHours(labels,minsArr,opts){
   // label every k-th day when many bars
   const labelEvery = opts.labelEvery || (n>14 ? 2 : 1);
   const showVal = opts.showAllValues !== false;
-  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><defs><linearGradient id="igBarG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-a)"/><stop offset="1" style="stop-color:var(--ch-b)"/></linearGradient></defs>`;
   [5,10].forEach(g=>{
     if(g>max) return;
     const y=pt+(H-pt-pb)*(1-g/max);
-    o+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${g>=10?'#22c55e33':'#eab30833'}" stroke-dasharray="4 4"/>`;
+    o+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(167,139,250,${g>=10?'.34':'.2'})" stroke-dasharray="4 4"/>`;
   });
   o+=`<line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;
   hrs.forEach((v,i)=>{
     const h=(H-pt-pb)*v/max, x=i*bw+bw*.12, y=H-pb-h;
     const barW=Math.max(bw*.76, 2);
-    o+=`<rect x="${x}" y="${y}" width="${barW}" height="${v?Math.max(h,2):0}" rx="3" fill="${colorFor(v)}"/>`;
+    o+=`<rect x="${x}" y="${y}" width="${barW}" height="${v?Math.max(h,2):0}" rx="4" fill="url(#igBarG)" opacity="${v>=10?1:v>=5?.78:.5}"${v>=10?' class="bar-hi"':''}/>`;
     if(v && showVal && (n<=16 || v>=5)) o+=`<text x="${x+barW/2}" y="${y-4}" text-anchor="middle" class="cv" font-size="9">${v}h</text>`;
     if(i%labelEvery===0 || i===n-1)
       o+=`<text x="${x+barW/2}" y="${H-8}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`;
@@ -4571,7 +4571,7 @@ function analytics(){
   const fSub=['Physics','Chemistry','Biology'].map(s=>({label:s,value:db.sessions.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0)}));
   const sk=streak();
   return `<div class="stats">${stat('TOTAL FOCUS',`${Math.floor(totMin/60)}h ${totMin%60}m`,`${totQ} total MCQs logged`)}${stat('MISSIONS CLOSED',closedAll,'All time')}${stat('STREAK',`${sk} day${sk===1?'':'s'} 🔥`,'6h focus or 60% missions')}${stat('BEST SCORE',best,'Out of 720')}</div>
-  <div class="grid2"><div class="card"><h3>Focus hours — last 7 days</h3>${barChartHours(lab,focus7)}<p class="muted" style="font-size:10px;margin-top:8px">&lt;5h red · 5–10h yellow · 10h+ green</p></div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
+  <div class="grid2"><div class="card"><h3>Focus hours — last 7 days</h3>${barChartHours(lab,focus7)}<p class="muted" style="font-size:10px;margin-top:8px">deeper shade = more hours (5h · 10h marks)</p></div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
   ${(()=>{
     const now=new Date();
     const y=now.getFullYear(), m=now.getMonth();
@@ -4591,7 +4591,7 @@ function analytics(){
     return `<div class="card" style="margin-top:14px">
       <div class="section-head" style="margin-top:0"><h3>📅 Month · ${monthName}</h3><small>${totH}h total · ${active} active days · avg ${avg}h/active</small></div>
       ${barChartHours(labels, vals, {labelEvery: todayD>12?2:1, wide:true})}
-      <p class="muted" style="font-size:10px;margin-top:8px">1 → aaj tak · &lt;5h red · 5–10h yellow · 10h+ green</p>
+      <p class="muted" style="font-size:10px;margin-top:8px">1 → aaj tak · deeper shade = more hours (5h · 10h marks)</p>
     </div>`;
   })()}
   <div class="grid2" style="margin-top:14px"><div class="card"><h3>Mock test score trend</h3>${last.length?lineChart(last.map((t,i)=>'T'+(db.tests.length-last.length+i+1)),last.map(t=>t.score),720):'<div class="empty">Record a mock test to see your trend.</div>'}</div><div class="card"><h3>Subject-wise mock average (%)</h3>${db.tests.length?hbars(subAvg,'%'):'<div class="empty">Add subject scores in a mock test to see this.</div>'}<h3 style="margin-top:22px">Focus time by subject (min)</h3>${totMin?hbars(fSub):'<div class="empty">Log focus sessions to see this.</div>'}</div></div>
@@ -5429,6 +5429,19 @@ function practiceLogView(){
 }
 
 
+/* ===== Section accent colours (visual-only; sets a CSS var on cards by heading text) ===== */
+const IG_ACC=[[/revision|spaced/i,'167,139,250'],[/daily goals|goal/i,'230,189,104'],[/weekly streak|streak/i,'251,146,60'],[/progress to next rank/i,'227,59,75'],[/command ranks|rank/i,'167,139,250'],[/recent xp|xp/i,'56,189,248'],[/weak|radar|mistake/i,'244,114,182'],[/practice|quiz|test/i,'96,165,250'],[/subject|chapter/i,'45,212,191'],[/focus|timer|break/i,'139,92,246'],[/mission/i,'227,59,75'],[/analytics|analysis|progress/i,'56,189,248']];
+function igSectionAccents(){
+  const v=document.getElementById('view');if(!v)return;
+  v.querySelectorAll('.card').forEach(c=>{
+    if(c.classList.contains('timer-wrap'))return;
+    let h=c.querySelector('h2,h3,summary b');
+    if(!h){const p=c.previousElementSibling;if(p&&p.classList&&p.classList.contains('section-head'))h=p.querySelector('h2,h3')}
+    const t=h?h.textContent:'';
+    const m=t&&IG_ACC.find(x=>x[0].test(t));
+    if(m){c.style.setProperty('--sec',m[1]);c.classList.add('sec-acc')}
+  });
+}
 function render(){
   try{
     const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
@@ -5437,6 +5450,7 @@ function render(){
     const viewEl=document.getElementById('view');
     if(viewEl)viewEl.innerHTML=html;
     bindForms();
+    try{igSectionAccents()}catch(_){}
     updateTopFocusUI();
     try{updateStreakBadge()}catch(_){}
     if(current==='dashboard')startLiveCountdown();
