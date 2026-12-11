@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-4'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.11-5'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3445,7 +3445,7 @@ ${practiceTab==='skipdrill'&&!(activeQuiz&&skipDrill)?`
       </div>
       <div class="card">
         <h3>Open Mistakes List</h3>
-        ${openMistakes.length?openMistakes.slice().reverse().map(m=>`<div class="list-item"><div><b>${esc(m.chapter)}</b><div class="muted">${esc(m.subject)} • ${esc(m.error.slice(0,75))}</div></div><div class="actions"><span class="tag">${esc(m.type)}</span><button type="button" class="btn secondary" style="padding:4px 8px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button></div></div>`).join(''):'<div class="empty">All logged mistakes are fixed.</div>'}
+        ${openMistakes.length?retestListHTML(openMistakes):'<div class="empty">All logged mistakes are fixed.</div>'}
       </div>
     </div>
   `}
@@ -3593,6 +3593,13 @@ function mistakeItemHTML(m){
           </div>
           <button type="button" class="icon-btn" onclick="deleteMistake('${m.id}')">×</button>
         </div>`;
+}
+function retestListHTML(list){
+  const g={};
+  list.slice().reverse().forEach(m=>{const ch=String(m.chapter||'General').trim()||'General';const k='rt|'+(m.subject||'')+'|'+ch.toLowerCase();(g[k]=g[k]||{key:k,subject:m.subject||'',chapter:ch,list:[]}).list.push(m)});
+  const arr=Object.values(g).sort((a,b)=>b.list.length-a.list.length||a.chapter.localeCompare(b.chapter));
+  return `<div class="muted" style="font-size:10px;margin-bottom:8px">${list.length} open • ${arr.length} chapters (chapter pe tap karke kholo)</div><div class="rt-scroll">`
+    +arr.map(x=>`<details class="group" data-key="${esc(x.key)}" ${mistakeOpenGroups.has(x.key)?'open':''} ontoggle="toggleMistakeGroup(this)"><summary><span><b>📂 ${esc(x.chapter)}</b> <span class="muted" style="font-size:10px">${esc(x.subject)}</span></span><span class="tag">${x.list.length} open</span></summary><div class="group-body">${x.list.map(m=>`<div class="list-item rt-row"><div class="rt-txt" title="${esc(m.error||'')}">${esc(String(m.error||'').replace(/^Wrong MCQ\s*/i,''))}</div><div class="rt-act"><span class="tag">${esc(m.type||'Untagged')}</span><button type="button" class="btn secondary" style="padding:4px 9px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button></div></div>`).join('')}</div></details>`).join('')+'</div>';
 }
 function mistakeGroupsHTML(ml){
   const g={};
@@ -3841,6 +3848,21 @@ function dueRevisionsList(){
     .sort((a,b)=>a.pending.date.localeCompare(b.pending.date));
 }
 
+window.deleteRevision=id=>{
+  const r=db.revisions.find(x=>x.id===id);if(!r)return;
+  if(!confirm('Ye revision entry remove karni hai?\n"'+(r.chapter||'')+'" — iske due dates bhi hat jayenge.'))return;
+  db.revisions=db.revisions.filter(x=>x.id!==id);
+  save();render();toast('Revision entry removed 🗑');
+};
+window.deleteChapterRev=btn=>{
+  const sub=btn.dataset.sub,ch=btn.dataset.ch,d=btn.dataset.d,k=(btn.dataset.k||'').replace(/^Revision\s*/,'');
+  if(!confirm('Ye revision entry remove karni hai?\n"'+ch+'"'))return;
+  const arr=(db.chapters&&db.chapters[sub])||[];
+  const c=arr.find(x=>x.name===ch&&x.t&&x.t['r'+k]===d);
+  if(!c){toast('Entry nahi mili.');return}
+  delete c.t['r'+k];
+  save();render();toast('Revision entry removed 🗑');
+};
 window.markRevisionDone=id=>{
   const r=db.revisions.find(x=>x.id===id);
   if(!r)return;
@@ -3906,7 +3928,7 @@ function revision(){
     <div class="section-head" style="margin-top:0"><h3>Due Today (${dueToday.length})</h3><span class="tag gold">SPACED DUE</span></div>
     ${dueToday.length?dueToday.map(r=>revDueRowHTML(r,false)).join(''):'<div class="empty">Aaj koi revision due nahi.</div>'}
   </div>
-  <div class="two-col"><div class="card"><h3>Log a revision session</h3><form id="revisionForm"><div class="field"><label>CHAPTER / TOPIC</label><input name="chapter" required placeholder="e.g. Human Reproduction"></div><div class="form-grid"><div class="field"><label>SUBJECT</label><select name="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option></select></div><div class="field"><label>REVISION TYPE</label><select name="kind"><option>Short notes</option><option>NCERT</option><option>Active recall</option><option>Questions / PYQs</option><option>Full chapter</option></select></div></div><button class="btn">Save revision</button></form></div><div class="card"><h3>Revision history</h3>${hist.length?hist.slice(0,60).map(r=>{const rec=r.id?db.revisions.find(x=>x.id===r.id):db.revisions.find(x=>x.chapter===r.chapter&&x.date===r.date);const p=rec?revisionPending(rec):null;const isRed=p&&p.state==='red';return `<div class="list-item" style="align-items:flex-start"><div><b>${esc(r.chapter)}</b> ${isRed?'<span class="tag red">RED ZONE ☠️</span>':''}<div class="muted" style="margin:3px 0 5px">${esc(r.subject)} • ${esc(r.kind)}</div>${rec?revChipsHTML(rec):''}</div><span>${shortDate(r.date)}</span></div>`}).join(''):'<div class="empty">Your revision history will appear here.</div>'}</div></div>`;
+  <div class="two-col"><div class="card"><h3>Log a revision session</h3><form id="revisionForm"><div class="field"><label>CHAPTER / TOPIC</label><input name="chapter" required placeholder="e.g. Human Reproduction"></div><div class="form-grid"><div class="field"><label>SUBJECT</label><select name="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option></select></div><div class="field"><label>REVISION TYPE</label><select name="kind"><option>Short notes</option><option>NCERT</option><option>Active recall</option><option>Questions / PYQs</option><option>Full chapter</option></select></div></div><button class="btn">Save revision</button></form></div><div class="card"><h3>Revision history</h3>${hist.length?hist.slice(0,60).map(r=>{const rec=r.id?db.revisions.find(x=>x.id===r.id):db.revisions.find(x=>x.chapter===r.chapter&&x.date===r.date);const p=rec?revisionPending(rec):null;const isRed=p&&p.state==='red';return `<div class="list-item" style="align-items:flex-start"><div><b>${esc(r.chapter)}</b> ${isRed?'<span class="tag red">RED ZONE ☠️</span>':''}<div class="muted" style="margin:3px 0 5px">${esc(r.subject)} • ${esc(r.kind)}</div>${rec?revChipsHTML(rec):''}</div><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span>${shortDate(r.date)}</span>${r.id?`<button type="button" class="btn ghost mini" title="Remove" onclick="deleteRevision('${r.id}')">✕</button>`:`<button type="button" class="btn ghost mini" title="Remove" data-sub="${esc(r.subject||'')}" data-ch="${esc(r.chapter||'')}" data-d="${esc(r.date||'')}" data-k="${esc(r.kind||'')}" onclick="deleteChapterRev(this)">✕</button>`}</span></div>`}).join(''):'<div class="empty">Your revision history will appear here.</div>'}</div></div>`;
 }
 
 window.autoCalcMockScore=()=>{
