@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.11-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1001,6 +1001,7 @@ window.toggleTimerFullscreen=async force=>{
   el.hidden=!next;
   document.body.classList.toggle('timer-full-open',next);
   syncFocusMedia();
+  try{qtFullSync()}catch(_){}
   if(next){
     updateTimerFullDOM();
     try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(_){}
@@ -1800,18 +1801,26 @@ function refreshFocusPanels(){
 
 /* ===== Question Practice Timer (isolated feature; data lives in db.qtSessions only) ===== */
 const QT_ST={c:['✅','Correct','#22c55e'],w:['❌','Wrong','#ef4444'],s:['⏭','Skip','#f59e0b']};
-let qt={n:20,per:120,name:'',phase:'setup',q:1,t:0,last:0,run:false,items:[],iv:null,sid:null};
-try{const p=JSON.parse(localStorage.getItem('igris-qt-prefs')||'{}');if(p.n>0)qt.n=p.n;if(p.per>0)qt.per=p.per;if(typeof p.name==='string')qt.name=p.name}catch(_){}
+let qt={n:20,per:120,name:'',mode:'strict',phase:'setup',q:1,t:0,last:0,run:false,alerted:false,items:[],iv:null,sid:null};
+try{const p=JSON.parse(localStorage.getItem('igris-qt-prefs')||'{}');if(p.n>0)qt.n=p.n;if(p.per>0)qt.per=p.per;if(typeof p.name==='string')qt.name=p.name;if(p.mode==='light')qt.mode='light'}catch(_){}
+(function(){const st=document.createElement('style');st.id='qtStyle';st.textContent=`
+#qtBox,#qtFullBox{--qt-fg:#1b1b24;--qt-in:#ffffff;--qt-track:rgba(120,120,140,.22);--qt-acc:#4f46e5;--qt-over:#ef4444}
+html.theme-dark #qtBox{--qt-fg:#f4f2ff;--qt-in:#15121f;--qt-track:rgba(255,255,255,.10);--qt-acc:#a78bfa}
+#qtFullBox{--qt-fg:#f6f4ff;--qt-in:rgba(14,11,26,.86);--qt-track:rgba(255,255,255,.16);--qt-acc:#c4b5fd;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,400px);max-height:92vh;overflow:auto;padding:18px 18px 16px;border-radius:26px;background:rgba(10,8,20,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--qt-fg);z-index:6;text-align:center}
+#qtFullBox .muted{color:rgba(246,244,255,.7)}
+.timer-full.qt-on .tf-time,.timer-full.qt-on .tf-state,.timer-full.qt-on .tf-label,.timer-full.qt-on>.actions{display:none!important}
+`;document.head.appendChild(st)})();
 const qtEl=id=>document.getElementById(id);
 function qtFmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function qtStats(items){let c=0,w=0,s=0,u=0;(items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w')w++;else if(i.st==='s')s++;else u++});const a=c+w;return{c,w,s,u,acc:a?Math.round(c/a*100):0,score:c*4-w}}
-function qtSegs(){let h='';for(let i=0;i<qt.n&&i<300;i++){const it=qt.items[i];const col=it?(QT_ST[it.st]?QT_ST[it.st][2]:'#64748b'):'var(--soft)';h+=`<i id="qtS${i}" style="flex:1;height:8px;border-radius:3px;background:${col}"></i>`}return `<div style="display:flex;gap:2px;margin:12px 0 6px">${h}</div>`}
+function qtSegs(p){let h='';for(let i=0;i<qt.n&&i<300;i++){const it=qt.items[i];const col=it?(QT_ST[it.st]?QT_ST[it.st][2]:'#64748b'):'var(--qt-track)';h+=`<i id="${p}S${i}" style="flex:1;height:8px;border-radius:3px;background:${col}"></i>`}return `<div style="display:flex;gap:2px;margin:12px 0 6px">${h}</div>`}
 function qtCardHTML(){return `<div id="qtBox" class="card" style="margin:14px 0 12px;padding:14px;border-style:dashed">${qtInner()}</div>`}
 function qtInner(){
-  if(qt.phase==='run')return qtRunHTML();
+  if(qt.phase==='run')return qtRunHTML('qt',false);
   if(qt.phase==='review')return qtReviewPageHTML();
   return qtSetupHTML();
 }
+const QT_NOTE={strict:'⚡ Strict: time khatam hote hi sound aayegi aur apne aap next question shuru ho jayega.',light:'🌿 Light: time ke baad sound aayegi, par timer chalta rahega jab tak Next/Skip/mark na karo. Extra time usi question me judta hai.'};
 function qtSetupHTML(){
   return `<div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:12px">🎯 Question Practice Timer</h3><small>HAR QUESTION PE RESET</small></div>
   <div class="field"><label>SHEET NAME (HISTORY ME DIKHEGA)</label><input id="qtName" value="${esc(qt.name)}" maxlength="80" placeholder="e.g. KPP Electrostatics Sheet 3" oninput="qt.name=this.value"></div>
@@ -1823,18 +1832,23 @@ function qtSetupHTML(){
     ${[60,90,120,180].map(s=>`<button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick="document.getElementById('qtP').value=${s};qtHint()">${s}s</button>`).join('')}
   </div>
   <p class="muted" id="qtHint" style="font-size:11px;text-align:center;margin:0 0 10px">Total: ${qtFmt(qt.n*qt.per)}</p>
+  <div class="actions" style="justify-content:center;gap:6px;margin-bottom:4px"><button type="button" class="btn ${qt.mode==='strict'?'':'ghost'}" onclick="qtMode('strict')">⚡ Strict</button><button type="button" class="btn ${qt.mode==='light'?'':'ghost'}" onclick="qtMode('light')">🌿 Light</button></div>
+  <p class="muted" style="font-size:10px;text-align:center;margin:0 0 12px;line-height:1.5">${QT_NOTE[qt.mode]}</p>
   <div class="actions" style="justify-content:center"><button type="button" class="btn" onclick="qtStart()">▶ Start practice</button></div>
   <details class="group" style="margin-top:12px"><summary><b>📜 Practice history</b> <span class="muted" style="font-size:10px;font-weight:400">${(db.qtSessions||[]).length} sets</span></summary><div class="group-body" style="padding-bottom:8px">${qtHistoryHTML()}</div></details>`;
 }
-function qtRunHTML(){
+function qtRunHTML(p,full){
   const pct=Math.min(100,qt.t/qt.per*100);
-  const btn=(k)=>`<button type="button" class="btn" style="flex:1;background:${QT_ST[k][2]};border-color:${QT_ST[k][2]};color:#fff" onclick="qtMark('${k}')">${QT_ST[k][0]} ${QT_ST[k][1]}</button>`;
-  return `<div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:12px">🎯 ${esc(qt.name||'Practice')}</h3><small>Q ${qt.q} / ${qt.n}</small></div>
-  <div id="qtRing" style="width:150px;height:150px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--text) ${pct}%,var(--soft) 0)">
-    <div style="width:124px;height:124px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center"><b id="qtTime" style="font:700 32px Manrope;color:var(--text)">${qtFmt(qt.t)}</b><span class="muted" id="qtLeft" style="font-size:10px">limit ${qtFmt(qt.per)}</span></div>
+  const size=full?'clamp(190px,36vmin,250px)':'150px';
+  const fs=full?'clamp(34px,8vmin,50px)':'32px';
+  const btn=k=>`<button type="button" class="btn" style="flex:1;background:${QT_ST[k][2]};border-color:${QT_ST[k][2]};color:#fff" onclick="qtMark('${k}')">${QT_ST[k][0]} ${QT_ST[k][1]}</button>`;
+  return `<div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:12px">🎯 ${esc(qt.name||'Practice')} <span class="muted" style="font-weight:400">${qt.mode==='light'?'🌿':'⚡'}</span></h3><span style="display:flex;gap:8px;align-items:center"><small>Q ${qt.q} / ${qt.n}</small>${full?'':'<button type="button" class="btn ghost" style="padding:2px 8px;font-size:11px" title="Full screen" onclick="toggleTimerFullscreen(true)">⛶</button>'}</span></div>
+  <div id="${p}Ring" style="width:${size};height:${size};border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--qt-acc) ${pct}%,var(--qt-track) 0)">
+    <div style="width:calc(100% - 26px);height:calc(100% - 26px);border-radius:50%;background:var(--qt-in);display:flex;flex-direction:column;align-items:center;justify-content:center"><b id="${p}Time" style="font:700 ${fs} Manrope;color:var(--qt-fg)">${qtFmt(qt.t)}</b><span class="muted" id="${p}Left" style="font-size:10px">limit ${qtFmt(qt.per)}</span></div>
   </div>
-  ${qtSegs()}
-  <p class="muted" id="qtTot" style="font-size:10px;text-align:center;margin:0 0 10px"></p>
+  ${qtSegs(p)}
+  <p class="muted" id="${p}Tot" style="font-size:10px;text-align:center;margin:0 0 4px"></p>
+  ${full?`<p class="muted" id="${p}Foc" style="font-size:10px;margin:0 0 8px"></p>`:'<div style="height:6px"></div>'}
   <div class="actions" style="gap:6px;flex-wrap:nowrap">${btn('c')}${btn('w')}${btn('s')}</div>
   <div class="actions" style="justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap">
     <button type="button" class="btn secondary" onclick="qtMark('')">Baad me check ➡</button>
@@ -1844,7 +1858,7 @@ function qtRunHTML(){
 }
 function qtReviewBody(rec){
   const st=qtStats(rec.items);
-  const rows=rec.items.map((it,idx)=>`<div class="list-item" style="padding:6px 0;gap:6px"><span style="min-width:78px"><b>Q${it.q}</b> <span class="muted" style="font-size:10px">${qtFmt(it.secs)}${it.auto?' ⏰':''}</span></span><span style="display:flex;gap:4px">${['c','w','s'].map(k=>`<button type="button" class="btn ${it.st===k?'':'ghost'}" style="padding:4px 10px;font-size:12px;${it.st===k?`background:${QT_ST[k][2]};border-color:${QT_ST[k][2]};color:#fff`:''}" onclick="qtSetMark('${rec.id}',${idx},'${k}')">${QT_ST[k][0]}</button>`).join('')}</span></div>`).join('');
+  const rows=rec.items.map((it,idx)=>`<div class="list-item" style="padding:6px 0;gap:6px"><span style="min-width:78px"><b>Q${it.q}</b> <span class="muted" style="font-size:10px">${qtFmt(it.secs)}${(it.auto||it.secs>rec.per)?' ⏰':''}</span></span><span style="display:flex;gap:4px">${['c','w','s'].map(k=>`<button type="button" class="btn ${it.st===k?'':'ghost'}" style="padding:4px 10px;font-size:12px;${it.st===k?`background:${QT_ST[k][2]};border-color:${QT_ST[k][2]};color:#fff`:''}" onclick="qtSetMark('${rec.id}',${idx},'${k}')">${QT_ST[k][0]}</button>`).join('')}</span></div>`).join('');
   const secs=rec.items.reduce((a,i)=>a+(i.secs||0),0);
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><span class="tag">✅ ${st.c}</span><span class="tag">❌ ${st.w}</span><span class="tag">⏭ ${st.s}</span><span class="tag gold">⏳ ${st.u} unchecked</span><span class="tag">Acc ${st.acc}%</span><span class="tag">Score ${st.score} (+4/−1)</span><span class="tag">${qtFmt(secs)}</span></div>${rows}`;
 }
@@ -1859,50 +1873,73 @@ function qtReviewPageHTML(){
 function qtHistoryHTML(){
   const list=(db.qtSessions||[]).slice().reverse().slice(0,60);
   if(!list.length)return '<div class="empty">Abhi koi practice set nahi. Pehla set khatam karo, yahan dikhega.</div>';
-  return list.map(r=>{const st=qtStats(r.items);return `<details class="group" style="margin-bottom:6px"><summary style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(r.name||'Untitled sheet')}</b><span class="muted" style="font-size:10px;display:block">${esc(r.date)} · ${r.items.length}/${r.n} Qs · ${r.per}s/Q</span></span><span class="tag">${st.c}✅ ${st.w}❌ ${st.s}⏭${st.u?' '+st.u+'⏳':''}</span></summary>
+  return list.map(r=>{const st=qtStats(r.items);return `<details class="group" style="margin-bottom:6px"><summary style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(r.name||'Untitled sheet')}</b><span class="muted" style="font-size:10px;display:block">${esc(r.date)} · ${r.items.length}/${r.n} Qs · ${r.per}s/Q · ${r.mode==='light'?'🌿 Light':'⚡ Strict'}</span></span><span class="tag">${st.c}✅ ${st.w}❌ ${st.s}⏭${st.u?' '+st.u+'⏳':''}</span></summary>
   <div class="group-body" style="padding-bottom:10px"><div class="field"><label>SHEET NAME</label><input value="${esc(r.name||'')}" maxlength="80" placeholder="Sheet name" onchange="qtRename('${r.id}',this.value)"></div><div id="qtEntry_${r.id}">${qtReviewBody(r)}</div><div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" style="font-size:11px" onclick="qtDelete('${r.id}')">🗑 Delete</button></div></div></details>`}).join('');
 }
-function qtPaint(){
-  const t=qtEl('qtTime');if(!t||qt.phase!=='run')return;
-  t.textContent=qtFmt(qt.t);
-  const pct=Math.min(100,qt.t/qt.per*100);
-  const r=qtEl('qtRing');if(r)r.style.background=`conic-gradient(var(--text) ${pct}%,var(--soft) 0)`;
-  const l=qtEl('qtLeft');if(l)l.textContent=`left ${qtFmt(Math.ceil(qt.per-qt.t))} · limit ${qtFmt(qt.per)}`;
-  const s=qtEl('qtS'+(qt.q-1));if(s)s.style.background=`linear-gradient(90deg,var(--text) ${pct}%,var(--soft) 0)`;
-  const tot=qtEl('qtTot');if(tot){const done=qt.items.reduce((a,i)=>a+i.secs,0)+qt.t;tot.textContent=`Total ${qtFmt(done)} / ${qtFmt(qt.n*qt.per)}`}
+function qtFullDoneHTML(){
+  const rec=(db.qtSessions||[]).find(r=>r.id===qt.sid);const st=qtStats(rec&&rec.items);
+  return `<div style="font:700 16px Manrope;margin-bottom:6px">✅ Set complete</div><div class="muted" style="font-size:12px;margin-bottom:12px">${esc((rec&&rec.name)||'Practice')} · ${rec?rec.items.length:0} Qs</div><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:14px"><span class="tag">✅ ${st.c}</span><span class="tag">❌ ${st.w}</span><span class="tag">⏭ ${st.s}</span><span class="tag gold">⏳ ${st.u} unchecked</span></div><div class="actions" style="justify-content:center"><button type="button" class="btn" onclick="toggleTimerFullscreen(false)">✍️ Marks lagao</button></div>`;
 }
-function qtRefresh(){const b=qtEl('qtBox');if(b){b.innerHTML=qtInner();qtPaint()}}
+function qtFullSync(){
+  const el=document.getElementById('timerFull');if(!el)return;
+  let box=qtEl('qtFullBox');
+  const on=!el.hidden&&(qt.phase==='run'||qt.phase==='review');
+  if(!on){if(box)box.remove();el.classList.remove('qt-on');return}
+  if(!box){box=document.createElement('div');box.id='qtFullBox';el.appendChild(box)}
+  el.classList.add('qt-on');
+  box.innerHTML=qt.phase==='run'?qtRunHTML('qtf',true):qtFullDoneHTML();
+  qtPaint();
+}
+function qtPaint(){
+  if(qt.phase!=='run')return;
+  const over=qt.t>qt.per,pct=Math.min(100,qt.t/qt.per*100),col=over?'var(--qt-over)':'var(--qt-acc)';
+  ['qt','qtf'].forEach(p=>{
+    const t=qtEl(p+'Time');if(!t)return;
+    t.textContent=qtFmt(qt.t);t.style.color=over?'var(--qt-over)':'var(--qt-fg)';
+    const r=qtEl(p+'Ring');if(r)r.style.background=`conic-gradient(${col} ${pct}%,var(--qt-track) 0)`;
+    const l=qtEl(p+'Left');if(l)l.textContent=over?`over +${qtFmt(qt.t-qt.per)} · limit ${qtFmt(qt.per)}`:`left ${qtFmt(Math.ceil(qt.per-qt.t))} · limit ${qtFmt(qt.per)}`;
+    const s=qtEl(p+'S'+(qt.q-1));if(s)s.style.background=over?'var(--qt-over)':`linear-gradient(90deg,var(--qt-acc) ${pct}%,var(--qt-track) 0)`;
+    const tot=qtEl(p+'Tot');if(tot){const d=qt.items.reduce((a,i)=>a+i.secs,0)+qt.t;tot.textContent=`Total ${qtFmt(d)} / ${qtFmt(qt.n*qt.per)}`}
+    const f=qtEl(p+'Foc');if(f){try{f.textContent=timerRunning?('Focus timer ▶ '+fmtClock(timerSeconds)+' left'):''}catch(_){}}
+  });
+}
+function qtRefresh(){const b=qtEl('qtBox');if(b)b.innerHTML=qtInner();try{qtFullSync()}catch(_){}qtPaint()}
 function qtTick(){
   if(qt.phase!=='run'||!qt.run)return;
   const now=Date.now();qt.t+=Math.max(0,(now-qt.last)/1000);qt.last=now;
-  let g=0;
-  while(qt.phase==='run'&&qt.t>=qt.per&&g++<400){const carry=qt.t-qt.per;qt.t=qt.per;qtFinishQ('',true);if(qt.phase==='run'){qt.t=carry}}
+  if(qt.mode==='light'){
+    if(qt.t>=qt.per&&!qt.alerted){qt.alerted=true;playSfx('aachi');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+  }else{
+    let g=0;
+    while(qt.phase==='run'&&qt.t>=qt.per&&g++<400){const carry=qt.t-qt.per;qt.t=qt.per;qtFinishQ('',true);if(qt.phase==='run'){qt.t=carry}}
+  }
   qtPaint();
 }
 function qtFinishQ(st,auto){
-  qt.items.push({q:qt.q,secs:Math.round(Math.min(qt.t,qt.per)),st:st||'',auto:!!auto});
+  const secs=qt.mode==='light'?Math.round(qt.t):Math.round(Math.min(qt.t,qt.per));
+  qt.items.push({q:qt.q,secs,st:st||'',auto:!!auto});
   if(auto){playSfx('aachi');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
   if(qt.q>=qt.n){qtEnd(auto);return}
-  qt.q++;qt.t=0;qt.last=Date.now();
+  qt.q++;qt.t=0;qt.alerted=false;qt.last=Date.now();
   qtRefresh();
 }
 function qtEnd(natural){
   clearInterval(qt.iv);qt.run=false;
   if(!qt.items.length){qt.phase='setup';qtRefresh();return}
-  if(natural)playSfx('aachi');
   db.qtSessions=Array.isArray(db.qtSessions)?db.qtSessions:[];
-  const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',n:qt.n,per:qt.per,items:qt.items.map(i=>({...i}))};
+  const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',n:qt.n,per:qt.per,mode:qt.mode,items:qt.items.map(i=>({...i}))};
   db.qtSessions.push(rec);qt.sid=rec.id;qt.phase='review';
   save();qtRefresh();
   toast('Set saved ✅ Ab answer key se mark kar sakte ho.');
 }
-window.qtHint=()=>{const n=parseInt((qtEl('qtN')||{}).value,10)||0,p=parseInt((qtEl('qtP')||{}).value,10)||0,h=qtEl('qtHint');if(h)h.textContent='Total: '+qtFmt(n*p)};
+window.qtMode=m=>{qt.mode=m==='light'?'light':'strict';qtRefresh()};
+window.qtHint=()=>{const n=parseInt((qtEl('qtN')||{}).value,10)||0,p=parseInt((qtEl('qtP')||{}).value,10)||0,h=qtEl('qtHint');if(n>0)qt.n=n;if(p>0)qt.per=p;if(h)h.textContent='Total: '+qtFmt(n*p)};
 window.qtStart=()=>{
   const n=parseInt((qtEl('qtN')||{}).value,10),p=parseInt((qtEl('qtP')||{}).value,10);
   if(!(n>=1&&n<=300)||!(p>=5&&p<=3600)){toast('Questions 1–300 aur seconds 5–3600 daalo.');return}
   qt.n=n;qt.per=p;qt.name=((qtEl('qtName')||{}).value||qt.name||'').trim().slice(0,80);
-  try{localStorage.setItem('igris-qt-prefs',JSON.stringify({n,per:p,name:qt.name}))}catch(_){}
-  qt.phase='run';qt.q=1;qt.t=0;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
+  try{localStorage.setItem('igris-qt-prefs',JSON.stringify({n,per:p,name:qt.name,mode:qt.mode}))}catch(_){}
+  qt.phase='run';qt.q=1;qt.t=0;qt.alerted=false;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
   clearInterval(qt.iv);qt.iv=setInterval(qtTick,250);
   qtRefresh();
 };
