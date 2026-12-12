@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12-9",
-  "notes": "Cam Study PiP last-still + 30s countdown; dashboard Cam Study hours; calendar Cam Study mins; protect-storage explained in UI."
+  "version": "2026.12.12-10",
+  "notes": "Cam Study links with mission timer: no block, ◉ Cam on missions, mission minutes tagged as Cam Study while capturing."
 }

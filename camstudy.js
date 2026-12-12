@@ -361,7 +361,15 @@
     const subjectEl = byId('camStudySubject'), topicEl = byId('camStudyTopic');
     camStudySessionSubject = (subjectEl && subjectEl.value) || (db.settings && db.settings.camStudySubject) || 'Physics';
     camStudySessionTopic = (topicEl && topicEl.value.trim()) || (db.settings && db.settings.camStudyTopic) || '';
-    // Half-finished Focus Room run: save then reset so Cam Study minutes are not mislabelled.
+    const missionLinked = !!(typeof timerMissionId !== 'undefined' && timerMissionId);
+    // Mission timer already running → keep it (linked Cam Study). Don't overwrite mission label/clock.
+    if (missionLinked) {
+      if (!timerRunning) {
+        try { if (typeof startTimer === 'function') startTimer(); } catch (_) {}
+      }
+      return;
+    }
+    // Plain Focus Room segment: flush then switch label to Cam Study
     if (timerRunning && timerLabel !== 'Cam Study') {
       try { if (typeof startTimer === 'function') startTimer(); } catch (_) {}
     } else if (!timerRunning && timerLabel !== 'Cam Study' && timerSeconds > 0 && timerSeconds < timerInitial) {
@@ -377,25 +385,32 @@
 
   async function startCamStudy() {
     if (activeSessionId) { tell('A Cam Study capture session is already active.'); return; }
-    // Mission timer must not share the clock — minutes would be logged under the wrong label.
-    if (typeof timerMissionId !== 'undefined' && timerMissionId) {
-      tell('Mission timer chal raha hai. Pehle mission timer stop/finish karo, phir Cam Study start karo.');
-      return;
-    }
     const startBtn = byId('camStartCaptureSession'); if (startBtn) { startBtn.disabled = true; startBtn.textContent = 'Starting…'; }
     try {
       await activateCamera();
       await startSharedStudyTimer();
       const session = await createSession();
+      // Tag linked mission on the capture session for later stats
+      try {
+        if (typeof timerMissionId !== 'undefined' && timerMissionId) {
+          session.missionId = timerMissionId;
+          session.linkedMission = true;
+          await saveRecord('sessions', session);
+        }
+      } catch (_) {}
       await acquireWakeLock();
       startCaptureLoop();
       renderExtraControls();
-      tell('Cam Study started · local capture every 30 seconds 🔒');
+      const linked = !!(typeof timerMissionId !== 'undefined' && timerMissionId);
+      tell(linked ? 'Cam Study + mission timer linked · capture every 30s 🔒' : 'Cam Study started · local capture every 30 seconds 🔒');
     } catch (err) {
       stopCaptureLoop();
       if (camCameraEnabled && typeof window.stopCamStudyCamera === 'function') window.stopCamStudyCamera(true);
-      if (timerRunning && timerLabel === 'Cam Study') startTimer();
-      timerLabel = '';
+      // Only stop timer if it was a pure Cam Study clock (not a mission)
+      if (timerRunning && timerLabel === 'Cam Study' && !(typeof timerMissionId !== 'undefined' && timerMissionId)) {
+        try { startTimer(); } catch (_) {}
+        timerLabel = '';
+      }
       tell(err && err.message ? err.message : 'Cam Study could not start.');
     } finally { const b = byId('camStartCaptureSession'); if (b) { b.disabled = false; b.textContent = 'Start Cam Study'; } }
   }
@@ -429,9 +444,17 @@
       }
     } catch (err) { activeSessionId = null; tell(err.message || 'Could not finish local session metadata.'); }
     activeSessionId = null;
-    if (timerRunning && timerLabel === 'Cam Study') startTimer();
-    else if (typeof window.flushPlainTimerSession === 'function') window.flushPlainTimerSession();
-    timerLabel = '';
+    const missionLinked = !!(typeof timerMissionId !== 'undefined' && timerMissionId);
+    if (missionLinked) {
+      // Keep mission focus timer running; only stop camera capture
+      try { if (typeof flushMissionSession === 'function') flushMissionSession(); } catch (_) {}
+    } else if (timerRunning && timerLabel === 'Cam Study') {
+      try { startTimer(); } catch (_) {}
+      timerLabel = '';
+    } else if (typeof window.flushPlainTimerSession === 'function') {
+      try { window.flushPlainTimerSession(); } catch (_) {}
+      if (timerLabel === 'Cam Study') timerLabel = '';
+    }
     if (typeof window.stopCamStudyCamera === 'function') window.stopCamStudyCamera(current === 'camstudy');
     await releaseWakeLock();
     if (current === 'camstudy') { render(); }

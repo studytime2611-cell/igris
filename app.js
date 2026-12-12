@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.12-9'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.12-10'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1475,7 +1475,7 @@ function missionTypeTagClass(mType){
   return 'tag purple';
 }
 
-window.startMissionFocus=(id)=>{
+window.startMissionFocus=(id, withCam)=>{
   const t=db.tasks.find(x=>x.id===id);
   const mins=parseInt(t?.focusMins,10);
   if(!t||!mins||mins<1){toast('Is mission ki focus duration set nahi hai.');return}
@@ -1491,10 +1491,33 @@ window.startMissionFocus=(id)=>{
   topBannerHidden=false;
   timerInitial=mins*60;
   timerSeconds=mins*60;
-  navigate('focus');
-  updateTimerDOM();
-  toast(`Focus timer set to ${mins}m for "${t.text}"`);
+  // Prefill Cam Study subject from mission
+  try{
+    db.settings=db.settings||{};
+    if(t.subject)db.settings.camStudySubject=t.subject;
+    db.settings.camStudyTopic=String(t.text||'').slice(0,100);
+    save();
+  }catch(_){}
+  if(withCam){
+    navigate('camstudy');
+    updateTimerDOM();
+    // Start timer + Cam Study capture after view paints
+    setTimeout(async()=>{
+      try{if(!timerRunning)startTimer()}catch(_){}
+      try{
+        if(window.IGRISCAM&&typeof window.IGRISCAM.start==='function') await window.IGRISCAM.start();
+        else toast('Cam Study module load nahi hua. Page refresh karke try karo.');
+      }catch(e){toast((e&&e.message)||'Cam Study start fail')}
+    },120);
+    toast(`◉ Cam Study + mission · ${mins}m · "${t.text}"`);
+  }else{
+    navigate('focus');
+    updateTimerDOM();
+    toast(`Focus timer set to ${mins}m for "${t.text}" (bina camera)`);
+  }
 };
+window.startMissionCamStudy=(id)=>startMissionFocus(id,true);
+
 
 function taskHTML(t){
   const stage=t.stage||'today';
@@ -1516,9 +1539,10 @@ function taskHTML(t){
   const diffTag = `<span class="tag ${diff==='hard'?'red':diff==='easy'?'green':'blue'}">${diff==='hard'?'Hard':diff==='easy'?'Easy':'Med'} · ${XP_DIFFICULTY[diff]||15}XP</span>`;
   const rem=t.reminderAt?`<span class="reminder-chip">⏰ ${esc(formatReminderLabel(t.reminderAt))}${t.reminded?' • Sent':''}</span>`:'';
   const remActions=t.reminderAt?`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Snooze 10m" onclick="snoozeTaskReminder('${t.id}',10)">+10m</button><button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Clear reminder" onclick="clearTaskReminder('${t.id}')">🔕</button>`:'';
-  const fBtn=t.focusMins?`<button type="button" class="btn secondary" style="padding:2px 7px;font-size:10px" onclick="startMissionFocus('${t.id}')">▶ ${t.focusMins}m</button>`:'';
+  const fBtn=t.focusMins?`<button type="button" class="btn secondary" style="padding:2px 7px;font-size:10px" onclick="startMissionFocus('${t.id}')" title="Bina camera focus">▶ ${t.focusMins}m</button>`:'';
+  const camBtn=t.focusMins?`<button type="button" class="btn" style="padding:2px 7px;font-size:10px" onclick="startMissionCamStudy('${t.id}')" title="Cam Study + mission timer">◉ Cam</button>`:'';
   const back=`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Closed list me wapas" onclick="moveTask('${t.id}','closed')">↩</button>`;
-  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${diffTag}${old}${rem}${remActions}${fBtn}${sub}${back}${del}</label>`;
+  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${diffTag}${old}${rem}${remActions}${fBtn}${camBtn}${sub}${back}${del}</label>`;
 }
 
 function groupedMissionsHTML(list,emptyMsg){
@@ -1788,14 +1812,19 @@ function flushMissionSession(){
   const secs=Math.round(missionRunSecs());
   const mins=Math.round(secs/60);
   const t=db.tasks.find(x=>x.id===timerMissionId);
+  const camOn=!!(window.IGRISCAM&&window.IGRISCAM.isCapturing&&window.IGRISCAM.isCapturing());
   let rec=missionSessionId?db.sessions.find(x=>x.id===missionSessionId):null;
   if(!rec){
     if(mins<1)return;
     rec={id:crypto.randomUUID(),date:today(),subject:(t&&t.subject)||'Focus Timer',minutes:mins,questions:0,topic:(t&&t.text)||timerLabel||'Mission focus',missionId:timerMissionId,plannedMins:Math.round(timerInitial/60),seconds:secs};
     rec.startTs=igRunStart||(Date.now()-secs*1000);rec.endTs=Date.now();
+    if(camOn){rec.source='Cam Study';rec.camLinked=true}
     db.sessions.push(rec);
     missionSessionId=rec.id;
-  }else{rec.minutes=mins;rec.seconds=secs;rec.endTs=Date.now()}
+  }else{
+    rec.minutes=mins;rec.seconds=secs;rec.endTs=Date.now();
+    if(camOn){rec.source='Cam Study';rec.camLinked=true}
+  }
   save();
   refreshFocusPanels();
 }
@@ -1839,7 +1868,8 @@ function missionFocusRowsHTML(){
     return `<div class="list-item" style="gap:8px;${active?'border-left:3px solid #e33b4b;padding-left:8px':''}">
       <div style="min-width:0;flex:1"><b style="font-size:12px;${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.text)}</b>
         <div class="muted" style="font-size:10px;margin-top:3px">${esc(t.subject||'GENERAL')} • planned ${t.focusMins}m${used?` • <span style="color:${used>=t.focusMins?'#86efac':'#e7c477'}">${used}m of ${t.focusMins}m used today</span>`:''}${running?' • <b style="color:#fca5a5">RUNNING</b>':''}</div></div>
-      <button type="button" class="btn ${running?'':'secondary'}" style="padding:6px 12px;white-space:nowrap" onclick="missionRowAction('${t.id}')">${label}</button>
+      <button type="button" class="btn ${running?'':'secondary'}" style="padding:6px 10px;white-space:nowrap" onclick="missionRowAction('${t.id}')">${label}</button>
+      <button type="button" class="btn" style="padding:6px 10px;white-space:nowrap" onclick="startMissionCamStudy('${t.id}')" title="Cam Study ke saath">◉ Cam</button>
     </div>`;
   }).join('');
 }
