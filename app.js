@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.12-8'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.12-9'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -994,6 +994,8 @@ function ensureTimerFullEl(){
   <div class="tf-state" id="tfState"></div>
   <div class="tf-cam-pip-wrap" id="tfCamPipWrap">
     <video class="tf-cam-pip" id="tfCamPip" autoplay muted playsinline webkit-playsinline hidden aria-label="Camera preview"></video>
+    <img class="tf-cam-pip-still" id="tfCamPipStill" alt="Last capture" hidden>
+    <div class="tf-cam-pip-cd" id="tfCamPipCd" hidden>30</div>
     <span class="tf-cam-pip-badge" id="tfCamPipBadge">CAM</span>
   </div>
   <div class="actions" style="justify-content:center;margin-top:30px"><button type="button" class="btn" id="tfToggle">Start focus</button><button type="button" class="btn secondary" id="tfReset">Reset</button><button type="button" class="btn ghost" id="tfRain" onclick="toggleRainSound()">🌧️ Rain: ON</button></div>`;
@@ -1434,10 +1436,13 @@ function dashboard(){
         </div>
       </div>
       ${quickLogHTML()}
+      ${camStudyDashHTML()}
     </div>
   </div>
   <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • deeper shade = more hours (5h · 10h marks)</small></div>
   <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
+  <div class="section-head"><h2>Cam Study — last 7 days</h2><small>CAMERA SESSIONS ONLY · minutes</small></div>
+  <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>camStudyMinsOn(k)))}</div>
   <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
   <div class="card" style="margin-bottom:14px">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
   ${revRadarRowHTML()}
@@ -2253,12 +2258,28 @@ window.switchCamStudyFacing=async()=>{
 
 function attachCamPipPreview(){
   const pip=document.getElementById('tfCamPip');
+  const still=document.getElementById('tfCamPipStill');
+  const cd=document.getElementById('tfCamPipCd');
   if(!pip)return;
-  if(!camStream||!camCameraEnabled){
-    pip.hidden=true;
-    pip.srcObject=null;
+  const capturing=!!(window.IGRISCAM&&window.IGRISCAM.isCapturing&&window.IGRISCAM.isCapturing());
+  const lastUrl=(window.IGRISCAM&&window.IGRISCAM.getLastFrameUrl)?window.IGRISCAM.getLastFrameUrl():null;
+  // Prefer last still + countdown while a Cam Study capture session is active (YPT-style)
+  if(capturing&&lastUrl&&still){
+    pip.hidden=true; try{pip.srcObject=null}catch(_){}
+    still.hidden=false;
+    if(still.src!==lastUrl)still.src=lastUrl;
+    still.style.transform=(camFacingMode==='environment')?'scaleX(1)':'scaleX(-1)';
+    if(cd){cd.hidden=false}
     return;
   }
+  if(still){still.hidden=true}
+  if(cd&&!capturing)cd.hidden=true;
+  if(!camStream||!camCameraEnabled){
+    pip.hidden=true;
+    try{pip.srcObject=null}catch(_){}
+    return;
+  }
+  // Live preview when camera on but capture not started yet
   pip.hidden=false;
   if(pip.srcObject!==camStream)pip.srcObject=camStream;
   pip.muted=true;
@@ -2267,6 +2288,34 @@ function attachCamPipPreview(){
   const p=pip.play();
   if(p&&p.catch)p.catch(()=>{});
 }
+function updateCamPipCountdown(){
+  const cd=document.getElementById('tfCamPipCd');
+  if(!cd||cd.hidden)return;
+  let left=30;
+  try{
+    if(window.IGRISCAM&&typeof window.IGRISCAM.getNextCaptureLeft==='function')
+      left=window.IGRISCAM.getNextCaptureLeft();
+  }catch(_){}
+  cd.textContent=String(Math.max(0,left|0));
+  // Refresh still if a newer frame landed
+  try{
+    const still=document.getElementById('tfCamPipStill');
+    const url=window.IGRISCAM&&window.IGRISCAM.getLastFrameUrl&&window.IGRISCAM.getLastFrameUrl();
+    if(still&&url&&still.src!==url){still.src=url;still.hidden=false}
+  }catch(_){}
+}
+if(!window.__camPipCdTick){
+  window.__camPipCdTick=setInterval(()=>{
+    try{
+      const el=document.getElementById('timerFull');
+      if(el&&!el.hidden&&el.classList.contains('cam-pip-mode')){
+        updateCamPipCountdown();
+        attachCamPipPreview();
+      }
+    }catch(_){}
+  },1000);
+}
+
 
 window.openCamStudyFullscreen=async()=>{
   // Ensure camera on for PiP (optional — works without too)
@@ -2407,6 +2456,30 @@ function todayFocusLabel(){
   const h=Math.floor(mins/60), m=mins%60;
   return h>0?`${h}h ${m}m`:`${m}m`;
 }
+/** Minutes logged from Cam Study sessions only (source === 'Cam Study'). */
+function camStudyMinsOn(date){
+  return (db.sessions||[]).filter(x=>x.date===date&&x.source==='Cam Study').reduce((a,x)=>a+(Number(x.minutes)||0)+(Number(x.seconds)||0)/60,0);
+}
+function todayCamStudyMins(){return Math.round(camStudyMinsOn(today()))}
+function camStudyLabel(mins){
+  mins=Math.max(0,Math.round(mins||0));
+  const h=Math.floor(mins/60), m=mins%60;
+  return h>0?`${h}h ${m}m`:`${m}m`;
+}
+function camStudyDashHTML(){
+  const mins=todayCamStudyMins();
+  const week=dayKeys(7).map(k=>camStudyMinsOn(k));
+  const weekTotal=Math.round(week.reduce((a,b)=>a+b,0));
+  return `<div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>◉ Cam Study today</h3><small>WITH CAMERA · NOT FOCUS-ONLY</small></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div style="font:700 22px Manrope">${camStudyLabel(mins)}</div><div class="muted" style="font-size:10px;margin-top:4px">Today · source = Cam Study only</div></div>
+      <div style="text-align:right"><div style="font:700 14px Manrope">${camStudyLabel(weekTotal)}</div><div class="muted" style="font-size:10px;margin-top:4px">Last 7 days</div></div>
+    </div>
+    <div class="actions" style="margin-top:10px"><button type="button" class="btn secondary" style="padding:6px 10px;font-size:10px" onclick="navigate('camstudy')">Open Cam Study</button></div>
+  </div>`;
+}
+
 function pruneBreakLogs(){
   db.breakLogs=db.breakLogs||[];
   const cut=igNow(); cut.setDate(cut.getDate()-14);
@@ -5772,7 +5845,7 @@ function calEventsFor(date){
   (db.chapters?Object.entries(db.chapters):[]).forEach(([sub,arr])=>(arr||[]).forEach(c=>Object.entries(c.t||{}).forEach(([k,d])=>{if(/^r\d+$/.test(k)&&d===date)out.push({kind:'revision',label:(c.name||'Chapter')+' · '+k.toUpperCase()+' ✓',sub:sub+' · revised',done:true,id:c.id||c.name})})));
   (db.upcomingTests||[]).forEach(t=>{if(t.date===date)out.push({kind:'test',label:t.name||'Upcoming test',sub:t.time||'Test Center',id:t.id,source:t})});
   (db.tests||[]).forEach(t=>{if(t.date===date)out.push({kind:'testdone',label:t.name||'Completed test',sub:'Score: '+(t.score??'—'),done:true,id:t.id,source:t})});
-  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:'study',label:x.topic||x.subject||'Study session',sub:(x.subject?x.subject+' · ':'')+(x.minutes||0)+' min'+(x.startTs?' · '+igTsClock(x.startTs):''),id:x.id,source:x}));
+  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:x.source==='Cam Study'?'camstudy':'study',label:x.topic||x.subject||'Study session',sub:(x.source==='Cam Study'?'◉ Cam · ':'')+(x.subject?x.subject+' · ':'')+(x.minutes||0)+' min'+(x.startTs?' · '+igTsClock(x.startTs):''),id:x.id,source:x}));
   (db.calendarEvents||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:'personal',label:x.title,sub:x.note||'Personal event',id:x.id,source:x}));
   try{if(examDate()===date)out.push({kind:'test',label:'NEET exam day 🎯',sub:'Give it everything',id:'exam-day'})}catch(_){}
   return out.filter(e=>calendarFilter==='all'||e.kind===calendarFilter||(calendarFilter==='test'&&e.kind==='testdone'));
@@ -5817,11 +5890,13 @@ function calDayReport(date){
   else if(date>t0){streakVal='—';streakTxt='Upcoming day'}
   else{streakVal='✖';streakTxt=`Missed · focus ${calHM(st.mins)} · missions ${Math.round(st.p.pct*100)}%`}
   const when=date<t0?'Past':date===t0?'Today':'In '+daysBetween(t0,date)+'d';
+  const camM=Math.round(camStudyMinsOn(date));
   return `<div class="cal-report"><div class="cal-rep-grid">
-    <div><small>STUDY</small><b>${calHM(mins)}</b></div><div><small>QUESTIONS</small><b>${qs}</b></div>
+    <div><small>STUDY</small><b>${calHM(mins)}</b></div><div><small>CAM STUDY</small><b>${calHM(camM)}</b></div>
     <div><small>MISSIONS</small><b>${tp.done}/${tp.total}</b></div><div><small>STREAK</small><b>${streakVal}</b></div></div>
-    <div class="cal-rep-line">${streakTxt} · <span class="cal-when">${when}</span></div>
+    <div class="cal-rep-line">${streakTxt} · <span class="cal-when">${when}</span> · Qs ${qs}</div>
     ${w?`<div class="cal-rep-line">🕐 ${igTsClock(w.sTs)} → ${igTsClock(w.eTs)} · ${nSess} session${nSess===1?'':'s'}</div>`:(nSess?`<div class="cal-rep-line muted">🕐 ${nSess} session${nSess===1?'':'s'} · start/end time record nahi hai (naye timer sessions se judega)</div>`:'')}
+    ${camM?`<div class="cal-rep-line">◉ Cam Study (camera): ${calHM(camM)} — Focus-only sessions isme nahi hain</div>`:''}
     ${qt.sets?`<div class="cal-rep-line">🎯 Question Timer: ${qt.sets} set${qt.sets===1?'':'s'} · ${qt.q} Qs · ✅${qt.c} ❌${qt.w} ⏭${qt.s}</div>`:''}</div>`;
 }
 

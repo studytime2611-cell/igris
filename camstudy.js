@@ -284,6 +284,12 @@
     if (img) { img.src = lastFrameUrl; img.hidden = false; }
     const empty = byId('camNoFrame'); if (empty) empty.hidden = true;
     if (text) text.textContent = `Latest capture · ${dateTime(ts)}`;
+    // Full-screen PiP still
+    try {
+      const still = byId('tfCamPipStill');
+      if (still) { still.src = lastFrameUrl; still.hidden = false; still.style.transform = (typeof camFacingMode !== 'undefined' && camFacingMode === 'environment') ? 'scaleX(1)' : 'scaleX(-1)'; }
+      const live = byId('tfCamPip'); if (live) live.hidden = true;
+    } catch (_) {}
   }
   function setCaptureStatus(message) { const el = byId('camCaptureStatus'); if (el) el.textContent = message; }
   function camRefreshStats() { updateCaptureCountdown(); }
@@ -555,7 +561,7 @@
 
   function capturePanelHtml() {
     const running = !!activeSessionId;
-    return `<section class="card cam-capture-panel"><div class="cam-capture-panel-head"><div><span class="cam-kicker">LOCAL TIMELAPSE CAPTURE</span><h2>30-second study snapshots</h2><p>Images are saved on this device in IndexedDB. No audio and no cloud upload.</p></div><span class="tag ${running?'green':'blue'}" id="camCaptureStatusTag">${running?'CAPTURING':'STANDBY'}</span></div><div class="cam-capture-panel-grid"><div class="cam-latest-frame-wrap"><img id="camLatestFrame" alt="Latest local study capture" hidden><div class="cam-no-frame" id="camNoFrame">◉<span>Latest frame appears here</span></div><small id="camLatestFrameTime">No capture yet</small></div><div class="cam-capture-info"><div><small>NEXT CAPTURE IN</small><b id="camNextCapture">${running?'00:30':'—'}</b></div><div><small>CAPTURE INTERVAL</small><b>30 seconds</b></div><div><small>CAMERA / MIC</small><b>Video only · no audio</b></div><p id="camCaptureStatus">${running?'Recording locally':'Start a Cam Study session to begin automatic captures.'}</p></div></div><div class="actions cam-capture-actions"><button class="btn" id="camStartCaptureSession" onclick="IGRISCAM.start()" ${running?'disabled':''}>Start Cam Study</button><button class="btn danger" id="camEndCaptureSession" onclick="IGRISCAM.end()" ${running?'':'disabled'}>End Cam Study</button><button class="btn secondary" onclick="IGRISCAM.storagePersist()">Protect local storage</button></div><small class="muted cam-limit-note">Foreground-only: capture pauses when this tab is hidden, when you leave this section, or when Android suspends the browser. Existing saved frames remain available for recovery. A PWA cannot guarantee a 12-hour background camera session.</small></section>`;
+    return `<section class="card cam-capture-panel"><div class="cam-capture-panel-head"><div><span class="cam-kicker">LOCAL TIMELAPSE CAPTURE</span><h2>30-second study snapshots</h2><p>Images are saved on this device in IndexedDB. No audio and no cloud upload.</p></div><span class="tag ${running?'green':'blue'}" id="camCaptureStatusTag">${running?'CAPTURING':'STANDBY'}</span></div><div class="cam-capture-panel-grid"><div class="cam-latest-frame-wrap"><img id="camLatestFrame" alt="Latest local study capture" hidden><div class="cam-no-frame" id="camNoFrame">◉<span>Latest frame appears here</span></div><small id="camLatestFrameTime">No capture yet</small></div><div class="cam-capture-info"><div><small>NEXT CAPTURE IN</small><b id="camNextCapture">${running?'00:30':'—'}</b></div><div><small>CAPTURE INTERVAL</small><b>30 seconds</b></div><div><small>CAMERA / MIC</small><b>Video only · no audio</b></div><p id="camCaptureStatus">${running?'Recording locally':'Start a Cam Study session to begin automatic captures.'}</p></div></div><div class="actions cam-capture-actions"><button class="btn" id="camStartCaptureSession" onclick="IGRISCAM.start()" ${running?'disabled':''}>Start Cam Study</button><button class="btn danger" id="camEndCaptureSession" onclick="IGRISCAM.end()" ${running?'':'disabled'}>End Cam Study</button><button class="btn secondary" onclick="IGRISCAM.storagePersist()" title="Asks the browser not to auto-delete this site's offline data under storage pressure">Protect storage (keep data)</button></div><small class="muted cam-limit-note">Foreground-only: capture pauses when this tab is hidden, when you leave this section, or when Android suspends the browser. Existing saved frames remain available for recovery. A PWA cannot guarantee a 12-hour background camera session.</small></section>`;
   }
 
   function renderExtraControls() {
@@ -844,6 +850,21 @@
     }
   }
 
+  let nextCaptureLeftCached = 30;
+  function getNextCaptureLeft() {
+    return nextCaptureLeftCached;
+  }
+  // Keep a sync cache of countdown for the full-screen PiP
+  const _origUpdateCaptureCountdown = updateCaptureCountdown;
+  updateCaptureCountdown = function () {
+    _origUpdateCaptureCountdown();
+    if (!activeSessionId) { nextCaptureLeftCached = 30; return; }
+    getRecord('sessions', activeSessionId).then(s => {
+      if (!s || s.status !== 'recording') { nextCaptureLeftCached = 30; return; }
+      nextCaptureLeftCached = Math.max(0, Math.ceil(((s.nextCaptureTs || Date.now()) - Date.now()) / 1000));
+    }).catch(() => {});
+  };
+
   window.IGRISCAM = {
     start:startCamStudy,
     end:() => endCamStudy(true, false),
@@ -856,7 +877,10 @@
     remove:deleteRecording,
     removeFrames:deleteFramesAfterVideo,
     storagePersist:persistStorage,
-    refresh:refreshStorage
+    refresh:refreshStorage,
+    getLastFrameUrl:() => lastFrameUrl,
+    getNextCaptureLeft,
+    isCapturing:() => !!activeSessionId
   };
 
   // Recover sessions left in a recording/processing state by browser termination.

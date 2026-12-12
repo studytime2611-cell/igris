@@ -9,10 +9,10 @@
 <script>
 /* IGRIS update loader: after an in-app update, files load with &b=<version> so no stale cache can serve old code */
 window.__igBust=function(){var b='';try{b=localStorage.getItem('igris-boot-v')||''}catch(e){}return b?'&b='+encodeURIComponent(b):''};
-document.write('<link rel="stylesheet" href="styles.css?v=20261212h'+window.__igBust()+'">');
+document.write('<link rel="stylesheet" href="styles.css?v=20261212i'+window.__igBust()+'">');
 </script>
-<noscript><link rel="stylesheet" href="styles.css?v=20261212h"></noscript>
-  <link rel="stylesheet" href="camstudy.css?v=20261212h">
+<noscript><link rel="stylesheet" href="styles.css?v=20261212i"></noscript>
+  <link rel="stylesheet" href="camstudy.css?v=20261212i">
 </head>
 <body>
 <div class="top-live-banner" id="topFocusBanner" hidden>
@@ -92,12 +92,12 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261212h'+window.__ig
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 <script>
-['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','app.js?v=20261212h','camstudy.js?v=20261212h'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
+['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','app.js?v=20261212i','camstudy.js?v=20261212i'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
 </script>
   <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=20261212h').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=20261212i').catch(() => {});
   });
 }
   </script>

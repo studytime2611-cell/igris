@@ -924,3 +924,20 @@ html.theme-dark .cam-hero{background:radial-gradient(ellipse at 80% 0%,rgba(45,2
 @media(max-width:520px){
   .tf-cam-pip-wrap{width:min(34vw,118px);bottom:max(18px, env(safe-area-inset-bottom));right:max(12px, env(safe-area-inset-right));border-radius:14px}
 }
+
+/* PiP last-still + countdown (Cam Study full screen) */
+.tf-cam-pip-still{
+  display:block;width:100%;height:100%;object-fit:cover;background:#111;
+}
+.tf-cam-pip-still[hidden]{display:none!important}
+.tf-cam-pip-cd{
+  position:absolute;right:6px;bottom:6px;
+  min-width:28px;height:28px;padding:0 7px;
+  border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  font:700 12px 'DM Mono',monospace;
+  color:#fff;background:rgba(227,59,75,.88);
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  z-index:2;
+}
+.tf-cam-pip-cd[hidden]{display:none!important}

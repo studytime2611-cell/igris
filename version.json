@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12-8",
-  "notes": "Cam Study: rear camera switch, full-screen timer with PiP camera thumbnail + theme background."
+  "version": "2026.12.12-9",
+  "notes": "Cam Study PiP last-still + 30s countdown; dashboard Cam Study hours; calendar Cam Study mins; protect-storage explained in UI."
 }
