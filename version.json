@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12-7",
-  "notes": "Cam Study fixes: version sync, IndexedDB commit wait, storage quota pause, incremental library, privacy CAPTURING text, day-start merge, portrait letterbox, mission-timer guard, CSS panel2, merge placeholder safety."
+  "version": "2026.12.12-8",
+  "notes": "Cam Study: rear camera switch, full-screen timer with PiP camera thumbnail + theme background."
 }

@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.12-7'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.12-8'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -156,7 +156,7 @@ let quizAnswers={};
 let topBannerHidden=false, activeReminderTaskId=null;
 let timerEndAt=0, timerLabel='', wakeLock=null, ongoingNotifLast=0;
 let plainTimerSessionId=null, lastPlainTimerFlush=0;
-let camStream=null, camCameraEnabled=false, camCameraStartedAt=0, camCameraInterval=null, camRequestPending=false;
+let camStream=null, camCameraEnabled=false, camCameraStartedAt=0, camCameraInterval=null, camRequestPending=false, camFacingMode='user';
 let camStudySessionSubject='Physics', camStudySessionTopic='';
 let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
@@ -992,6 +992,10 @@ function ensureTimerFullEl(){
   <div class="tf-label" id="tfLabel"></div>
   <div class="tf-time" id="tfTime">00:00:00</div>
   <div class="tf-state" id="tfState"></div>
+  <div class="tf-cam-pip-wrap" id="tfCamPipWrap">
+    <video class="tf-cam-pip" id="tfCamPip" autoplay muted playsinline webkit-playsinline hidden aria-label="Camera preview"></video>
+    <span class="tf-cam-pip-badge" id="tfCamPipBadge">CAM</span>
+  </div>
   <div class="actions" style="justify-content:center;margin-top:30px"><button type="button" class="btn" id="tfToggle">Start focus</button><button type="button" class="btn secondary" id="tfReset">Reset</button><button type="button" class="btn ghost" id="tfRain" onclick="toggleRainSound()">🌧️ Rain: ON</button></div>`;
   document.body.appendChild(el);
   applyTimerWallpaper(el);
@@ -1007,8 +1011,11 @@ function updateTimerFullDOM(){
   document.getElementById('tfTime').textContent=`${h}:${m}:${s}`;
   document.getElementById('tfToggle').textContent=timerRunning?'Pause':'Start focus';
   document.getElementById('tfState').textContent=timerRunning?'FOCUS SESSION ACTIVE':(timerSeconds<=0?'SESSION COMPLETE':(timerSeconds!==timerInitial?'PAUSED':'READY WHEN YOU ARE'));
-  document.getElementById('tfLabel').textContent=timerLabel?('MISSION • '+timerLabel):'';
+  document.getElementById('tfLabel').textContent=timerLabel?('MISSION • '+timerLabel):(camCameraEnabled?'CAM STUDY':'');
   const rb=document.getElementById('tfRain');if(rb)rb.textContent=rainLabel();
+  try{attachCamPipPreview()}catch(_){}
+  const badge=document.getElementById('tfCamPipBadge');
+  if(badge)badge.textContent=camFacingMode==='environment'?'BACK':'FRONT';
 }
 window.toggleTimerFullscreen=async force=>{
   const el=ensureTimerFullEl();
@@ -1022,6 +1029,9 @@ window.toggleTimerFullscreen=async force=>{
     try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(_){}
     try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(_){}
   }else{
+    el.classList.remove('cam-pip-mode');
+    const pip=document.getElementById('tfCamPip');
+    if(pip){pip.hidden=true;try{pip.srcObject=null}catch(_){}}
     try{if(document.fullscreenElement)await document.exitFullscreen()}catch(_){}
     try{if(wakeLock){await wakeLock.release();wakeLock=null}}catch(_){}
   }
@@ -2086,6 +2096,7 @@ function camStudy(){
   const {h,m,s}=timerParts(timerSeconds);
   const storedSubject=(db.settings&&db.settings.camStudySubject)||'Physics';
   const storedTopic=(db.settings&&db.settings.camStudyTopic)||'';
+  if(db.settings&&(db.settings.camFacingMode==='user'||db.settings.camFacingMode==='environment'))camFacingMode=db.settings.camFacingMode;
   const runningLabel=timerRunning?'TIMER RUNNING':(breakMode?'ON BREAK':'READY WHEN YOU ARE');
   const todaySessions=(db.sessions||[]).filter(x=>x.date===today());
   const cameraHint=camCameraEnabled?'Your camera preview is active on this device.':'Camera is off. Your theme and shared timer stay visible.';
@@ -2100,7 +2111,7 @@ function camStudy(){
         ${camCameraEnabled?`<video class="cam-preview" id="camStudyVideo" autoplay muted playsinline webkit-playsinline aria-label="Local camera preview"></video><div class="cam-live-chip"><i></i> ${typeof window.IGRISCAM!=='undefined'&&window.IGRISCAM&&document.getElementById('camStartCaptureSession')&&document.getElementById('camStartCaptureSession').disabled?'CAPTURING':'LIVE PREVIEW'}</div>`:`<div class="cam-off-art"><div class="cam-orbit cam-orbit-one"></div><div class="cam-orbit cam-orbit-two"></div><div class="cam-off-symbol">◉</div><b>Camera is off</b><span>Your study theme stays here until you switch it on.</span></div>`}
       </div>
       <div class="cam-capture-row"><div><small>CAMERA ACTIVE TIME</small><b id="camCaptureElapsed">${camCameraEnabled?camCameraElapsedText():'00:00:00'}</b></div><div class="cam-capture-meta"><span id="camCaptureSince">${camCameraEnabled?'Started '+camCameraStartLabel():'No camera session'}</span><small id="camCaptureHint">${esc(camCameraEnabled?'After Start Cam Study: one still every 30s · local only':cameraHint)}</small></div></div>
-      <div class="actions cam-camera-actions"><button type="button" class="btn ${camCameraEnabled?'danger':'cam-on-btn'}" id="camToggleButton" onclick="toggleCamStudyCamera()" ${camRequestPending?'disabled':''}>${camRequestPending?'Connecting…':(camCameraEnabled?'Turn camera off':'Turn camera on')}</button><span class="muted cam-permission-note">Camera permission is requested only after you tap.</span></div>
+      <div class="actions cam-camera-actions"><button type="button" class="btn ${camCameraEnabled?'danger':'cam-on-btn'}" id="camToggleButton" onclick="toggleCamStudyCamera()" ${camRequestPending?'disabled':''}>${camRequestPending?'Connecting…':(camCameraEnabled?'Turn camera off':'Turn camera on')}</button><button type="button" class="btn secondary" id="camFlipButton" onclick="switchCamStudyFacing()" title="Switch front / back camera">${camFacingMode==='environment'?'Front cam':'Back cam'}</button><button type="button" class="btn ghost" onclick="openCamStudyFullscreen()" title="Full screen timer + camera">⛶ Full screen</button><span class="muted cam-permission-note">Camera permission is requested only after you tap. Back cam = rear camera.</span></div>
       <div class="cam-privacy"><span>🔒</span><p><b>Privacy:</b> After Start Cam Study, one compressed still is saved every 30 seconds to this device only. No audio is captured and nothing is uploaded. Microphone access is not requested.</p></div>
       ${!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia?`<p class="cam-warning">Camera access needs a secure HTTPS connection (or localhost) and a browser that supports camera access.</p>`:''}
     </section>
@@ -2108,7 +2119,7 @@ function camStudy(){
       <div class="cam-card-head"><div><span class="cam-kicker">LINKED WITH FOCUS ROOM</span><h2>Shared study timer ⏳</h2></div><span class="tag ${timerRunning?'green':(breakMode?'gold':'blue')}" id="camTimerState">${runningLabel}</span></div>
       <p class="cam-clock-note">This is the exact same countdown shown in Focus Room. Starting, pausing, or finishing it in either section updates both places and logs the time only once.</p>
       <div class="cam-clock-display" aria-live="off"><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerHrs">${h}</div><div class="timer-flip-lbl">HRS</div></div><span class="timer-colon">:</span><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerMins">${m}</div><div class="timer-flip-lbl">MINS</div></div><span class="timer-colon">:</span><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerSecs">${s}</div><div class="timer-flip-lbl">SECS</div></div></div>
-      <div class="actions cam-clock-actions"><button type="button" class="btn" id="camTimerToggle" onclick="camStudyTimerToggle()">${timerRunning?'Pause shared timer':(breakMode?'Resume shared timer':'Start shared timer')}</button><button type="button" class="btn secondary" onclick="resetCurrentTimer()">Reset</button></div>
+      <div class="actions cam-clock-actions"><button type="button" class="btn" id="camTimerToggle" onclick="camStudyTimerToggle()">${timerRunning?'Pause shared timer':(breakMode?'Resume shared timer':'Start shared timer')}</button><button type="button" class="btn secondary" onclick="resetCurrentTimer()">Reset</button><button type="button" class="btn ghost" onclick="openCamStudyFullscreen()">⛶ Full screen</button></div>
       <div class="cam-presets"><button type="button" class="btn ghost" onclick="setTimer(25)">25 min</button><button type="button" class="btn ghost" onclick="setTimer(50)">50 min</button><button type="button" class="btn ghost" onclick="setTimer(90)">90 min</button><button type="button" class="btn ghost" onclick="setTimer(180)">3 hrs</button><button type="button" class="btn ghost" onclick="setTimer(360)">6 hrs</button><button type="button" class="btn ghost" onclick="setTimer(720)">12 hrs</button></div>
       <div class="cam-session-fields"><div class="field"><label>SUBJECT FOR NEW CAM STUDY SESSION</label><select id="camStudySubject" onchange="saveCamStudyPrefs()"><option ${storedSubject==='Physics'?'selected':''}>Physics</option><option ${storedSubject==='Chemistry'?'selected':''}>Chemistry</option><option ${storedSubject==='Biology'?'selected':''}>Biology</option><option ${storedSubject==='Revision'?'selected':''}>Revision</option></select></div><div class="field"><label>TOPIC (OPTIONAL)</label><input id="camStudyTopic" maxlength="100" value="${esc(storedTopic)}" placeholder="e.g. Current Electricity" oninput="saveCamStudyPrefs()"></div></div>
       <div class="cam-combined-total"><div><small>TODAY'S COMBINED FOCUS</small><b id="camCombinedTime">${todayFocusLabel()}</b></div><p>Cam Study + Focus Room sessions are included together in your existing study history and analytics.</p></div>
@@ -2140,8 +2151,12 @@ function attachCamStudyPreview(){
   if(video.srcObject!==camStream)video.srcObject=camStream;
   video.muted=true;
   video.playsInline=true;
+  // Mirror only front camera
+  video.style.transform = (camFacingMode==='environment') ? 'scaleX(1)' : 'scaleX(-1)';
   const p=video.play();
   if(p&&p.catch)p.catch(()=>{});
+  // Keep full-screen PiP in sync if open
+  try{attachCamPipPreview()}catch(_){}
 }
 function stopCamStudyCamera(shouldRender=true){
   if(camCameraInterval){clearInterval(camCameraInterval);camCameraInterval=null}
@@ -2161,7 +2176,7 @@ window.toggleCamStudyCamera=async()=>{
   if(btn){btn.disabled=true;btn.textContent='Connecting…'}
   let stream=null;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacingMode||'user'}},audio:false});
     if(current!=='camstudy'){
       stream.getTracks().forEach(track=>track.stop());
       camRequestPending=false;
@@ -2189,6 +2204,80 @@ window.toggleCamStudyCamera=async()=>{
     if(btn2){btn2.disabled=false;btn2.textContent='Turn camera on'}
   }
 };
+
+window.switchCamStudyFacing=async()=>{
+  if(camRequestPending)return;
+  const next=camFacingMode==='environment'?'user':'environment';
+  const wasOn=camCameraEnabled;
+  if(wasOn){
+    // Stop without full re-render flicker; we'll restart
+    if(camCameraInterval){clearInterval(camCameraInterval);camCameraInterval=null}
+    if(camStream){try{camStream.getTracks().forEach(track=>track.stop())}catch(_){}}
+    camStream=null;
+    camCameraEnabled=false;
+  }
+  camFacingMode=next;
+  try{if(db&&db.settings){db.settings.camFacingMode=next;save()}}catch(_){}
+  if(!wasOn){
+    toast(next==='environment'?'Back camera selected · Turn camera on':'Front camera selected · Turn camera on');
+    if(current==='camstudy')render();
+    return;
+  }
+  camRequestPending=true;
+  const btn=document.getElementById('camFlipButton');
+  if(btn){btn.disabled=true;btn.textContent='Switching…'}
+  let stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next}},audio:false});
+    camStream=stream;
+    camCameraEnabled=true;
+    camRequestPending=false;
+    camCameraStartedAt=camCameraStartedAt||Date.now();
+    if(current==='camstudy')render();
+    attachCamStudyPreview();
+    if(camCameraInterval)clearInterval(camCameraInterval);
+    camCameraInterval=setInterval(updateCamCameraDOM,1000);
+    toast(next==='environment'?'Back camera on 📷':'Front camera on 🤳');
+  }catch(err){
+    if(stream){try{stream.getTracks().forEach(track=>track.stop())}catch(_){}}
+    camRequestPending=false;
+    // Fall back to previous facing if switch failed
+    camFacingMode=next==='environment'?'user':'environment';
+    toast(err&&err.name==='OverconstrainedError'?'Is device me ye camera nahi mila.':'Camera switch fail. Try again.');
+    if(current==='camstudy')render();
+  }finally{
+    const b=document.getElementById('camFlipButton');
+    if(b){b.disabled=false;b.textContent=camFacingMode==='environment'?'Front cam':'Back cam'}
+  }
+};
+
+function attachCamPipPreview(){
+  const pip=document.getElementById('tfCamPip');
+  if(!pip)return;
+  if(!camStream||!camCameraEnabled){
+    pip.hidden=true;
+    pip.srcObject=null;
+    return;
+  }
+  pip.hidden=false;
+  if(pip.srcObject!==camStream)pip.srcObject=camStream;
+  pip.muted=true;
+  pip.playsInline=true;
+  pip.style.transform=(camFacingMode==='environment')?'scaleX(1)':'scaleX(-1)';
+  const p=pip.play();
+  if(p&&p.catch)p.catch(()=>{});
+}
+
+window.openCamStudyFullscreen=async()=>{
+  // Ensure camera on for PiP (optional — works without too)
+  await toggleTimerFullscreen(true);
+  // Mark cam mode so PiP shows
+  const el=document.getElementById('timerFull');
+  if(el)el.classList.add('cam-pip-mode');
+  attachCamPipPreview();
+  updateTimerFullDOM();
+};
+
 window.saveCamStudyPrefs=()=>{
   const subject=document.getElementById('camStudySubject');
   const topic=document.getElementById('camStudyTopic');
