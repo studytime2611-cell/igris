@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.11-6",
-  "notes": "Fix: Open Mistakes list no longer stretches/shrinks layout when a chapter group opens; tap a row for full text."
+  "version": "2026.12.12-3",
+  "notes": "Calendar day report (hours/questions/streak), study trend, start/end time chart, custom day-start (default 12 AM)."
 }

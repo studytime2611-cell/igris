@@ -1,9 +1,18 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.11-6'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.12-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
+let __igDS=null;
+function igSetDayStartCache(v){__igDS=v}
+function igDayStartMin(){
+  try{if(typeof db!=='undefined'&&db&&db.settings){const v=Number.isFinite(db.settings.dayStartMin)?Math.min(720,Math.max(0,db.settings.dayStartMin)):0;if(__igDS!==v){__igDS=v;try{localStorage.setItem('igris-daystart',String(v))}catch(_){}}return v}}catch(_){}
+  if(__igDS===null){try{const v=parseInt(localStorage.getItem('igris-daystart'),10);__igDS=Number.isFinite(v)&&v>=0&&v<=720?v:0}catch(_){__igDS=0}}
+  return __igDS;
+}
+function igNow(){const d=new Date();const off=igDayStartMin();if(off)d.setMinutes(d.getMinutes()-off);return d}
+const today=()=>{const d=igNow();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(isoDate,days)=>{
   const [y,m,d]=String(isoDate||today()).split('-').map(Number);
   const dt=new Date(y,(m||1)-1,(d||1)+days,12,0,0);
@@ -30,6 +39,7 @@ const seed=()=>({
   streakFreezes:{},
   breakLogs:[],
   qtSessions:[],
+  calendarEvents:[],
   customPracticeSources:{Physics:[],Chemistry:[],Biology:[]},
   xp:0,
   xpHistory:[],
@@ -139,6 +149,7 @@ function timerXpForMins(mins){
 }
 
 let practiceSheetQuery='', practiceSheetGroupOpen={sources:true,topics:false};
+let calendarCursor=new Date(igNow().getFullYear(),igNow().getMonth(),1), calendarSelected=today(), calendarMode='month', calendarFilter='all', calTrendMode='week', calWinDays=7, igRunStart=0;
 let db=load(), current='dashboard', missionTab='closed', mistakeTab='open', practiceTab='quiz', trackTab='Physics', strengthFilter='All', vaultFilter='All', attemptChapterFilter='All', selectedQuizSubject=null, analysisTab='Physics';let timerSeconds=25*60, timerInitial=25*60, timerRunning=false, timerInterval=null, clockInterval=null, quizClockInterval=null, reminderInterval=null, toastTimer=null;
 let activeQuiz=null, activeQuizMeta={subject:'All',chapter:'All'}, quizIdx=0, quizScore=0, quizAnswered=false, quizPickedIdx=null, quizWrongList=[], quizElapsedSec=0, retestIdx=0, aiOutput='';
 let quizAnswers={};
@@ -598,6 +609,7 @@ function load(){
     merged.streakDays = merged.streakDays && typeof merged.streakDays==='object' ? merged.streakDays : {};
     merged.breakLogs = Array.isArray(merged.breakLogs) ? merged.breakLogs : [];
     merged.qtSessions = Array.isArray(merged.qtSessions) ? merged.qtSessions : [];
+    merged.calendarEvents = Array.isArray(merged.calendarEvents) ? merged.calendarEvents : [];
     merged.customPracticeSources = merged.customPracticeSources && typeof merged.customPracticeSources==='object'
       ? merged.customPracticeSources
       : {Physics:[],Chemistry:[],Biology:[]};
@@ -1761,9 +1773,10 @@ function flushMissionSession(){
   if(!rec){
     if(mins<1)return;
     rec={id:crypto.randomUUID(),date:today(),subject:(t&&t.subject)||'Focus Timer',minutes:mins,questions:0,topic:(t&&t.text)||timerLabel||'Mission focus',missionId:timerMissionId,plannedMins:Math.round(timerInitial/60),seconds:secs};
+    rec.startTs=igRunStart||(Date.now()-secs*1000);rec.endTs=Date.now();
     db.sessions.push(rec);
     missionSessionId=rec.id;
-  }else{rec.minutes=mins;rec.seconds=secs}
+  }else{rec.minutes=mins;rec.seconds=secs;rec.endTs=Date.now()}
   save();
   refreshFocusPanels();
 }
@@ -1927,7 +1940,7 @@ function qtEnd(natural){
   clearInterval(qt.iv);qt.run=false;
   if(!qt.items.length){qt.phase='setup';qtRefresh();return}
   db.qtSessions=Array.isArray(db.qtSessions)?db.qtSessions:[];
-  const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',n:qt.n,per:qt.per,mode:qt.mode,items:qt.items.map(i=>({...i}))};
+  const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',n:qt.n,per:qt.per,mode:qt.mode,startTs:qt.startTs||null,endTs:Date.now(),items:qt.items.map(i=>({...i}))};
   db.qtSessions.push(rec);qt.sid=rec.id;qt.phase='review';
   save();qtRefresh();
   toast('Set saved ✅ Ab answer key se mark kar sakte ho.');
@@ -1939,7 +1952,7 @@ window.qtStart=()=>{
   if(!(n>=1&&n<=300)||!(p>=5&&p<=3600)){toast('Questions 1–300 aur seconds 5–3600 daalo.');return}
   qt.n=n;qt.per=p;qt.name=((qtEl('qtName')||{}).value||qt.name||'').trim().slice(0,80);
   try{localStorage.setItem('igris-qt-prefs',JSON.stringify({n,per:p,name:qt.name,mode:qt.mode}))}catch(_){}
-  qt.phase='run';qt.q=1;qt.t=0;qt.alerted=false;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
+  qt.startTs=Date.now();qt.phase='run';qt.q=1;qt.t=0;qt.alerted=false;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
   clearInterval(qt.iv);qt.iv=setInterval(qtTick,250);
   qtRefresh();
 };
@@ -2097,7 +2110,7 @@ function finishTimer(){
     flushMissionSession();
     resetMissionRun();
   }else{
-    db.sessions.push({id:crypto.randomUUID(),date:today(),subject:'Focus Timer',minutes:completedMins,questions:0,topic:'Completed flip timer session'});
+    db.sessions.push({id:crypto.randomUUID(),date:today(),subject:'Focus Timer',minutes:completedMins,questions:0,topic:'Completed flip timer session',startTs:igRunStart||(Date.now()-completedMins*60000),endTs:Date.now()});
   }
   const xpGain = timerXpForMins(completedMins);
   addXp(xpGain, `Focus ${completedMins}m`);
@@ -2130,13 +2143,13 @@ function todayFocusLabel(){
 }
 function pruneBreakLogs(){
   db.breakLogs=db.breakLogs||[];
-  const cut=new Date(); cut.setDate(cut.getDate()-14);
+  const cut=igNow(); cut.setDate(cut.getDate()-14);
   const cutKey=dateKeyFromDate(cut);
   db.breakLogs=db.breakLogs.filter(b=>(b.date||'')>=cutKey);
 }
 function recentBreakLogs(days=7){
   pruneBreakLogs();
-  const cut=new Date(); cut.setDate(cut.getDate()-(days-1));
+  const cut=igNow(); cut.setDate(cut.getDate()-(days-1));
   const cutKey=dateKeyFromDate(cut);
   return (db.breakLogs||[]).filter(b=>(b.date||'')>=cutKey).slice().sort((a,b)=>(b.date+String(b.at||'')).localeCompare(a.date+String(a.at||'')));
 }
@@ -2255,6 +2268,7 @@ function startTimer(){
   // Resuming / starting focus — close any break first
   endBreakBeforeFocus();
   if(timerSeconds<=0)timerSeconds=timerInitial;
+  if(!igRunStart||timerSeconds>=timerInitial)igRunStart=Date.now();
   timerRunning=true;
   if(timerMissionId)runStartedAt=Date.now();
   lastMissionFlush=Date.now();
@@ -3945,7 +3959,7 @@ window.autoCalcMockScore=()=>{
 function daysUntil(iso){
   const [y,m,d]=String(iso).split('-').map(Number);
   const t=new Date(y,(m||1)-1,d||1).getTime();
-  const n=new Date();
+  const n=igNow();
   const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
   return Math.round((t-t0)/86400000);
 }
@@ -4300,7 +4314,7 @@ window.goAnalyseTest=(id,source)=>{
 };
 
 function tests(){ return testCenterView(); }
-function dayKeys(n){return Array.from({length:n},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(n-1-i));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}
+function dayKeys(n){return Array.from({length:n},(_,i)=>{const d=igNow();d.setDate(d.getDate()-(n-1-i));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})}
 function dayLabel(k){return new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'})}
 function barChart(labels,vals,id){const W=420,H=170,pt=20,pb=26,n=vals.length,max=Math.max(...vals,1),bw=W/n;let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f04a5b"/><stop offset="1" stop-color="#7c1d2a"/></linearGradient></defs><line x1="0" x2="${W}" y1="${H-pb}" y2="${H-pb}" stroke="#272731"/>`;vals.forEach((v,i)=>{const h=(H-pt-pb)*v/max,x=i*bw+bw*.18,y=H-pb-h;o+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${v?Math.max(h,3):0}" rx="4" fill="url(#${id})"/>`;if(v)o+=`<text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="cv">${v}</text>`;o+=`<text x="${x+bw*.32}" y="${H-9}" text-anchor="middle" class="cl">${esc(labels[i])}</text>`});return o+'</svg>'}
 /** Focus chart in hours with color bands: <5h red, 5–10h yellow, 10h+ green/blue */
@@ -4358,7 +4372,7 @@ function dateKeyFromDate(d){
 }
 /** Current calendar week keys Sun → Sat */
 function weekSunSatKeys(refDate){
-  const d=refDate?new Date(refDate):new Date();
+  const d=refDate?new Date(refDate):igNow();
   const sun=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay());
   const keys=[];
   for(let i=0;i<7;i++){
@@ -4392,7 +4406,7 @@ function streak(){
   let newlyLocked=null;
 
   // Lock any recent day that qualifies (last 60 days)
-  const scan=new Date();
+  const scan=igNow();
   for(let i=0;i<60;i++){
     const k=dateKeyFromDate(scan);
     if(!db.streakDays[k]&&dayQualifiesLive(k)){
@@ -4405,7 +4419,7 @@ function streak(){
   }
 
   // Auto-freeze yesterday if missed and weekly freeze still available
-  const y=new Date(); y.setDate(y.getDate()-1);
+  const y=igNow(); y.setDate(y.getDate()-1);
   const yk=dateKeyFromDate(y);
   if(!dayStreakOk(yk)){
     const wid=weekIdFromKey(yk);
@@ -4416,7 +4430,7 @@ function streak(){
   }
 
   // Count continuous chain backwards
-  let d=new Date(), c=0;
+  let d=igNow(), c=0;
   const todayK=dateKeyFromDate(d);
   if(!dayStreakOk(todayK)) d.setDate(d.getDate()-1);
   for(let i=0;i<400;i++){
@@ -4595,7 +4609,7 @@ function analytics(){
   return `<div class="stats">${stat('TOTAL FOCUS',`${Math.floor(totMin/60)}h ${totMin%60}m`,`${totQ} total MCQs logged`)}${stat('MISSIONS CLOSED',closedAll,'All time')}${stat('STREAK',`${sk} day${sk===1?'':'s'} 🔥`,'6h focus or 60% missions')}${stat('BEST SCORE',best,'Out of 720')}</div>
   <div class="grid2"><div class="card"><h3>Focus hours — last 7 days</h3>${barChartHours(lab,focus7)}<p class="muted" style="font-size:10px;margin-top:8px">deeper shade = more hours (5h · 10h marks)</p></div><div class="card"><h3>Missions closed — last 7 days</h3>${barChart(lab,closed7,'bar-m')}</div></div>
   ${(()=>{
-    const now=new Date();
+    const now=igNow();
     const y=now.getFullYear(), m=now.getMonth();
     const todayD=now.getDate();
     const labels=[], vals=[];
@@ -5300,7 +5314,7 @@ function practiceLogView(){
 
   const todayQs = (db.practiceLogs||[]).filter(p=>p.date===today()).reduce((a,p)=>a+(p.questions||0),0);
   const weekKeys = [];
-  for(let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); weekKeys.push(dateKeyFromDate(d)); }
+  for(let i=0;i<7;i++){ const d=igNow(); d.setDate(d.getDate()-i); weekKeys.push(dateKeyFromDate(d)); }
   const weekQs = (db.practiceLogs||[]).filter(p=>weekKeys.includes(p.date)).reduce((a,p)=>a+(p.questions||0),0);
   const allQs = (db.practiceLogs||[]).reduce((a,p)=>a+(p.questions||0),0);
 
@@ -5464,9 +5478,281 @@ function igSectionAccents(){
     if(m){c.style.setProperty('--sec',m[1]);c.classList.add('sec-acc')}
   });
 }
+/* ===== IGRIS STUDY CALENDAR v3 — day report, trends, start/end time, custom day start ===== */
+function calISO(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function calMonthLabel(dt){return dt.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+function calRender(){
+  const els=[document.scrollingElement,document.querySelector('main'),(document.getElementById('view')||{}).parentElement].filter(Boolean);
+  const pos=els.map(e=>e.scrollTop);
+  render();
+  requestAnimationFrame(()=>els.forEach((e,i)=>{try{e.scrollTop=pos[i]}catch(_){}}));
+}
+function igFmtClock(min){const h24=Math.floor(min/60)%24,m=min%60;return (h24%12||12)+':'+String(m).padStart(2,'0')+' '+(h24>=12?'PM':'AM')}
+function igFmtHour(min){const h24=Math.floor(((min%1440)+1440)%1440/60);return (h24%12||12)+(h24>=12?' PM':' AM')}
+function igTsClock(ts){const d=new Date(ts);return igFmtClock(d.getHours()*60+d.getMinutes())}
+function calHM(mins){mins=Math.round(mins||0);return Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m'}
+function calEventsFor(date){
+  const out=[],t0=today();
+  (db.tasks||[]).forEach(t=>{if(t.date===date)out.push({kind:'mission',label:t.text||'Mission',sub:(t.subject||'Study')+(t.difficulty?' · '+t.difficulty:''),done:!!t.done,id:t.id,source:t})});
+  (db.revisions||[]).forEach(r=>{
+    const dates=revisionScheduleDates(r),ms=r.milestones||{};
+    for(const [key,label,gap] of REV_STEPS){
+      if(ms[key]===date)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+label+' ✓',sub:(r.subject||'Revision')+' · revised',done:true,id:r.id});
+      else if(!ms[key]&&dates['d'+gap]===date)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+label,sub:r.subject||'Revision',id:r.id});
+    }
+    if(date===t0){const p=revisionPending(r);if(p&&p.date<t0)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+p.label+' · overdue',sub:(r.subject||'Revision')+' · '+p.late+'d late',id:r.id})}
+  });
+  (db.chapters?Object.entries(db.chapters):[]).forEach(([sub,arr])=>(arr||[]).forEach(c=>Object.entries(c.t||{}).forEach(([k,d])=>{if(/^r\d+$/.test(k)&&d===date)out.push({kind:'revision',label:(c.name||'Chapter')+' · '+k.toUpperCase()+' ✓',sub:sub+' · revised',done:true,id:c.id||c.name})})));
+  (db.upcomingTests||[]).forEach(t=>{if(t.date===date)out.push({kind:'test',label:t.name||'Upcoming test',sub:t.time||'Test Center',id:t.id,source:t})});
+  (db.tests||[]).forEach(t=>{if(t.date===date)out.push({kind:'testdone',label:t.name||'Completed test',sub:'Score: '+(t.score??'—'),done:true,id:t.id,source:t})});
+  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:'study',label:x.topic||x.subject||'Study session',sub:(x.subject?x.subject+' · ':'')+(x.minutes||0)+' min'+(x.startTs?' · '+igTsClock(x.startTs):''),id:x.id,source:x}));
+  (db.calendarEvents||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:'personal',label:x.title,sub:x.note||'Personal event',id:x.id,source:x}));
+  try{if(examDate()===date)out.push({kind:'test',label:'NEET exam day 🎯',sub:'Give it everything',id:'exam-day'})}catch(_){}
+  return out.filter(e=>calendarFilter==='all'||e.kind===calendarFilter||(calendarFilter==='test'&&e.kind==='testdone'));
+}
+function calDayClass(d){return d===today()?'is-today':d===calendarSelected?'is-selected':''}
+function calMonthKey(y,m){return calISO(y,m,1).slice(0,7)}
+
+/* ---- per-day data helpers (read-only) ---- */
+function calHoursOn(date){return (db.sessions||[]).filter(x=>x.date===date).reduce((a,x)=>a+(+x.minutes||0),0)/60}
+function calQuestionsOn(date){
+  let n=(db.sessions||[]).filter(s=>s.date===date).reduce((a,s)=>a+(+s.questions||0),0);
+  (db.quizAttempts||[]).forEach(a=>{if(a.date===date)n+=(+a.total||0)});
+  (db.practiceLogs||[]).forEach(p=>{if(p.date===date)n+=(+p.questions||0)});
+  return n;
+}
+function calQtOn(date){let sets=0,q=0,c=0,w=0,s=0;(db.qtSessions||[]).filter(r=>r.date===date).forEach(r=>{sets++;(r.items||[]).forEach(i=>{q++;if(i.st==='c')c++;else if(i.st==='w')w++;else if(i.st==='s')s++})});return{sets,q,c,w,s}}
+function calDayWindow(date){
+  const ds=igDayStartMin();let best=null;
+  const add=(sTs,eTs)=>{
+    if(!(sTs>0&&eTs>sTs))return;
+    const sd=new Date(sTs),sRel=(((sd.getHours()*60+sd.getMinutes())-ds)%1440+1440)%1440,eRel=sRel+(eTs-sTs)/60000;
+    if(!best)best={sRel,eRel,sTs,eTs};else{if(sRel<best.sRel){best.sRel=sRel;best.sTs=sTs}if(eRel>best.eRel){best.eRel=eRel;best.eTs=eTs}}
+  };
+  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>add(x.startTs,x.endTs));
+  (db.qtSessions||[]).filter(x=>x.date===date).forEach(x=>add(x.startTs,x.endTs));
+  return best;
+}
+function calStreakInfo(date){
+  const sd=db.streakDays||{},sf=db.streakFreezes||{};
+  const live=dayQualifiesLive(date),locked=!!sd[date],fr=!!sf[date]&&!(live||locked);
+  let chain=0;const d=new Date(date+'T12:00:00');
+  for(let i=0;i<400;i++){const k=dateKeyFromDate(d);if(sd[k]||sf[k]||dayQualifiesLive(k)){chain++;d.setDate(d.getDate()-1)}else break}
+  return{ok:live||locked,freeze:fr,chain,mins:dayFocusMins(date),p:dayTasksProgress(date)};
+}
+function calDayReport(date){
+  const mins=Math.round(calHoursOn(date)*60),qs=calQuestionsOn(date),qt=calQtOn(date),st=calStreakInfo(date),w=calDayWindow(date);
+  const nSess=(db.sessions||[]).filter(x=>x.date===date).length,tp=dayTasksProgress(date),t0=today();
+  let streakTxt,streakVal;
+  if(st.ok){streakVal='🔥 D-'+String(st.chain).padStart(2,'0');streakTxt='Streak day ✓'}
+  else if(st.freeze){streakVal='❄️ D-'+String(st.chain).padStart(2,'0');streakTxt='Freeze used for this day'}
+  else if(date===t0){streakVal='⏳';streakTxt=`In progress · focus ${calHM(st.mins)}/6h · missions ${Math.round(st.p.pct*100)}%/60%`}
+  else if(date>t0){streakVal='—';streakTxt='Upcoming day'}
+  else{streakVal='✖';streakTxt=`Missed · focus ${calHM(st.mins)} · missions ${Math.round(st.p.pct*100)}%`}
+  const when=date<t0?'Past':date===t0?'Today':'In '+daysBetween(t0,date)+'d';
+  return `<div class="cal-report"><div class="cal-rep-grid">
+    <div><small>STUDY</small><b>${calHM(mins)}</b></div><div><small>QUESTIONS</small><b>${qs}</b></div>
+    <div><small>MISSIONS</small><b>${tp.done}/${tp.total}</b></div><div><small>STREAK</small><b>${streakVal}</b></div></div>
+    <div class="cal-rep-line">${streakTxt} · <span class="cal-when">${when}</span></div>
+    ${w?`<div class="cal-rep-line">🕐 ${igTsClock(w.sTs)} → ${igTsClock(w.eTs)} · ${nSess} session${nSess===1?'':'s'}</div>`:(nSess?`<div class="cal-rep-line muted">🕐 ${nSess} session${nSess===1?'':'s'} · start/end time record nahi hai (naye timer sessions se judega)</div>`:'')}
+    ${qt.sets?`<div class="cal-rep-line">🎯 Question Timer: ${qt.sets} set${qt.sets===1?'':'s'} · ${qt.q} Qs · ✅${qt.c} ❌${qt.w} ⏭${qt.s}</div>`:''}</div>`;
+}
+
+/* ---- trend (hours) ---- */
+function calTrendData(mode){
+  const base=new Date(today()+'T12:00:00'),iso=d=>calISO(d.getFullYear(),d.getMonth(),d.getDate()),pts=[];
+  if(mode==='day'){
+    for(let i=13;i>=0;i--){const d=new Date(base);d.setDate(base.getDate()-i);pts.push({label:d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,2),v:calHoursOn(iso(d)),days:1})}
+    const cur=pts.slice(7).reduce((a,p)=>a+p.v,0)/7,prev=pts.slice(0,7).reduce((a,p)=>a+p.v,0)/7;
+    return{pts,cur,prev,unit:'last 7d vs previous 7d'};
+  }
+  if(mode==='week'){
+    const mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
+    for(let w=7;w>=0;w--){const s=new Date(mon);s.setDate(mon.getDate()-7*w);let v=0,days=0;for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);if(iso(d)>today())break;v+=calHoursOn(iso(d));days++}pts.push({label:s.getDate()+'/'+(s.getMonth()+1),v,days:Math.max(days,1)})}
+    const a=pts[pts.length-1],b=pts[pts.length-2];
+    return{pts,cur:a.v/a.days,prev:b.v/b.days,unit:'this week vs last week (avg/day)'};
+  }
+  for(let k=5;k>=0;k--){
+    const first=new Date(base.getFullYear(),base.getMonth()-k,1),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();let v=0,days=0;
+    for(let d=1;d<=dim;d++){const key=calISO(first.getFullYear(),first.getMonth(),d);if(key>today())break;v+=calHoursOn(key);days++}
+    pts.push({label:first.toLocaleDateString('en-IN',{month:'short'}),v,days:Math.max(days,1)});
+  }
+  const a=pts[pts.length-1],b=pts[pts.length-2];
+  return{pts,cur:a.v/a.days,prev:b.v/b.days,unit:'this month vs last month (avg/day)'};
+}
+function calTrendChart(pts){
+  const W=420,H=190,pl=30,pr=10,pt=22,pb=24,n=pts.length,max=Math.max(1,...pts.map(p=>p.v))*1.15,slot=(W-pl-pr)/n,bw=Math.min(30,slot*.62);
+  const Y=v=>pt+(H-pt-pb)*(1-v/max),X=i=>pl+slot*i+slot/2;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Study hours trend" style="color:var(--muted)"><defs><linearGradient id="calG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-a)"/><stop offset="1" style="stop-color:var(--ch-b)"/></linearGradient></defs>`;
+  const step=max>12?4:max>6?2:1;
+  for(let g=0;g<=max;g+=step){o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="currentColor" opacity=".16" stroke-dasharray="3 4"/><text x="${pl-5}" y="${Y(g)+3}" font-size="8" text-anchor="end" fill="currentColor">${g}h</text>`}
+  const avg=pts.reduce((a,p)=>a+p.v,0)/n;
+  pts.forEach((p,i)=>{const h=Math.max(p.v>0?3:0,(H-pt-pb)*p.v/max);o+=`<rect x="${X(i)-bw/2}" y="${H-pb-h}" width="${bw}" height="${h}" rx="4" fill="url(#calG)" opacity="${p.v>0?.9:.25}"/>`;
+    if(n<=8||i%2===1)o+=`<text x="${X(i)}" y="${H-pb-h-4}" font-size="8" text-anchor="middle" fill="currentColor">${p.v>0?(Math.round(p.v*10)/10):''}</text>`;
+    o+=`<text x="${X(i)}" y="${H-8}" font-size="8" text-anchor="middle" fill="currentColor">${esc(p.label)}</text>`});
+  o+=`<polyline points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--text)" stroke-width="1.4" opacity=".6" stroke-linejoin="round"/>`;
+  o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--ch-a)" stroke-width="1" stroke-dasharray="5 4" opacity=".9"/>`;
+  return o+'</svg>';
+}
+function calTrendCard(){
+  const m=calTrendMode,d=calTrendData(m),total=d.pts.reduce((a,p)=>a+p.v,0),days=d.pts.reduce((a,p)=>a+p.days,0);
+  const delta=d.prev>0?((d.cur-d.prev)/d.prev*100):(d.cur>0?100:0),dir=Math.abs(delta)<5?'steady':delta>0?'up':'down';
+  const best=d.pts.reduce((a,p)=>p.v>a.v?p:a,d.pts[0]);
+  const seg=(k,l)=>`<button type="button" class="${m===k?'on':''}" onclick="setCalTrend('${k}')">${l}</button>`;
+  return `<section class="card cal-trend"><div class="section-head"><h3>Study Trend</h3><small>HOURS · INCREASING / DECREASING</small></div>
+  <div class="cal-seg">${seg('day','Daily')}${seg('week','Weekly')}${seg('month','Monthly')}</div>
+  <div class="cal-chips"><span class="cal-chip trend-${dir}">${dir==='up'?'▲ Increasing':dir==='down'?'▼ Decreasing':'● Steady'} ${dir==='steady'?'':Math.abs(Math.round(delta))+'%'}</span><span class="cal-chip">Total ${calHM(total*60)}</span><span class="cal-chip">Avg ${calHM(total/Math.max(days,1)*60)}/day</span><span class="cal-chip">Best ${esc(best.label)} · ${Math.round(best.v*10)/10}h</span></div>
+  ${calTrendChart(d.pts)}<p class="muted" style="font-size:9px;margin:6px 0 0">${d.unit} · dashed line = average</p></section>`;
+}
+
+/* ---- start / end time chart ---- */
+function calWindowChart(n){
+  const base=new Date(today()+'T12:00:00'),rows=[];
+  for(let i=n-1;i>=0;i--){const d=new Date(base);d.setDate(base.getDate()-i);const iso=calISO(d.getFullYear(),d.getMonth(),d.getDate());rows.push({iso,d,w:calDayWindow(iso)})}
+  const have=rows.filter(r=>r.w);
+  if(!have.length)return{html:'<div class="cal-empty-state">Abhi start/end time ka data nahi hai. Ab se timer chalane par har session ka start aur end time apne aap save hoga ✦</div>',have:[]};
+  const ds=igDayStartMin();
+  let lo=Math.floor((Math.min(...have.map(r=>r.w.sRel))-30)/60)*60,hi=Math.ceil((Math.max(...have.map(r=>r.w.eRel))+30)/60)*60;
+  if(hi-lo<240)hi=lo+240;
+  const W=420,H=250,pl=44,pr=10,pt=16,pb=26,slot=(W-pl-pr)/n,bw=Math.min(28,slot*.64),Y=m=>pt+(H-pt-pb)*((m-lo)/(hi-lo)),X=i=>pl+slot*i+slot/2;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Study start and end time" style="color:var(--muted)"><defs><linearGradient id="calG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-a)"/><stop offset="1" style="stop-color:var(--ch-b)"/></linearGradient></defs>`;
+  const step=(hi-lo)<=360?60:(hi-lo)<=720?120:180;
+  for(let g=lo;g<=hi;g+=step){o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="currentColor" opacity=".14" stroke-dasharray="3 4"/><text x="${pl-5}" y="${Y(g)+3}" font-size="8" text-anchor="end" fill="currentColor">${igFmtHour(ds+g)}</text>`}
+  const sp=[],ep=[];
+  rows.forEach((r,i)=>{
+    if(r.w){const y1=Y(r.w.sRel),y2=Y(r.w.eRel);o+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(4,y2-y1)}" rx="${Math.min(bw/2,8)}" fill="url(#calG2)" opacity=".88"/>`;
+      if(n<=8)o+=`<text x="${X(i)}" y="${y1-4}" font-size="7.5" text-anchor="middle" fill="currentColor">${igTsClock(r.w.sTs).replace(':00','').replace(' ','')}</text><text x="${X(i)}" y="${y2+10}" font-size="7.5" text-anchor="middle" fill="currentColor">${igTsClock(r.w.eTs).replace(':00','').replace(' ','')}</text>`;
+      sp.push(X(i)+','+y1);ep.push(X(i)+','+y2)}
+    const lab=n<=8?r.d.toLocaleDateString('en-IN',{weekday:'short'}):(i%(n>14?5:2)===0?r.d.getDate():'');
+    o+=`<text x="${X(i)}" y="${H-8}" font-size="8" text-anchor="middle" fill="currentColor">${lab}</text>`;
+  });
+  if(sp.length>1)o+=`<polyline points="${sp.join(' ')}" fill="none" stroke="var(--text)" stroke-width="1.3" opacity=".7" stroke-linejoin="round"/><polyline points="${ep.join(' ')}" fill="none" stroke="var(--ch-a)" stroke-width="1.3" opacity=".9" stroke-linejoin="round"/>`;
+  sp.forEach(p=>{const [x,y]=p.split(',');o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--text)"/>`});
+  ep.forEach(p=>{const [x,y]=p.split(',');o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--ch-a)"/>`});
+  return{html:o+'</svg>',have};
+}
+function calWindowCard(){
+  const n=calWinDays,c=calWindowChart(n),seg=(k,l)=>`<button type="button" class="${n===k?'on':''}" onclick="setCalWin(${k})">${l}</button>`;
+  let chips='';
+  if(c.have.length){
+    const avg=f=>Math.round(c.have.reduce((a,r)=>a+f(r.w),0)/c.have.length),ds=igDayStartMin();
+    const aS=avg(w=>w.sRel),aE=avg(w=>w.eRel);
+    chips=`<div class="cal-chips"><span class="cal-chip">Avg start ${igFmtClock(ds+aS)}</span><span class="cal-chip">Avg end ${igFmtClock(ds+aE)}</span><span class="cal-chip">Avg window ${calHM(aE-aS)}</span><span class="cal-chip">${c.have.length}/${n} days tracked</span></div>`;
+  }
+  return `<section class="card cal-window"><div class="section-head"><h3>Start &amp; End Time</h3><small>WHEN YOU STUDY · BAR = FIRST START → LAST END</small></div><div class="cal-seg">${seg(7,'7 days')}${seg(14,'14 days')}${seg(30,'30 days')}</div>${chips}${c.html}<p class="muted" style="font-size:9px;margin:6px 0 0">White line = start · violet line = end. Din ka reset: ${igFmtClock(igDayStartMin())} (⏰ se badlo).</p></section>`;
+}
+
+function calendarView(){
+  title('Study Calendar');
+  const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),mk=calMonthKey(y,m);
+  const first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate();
+  const cells=[];for(let i=0;i<offset;i++)cells.push('<div class="cal-empty"></div>');
+  let monthCount=0;
+  for(let d=1;d<=days;d++){
+    const iso=calISO(y,m,d),ev=calEventsFor(iso),counts={};ev.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);monthCount+=ev.length;
+    cells.push(`<button type="button" class="cal-day ${calDayClass(iso)}${iso===calendarSelected&&iso===today()?' is-selected':''}" onclick="selectCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
+  }
+  const selectedEvents=calEventsFor(calendarSelected);
+  const mSessions=(db.sessions||[]).filter(x=>x.date&&x.date.slice(0,7)===mk);
+  const studyMins=mSessions.reduce((a,x)=>a+(+x.minutes||0),0);
+  const mTasks=(db.tasks||[]).filter(x=>x.date&&x.date.slice(0,7)===mk);
+  const doneTasks=mTasks.filter(x=>x.done).length,totalTasks=mTasks.length;
+  const activeDays=new Set(mSessions.filter(x=>x.minutes>0).map(x=>x.date)).size;
+  const upcoming=(db.upcomingTests||[]).filter(t=>t.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const timeline=selectedEvents.length?selectedEvents.map(e=>`<div class="cal-event${e.done?' is-done':''}"><span class="cal-event-mark dot-${e.kind}"></span><div class="cal-event-copy"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small></div>${e.kind==='mission'?`<label class="cal-check"><input type="checkbox" ${e.done?'checked':''} onchange="toggleTask('${e.id}',this.checked)"><span>${e.done?'Done':'Done?'}</span></label>`:''}${e.kind==='mission'&&!e.done?`<button class="icon-btn" type="button" title="Reschedule" onclick="openCalendarRescheduleForm('${e.id}')">↗</button>`:''}${e.kind==='personal'?`<button class="icon-btn" type="button" title="Remove" onclick="deleteCalendarEvent('${e.id}')">×</button>`:''}</div>`).join(''):'<div class="cal-empty-state">No events for this date. Keep it light, or plan something new ✦</div>';
+  const filt=(v,l)=>`<option value="${v}" ${calendarFilter===v?'selected':''}>${l}</option>`;
+  const sel=new Date(calendarSelected+'T12:00:00'),mon=new Date(sel);mon.setDate(sel.getDate()-((sel.getDay()+6)%7));
+  const week=Array.from({length:7},(_,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);const iso=calISO(day.getFullYear(),day.getMonth(),day.getDate());const ev=(db.tasks||[]).filter(t=>t.date===iso);return `<button type="button" class="cal-week-day ${iso===calendarSelected?'active':''}" onclick="selectCalendarDate('${iso}')"><small>${day.toLocaleDateString('en-IN',{weekday:'short'})}</small><b>${day.getDate()}</b><span>${ev.filter(t=>t.done).length}/${ev.length}</span></button>`}).join('');
+  const hb=new Date(today()+'T12:00:00');
+  const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');
+  return `<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
+  <div class="cal-stats stats">${stat('STUDY TIME',Math.floor(studyMins/60)+'h '+studyMins%60+'m','Recorded this month')}${stat('MISSIONS',doneTasks+'/'+totalTasks,'Completed this month')}${stat('ACTIVE DAYS',activeDays,'Days with study sessions')}${stat('NEXT TEST',upcoming?`${Math.max(0,daysBetween(today(),upcoming.date))}d`:'—',upcoming?esc(upcoming.name):'No upcoming test')}</div>
+  <div class="cal-layout"><section class="card cal-month-card"><div class="cal-toolbar"><button class="icon-btn" onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><div><h3>${calMonthLabel(calendarCursor)}</h3><small>${monthCount} scheduled items</small></div><button class="icon-btn" onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="goCalendarToday()">Today</button></div>
+  <div class="cal-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-grid">${cells.join('')}</div>
+  <div class="cal-legend"><span><i class="dot-mission"></i>Missions</span><span><i class="dot-revision"></i>Revisions</span><span><i class="dot-test"></i>Tests</span><span><i class="dot-study"></i>Study</span><span><i class="dot-personal"></i>Personal</span></div></section>
+  <section class="card cal-agenda"><div class="cal-agenda-head"><div><div class="eyebrow">DAILY TIMELINE</div><h3>${dateText(calendarSelected)}</h3></div><div class="actions" style="gap:6px"><button class="btn mini" onclick="openCalendarMissionForm()">＋ Mission</button><button class="btn secondary mini" onclick="openCalendarEventForm()">＋ Event</button></div></div>
+  ${calDayReport(calendarSelected)}
+  <div class="cal-filter"><select onchange="setCalendarFilter(this.value)">${filt('all','All events')}${filt('mission','Missions')}${filt('revision','Revisions')}${filt('test','Tests')}${filt('study','Study sessions')}${filt('personal','Personal')}</select></div>
+  <div id="calEventFormMount"></div><div class="cal-event-list">${timeline}</div></section></div>
+  <div class="cal-two">${calTrendCard()}${calWindowCard()}</div>
+  <section class="card cal-insights"><div class="section-head"><h3>Consistency Heatmap</h3><small>STUDY MINUTES · LAST 12 WEEKS · TAP A DAY</small></div><div class="cal-heatmap">${heat}</div><div class="cal-heat-labels"><span>Less</span><span>More</span></div></section>
+  <section class="card cal-weekly"><div class="section-head"><h3>Weekly Planner</h3><small>WEEK OF ${shortDate(calISO(mon.getFullYear(),mon.getMonth(),mon.getDate())).toUpperCase()} · MISSIONS</small></div><div class="cal-week-strip">${week}</div></section>`;
+}
+function calMount(html){const mount=document.getElementById('calEventFormMount');if(mount){mount.innerHTML=html;const f=mount.querySelector('input,select');if(f&&f.focus)try{f.focus({preventScroll:true})}catch(_){}}}
+const calCancel='<button type="button" class="btn secondary mini" onclick="document.getElementById(\'calEventFormMount\').innerHTML=\'\'">Cancel</button>';
+window.selectCalendarDate=iso=>{calendarSelected=iso;calendarCursor=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,1);calRender()};
+window.shiftCalendarMonth=delta=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+delta,1);calRender()};
+window.goCalendarToday=()=>{calendarSelected=today();const n=igNow();calendarCursor=new Date(n.getFullYear(),n.getMonth(),1);calRender()};
+window.setCalendarFilter=v=>{calendarFilter=v;calRender()};
+window.setCalTrend=v=>{calTrendMode=v;calRender()};
+window.setCalWin=n=>{calWinDays=n;calRender()};
+window.openCalendarRescheduleForm=id=>{
+  const t=(db.tasks||[]).find(x=>x.id===id);if(!t||t.done)return;
+  calMount(`<form class="cal-add-form" onsubmit="saveCalendarReschedule(event,'${id}')"><b>Reschedule: ${esc(t.text||'Mission')}</b><input name="date" type="date" required min="${today()}" value="${esc(calendarSelected<today()?today():calendarSelected)}"><div class="actions"><button class="btn mini">Move mission</button>${calCancel}</div></form>`);
+};
+window.saveCalendarReschedule=(e,id)=>{
+  e.preventDefault();const t=(db.tasks||[]).find(x=>x.id===id);if(!t||t.done)return;
+  const next=e.target.date.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(next))return toast('Valid date chuno.');
+  t.date=next;if(t.reminderAt){t.reminderAt=null;t.reminded=false}
+  calendarSelected=next;calendarCursor=new Date(+next.slice(0,4),+next.slice(5,7)-1,1);
+  save();calRender();toast('Mission moved to '+shortDate(next)+' ✦');
+};
+window.deleteCalendarEvent=id=>{if(!confirm('Ye calendar event remove karna hai?'))return;db.calendarEvents=(db.calendarEvents||[]).filter(x=>x.id!==id);save();calRender();toast('Calendar event removed.')};
+window.openCalendarEventForm=()=>{
+  calMount(`<form class="cal-add-form" onsubmit="saveCalendarEvent(event)"><b>New calendar event</b><input name="title" required maxlength="90" placeholder="Event / study target"><input name="date" type="date" required value="${esc(calendarSelected)}"><input name="note" maxlength="120" placeholder="Note (optional)"><div class="actions"><button class="btn mini">Save event</button>${calCancel}</div></form>`);
+};
+window.saveCalendarEvent=e=>{
+  e.preventDefault();const f=e.target;if(!f.title.value.trim())return;
+  db.calendarEvents=Array.isArray(db.calendarEvents)?db.calendarEvents:[];
+  db.calendarEvents.push({id:crypto.randomUUID(),title:f.title.value.trim(),date:f.date.value,note:f.note.value.trim()});
+  calendarSelected=f.date.value;calendarCursor=new Date(+calendarSelected.slice(0,4),+calendarSelected.slice(5,7)-1,1);
+  save();calRender();toast('Event added to calendar ✦');
+};
+window.openCalendarMissionForm=()=>{
+  const subs=['Physics','Chemistry','Biology','General'].map(s=>`<option>${s}</option>`).join('');
+  calMount(`<form class="cal-add-form" onsubmit="saveCalendarMission(event)"><b>Plan a mission</b><input name="text" required maxlength="120" placeholder="e.g. Electrostatics: 30 MCQ + revision"><input name="date" type="date" required min="${today()}" value="${esc(calendarSelected<today()?today():calendarSelected)}"><div class="form-grid"><select name="subject">${subs}</select><select name="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div><div class="actions"><button class="btn mini">Add mission</button>${calCancel}</div></form>`);
+};
+window.saveCalendarMission=e=>{
+  e.preventDefault();const f=e.target,text=f.text.value.trim(),date=f.date.value;
+  if(!text||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  if(date<today())return toast('Past date me mission add nahi hota.');
+  const type=(typeof suggestMissionType==='function'&&suggestMissionType(text))||'Practice';
+  db.tasks.push({id:crypto.randomUUID(),date,stage:'today',text,subject:f.subject.value,missionType:type,difficulty:f.difficulty.value,done:false});
+  calendarSelected=date;calendarCursor=new Date(+date.slice(0,4),+date.slice(5,7)-1,1);
+  save();calRender();toast('Mission planned for '+shortDate(date)+' ✦');
+};
+
+/* ---- custom day start (default 12:00 AM) ---- */
+window.closeDayStartSetting=()=>{const m=document.getElementById('igDayModal');if(m)m.remove()};
+window.setDayStartInput=min=>{const i=document.getElementById('igDayTime');if(i){i.value=String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');igDayPreview()}};
+function igDayPreview(){
+  const i=document.getElementById('igDayTime'),p=document.getElementById('igDayPreview');if(!i||!p)return;
+  const [h,m]=(i.value||'00:00').split(':').map(Number),mins=(h||0)*60+(m||0);
+  p.textContent=mins===0?'Din raat 12:00 AM par badlega (default).':`Din ${igFmtClock(mins)} par badlega. Uske pehle ka study pichhle din me judega.`;
+}
+window.openDayStartSetting=()=>{
+  closeDayStartSetting();
+  const cur=igDayStartMin(),presets=[[0,'12 AM · default'],[120,'2 AM'],[180,'3 AM'],[240,'4 AM'],[300,'5 AM'],[360,'6 AM']];
+  const d=document.createElement('div');d.id='igDayModal';d.className='ig-modal';
+  d.onclick=e=>{if(e.target===d)closeDayStartSetting()};
+  d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true" aria-label="Day reset time"><h3>⏰ Din kab badle?</h3><p class="muted" style="font-size:11px;line-height:1.55;margin:6px 0 12px">Agar tum raat 1–2 baje tak padhte ho, to yahan time set karo (jaise 4 AM). Tab tak ka study, timer, missions aur streak usi din me gine jayenge. Default: raat 12 baje.</p><div class="ig-chips">${presets.map(p=>`<button type="button" class="btn ${p[0]===cur?'':'secondary'} mini" onclick="setDayStartInput(${p[0]})">${p[1]}</button>`).join('')}</div><label class="muted" style="font-size:10px;letter-spacing:.08em;display:block;margin:12px 0 4px">CUSTOM TIME</label><input type="time" id="igDayTime" value="${String(Math.floor(cur/60)).padStart(2,'0')}:${String(cur%60).padStart(2,'0')}" oninput="igDayPreview()"><p id="igDayPreview" class="muted" style="font-size:10px;margin:8px 0 12px"></p><div class="actions" style="gap:8px"><button type="button" class="btn" onclick="saveDayStart()">Save</button><button type="button" class="btn secondary" onclick="closeDayStartSetting()">Cancel</button></div></div>`;
+  document.body.appendChild(d);igDayPreview();
+};
+window.saveDayStart=()=>{
+  const i=document.getElementById('igDayTime');if(!i)return;
+  const [h,m]=(i.value||'00:00').split(':').map(Number),mins=(h||0)*60+(m||0);
+  if(!(mins>=0&&mins<=720))return toast('0:00 se 12:00 ke beech ka time chuno.');
+  db.settings=db.settings||{};db.settings.dayStartMin=mins;
+  try{localStorage.setItem('igris-daystart',String(mins))}catch(_){}
+  igSetDayStartCache(mins);
+  calendarSelected=today();const n=igNow();calendarCursor=new Date(n.getFullYear(),n.getMonth(),1);
+  save();closeDayStartSetting();render();
+  toast(mins===0?'Din ab raat 12 baje badlega ✅':'Din ab '+igFmtClock(mins)+' par badlega ✅');
+};
+
 function render(){
   try{
-    const views={dashboard,missions,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
