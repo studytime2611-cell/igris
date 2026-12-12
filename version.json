@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12-3",
-  "notes": "Calendar day report (hours/questions/streak), study trend, start/end time chart, custom day-start (default 12 AM)."
+  "version": "2026.12.12-7",
+  "notes": "Cam Study fixes: version sync, IndexedDB commit wait, storage quota pause, incremental library, privacy CAPTURING text, day-start merge, portrait letterbox, mission-timer guard, CSS panel2, merge placeholder safety."
 }

@@ -1,0 +1,890 @@
+/* IGRIS Cam Study + local timelapse add-on.
+ * All captures and videos remain in this browser's IndexedDB. No network uploads.
+ * Capture is foreground-only; browser/OS termination can interrupt the session.
+ */
+(function () {
+  'use strict';
+
+  const DB_NAME = 'igris-camstudy-local-v1';
+  const DB_VERSION = 1;
+  const CAPTURE_EVERY_MS = 30_000;
+  const VIDEO_FRAME_MS = 100; // 10 fps output, one captured still per frame
+  const MAX_CAPTURE_WIDTH = 1280;
+  const MAX_CAPTURE_HEIGHT = 720;
+
+  let idbPromise = null;
+  let activeSessionId = null;
+  let captureTick = null;
+  let captureBusy = false;
+  let capturePromise = null;
+  let captureRetryAfter = 0;
+  let wakeLockSentinel = null;
+  let libraryCache = [];
+  let storageCache = null;
+  let lastFrameUrl = null;
+  const videoUrls = new Map();
+  const frameUrls = new Map();
+  let libraryBusy = false;
+  let videoBuildBusy = false;
+  let lastError = '';
+
+  const byId = (id) => document.getElementById(id);
+  const safe = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const niceBytes = (n) => {
+    if (!Number.isFinite(n) || n <= 0) return '0 B';
+    const u = ['B','KB','MB','GB','TB']; const i = Math.min(u.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
+    return `${(n / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${u[i]}`;
+  };
+  const niceDuration = (ms) => {
+    const sec = Math.max(0, Math.floor((ms || 0) / 1000));
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  };
+  const dateTime = (ts) => ts ? new Date(ts).toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
+  const makeId = () => (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : `cam-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const tell = (msg) => { try { if (typeof toast === 'function') toast(msg); else console.info('[IGRIS Cam Study]', msg); } catch (_) {} };
+
+  function openDB() {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('IndexedDB is unavailable in this browser.')); return; }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('sessions')) db.createObjectStore('sessions', {keyPath:'id'});
+        if (!db.objectStoreNames.contains('frames')) {
+          const s = db.createObjectStore('frames', {keyPath:'id'});
+          s.createIndex('sessionId', 'sessionId', {unique:false});
+          s.createIndex('sessionTs', ['sessionId','ts'], {unique:false});
+        }
+        if (!db.objectStoreNames.contains('videos')) {
+          const s = db.createObjectStore('videos', {keyPath:'id'});
+          s.createIndex('sessionId', 'sessionId', {unique:false});
+        }
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); idbPromise = null; };
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error || new Error('Could not open local recording storage.'));
+      req.onblocked = () => reject(new Error('Close other IGRIS tabs to update local recording storage.'));
+    });
+    return idbPromise;
+  }
+
+  async function idbRequest(store, method, value, key) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const mode = method === 'get' || method === 'getAll' || method === 'getAllKeys' || method === 'count' ? 'readonly' : 'readwrite';
+      const tx = db.transaction(store, mode);
+      const os = tx.objectStore(store);
+      let req;
+      let settled = false;
+      try { req = key === undefined ? os[method](value) : os[method](value, key); }
+      catch (e) { reject(e); return; }
+      // Wait for the full transaction to commit so quota aborts are not reported as success.
+      req.onsuccess = () => {
+        if (mode === 'readonly') { settled = true; resolve(req.result); }
+      };
+      req.onerror = () => { if (!settled) { settled = true; reject(req.error || new Error(`IndexedDB ${method} failed.`)); } };
+      tx.oncomplete = () => { if (!settled) { settled = true; resolve(req.result); } };
+      tx.onabort = () => { if (!settled) { settled = true; reject(tx.error || new Error('Local storage transaction aborted (quota or blocked).')); } };
+      tx.onerror = () => { if (!settled) { settled = true; reject(tx.error || new Error(`IndexedDB ${method} failed.`)); } };
+    });
+  }
+
+  async function saveRecord(store, record) { return idbRequest(store, 'put', record); }
+  async function getRecord(store, key) { return idbRequest(store, 'get', key); }
+  async function allRecords(store) { return idbRequest(store, 'getAll'); }
+  async function framesForSession(sessionId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('frames', 'readonly');
+      const req = tx.objectStore('frames').index('sessionId').getAll(sessionId);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error || new Error('Could not read capture frames.'));
+    });
+  }
+  async function frameKeysForSession(sessionId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('frames', 'readonly');
+      const req = tx.objectStore('frames').index('sessionId').getAllKeys(sessionId);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error || new Error('Could not read frame index.'));
+    });
+  }
+  async function frameMetaForSession(sessionId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const out = []; const tx = db.transaction('frames', 'readonly');
+      const req = tx.objectStore('frames').index('sessionId').openCursor(IDBKeyRange.only(sessionId));
+      req.onsuccess = () => { const cur = req.result; if (!cur) return resolve(out); out.push({key:cur.primaryKey, ts:cur.value && cur.value.ts || 0}); cur.continue(); };
+      req.onerror = () => reject(req.error || new Error('Could not read frame metadata.'));
+    });
+  }
+
+  async function removeSessionData(sessionId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['sessions','frames','videos'], 'readwrite');
+      tx.objectStore('sessions').delete(sessionId);
+      for (const name of ['frames','videos']) {
+        const store = tx.objectStore(name);
+        const req = store.index('sessionId').openCursor(IDBKeyRange.only(sessionId));
+        req.onsuccess = () => { const cursor = req.result; if (cursor) { cursor.delete(); cursor.continue(); } };
+      }
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('Could not delete local recording.'));
+      tx.onabort = () => reject(tx.error || new Error('Delete operation aborted.'));
+    });
+  }
+  async function removeFrames(sessionId) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('frames', 'readwrite');
+      const req = tx.objectStore('frames').index('sessionId').openCursor(IDBKeyRange.only(sessionId));
+      req.onsuccess = () => { const cursor = req.result; if (cursor) { cursor.delete(); cursor.continue(); } };
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('Could not remove frames.'));
+    });
+  }
+
+  async function acquireWakeLock() {
+    if (document.hidden || !('wakeLock' in navigator)) return false;
+    try {
+      if (wakeLockSentinel && !wakeLockSentinel.released) return true;
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      return true;
+    } catch (err) {
+      lastError = `Screen Wake Lock unavailable: ${err && err.message ? err.message : 'permission denied'}`;
+      return false;
+    }
+  }
+  async function releaseWakeLock() {
+    if (wakeLockSentinel) { try { await wakeLockSentinel.release(); } catch (_) {} wakeLockSentinel = null; }
+  }
+
+  function getVideoElement() { return byId('camStudyVideo'); }
+  function cameraReady() {
+    const video = getVideoElement();
+    return !!(video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0 && camStream);
+  }
+  function resizeForCapture(w, h) {
+    // Limit long/short edges separately so portrait frames are not squashed to 405×720.
+    const long = Math.max(w, h), short = Math.min(w, h);
+    const longLimit = Math.max(MAX_CAPTURE_WIDTH, MAX_CAPTURE_HEIGHT);
+    const shortLimit = Math.min(MAX_CAPTURE_WIDTH, MAX_CAPTURE_HEIGHT);
+    const ratio = Math.min(1, longLimit / long, shortLimit / short);
+    return {w: Math.max(1, Math.round(w * ratio)), h: Math.max(1, Math.round(h * ratio))};
+  }
+  /** Draw image letterboxed into canvas (no stretch when mixing portrait/landscape). */
+  function drawLetterbox(ctx, image, cw, ch) {
+    const iw = image.width || image.naturalWidth || cw;
+    const ih = image.height || image.naturalHeight || ch;
+    if (!iw || !ih) { ctx.drawImage(image, 0, 0, cw, ch); return; }
+    const scale = Math.min(cw / iw, ch / ih);
+    const dw = Math.max(1, Math.round(iw * scale));
+    const dh = Math.max(1, Math.round(ih * scale));
+    const dx = Math.floor((cw - dw) / 2);
+    const dy = Math.floor((ch - dh) / 2);
+    ctx.fillStyle = '#0a0a0e';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(image, dx, dy, dw, dh);
+  }
+  function blobFromCanvas(canvas, type, quality) {
+    return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('Browser could not encode the captured frame.')), type, quality));
+  }
+  async function decodeFrameBlob(blob) {
+    if (typeof createImageBitmap === 'function') { const bitmap = await createImageBitmap(blob); return {image:bitmap, release:() => { if (bitmap.close) bitmap.close(); }}; }
+    const url = URL.createObjectURL(blob);
+    try { const image = new Image(); image.src = url; await new Promise((resolve,reject) => { image.onload=resolve; image.onerror=()=>reject(new Error('This browser could not decode a saved frame.')); }); return {image, release:() => URL.revokeObjectURL(url)}; }
+    catch (e) { URL.revokeObjectURL(url); throw e; }
+  }
+
+  async function captureFrame(force) {
+    if (!activeSessionId || document.hidden) return false;
+    if (captureBusy) return capturePromise || false;
+    const sessionId = activeSessionId;
+    captureBusy = true;
+    capturePromise = (async () => {
+      try {
+        const session = await getRecord('sessions', sessionId);
+        if (!session || session.status !== 'recording') return false;
+        if (!cameraReady()) {
+          setCaptureStatus('Camera preview is not ready. Keep Cam Study open and camera enabled.');
+          return false;
+        }
+        // Pause cleanly near quota so writes are not lost after a successful request that later aborts.
+        try {
+          if (navigator.storage && navigator.storage.estimate) {
+            const est = await navigator.storage.estimate();
+            if (est && est.quota && Number.isFinite(est.usage) && est.usage / est.quota >= 0.97) {
+              setCaptureStatus('Storage almost full (≥97%). Capture paused — export videos or free space.');
+              tell('Storage almost full. Capture paused at 97% quota.');
+              captureRetryAfter = Date.now() + 60_000;
+              return false;
+            }
+            if (est && est.quota && Number.isFinite(est.usage) && est.usage / est.quota >= 0.85) {
+              setCaptureStatus(`Storage high (${Math.round(100 * est.usage / est.quota)}%). Export soon.`);
+            }
+          }
+        } catch (_) {}
+        const video = getVideoElement();
+        const size = resizeForCapture(video.videoWidth, video.videoHeight);
+        const canvas = document.createElement('canvas'); canvas.width = size.w; canvas.height = size.h;
+        const ctx = canvas.getContext('2d', {alpha:false});
+        ctx.drawImage(video, 0, 0, size.w, size.h);
+        const blob = await blobFromCanvas(canvas, 'image/jpeg', 0.74);
+        const ts = Date.now();
+        const id = `${session.id}:${ts}:${makeId().slice(-6)}`;
+        await saveRecord('frames', {id, sessionId:session.id, ts, blob, mime:blob.type || 'image/jpeg', bytes:blob.size});
+        if (session.lastCaptureTs) {
+          const intervals = Math.max(1, Math.round((ts - session.lastCaptureTs) / CAPTURE_EVERY_MS));
+          const missed = Math.max(0, intervals - 1);
+          session.missedIntervals = (session.missedIntervals || 0) + missed;
+          if (missed) {
+            session.gaps = session.gaps || [];
+            session.gaps.push({from:session.lastCaptureTs + CAPTURE_EVERY_MS, to:ts - CAPTURE_EVERY_MS, missed});
+            if (session.gaps.length > 100) session.gaps.shift();
+          }
+        }
+        session.lastCaptureTs = ts;
+        session.lastCaptureId = id;
+        session.captureCount = (session.captureCount || 0) + 1;
+        session.nextCaptureTs = ts + CAPTURE_EVERY_MS;
+        await saveRecord('sessions', session);
+        setLatestFrame(blob, ts);
+        captureRetryAfter = 0;
+        setCaptureStatus(`Saved locally · ${session.captureCount} frame${session.captureCount === 1 ? '' : 's'} captured`);
+        // Lightweight status update only — full library rebuild was killing video playback every 30s.
+        updateCaptureCountdown();
+        return true;
+      } catch (err) {
+        lastError = err && err.message ? err.message : 'Frame capture failed.';
+        captureRetryAfter = Date.now() + CAPTURE_EVERY_MS;
+        setCaptureStatus(`Capture issue: ${lastError}`);
+        tell(lastError);
+        return false;
+      } finally {
+        captureBusy = false;
+        capturePromise = null;
+      }
+    })();
+    return capturePromise;
+  }
+
+  function setLatestFrame(blob, ts) {
+    const img = byId('camLatestFrame');
+    const text = byId('camLatestFrameTime');
+    if (lastFrameUrl) { URL.revokeObjectURL(lastFrameUrl); lastFrameUrl = null; }
+    lastFrameUrl = URL.createObjectURL(blob);
+    if (img) { img.src = lastFrameUrl; img.hidden = false; }
+    const empty = byId('camNoFrame'); if (empty) empty.hidden = true;
+    if (text) text.textContent = `Latest capture · ${dateTime(ts)}`;
+  }
+  function setCaptureStatus(message) { const el = byId('camCaptureStatus'); if (el) el.textContent = message; }
+  function camRefreshStats() { updateCaptureCountdown(); }
+  function updateCaptureCountdown() {
+    const el = byId('camNextCapture');
+    const status = byId('camCaptureStatus');
+    if (!el) return;
+    if (!activeSessionId) { el.textContent = '—'; return; }
+    getRecord('sessions', activeSessionId).then(s => {
+      if (!s || s.status !== 'recording') { el.textContent = '—'; return; }
+      const left = Math.max(0, Math.ceil(((s.nextCaptureTs || Date.now()) - Date.now()) / 1000));
+      el.textContent = `${String(Math.floor(left / 60)).padStart(2,'0')}:${String(left % 60).padStart(2,'0')}`;
+      if (status && !captureBusy) status.textContent = !camCameraEnabled ? `Camera is off · ${s.captureCount || 0} frames saved; capture will resume when camera is on.` : `Recording locally · ${s.captureCount || 0} frames saved`;
+    }).catch(() => { el.textContent = '—'; });
+  }
+  function startCaptureLoop() {
+    if (captureTick) clearInterval(captureTick);
+    captureTick = setInterval(async () => {
+      if (!activeSessionId || document.hidden) return;
+      const s = await getRecord('sessions', activeSessionId).catch(() => null);
+      if (!s || s.status !== 'recording') { stopCaptureLoop(); return; }
+      if (Date.now() - (s.lastCheckpointTs || 0) >= 5000) await updateSessionActiveTime(s, false);
+      if (camCameraEnabled && Date.now() >= Math.max((s.nextCaptureTs || 0), captureRetryAfter)) await captureFrame(false);
+      updateCaptureCountdown();
+    }, 1000);
+    captureFrame(true).then(updateCaptureCountdown).catch(() => {});
+  }
+  function stopCaptureLoop() { if (captureTick) { clearInterval(captureTick); captureTick = null; } }
+
+  async function activateCamera() {
+    if (camCameraEnabled && camStream) return true;
+    if (typeof window.toggleCamStudyCamera !== 'function') throw new Error('Camera controls are unavailable.');
+    await window.toggleCamStudyCamera();
+    // The existing IGRIS camera handler renders the video element after permission is granted.
+    for (let i = 0; i < 20; i++) {
+      await new Promise(r => setTimeout(r, 100));
+      if (camCameraEnabled && camStream && getVideoElement()) break;
+    }
+    const video = getVideoElement();
+    if (!camCameraEnabled || !camStream || !video) throw new Error('Camera could not be started. Check browser permission and HTTPS.');
+    video.muted = true; video.playsInline = true;
+    await video.play().catch(() => {});
+    if (video.readyState < 2) await new Promise((resolve, reject) => {
+      const done = () => { cleanup(); resolve(); };
+      const fail = () => { cleanup(); reject(new Error('Camera preview did not become ready.')); };
+      const cleanup = () => { video.removeEventListener('loadeddata', done); video.removeEventListener('error', fail); };
+      video.addEventListener('loadeddata', done, {once:true}); video.addEventListener('error', fail, {once:true});
+      setTimeout(() => { cleanup(); reject(new Error('Camera preview timed out.')); }, 6000);
+    });
+    return true;
+  }
+
+  async function createSession() {
+    const subjectEl = byId('camStudySubject'), topicEl = byId('camStudyTopic');
+    if (typeof window.saveCamStudyPrefs === 'function') window.saveCamStudyPrefs();
+    const session = {
+      id:makeId(), status:'recording', subject:(subjectEl && subjectEl.value) || (db.settings && db.settings.camStudySubject) || 'Physics',
+      topic:(topicEl && topicEl.value.trim()) || (db.settings && db.settings.camStudyTopic) || '',
+      startTs:Date.now(), activeSegmentStartTs:Date.now(), totalActiveMs:0, lastCaptureTs:0, nextCaptureTs:Date.now(),
+      captureCount:0, missedIntervals:0, gaps:[], intervalMs:CAPTURE_EVERY_MS, videoId:null, framesRemoved:false, lastActiveCheckpointTs:Date.now(), createdAt:Date.now()
+    };
+    await saveRecord('sessions', session);
+    activeSessionId = session.id;
+    return session;
+  }
+
+  async function startSharedStudyTimer() {
+    if (typeof window.saveCamStudyPrefs === 'function') window.saveCamStudyPrefs();
+    const subjectEl = byId('camStudySubject'), topicEl = byId('camStudyTopic');
+    camStudySessionSubject = (subjectEl && subjectEl.value) || (db.settings && db.settings.camStudySubject) || 'Physics';
+    camStudySessionTopic = (topicEl && topicEl.value.trim()) || (db.settings && db.settings.camStudyTopic) || '';
+    // Half-finished Focus Room run: save then reset so Cam Study minutes are not mislabelled.
+    if (timerRunning && timerLabel !== 'Cam Study') {
+      try { if (typeof startTimer === 'function') startTimer(); } catch (_) {}
+    } else if (!timerRunning && timerLabel !== 'Cam Study' && timerSeconds > 0 && timerSeconds < timerInitial) {
+      try { if (typeof flushPlainTimerSession === 'function') flushPlainTimerSession(); } catch (_) {}
+      try { if (typeof resetCurrentTimer === 'function') resetCurrentTimer(); } catch (_) {}
+    }
+    timerLabel = 'Cam Study';
+    if (!timerRunning) {
+      if (timerSeconds <= 0) { timerInitial = 12 * 60 * 60; timerSeconds = timerInitial; }
+      startTimer();
+    }
+  }
+
+  async function startCamStudy() {
+    if (activeSessionId) { tell('A Cam Study capture session is already active.'); return; }
+    // Mission timer must not share the clock — minutes would be logged under the wrong label.
+    if (typeof timerMissionId !== 'undefined' && timerMissionId) {
+      tell('Mission timer chal raha hai. Pehle mission timer stop/finish karo, phir Cam Study start karo.');
+      return;
+    }
+    const startBtn = byId('camStartCaptureSession'); if (startBtn) { startBtn.disabled = true; startBtn.textContent = 'Starting…'; }
+    try {
+      await activateCamera();
+      await startSharedStudyTimer();
+      const session = await createSession();
+      await acquireWakeLock();
+      startCaptureLoop();
+      renderExtraControls();
+      tell('Cam Study started · local capture every 30 seconds 🔒');
+    } catch (err) {
+      stopCaptureLoop();
+      if (camCameraEnabled && typeof window.stopCamStudyCamera === 'function') window.stopCamStudyCamera(true);
+      if (timerRunning && timerLabel === 'Cam Study') startTimer();
+      timerLabel = '';
+      tell(err && err.message ? err.message : 'Cam Study could not start.');
+    } finally { const b = byId('camStartCaptureSession'); if (b) { b.disabled = false; b.textContent = 'Start Cam Study'; } }
+  }
+
+  async function updateSessionActiveTime(session, closeSegment) {
+    const now = Date.now();
+    const from = session.lastActiveCheckpointTs || session.activeSegmentStartTs || 0;
+    if (from) session.totalActiveMs = (session.totalActiveMs || 0) + Math.max(0, now - from);
+    session.lastActiveCheckpointTs = closeSegment ? 0 : now;
+    if (closeSegment) session.activeSegmentStartTs = 0;
+    session.lastCheckpointTs = now;
+    await saveRecord('sessions', session);
+  }
+
+  async function endCamStudy(markComplete, quiet) {
+    if (!activeSessionId) return;
+    const id = activeSessionId;
+    stopCaptureLoop();
+    try {
+      if (capturePromise) await capturePromise;
+      if (markComplete && !document.hidden && camCameraEnabled) await captureFrame(true);
+      const session = await getRecord('sessions', id);
+      activeSessionId = null;
+      if (session) {
+        await updateSessionActiveTime(session, true);
+        session.status = markComplete ? 'complete' : 'interrupted';
+        session.endTs = markComplete ? Date.now() : null;
+        session.interruptionReason = markComplete ? '' : 'Cam Study was left or the page became inactive.';
+        session.durationMs = session.totalActiveMs || 0;
+        await saveRecord('sessions', session);
+      }
+    } catch (err) { activeSessionId = null; tell(err.message || 'Could not finish local session metadata.'); }
+    activeSessionId = null;
+    if (timerRunning && timerLabel === 'Cam Study') startTimer();
+    else if (typeof window.flushPlainTimerSession === 'function') window.flushPlainTimerSession();
+    timerLabel = '';
+    if (typeof window.stopCamStudyCamera === 'function') window.stopCamStudyCamera(current === 'camstudy');
+    await releaseWakeLock();
+    if (current === 'camstudy') { render(); }
+    camRefreshLibrary();
+    if (!quiet) tell(markComplete ? 'Cam Study ended. Your frames are saved locally; generate the timelapse when ready.' : 'Cam Study paused. Saved frames are available for recovery.');
+  }
+
+  async function markInterrupted(reason) {
+    if (!activeSessionId) return;
+    const id = activeSessionId;
+    stopCaptureLoop();
+    if (capturePromise) { try { await capturePromise; } catch (_) {} }
+    activeSessionId = null;
+    try {
+      const session = await getRecord('sessions', id);
+      if (session) {
+        await updateSessionActiveTime(session, true);
+        session.status = 'interrupted'; session.endTs = null; session.interruptionReason = reason || 'Page became inactive';
+        await saveRecord('sessions', session);
+      }
+    } catch (_) {}
+    activeSessionId = null;
+    if (timerRunning && timerLabel === 'Cam Study') startTimer();
+    timerLabel = '';
+    if (typeof window.stopCamStudyCamera === 'function') window.stopCamStudyCamera(current === 'camstudy');
+    releaseWakeLock();
+    if (current === 'camstudy') render();
+    camRefreshLibrary();
+  }
+
+  async function resumeSession(sessionId) {
+    if (activeSessionId) { tell('Another Cam Study capture is running.'); return; }
+    try {
+      await activateCamera();
+      const session = await getRecord('sessions', sessionId);
+      if (!session || !['interrupted','recording','complete'].includes(session.status)) throw new Error('Recovery session was not found.');
+      session.status = 'recording'; session.activeSegmentStartTs = Date.now(); session.lastActiveCheckpointTs = Date.now(); session.endTs = null; session.interruptionReason = '';
+      session.nextCaptureTs = Date.now();
+      await saveRecord('sessions', session);
+      activeSessionId = session.id;
+      if (timerRunning && timerLabel !== 'Cam Study') startTimer();
+      timerLabel = 'Cam Study';
+      if (!timerRunning) {
+        if (timerSeconds <= 0) { timerInitial = 12 * 60 * 60; timerSeconds = timerInitial; }
+        startTimer();
+      }
+      await acquireWakeLock();
+      startCaptureLoop();
+      if (current === 'camstudy') render();
+      tell('Saved Cam Study resumed. The inactive period will not be counted as capture time.');
+    } catch (err) { tell(err.message || 'Could not resume this recording.'); }
+  }
+
+  async function finishRecoveredSession(sessionId) {
+    const session = await getRecord('sessions', sessionId);
+    if (!session) return;
+    if (!confirm('Finish this saved Cam Study session? Its existing frames will be kept and can be turned into a timelapse. No frames are created for the time the app was inactive.')) return;
+    session.status = 'complete'; session.endTs = Date.now(); session.interruptionReason = '';
+    session.durationMs = session.totalActiveMs || 0;
+    await saveRecord('sessions', session);
+    camRefreshLibrary();
+    tell('Saved session marked complete.');
+  }
+
+  function sessionHtml(s) {
+    const isReady = !!s.videoId;
+    const unfinished = ['interrupted','processing'].includes(s.status) || (s.status === 'recording' && activeSessionId !== s.id);
+    const dur = Number.isFinite(s.durationMs) ? s.durationMs : (Number.isFinite(s.totalActiveMs) ? s.totalActiveMs : 0);
+    const status = s.status === 'ready' || isReady ? 'VIDEO READY' : s.status === 'recording' ? 'CAPTURING' : s.status === 'complete' ? 'READY TO BUILD' : s.status === 'processing' ? 'PROCESSING' : 'INTERRUPTED';
+    const actions = s.status === 'recording' && activeSessionId === s.id ? '<span class="tag green">LIVE SESSION</span>' : unfinished
+      ? `<button class="btn mini" onclick="IGRISCAM.resume('${safe(s.id)}')">Resume</button><button class="btn secondary mini" onclick="IGRISCAM.finishRecovered('${safe(s.id)}')">Finish</button>`
+      : (!isReady && (s.captureCount || 0) > 0 ? `<button class="btn mini" onclick="IGRISCAM.buildVideo('${safe(s.id)}')">Generate timelapse</button>` : '');
+    const download = isReady ? `<button class="btn secondary mini" onclick="IGRISCAM.download('${safe(s.id)}')">Download</button><button class="btn ghost mini" onclick="IGRISCAM.rename('${safe(s.id)}')">Rename</button>${!s.framesRemoved?`<button class="btn ghost mini" onclick="IGRISCAM.removeFrames('${safe(s.id)}')">Remove source frames</button>`:''}<button class="btn danger mini" onclick="IGRISCAM.remove('${safe(s.id)}')">Delete</button>` : `<button class="btn danger mini" onclick="IGRISCAM.remove('${safe(s.id)}')">Delete</button>`;
+    const video = isReady ? `<video class="cam-timelapse-video" controls playsinline preload="metadata" poster="${safe(frameUrlFor(s.id) || '')}" src="${safe(videoUrlFor(s.videoId) || '')}"></video>` : (frameUrlFor(s.id) ? `<img class="cam-timelapse-poster" src="${safe(frameUrlFor(s.id))}" alt="Latest saved frame">` : '');
+    return `<article class="cam-video-card"><div class="cam-video-card-top"><div><b>${safe(s.title || s.topic || s.subject || 'Cam Study')}</b><small>${s.isDayMerge ? `Daily merge · ${new Date(s.startTs).toLocaleDateString('en-IN')}` : `${dateTime(s.startTs)} · ${safe(s.subject || 'Study')}`}</small></div><span class="tag ${isReady?'green':unfinished?'gold':'blue'}">${status}</span></div>${video}<div class="cam-video-meta"><span>Study ${niceDuration(dur)}</span><span>${s.captureCountKept || s.captureCount || 0} frames</span><span>${s.videoBytes ? niceBytes(s.videoBytes) : 'Video not generated'}</span><span>Video ${s.videoDurationMs ? niceDuration(s.videoDurationMs) : '—'}</span><span>${s.isDayMerge ? `${(s.sourceSessionIds||[]).length} source sessions` : (s.missedIntervals ? `${s.missedIntervals} missed interval(s)` : 'No recorded gaps')}</span></div><div class="actions cam-video-actions">${actions}${download}</div>${s.gaps && s.gaps.length ? `<small class="muted">Capture gaps: ${s.gaps.slice(0,4).map(g => `${dateTime(g.from)}–${dateTime(g.to)} (${g.missed} missed)`).join(' · ')}</small>` : ''}${s.isDayMerge ? '<small class="muted">Daily merge video. Original session frames were kept separately.</small>' : (s.framesRemoved ? '<small class="muted">Source frames were removed. This session cannot be included in a future daily merge.</small>' : (isReady ? '<small class="muted">Keep source frames until you have created your End-of-Day merged video.</small>' : ''))}</article>`;
+  }
+
+  function videoUrlFor(videoId) {
+    return videoUrls.get(videoId) || '';
+  }
+  function frameUrlFor(sessionId) { return frameUrls.get(sessionId) || ''; }
+
+  async function loadVideoUrl(s) {
+    let videoRecord = null;
+    if (s.videoId) {
+      videoRecord = await getRecord('videos', s.videoId).catch(() => null);
+      if (videoRecord && videoRecord.blob && !videoUrls.has(s.videoId)) videoUrls.set(s.videoId, URL.createObjectURL(videoRecord.blob));
+      if (videoRecord && videoRecord.thumbnail && !frameUrls.has(s.id)) frameUrls.set(s.id, URL.createObjectURL(videoRecord.thumbnail));
+    }
+    if (!frameUrls.has(s.id) && !s.framesRemoved) {
+      const keys = await frameKeysForSession(s.id).catch(() => []);
+      if (keys.length) { const frame = await getRecord('frames', keys[0]).catch(() => null); if (frame && frame.blob) frameUrls.set(s.id, URL.createObjectURL(frame.blob)); }
+    }
+  }
+
+  async function camRefreshLibrary() {
+    if (libraryBusy) return;
+    libraryBusy = true;
+    try {
+      const sessions = await allRecords('sessions');
+      libraryCache = (sessions || []).sort((a,b) => (b.startTs || 0) - (a.startTs || 0));
+      for (const s of libraryCache) if (s.videoId) await loadVideoUrl(s);
+      storageCache = await storageEstimate();
+      if (current === 'camstudy') renderExtraControls();
+    } catch (err) {
+      lastError = err.message || 'Could not load local timelapses.';
+      const list = byId('camTimelapseList'); if (list) list.innerHTML = `<p class="cam-warning">${safe(lastError)}</p>`;
+    } finally { libraryBusy = false; }
+  }
+
+  async function sumStoreBytes(storeName) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      let sum = 0; const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).openCursor();
+      req.onsuccess = () => { const cur = req.result; if (!cur) return resolve(sum); const v = cur.value || {}; sum += v.bytes || (v.blob && v.blob.size) || 0; cur.continue(); };
+      req.onerror = () => reject(req.error || new Error('Storage summary failed.'));
+    });
+  }
+  async function storageEstimate() {
+    let est = null;
+    try { if (navigator.storage && navigator.storage.estimate) est = await navigator.storage.estimate(); } catch (_) {}
+    let framesBytes = 0, videosBytes = 0;
+    try { framesBytes = await sumStoreBytes('frames'); videosBytes = await sumStoreBytes('videos'); } catch (_) {}
+    return {usage:est && Number.isFinite(est.usage) ? est.usage : null, quota:est && Number.isFinite(est.quota) ? est.quota : null, framesBytes, videosBytes, recordings:libraryCache.length};
+  }
+
+  function capturePanelHtml() {
+    const running = !!activeSessionId;
+    return `<section class="card cam-capture-panel"><div class="cam-capture-panel-head"><div><span class="cam-kicker">LOCAL TIMELAPSE CAPTURE</span><h2>30-second study snapshots</h2><p>Images are saved on this device in IndexedDB. No audio and no cloud upload.</p></div><span class="tag ${running?'green':'blue'}" id="camCaptureStatusTag">${running?'CAPTURING':'STANDBY'}</span></div><div class="cam-capture-panel-grid"><div class="cam-latest-frame-wrap"><img id="camLatestFrame" alt="Latest local study capture" hidden><div class="cam-no-frame" id="camNoFrame">◉<span>Latest frame appears here</span></div><small id="camLatestFrameTime">No capture yet</small></div><div class="cam-capture-info"><div><small>NEXT CAPTURE IN</small><b id="camNextCapture">${running?'00:30':'—'}</b></div><div><small>CAPTURE INTERVAL</small><b>30 seconds</b></div><div><small>CAMERA / MIC</small><b>Video only · no audio</b></div><p id="camCaptureStatus">${running?'Recording locally':'Start a Cam Study session to begin automatic captures.'}</p></div></div><div class="actions cam-capture-actions"><button class="btn" id="camStartCaptureSession" onclick="IGRISCAM.start()" ${running?'disabled':''}>Start Cam Study</button><button class="btn danger" id="camEndCaptureSession" onclick="IGRISCAM.end()" ${running?'':'disabled'}>End Cam Study</button><button class="btn secondary" onclick="IGRISCAM.storagePersist()">Protect local storage</button></div><small class="muted cam-limit-note">Foreground-only: capture pauses when this tab is hidden, when you leave this section, or when Android suspends the browser. Existing saved frames remain available for recovery. A PWA cannot guarantee a 12-hour background camera session.</small></section>`;
+  }
+
+  function renderExtraControls() {
+    if (current !== 'camstudy') return;
+    const panel = byId('camCapturePanelMount');
+    if (!panel) return;
+    panel.innerHTML = capturePanelHtml();
+    const recoveryMount = byId('camRecoveryMount');
+    if (recoveryMount) { const recoveries = libraryCache.filter(s => s.status === 'interrupted' && (s.captureCount || 0) > 0); recoveryMount.innerHTML = recoveries.length ? `<section class="card cam-recovery-card"><div class="cam-card-head"><div><span class="cam-kicker">RECOVERY</span><h2>Unfinished Cam Study session</h2></div><span class="tag gold">SAVED LOCALLY</span></div>${recoveries.map(s => `<div class="cam-recovery-row"><div><b>${safe(s.title || s.topic || s.subject || 'Cam Study')}</b><small>${dateTime(s.startTs)} · ${s.captureCount || 0} frames · ${s.missedIntervals || 0} missed interval(s)</small><p>Inactive time is not recorded. Resume needs camera permission again; Finish keeps the captured frames for timelapse creation.</p></div><div class="actions"><button class="btn mini" onclick="IGRISCAM.resume('${safe(s.id)}')">Resume</button><button class="btn secondary mini" onclick="IGRISCAM.finishRecovered('${safe(s.id)}')">Finish</button></div></div>`).join('')}</section>` : ''; }
+    if (activeSessionId) {
+      getRecord('sessions', activeSessionId).then(s => {
+        if (!s) return;
+        const tag = byId('camCaptureStatusTag'); if (tag) tag.textContent = 'CAPTURING';
+        const no = byId('camNoFrame'); if (no && s.lastCaptureId) no.hidden = true;
+        if (s.lastCaptureId) getRecord('frames', s.lastCaptureId).then(f => { if (f && f.blob) setLatestFrame(f.blob, f.ts); }).catch(() => {});
+      }).catch(() => {});
+    }
+    const btn = byId('camStartCaptureSession'); if (btn && activeSessionId) btn.disabled = true;
+    const end = byId('camEndCaptureSession'); if (end) end.disabled = !activeSessionId;
+    const next = byId('camNextCapture'); if (next && activeSessionId) updateCaptureCountdown();
+    renderLibrary();
+  }
+
+  function renderLibrary() {
+    const list = byId('camTimelapseList'); if (!list) return;
+    if (!libraryCache.length) { list.innerHTML = '<div class="empty">No Cam Study recordings yet. Start a session to create your first local timelapse.</div>'; }
+    else list.innerHTML = libraryCache.map(sessionHtml).join('');
+    const status = byId('camStorageMeta');
+    if (status) {
+      const st = storageCache || {};
+      status.innerHTML = `<b>${libraryCache.length}</b> recordings · <b>${niceBytes(st.framesBytes || 0)}</b> frames · <b>${niceBytes(st.videosBytes || 0)}</b> videos${st.usage != null && st.quota ? ` · origin ${niceBytes(st.usage)} / ${niceBytes(st.quota)} · approx. ${niceBytes(Math.max(0,st.quota-st.usage))} available` : ''}`;
+    }
+    const warn = byId('camStorageWarning');
+    if (warn) {
+      if (storageCache && storageCache.quota && storageCache.usage / storageCache.quota > .85) { warn.textContent = 'Storage is getting low. Export videos and remove only recordings you no longer need.'; warn.hidden = false; }
+      else { warn.hidden = true; }
+    }
+  }
+
+  function extraPanel() {
+    return `<div id="camCapturePanelMount">${capturePanelHtml()}</div><section class="cam-library-section"><div class="section-head"><h2>My Timelapses</h2><small>LOCAL DEVICE LIBRARY</small></div><div class="card cam-merge-day-card"><div><span class="cam-kicker">END-OF-DAY EXPORT</span><h3>Merge Day Timelapses</h3><p>Combine all saved Cam Study captures from one date into a single daily video. Sessions must still have their source frames; export the merged video before removing those frames.</p></div><div class="cam-merge-controls"><label for="camMergeDate">Study date</label><input id="camMergeDate" type="date" value="${(typeof today==='function'?today():(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')))}"><button class="btn" onclick="IGRISCAM.mergeDay()">Merge selected day</button></div><small id="camMergeStatus" class="muted">Videos are generated locally on this device. Long days may take several minutes.</small></div><div class="card cam-storage-card"><div><b>Storage manager</b><p id="camStorageMeta">Checking local storage…</p><small id="camStorageWarning" class="cam-storage-warning" hidden></small></div><div class="actions"><button class="btn secondary mini" onclick="IGRISCAM.refresh()">Refresh storage</button></div></div><div id="camTimelapseList" class="cam-timelapse-list"><div class="empty">Loading your local recordings…</div></div></section>`;
+  }
+
+  // Wrap the existing Cam Study view so its shared timer and all other IGRIS UI remain intact.
+  const originalCamStudy = camStudy;
+  camStudy = function () {
+    let html = originalCamStudy();
+    html = html.replace(
+      'IGRIS does not record, take snapshots, or upload your camera. Microphone access is not requested.',
+      () => 'After Start Cam Study, one compressed still is saved every 30 seconds to this device only. No audio is captured and nothing is uploaded.'
+    );
+    const marker = '<div class="section-head"><h2>Today\'s linked study sessions</h2>';
+    if (html.includes(marker)) html = html.replace(marker, () => `${extraPanel()}${marker}`);
+    else html += extraPanel();
+    return html;
+  };
+
+  const originalNavigate = navigate;
+  navigate = function (view) {
+    if (current === 'camstudy' && view !== 'camstudy' && activeSessionId) markInterrupted('Navigated away from Cam Study');
+    return originalNavigate(view);
+  };
+
+  const originalRender = render;
+  render = function () {
+    const result = originalRender.apply(this, arguments);
+    if (current === 'camstudy') {
+      renderExtraControls();
+      camRefreshLibrary();
+    }
+    return result;
+  };
+
+  // Page-hidden capture must stop. Saved frames remain recoverable; never fabricate frames for gaps.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activeSessionId) markInterrupted('Browser tab became hidden');
+  });
+  window.addEventListener('pagehide', () => {
+    if (activeSessionId) markInterrupted('Page was closed or moved to the background');
+  });
+  window.addEventListener('beforeunload', () => {
+    if (activeSessionId) markInterrupted('Page was unloaded');
+  });
+
+  async function buildVideo(sessionId) {
+    if (videoBuildBusy) { tell('A timelapse is already being generated.'); return; }
+    videoBuildBusy = true;
+    let recorder = null, stream = null;
+    try {
+      const session = await getRecord('sessions', sessionId);
+      if (!session || !['complete','interrupted'].includes(session.status)) throw new Error('Finish or pause the session before generating its timelapse.');
+      const keys = await frameKeysForSession(sessionId);
+      if (!keys.length) throw new Error('No saved frames are available for this session.');
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot generate a local video from canvas. Saved frames are still available.');
+      session.status = 'processing'; await saveRecord('sessions', session); camRefreshLibrary();
+      const first = await getRecord('frames', keys[0]);
+      const firstBitmap = await decodeFrameBlob(first.blob);
+      const canvas = document.createElement('canvas');
+      const dims = resizeForCapture(firstBitmap.image.width || firstBitmap.image.naturalWidth, firstBitmap.image.height || firstBitmap.image.naturalHeight);
+      canvas.width = dims.w; canvas.height = dims.h;
+      const ctx = canvas.getContext('2d', {alpha:false});
+      drawLetterbox(ctx, firstBitmap.image, canvas.width, canvas.height);
+      const thumbCanvas = document.createElement('canvas');
+      const thumbWidth = Math.min(320, canvas.width);
+      const thumbHeight = Math.max(1, Math.round(canvas.height * (thumbWidth / canvas.width)));
+      thumbCanvas.width = thumbWidth; thumbCanvas.height = thumbHeight;
+      drawLetterbox(thumbCanvas.getContext('2d', {alpha:false}), firstBitmap.image, thumbWidth, thumbHeight);
+      const thumbnail = await blobFromCanvas(thumbCanvas, 'image/jpeg', 0.64);
+      firstBitmap.release();
+      stream = canvas.captureStream(10);
+      const candidates = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+      const mime = candidates.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      recorder = mime ? new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:900000}) : new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((resolve, reject) => { recorder.onstop = resolve; recorder.onerror = e => reject(e.error || new Error('Video encoder failed.')); });
+      recorder.start(1000);
+      // Load and draw one image at a time; the entire frame collection is never held in RAM.
+      for (let i = 0; i < keys.length; i++) {
+        const frame = await getRecord('frames', keys[i]);
+        if (!frame || !frame.blob) continue;
+        let bitmap;
+        try { bitmap = await decodeFrameBlob(frame.blob); drawLetterbox(ctx, bitmap.image, canvas.width, canvas.height); }
+        finally { if (bitmap) bitmap.release(); }
+        await new Promise(r => setTimeout(r, VIDEO_FRAME_MS));
+      }
+      await new Promise(r => setTimeout(r, 150));
+      recorder.stop();
+      await stopped;
+      const actualMime = recorder.mimeType || mime || 'video/webm';
+      const blob = new Blob(chunks, {type:actualMime});
+      if (!blob.size) throw new Error('The browser produced an empty video file.');
+      const videoId = makeId();
+      const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+      const filename = `IGRIS-Cam-Study-${new Date(session.startTs).toISOString().slice(0,10)}-${videoId.slice(0,6)}.${ext}`;
+      await saveRecord('videos', {id:videoId, sessionId, blob, thumbnail, mime:actualMime, bytes:blob.size + thumbnail.size, fileBytes:blob.size, filename, createdAt:Date.now()});
+      session.videoId = videoId; session.videoMime = actualMime; session.videoBytes = blob.size; session.videoFileName = filename;
+      session.status = 'complete'; session.videoDurationMs = keys.length * VIDEO_FRAME_MS; session.framesRemoved = false;
+      await saveRecord('sessions', session);
+      videoUrls.set(videoId, URL.createObjectURL(blob));
+      tell(`Timelapse saved locally (${ext.toUpperCase()}, ${niceBytes(blob.size)}).`);
+      await camRefreshLibrary();
+    } catch (err) {
+      const s = await getRecord('sessions', sessionId).catch(() => null);
+      if (s && s.status === 'processing') { s.status = 'complete'; await saveRecord('sessions', s).catch(() => {}); }
+      tell(err.message || 'Timelapse generation failed. Your original frames were kept.');
+      camRefreshLibrary();
+    } finally {
+      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) {} }
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      videoBuildBusy = false;
+    }
+  }
+
+  async function mergeDayVideos(dayValue) {
+    if (videoBuildBusy) { tell('A timelapse is already being generated.'); return; }
+    // Use app day window (custom "day starts at") so merge matches Study Calendar / today().
+    const day = dayValue || (byId('camMergeDate') && byId('camMergeDate').value) || (typeof today === 'function' ? today() : null);
+    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return tell('Choose a valid study date.');
+    const dayStartMin = (typeof igDayStartMin === 'function') ? igDayStartMin() : 0;
+    const [yy, mm, dd] = day.split('-').map(Number);
+    const dayStart = new Date(yy, (mm || 1) - 1, dd || 1, 0, 0, 0, 0).getTime() + dayStartMin * 60 * 1000;
+    const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+    const all = await allRecords('sessions');
+    const sources = (all || []).filter(s => !s.isDayMerge && s.startTs >= dayStart && s.startTs < dayEnd && ['complete','interrupted','ready'].includes(s.status));
+    if (!sources.length) return tell('No finished Cam Study sessions found for this date.');
+    const frameRefs = [];
+    for (const source of sources) {
+      if (source.framesRemoved) continue;
+      const refs = await frameMetaForSession(source.id);
+      for (const ref of refs) frameRefs.push({...ref, sourceSessionId:source.id});
+    }
+    frameRefs.sort((a,b) => a.ts - b.ts);
+    if (!frameRefs.length) return tell('No source frames are available. A previously generated video cannot be merged from deleted frames.');
+    const includedSessionIds = [...new Set(frameRefs.map(x => x.sourceSessionId))];
+    const includedSources = sources.filter(x => includedSessionIds.includes(x.id));
+    const missing = sources.length - includedSources.length;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return tell('This browser cannot generate a local merged video. Your source recordings remain safe.');
+    if (missing && !confirm(`${missing} session(s) have no remaining source frames and cannot be included. Merge the ${frameRefs.length} available frames from ${includedSources.length} session(s)?`)) return;
+    videoBuildBusy = true;
+    const status = byId('camMergeStatus'); if (status) status.textContent = `Preparing ${frameRefs.length} frames from ${sources.length - missing} session(s)…`;
+    let recorder = null, stream = null;
+    try {
+      const first = await getRecord('frames', frameRefs[0].key);
+      if (!first || !first.blob) throw new Error('A source frame is missing. No source data was deleted.');
+      const firstBitmap = await decodeFrameBlob(first.blob);
+      const canvas = document.createElement('canvas');
+      const dims = resizeForCapture(firstBitmap.image.width || firstBitmap.image.naturalWidth, firstBitmap.image.height || firstBitmap.image.naturalHeight);
+      canvas.width = dims.w; canvas.height = dims.h;
+      const ctx = canvas.getContext('2d', {alpha:false});
+      drawLetterbox(ctx, firstBitmap.image, canvas.width, canvas.height);
+      const thumbCanvas = document.createElement('canvas');
+      const tw = Math.min(320, canvas.width), th = Math.max(1, Math.round(canvas.height * tw / canvas.width));
+      thumbCanvas.width = tw; thumbCanvas.height = th;
+      drawLetterbox(thumbCanvas.getContext('2d', {alpha:false}), firstBitmap.image, tw, th);
+      const thumbnail = await blobFromCanvas(thumbCanvas, 'image/jpeg', 0.64);
+      firstBitmap.release();
+      stream = canvas.captureStream(10);
+      const candidates = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+      const mime = candidates.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      recorder = mime ? new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:900000}) : new MediaRecorder(stream);
+      const chunks = []; recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((resolve,reject) => { recorder.onstop=resolve; recorder.onerror=e=>reject(e.error || new Error('Daily video encoder failed.')); });
+      recorder.start(1000);
+      for (let i=0; i<frameRefs.length; i++) {
+        const frame = await getRecord('frames', frameRefs[i].key);
+        if (!frame || !frame.blob) throw new Error('A frame could not be read. Original sessions remain unchanged.');
+        let bitmap;
+        try { bitmap = await decodeFrameBlob(frame.blob); drawLetterbox(ctx, bitmap.image, canvas.width, canvas.height); }
+        finally { if (bitmap) bitmap.release(); }
+        if (i % 10 === 0 && status) status.textContent = `Merging ${i+1} / ${frameRefs.length} frames…`;
+        await new Promise(r=>setTimeout(r,VIDEO_FRAME_MS));
+      }
+      await new Promise(r=>setTimeout(r,150)); recorder.stop(); await stopped;
+      const actualMime=recorder.mimeType || mime || 'video/webm';
+      const blob=new Blob(chunks,{type:actualMime});
+      if (!blob.size) throw new Error('The browser produced an empty daily video.');
+      const id=makeId(), ext=actualMime.includes('mp4')?'mp4':'webm';
+      const sourceDuration=includedSources.reduce((sum,x)=>sum+(x.totalActiveMs||x.durationMs||0),0);
+      const mergeSession={id, isDayMerge:true, title:`Daily Timelapse · ${day}`, subject:'Daily Merge', topic:`${includedSources.length} Cam Study session(s)`, startTs:dayStart, endTs:Date.now(), status:'ready', durationMs:sourceDuration, totalActiveMs:sourceDuration, captureCount:frameRefs.length, captureCountKept:frameRefs.length, missedIntervals:includedSources.reduce((n,x)=>n+(x.missedIntervals||0),0), sourceSessionIds:includedSessionIds, videoDurationMs:frameRefs.length*VIDEO_FRAME_MS, videoBytes:blob.size, framesRemoved:true};
+      const filename=`IGRIS-Daily-Timelapse-${day}-${id.slice(0,6)}.${ext}`;
+      await saveRecord('videos',{id,sessionId:mergeSession.id,blob,thumbnail,mime:actualMime,bytes:blob.size+thumbnail.size,fileBytes:blob.size,filename,createdAt:Date.now(),isDayMerge:true});
+      mergeSession.videoId=id; mergeSession.videoMime=actualMime; mergeSession.videoFileName=filename;
+      await saveRecord('sessions',mergeSession);
+      videoUrls.set(id,URL.createObjectURL(blob));
+      if (status) status.textContent=`Daily video saved locally · ${niceBytes(blob.size)} · source sessions unchanged.`;
+      tell(`Daily timelapse created (${ext.toUpperCase()}). Original sessions and frames were kept.`);
+      await camRefreshLibrary();
+    } catch(err) {
+      if (status) status.textContent=err.message || 'Daily merge failed. Original sessions remain safe.';
+      tell(err.message || 'Daily merge failed. Source frames were kept.');
+    } finally {
+      if (recorder && recorder.state!=='inactive') { try { recorder.stop(); } catch(_){} }
+      if (stream) stream.getTracks().forEach(t=>t.stop());
+      videoBuildBusy=false;
+    }
+  }
+
+  async function downloadVideo(sessionId) {
+    const s = await getRecord('sessions', sessionId); if (!s || !s.videoId) return tell('Video is not ready yet.');
+    const v = await getRecord('videos', s.videoId); if (!v || !v.blob) return tell('Saved video file was not found.');
+    const url = URL.createObjectURL(v.blob);
+    const a = document.createElement('a'); a.href = url; a.download = v.filename || `IGRIS-Timelapse.${v.mime.includes('mp4')?'mp4':'webm'}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    tell('Download started. Your local library copy is unchanged.');
+  }
+
+  async function renameVideo(sessionId) {
+    const s = await getRecord('sessions', sessionId); if (!s) return;
+    const title = prompt('Timelapse name:', s.title || s.topic || s.subject || 'Cam Study');
+    if (title == null) return;
+    s.title = title.trim().slice(0,80) || 'Cam Study'; await saveRecord('sessions', s); camRefreshLibrary();
+  }
+
+  async function deleteRecording(sessionId) {
+    const s = await getRecord('sessions', sessionId); if (!s) return;
+    const msg = `Delete “${s.title || s.topic || 'Cam Study'}” and all of its local frames/video? This cannot be undone.`;
+    if (!confirm(msg)) return;
+    if (activeSessionId === sessionId) await endCamStudy(false, true);
+    if (s.videoId && videoUrls.has(s.videoId)) { URL.revokeObjectURL(videoUrls.get(s.videoId)); videoUrls.delete(s.videoId); }
+    if (frameUrls.has(sessionId)) { URL.revokeObjectURL(frameUrls.get(sessionId)); frameUrls.delete(sessionId); }
+    await removeSessionData(sessionId); await camRefreshLibrary(); tell('Recording and its local data deleted.');
+  }
+
+  async function deleteFramesAfterVideo(sessionId) {
+    const s = await getRecord('sessions', sessionId);
+    if (!s || !s.videoId) return tell('Generate and save the video before deleting frames.');
+    if (!confirm('Delete the original still frames to free storage? The session video will remain, but this session will no longer be available for End-of-Day Merge. Keep frames until you have created your daily merged video. Continue?')) return;
+    await removeFrames(sessionId); if (frameUrls.has(sessionId)) { URL.revokeObjectURL(frameUrls.get(sessionId)); frameUrls.delete(sessionId); } s.framesRemoved = true; s.captureCountKept = s.captureCount; s.captureCount = 0; await saveRecord('sessions', s);
+    camRefreshLibrary(); tell('Source frames removed. The generated video remains saved locally.');
+  }
+
+  async function persistStorage() {
+    if (!navigator.storage || !navigator.storage.persist) return tell('Persistent storage request is not supported in this browser.');
+    try { const ok = await navigator.storage.persist(); tell(ok ? 'Browser granted persistent storage for this site.' : 'Browser did not grant persistent storage. Keep exported copies of important videos.'); }
+    catch (_) { tell('Could not request persistent storage.'); }
+  }
+
+  async function refreshStorage() { await camRefreshLibrary(); tell('Local storage information refreshed.'); }
+  async function captureLatestOnResume() {
+    if (!activeSessionId) return;
+    const s = await getRecord('sessions', activeSessionId).catch(() => null);
+    if (s && s.lastCaptureId) {
+      const f = await getRecord('frames', s.lastCaptureId).catch(() => null);
+      if (f && f.blob) setLatestFrame(f.blob, f.ts);
+    }
+  }
+
+  window.IGRISCAM = {
+    start:startCamStudy,
+    end:() => endCamStudy(true, false),
+    resume:resumeSession,
+    finishRecovered:finishRecoveredSession,
+    buildVideo,
+    mergeDay:mergeDayVideos,
+    download:downloadVideo,
+    rename:renameVideo,
+    remove:deleteRecording,
+    removeFrames:deleteFramesAfterVideo,
+    storagePersist:persistStorage,
+    refresh:refreshStorage
+  };
+
+  // Recover sessions left in a recording/processing state by browser termination.
+  (async function init() {
+    try {
+      await openDB();
+      const sessions = await allRecords('sessions');
+      for (const s of sessions) {
+        if (s.status === 'recording' || s.status === 'processing') {
+          s.status = 'interrupted'; s.endTs = null;
+          s.interruptionReason = 'The browser closed or the device interrupted the page.';
+          // Only committed checkpoints count. Never include time while the browser was closed.
+          s.activeSegmentStartTs = 0; s.lastActiveCheckpointTs = 0;
+          await saveRecord('sessions', s);
+        }
+      }
+      await camRefreshLibrary();
+    } catch (err) { lastError = err.message || 'Local timelapse storage is unavailable.'; console.warn('[IGRIS Cam Study]', err); }
+  })();
+
+  // Add recovery actions below Cam Study when interrupted sessions exist.
+  const originalExtraPanel = extraPanel;
+  extraPanel = function () {
+    const recoveries = libraryCache.filter(s => s.status === 'interrupted' && (s.captureCount || 0) > 0);
+    const recoveryHtml = recoveries.length ? `<section class="card cam-recovery-card"><div class="cam-card-head"><div><span class="cam-kicker">RECOVERY</span><h2>Unfinished Cam Study session</h2></div><span class="tag gold">SAVED LOCALLY</span></div>${recoveries.map(s => `<div class="cam-recovery-row"><div><b>${safe(s.title || s.topic || s.subject || 'Cam Study')}</b><small>${dateTime(s.startTs)} · ${s.captureCount || 0} frames · ${s.missedIntervals || 0} missed interval(s)</small><p>Inactive time is not recorded. Resume needs camera permission again; Finish keeps the captured frames for timelapse creation.</p></div><div class="actions"><button class="btn mini" onclick="IGRISCAM.resume('${safe(s.id)}')">Resume</button><button class="btn secondary mini" onclick="IGRISCAM.finishRecovered('${safe(s.id)}')">Finish</button></div></div>`).join('')}</section>` : '';
+    return `<div id="camRecoveryMount">${recoveryHtml}</div>${originalExtraPanel()}`;
+  };
+
+  // Expose latest frame when returning to the Cam Study section.
+  window.addEventListener('pageshow', captureLatestOnResume);
+})();

@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.12-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.12-7'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -44,7 +44,7 @@ const seed=()=>({
   xp:0,
   xpHistory:[],
   lastStreakXpDate:null,
-  settings:{name:'IGRIS',currentRank:'4 Lakh',upcomingRank:'10k',geminiKey:'',notifyEnabled:true,soundEnabled:true,theme:'light',dailyGoals:{mins:120,qs:40,missions:3},timerWall:'soft'}
+  settings:{name:'IGRIS',currentRank:'4 Lakh',upcomingRank:'10k',geminiKey:'',notifyEnabled:true,soundEnabled:true,theme:'light',dailyGoals:{mins:120,qs:40,missions:3},timerWall:'soft',camStudySubject:'Physics',camStudyTopic:''}
 });
 
 /* ===== Practice Log sources (subject-wise) ===== */
@@ -155,6 +155,9 @@ let activeQuiz=null, activeQuizMeta={subject:'All',chapter:'All'}, quizIdx=0, qu
 let quizAnswers={};
 let topBannerHidden=false, activeReminderTaskId=null;
 let timerEndAt=0, timerLabel='', wakeLock=null, ongoingNotifLast=0;
+let plainTimerSessionId=null, lastPlainTimerFlush=0;
+let camStream=null, camCameraEnabled=false, camCameraStartedAt=0, camCameraInterval=null, camRequestPending=false;
+let camStudySessionSubject='Physics', camStudySessionTopic='';
 let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
@@ -1234,6 +1237,7 @@ document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>navigate(b.dataset.vi
 
 function navigate(v){
   clearInterval(quizClockInterval);
+  if(current==='camstudy' && v!=='camstudy')stopCamStudyCamera(false);
   current=v;
   document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   document.getElementById('sidebar').classList.remove('open');
@@ -1780,6 +1784,27 @@ function flushMissionSession(){
   save();
   refreshFocusPanels();
 }
+function flushPlainTimerSession(){
+  if(timerMissionId||!igRunStart)return null;
+  const seconds=Math.max(0,Math.min(timerInitial,Math.round(timerInitial-timerSeconds)));
+  const minutes=Math.floor(seconds/60);
+  if(minutes<1)return null;
+  db.sessions=Array.isArray(db.sessions)?db.sessions:[];
+  let rec=plainTimerSessionId?db.sessions.find(x=>x.id===plainTimerSessionId):null;
+  const isCamStudy=timerLabel==='Cam Study';
+  const subject=isCamStudy?(camStudySessionSubject||(db.settings&&db.settings.camStudySubject)||'Physics'):'Focus Timer';
+  const topic=isCamStudy?(camStudySessionTopic?`Cam Study · ${camStudySessionTopic}`:'Cam Study session'):'Focus Room session';
+  if(!rec){
+    rec={id:crypto.randomUUID(),date:today(),subject,minutes,questions:0,topic,source:isCamStudy?'Cam Study':'Focus Room',seconds,startTs:igRunStart,endTs:Date.now()};
+    db.sessions.push(rec);
+    plainTimerSessionId=rec.id;
+  }else{
+    rec.date=rec.date||today();rec.subject=subject;rec.minutes=minutes;rec.seconds=seconds;rec.topic=topic;rec.source=isCamStudy?'Cam Study':'Focus Room';rec.endTs=Date.now();
+  }
+  save();
+  if(current==='focus')refreshFocusPanels();
+  return rec;
+}
 window.missionRowAction=id=>{
   if(timerMissionId===id){
     if(timerRunning){startTimer();return}
@@ -2054,6 +2079,148 @@ function focus(){
   </div>`;
 }
 
+
+/* ===== Cam Study: local-only camera preview + the shared Focus Room timer ===== */
+function camStudy(){
+  title('Cam Study');
+  const {h,m,s}=timerParts(timerSeconds);
+  const storedSubject=(db.settings&&db.settings.camStudySubject)||'Physics';
+  const storedTopic=(db.settings&&db.settings.camStudyTopic)||'';
+  const runningLabel=timerRunning?'TIMER RUNNING':(breakMode?'ON BREAK':'READY WHEN YOU ARE');
+  const todaySessions=(db.sessions||[]).filter(x=>x.date===today());
+  const cameraHint=camCameraEnabled?'Your camera preview is active on this device.':'Camera is off. Your theme and shared timer stay visible.';
+  return `<div class="cam-hero">
+    <div class="cam-hero-copy"><div class="eyebrow">ACCOUNTABILITY ROOM · NEET 2027</div><h1>Cam Study <span>◉</span></h1><p>A calm study space with your existing Focus Room timer. One shared clock, one study log — no duplicate minutes.</p></div>
+    <div class="cam-hero-stats"><div><small>TODAY · COMBINED TIME</small><b>${todayFocusLabel()}</b></div><div><small>LOGGED SESSIONS</small><b>${todaySessions.length}</b></div></div>
+  </div>
+  <div class="cam-layout">
+    <section class="card cam-room-card">
+      <div class="cam-card-head"><div><span class="cam-kicker">YOUR STUDY SPACE</span><h2>Camera room</h2></div><span class="tag ${camCameraEnabled?'green':'blue'}" id="camStatusTag">${camCameraEnabled?'CAMERA ON':'CAMERA OFF'}</span></div>
+      <div class="cam-stage ${camCameraEnabled?'is-live':''}" id="camStage">
+        ${camCameraEnabled?`<video class="cam-preview" id="camStudyVideo" autoplay muted playsinline webkit-playsinline aria-label="Local camera preview"></video><div class="cam-live-chip"><i></i> ${typeof window.IGRISCAM!=='undefined'&&window.IGRISCAM&&document.getElementById('camStartCaptureSession')&&document.getElementById('camStartCaptureSession').disabled?'CAPTURING':'LIVE PREVIEW'}</div>`:`<div class="cam-off-art"><div class="cam-orbit cam-orbit-one"></div><div class="cam-orbit cam-orbit-two"></div><div class="cam-off-symbol">◉</div><b>Camera is off</b><span>Your study theme stays here until you switch it on.</span></div>`}
+      </div>
+      <div class="cam-capture-row"><div><small>CAMERA ACTIVE TIME</small><b id="camCaptureElapsed">${camCameraEnabled?camCameraElapsedText():'00:00:00'}</b></div><div class="cam-capture-meta"><span id="camCaptureSince">${camCameraEnabled?'Started '+camCameraStartLabel():'No camera session'}</span><small id="camCaptureHint">${esc(camCameraEnabled?'After Start Cam Study: one still every 30s · local only':cameraHint)}</small></div></div>
+      <div class="actions cam-camera-actions"><button type="button" class="btn ${camCameraEnabled?'danger':'cam-on-btn'}" id="camToggleButton" onclick="toggleCamStudyCamera()" ${camRequestPending?'disabled':''}>${camRequestPending?'Connecting…':(camCameraEnabled?'Turn camera off':'Turn camera on')}</button><span class="muted cam-permission-note">Camera permission is requested only after you tap.</span></div>
+      <div class="cam-privacy"><span>🔒</span><p><b>Privacy:</b> After Start Cam Study, one compressed still is saved every 30 seconds to this device only. No audio is captured and nothing is uploaded. Microphone access is not requested.</p></div>
+      ${!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia?`<p class="cam-warning">Camera access needs a secure HTTPS connection (or localhost) and a browser that supports camera access.</p>`:''}
+    </section>
+    <section class="card cam-clock-card">
+      <div class="cam-card-head"><div><span class="cam-kicker">LINKED WITH FOCUS ROOM</span><h2>Shared study timer ⏳</h2></div><span class="tag ${timerRunning?'green':(breakMode?'gold':'blue')}" id="camTimerState">${runningLabel}</span></div>
+      <p class="cam-clock-note">This is the exact same countdown shown in Focus Room. Starting, pausing, or finishing it in either section updates both places and logs the time only once.</p>
+      <div class="cam-clock-display" aria-live="off"><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerHrs">${h}</div><div class="timer-flip-lbl">HRS</div></div><span class="timer-colon">:</span><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerMins">${m}</div><div class="timer-flip-lbl">MINS</div></div><span class="timer-colon">:</span><div class="timer-flip-unit"><div class="timer-flip-val" id="camTimerSecs">${s}</div><div class="timer-flip-lbl">SECS</div></div></div>
+      <div class="actions cam-clock-actions"><button type="button" class="btn" id="camTimerToggle" onclick="camStudyTimerToggle()">${timerRunning?'Pause shared timer':(breakMode?'Resume shared timer':'Start shared timer')}</button><button type="button" class="btn secondary" onclick="resetCurrentTimer()">Reset</button></div>
+      <div class="cam-presets"><button type="button" class="btn ghost" onclick="setTimer(25)">25 min</button><button type="button" class="btn ghost" onclick="setTimer(50)">50 min</button><button type="button" class="btn ghost" onclick="setTimer(90)">90 min</button><button type="button" class="btn ghost" onclick="setTimer(180)">3 hrs</button><button type="button" class="btn ghost" onclick="setTimer(360)">6 hrs</button><button type="button" class="btn ghost" onclick="setTimer(720)">12 hrs</button></div>
+      <div class="cam-session-fields"><div class="field"><label>SUBJECT FOR NEW CAM STUDY SESSION</label><select id="camStudySubject" onchange="saveCamStudyPrefs()"><option ${storedSubject==='Physics'?'selected':''}>Physics</option><option ${storedSubject==='Chemistry'?'selected':''}>Chemistry</option><option ${storedSubject==='Biology'?'selected':''}>Biology</option><option ${storedSubject==='Revision'?'selected':''}>Revision</option></select></div><div class="field"><label>TOPIC (OPTIONAL)</label><input id="camStudyTopic" maxlength="100" value="${esc(storedTopic)}" placeholder="e.g. Current Electricity" oninput="saveCamStudyPrefs()"></div></div>
+      <div class="cam-combined-total"><div><small>TODAY'S COMBINED FOCUS</small><b id="camCombinedTime">${todayFocusLabel()}</b></div><p>Cam Study + Focus Room sessions are included together in your existing study history and analytics.</p></div>
+    </section>
+  </div>
+  <div class="section-head"><h2>Today's linked study sessions</h2><small id="camTodayMeta">${totalMinutes()} MIN · ${todaySessions.length} SESSIONS</small></div>
+  <div class="card cam-session-list" id="camTodaySessions">${todaySessionsHTML()}</div>`;
+}
+
+function camCameraElapsedText(){
+  const sec=camCameraStartedAt?Math.max(0,Math.floor((Date.now()-camCameraStartedAt)/1000)):0;
+  return fmtClock(sec);
+}
+function camCameraStartLabel(){
+  return camCameraStartedAt?new Date(camCameraStartedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'';
+}
+function updateCamCameraDOM(){
+  if(!camCameraEnabled)return;
+  const elapsed=document.getElementById('camCaptureElapsed');
+  if(elapsed)elapsed.textContent=camCameraElapsedText();
+  const since=document.getElementById('camCaptureSince');
+  if(since)since.textContent='Started '+camCameraStartLabel();
+  const hint=document.getElementById('camCaptureHint');
+  if(hint)hint.textContent='After Start Cam Study: one still every 30s · local only';
+}
+function attachCamStudyPreview(){
+  const video=document.getElementById('camStudyVideo');
+  if(!video||!camStream||!camCameraEnabled)return;
+  if(video.srcObject!==camStream)video.srcObject=camStream;
+  video.muted=true;
+  video.playsInline=true;
+  const p=video.play();
+  if(p&&p.catch)p.catch(()=>{});
+}
+function stopCamStudyCamera(shouldRender=true){
+  if(camCameraInterval){clearInterval(camCameraInterval);camCameraInterval=null}
+  if(camStream){try{camStream.getTracks().forEach(track=>track.stop())}catch(_){}}
+  camStream=null;
+  camCameraEnabled=false;
+  camCameraStartedAt=0;
+  camRequestPending=false;
+  if(shouldRender&&current==='camstudy')render();
+}
+window.toggleCamStudyCamera=async()=>{
+  if(camCameraEnabled){stopCamStudyCamera(true);toast('Camera off · preview stopped.');return}
+  if(camRequestPending)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Camera needs HTTPS and a supported browser.');return}
+  camRequestPending=true;
+  const btn=document.getElementById('camToggleButton');
+  if(btn){btn.disabled=true;btn.textContent='Connecting…'}
+  let stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    if(current!=='camstudy'){
+      stream.getTracks().forEach(track=>track.stop());
+      camRequestPending=false;
+      return;
+    }
+    camStream=stream;
+    camCameraEnabled=true;
+    camRequestPending=false;
+    camCameraStartedAt=Date.now();
+    render();
+    attachCamStudyPreview();
+    if(camCameraInterval)clearInterval(camCameraInterval);
+    camCameraInterval=setInterval(updateCamCameraDOM,1000);
+    toast('Camera preview on · local only 🔒');
+  }catch(err){
+    if(stream){try{stream.getTracks().forEach(track=>track.stop())}catch(_){}}
+    camRequestPending=false;
+    let msg='Could not start camera.';
+    if(err&&err.name==='NotAllowedError')msg='Camera permission was denied. Browser settings se permission allow karo.';
+    else if(err&&err.name==='NotFoundError')msg='No camera was found on this device.';
+    else if(err&&err.name==='NotReadableError')msg='Camera is busy in another app. Close it and try again.';
+    else if(err&&err.name==='SecurityError')msg='Camera needs a secure HTTPS connection.';
+    toast(msg);
+    const btn2=document.getElementById('camToggleButton');
+    if(btn2){btn2.disabled=false;btn2.textContent='Turn camera on'}
+  }
+};
+window.saveCamStudyPrefs=()=>{
+  const subject=document.getElementById('camStudySubject');
+  const topic=document.getElementById('camStudyTopic');
+  db.settings=db.settings||{};
+  if(subject)db.settings.camStudySubject=subject.value;
+  if(topic)db.settings.camStudyTopic=topic.value.trim().slice(0,100);
+  save();
+};
+window.camStudyTimerToggle=()=>{
+  if(!timerRunning&&!timerMissionId&&timerSeconds>=timerInitial){
+    const subject=document.getElementById('camStudySubject');
+    const topic=document.getElementById('camStudyTopic');
+    camStudySessionSubject=(subject&&subject.value)||(db.settings&&db.settings.camStudySubject)||'Physics';
+    camStudySessionTopic=(topic&&topic.value.trim())||(db.settings&&db.settings.camStudyTopic)||'';
+    timerLabel='Cam Study';
+  }
+  startTimer();
+};
+function updateCamStudyTimerDOM(){
+  if(current!=='camstudy')return;
+  const {h,m,s}=timerParts(timerSeconds);
+  const a=document.getElementById('camTimerHrs'),b=document.getElementById('camTimerMins'),c=document.getElementById('camTimerSecs');
+  if(a)a.textContent=h;if(b)b.textContent=m;if(c)c.textContent=s;
+  const toggle=document.getElementById('camTimerToggle');
+  if(toggle)toggle.textContent=timerRunning?'Pause shared timer':(breakMode?'Resume shared timer':'Start shared timer');
+  const status=document.getElementById('camTimerState');
+  if(status){status.textContent=timerRunning?'TIMER RUNNING':(breakMode?'ON BREAK':'READY WHEN YOU ARE');status.className='tag '+(timerRunning?'green':(breakMode?'gold':'blue'))}
+  const total=document.getElementById('camCombinedTime');if(total)total.textContent=todayFocusLabel();
+  const meta=document.getElementById('camTodayMeta');
+  if(meta)meta.textContent=`${totalMinutes()} MIN · ${(db.sessions||[]).filter(x=>x.date===today()).length} SESSIONS`;
+}
+
 function updateTimerDOM(){
   const {h,m,s}=timerParts(timerSeconds);
   const eh=document.getElementById('tHrs'),em=document.getElementById('tMins'),es=document.getElementById('tSecs');
@@ -2065,11 +2232,15 @@ function updateTimerDOM(){
   try{document.body.classList.toggle('timer-live',!!timerRunning)}catch(_){}
   updateTopFocusUI();
   updateTimerFullDOM();
+  updateCamStudyTimerDOM();
   syncFocusMedia();
 }
 window.setTimer=m=>{
+  if(timerRunning)timerTick();
   pauseMissionClock();
   flushMissionSession();
+  if(!timerMissionId)flushPlainTimerSession();
+  plainTimerSessionId=null;lastPlainTimerFlush=0;igRunStart=0;
   timerMissionId=null;
   resetMissionRun();
   clearInterval(timerInterval);
@@ -2110,8 +2281,13 @@ function finishTimer(){
     flushMissionSession();
     resetMissionRun();
   }else{
-    db.sessions.push({id:crypto.randomUUID(),date:today(),subject:'Focus Timer',minutes:completedMins,questions:0,topic:'Completed flip timer session',startTs:igRunStart||(Date.now()-completedMins*60000),endTs:Date.now()});
+    const rec=flushPlainTimerSession();
+    if(!rec){
+      const isCamStudy=timerLabel==='Cam Study';
+      db.sessions.push({id:crypto.randomUUID(),date:today(),subject:isCamStudy?(camStudySessionSubject||'Physics'):'Focus Timer',minutes:completedMins,questions:0,topic:isCamStudy?(camStudySessionTopic?`Cam Study · ${camStudySessionTopic}`:'Cam Study session'):'Completed Focus Room session',source:isCamStudy?'Cam Study':'Focus Room',startTs:igRunStart||(Date.now()-completedMins*60000),endTs:Date.now(),seconds:completedMins*60});
+    }
   }
+  plainTimerSessionId=null;lastPlainTimerFlush=0;igRunStart=0;
   const xpGain = timerXpForMins(completedMins);
   addXp(xpGain, `Focus ${completedMins}m`);
   save();
@@ -2132,6 +2308,7 @@ function timerTick(){
     if(timerSeconds<=0){finishTimer();return}
     updateOngoingNotif(false);
     if(timerMissionId&&Date.now()-lastMissionFlush>15000){lastMissionFlush=Date.now();flushMissionSession()}
+    else if(!timerMissionId&&Date.now()-lastPlainTimerFlush>15000){lastPlainTimerFlush=Date.now();flushPlainTimerSession()}
   }catch(e){console.error('timerTick',e)}
 }
 
@@ -2256,7 +2433,7 @@ function startTimer(){
     timerRunning=false;
     timerEndAt=0;
     closeOngoingNotif();
-    flushMissionSession();
+    if(timerMissionId)flushMissionSession();else flushPlainTimerSession();
     setTimerStateText('PAUSED');
     updateTimerDOM();
     refreshFocusPanels();
@@ -2267,9 +2444,10 @@ function startTimer(){
   }
   // Resuming / starting focus — close any break first
   endBreakBeforeFocus();
-  if(timerSeconds<=0)timerSeconds=timerInitial;
-  if(!igRunStart||timerSeconds>=timerInitial)igRunStart=Date.now();
+  if(timerSeconds<=0){timerSeconds=timerInitial;plainTimerSessionId=null;}
+  if(!igRunStart||timerSeconds>=timerInitial){igRunStart=Date.now();plainTimerSessionId=null;}
   timerRunning=true;
+  lastPlainTimerFlush=Date.now();
   if(timerMissionId)runStartedAt=Date.now();
   lastMissionFlush=Date.now();
   topBannerHidden=false;
@@ -5752,11 +5930,15 @@ window.saveDayStart=()=>{
 
 function render(){
   try{
-    const views={dashboard,missions,calendar:calendarView,subjects,focus,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
     if(viewEl)viewEl.innerHTML=html;
+    if(current==='camstudy'){
+      updateCamStudyTimerDOM();
+      if(camCameraEnabled){attachCamStudyPreview();updateCamCameraDOM()}
+    }
     bindForms();
     try{igSectionAccents()}catch(_){}
     updateTopFocusUI();
@@ -5953,13 +6135,13 @@ if(importBtnEl&&importFileEl)importBtnEl.onclick=()=>importFileEl.click();
 if(importFileEl)importFileEl.onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.tasks))throw new Error('bad');if(!confirm('Replace current data with this backup?')){e.target.value='';return}db={...seed(),...d};save();render();toast('Backup imported.')}catch(_){toast('Invalid backup file.')}e.target.value=''};r.readAsText(file)};
 
 window.addEventListener('pagehide',()=>{
-  try{flushMissionSession();saveQuizProgress();save()}catch(_){}
+  try{flushMissionSession();flushPlainTimerSession();saveQuizProgress();save();stopCamStudyCamera(false)}catch(_){}
 });
 window.addEventListener('beforeunload',()=>{
-  try{flushMissionSession();saveQuizProgress();save()}catch(_){}
+  try{flushMissionSession();flushPlainTimerSession();saveQuizProgress();save();stopCamStudyCamera(false)}catch(_){}
 });
 document.addEventListener('visibilitychange',async()=>{
-  if(document.hidden){try{flushMissionSession();saveQuizProgress();save()}catch(_){}return}
+  if(document.hidden){try{flushMissionSession();flushPlainTimerSession();saveQuizProgress();save();if(camCameraEnabled)stopCamStudyCamera(false)}catch(_){}return}
   timerTick();
   checkDueReminders();
   const el=document.getElementById('timerFull');
