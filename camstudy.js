@@ -237,6 +237,7 @@
         const canvas = document.createElement('canvas'); canvas.width = size.w; canvas.height = size.h;
         const ctx = canvas.getContext('2d', {alpha:false});
         ctx.drawImage(video, 0, 0, size.w, size.h);
+        try { bakeSticker(ctx, size.w, size.h); } catch (_) {}
         const blob = await blobFromCanvas(canvas, 'image/jpeg', 0.74);
         const ts = Date.now();
         const id = `${session.id}:${ts}:${makeId().slice(-6)}`;
@@ -625,7 +626,7 @@
   }
 
   function extraPanel() {
-    return `<div id="camCapturePanelMount">${capturePanelHtml()}</div><section class="cam-library-section"><div class="section-head"><h2>My Timelapses</h2><small>LOCAL DEVICE LIBRARY</small></div><div class="card cam-merge-day-card"><div><span class="cam-kicker">END-OF-DAY EXPORT</span><h3>Merge Day Timelapses</h3><p>Combine all saved Cam Study captures from one date into a single daily video. Sessions must still have their source frames; export the merged video before removing those frames.</p></div><div class="cam-merge-controls"><label for="camMergeDate">Study date</label><input id="camMergeDate" type="date" value="${(typeof today==='function'?today():(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')))}"><button class="btn" onclick="IGRISCAM.mergeDay()">Merge selected day</button></div><small id="camMergeStatus" class="muted">Videos are generated locally on this device. Long days may take several minutes.</small></div><div class="card cam-storage-card"><div><b>Storage manager</b><p id="camStorageMeta">Checking local storage…</p><small id="camStorageWarning" class="cam-storage-warning" hidden></small></div><div class="actions"><button class="btn secondary mini" onclick="IGRISCAM.refresh()">Refresh storage</button></div></div><div id="camTimelapseList" class="cam-timelapse-list"><div class="empty">Loading your local recordings…</div></div></section>`;
+    return `${stickerPanelHtml()}<div id="camCapturePanelMount">${capturePanelHtml()}</div><section class="cam-library-section"><div class="section-head"><h2>My Timelapses</h2><small>LOCAL DEVICE LIBRARY</small></div><div class="card cam-merge-day-card"><div><span class="cam-kicker">END-OF-DAY EXPORT</span><h3>Merge Day Timelapses</h3><p>Combine all saved Cam Study captures from one date into a single daily video. Sessions must still have their source frames; export the merged video before removing those frames.</p></div><div class="cam-merge-controls"><label for="camMergeDate">Study date</label><input id="camMergeDate" type="date" value="${(typeof today==='function'?today():(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')))}"><button class="btn" onclick="IGRISCAM.mergeDay()">Merge selected day</button></div><small id="camMergeStatus" class="muted">Videos are generated locally on this device. Long days may take several minutes.</small></div><div class="card cam-storage-card"><div><b>Storage manager</b><p id="camStorageMeta">Checking local storage…</p><small id="camStorageWarning" class="cam-storage-warning" hidden></small></div><div class="actions"><button class="btn secondary mini" onclick="IGRISCAM.refresh()">Refresh storage</button></div></div><div id="camTimelapseList" class="cam-timelapse-list"><div class="empty">Loading your local recordings…</div></div></section>`;
   }
 
   // Wrap the existing Cam Study view so its shared timer and all other IGRIS UI remain intact.
@@ -886,6 +887,167 @@
       if (!s || s.status !== 'recording') { nextCaptureLeftCached = 30; return; }
       nextCaptureLeftCached = Math.max(0, Math.ceil(((s.nextCaptureTs || Date.now()) - Date.now()) / 1000));
     }).catch(() => {});
+  };
+
+
+  /* ================= Face-hide sticker (emoji / device photo) =================
+   * Preview pe overlay + har captured frame me bake hota hai => timelapse video me bhi face hide.
+   * Position/size "display space" (jo tum preview me dekhte ho) me save hota hai. */
+  const STK_DEFAULT = { on: false, kind: 'emoji', emoji: '🙈', img: '', size: 0.5, x: 0.5, y: 0.45 };
+  const STK_EMOJIS = ['🙈', '🫥', '😎', '🥀', '🤧', '😶', '🐼', '🦊', '🌚', '⬛', '🤖', '🎭'];
+  let stkImg = null, stkImgSrc = '';
+  const stkEmojiFont = '"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+
+  function stk() {
+    try {
+      db.settings = db.settings || {};
+      if (!db.settings.camSticker || typeof db.settings.camSticker !== 'object') db.settings.camSticker = Object.assign({}, STK_DEFAULT);
+      const st = db.settings.camSticker;
+      for (const k in STK_DEFAULT) if (st[k] === undefined) st[k] = STK_DEFAULT[k];
+      return st;
+    } catch (_) { return Object.assign({}, STK_DEFAULT); }
+  }
+  function stkSave() { try { save(); } catch (_) {} }
+  function stkLoadImg() {
+    const st = stk();
+    if (st.kind !== 'img' || !st.img) { stkImg = null; stkImgSrc = ''; return; }
+    if (stkImgSrc === st.img && stkImg) return;
+    stkImgSrc = st.img; const im = new Image(); im.onload = () => { stkImg = im; refreshStickers(); }; im.src = st.img;
+  }
+  function stkIsFront() { try { return camFacingMode !== 'environment'; } catch (_) { return true; } }
+
+  function bakeSticker(ctx, w, h) {
+    const st = stk(); if (!st.on) return;
+    const cx = (stkIsFront() ? 1 - st.x : st.x) * w, cy = st.y * h, sz = st.size * Math.min(w, h);
+    ctx.save();
+    if (st.kind === 'img' && stkImg && stkImg.naturalWidth) {
+      const r = Math.min(sz / stkImg.naturalWidth, sz / stkImg.naturalHeight);
+      const dw = stkImg.naturalWidth * r, dh = stkImg.naturalHeight * r;
+      ctx.drawImage(stkImg, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      ctx.font = `${Math.round(sz * 0.85)}px ${stkEmojiFont}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(st.emoji || '🙈', cx, cy);
+    }
+    ctx.restore();
+  }
+
+  function stkGeom(host, video) {
+    const hr = host.getBoundingClientRect(), vr = video.getBoundingClientRect();
+    if (!vr.width || !vr.height) return null;
+    const vw = video.videoWidth || vr.width, vh = video.videoHeight || vr.height;
+    const sc = Math.max(vr.width / vw, vr.height / vh); // object-fit: cover
+    const dispW = vw * sc, dispH = vh * sc;
+    return {
+      offX: (vr.left - hr.left) + (vr.width - dispW) / 2, offY: (vr.top - hr.top) + (vr.height - dispH) / 2, dispW, dispH,
+      clip: `inset(${vr.top - hr.top}px ${hr.right - vr.right}px ${hr.bottom - vr.bottom}px ${vr.left - hr.left}px)`
+    };
+  }
+  function stkOverlay(host, id, draggable) {
+    let ov = byId(id);
+    if (ov && ov.parentElement !== host) { ov.remove(); ov = null; }
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = id; ov.className = 'cam-stk-ov';
+      const it = document.createElement('div'); it.className = 'cam-stk-item' + (draggable ? ' draggable' : '');
+      ov.appendChild(it); host.appendChild(ov);
+      if (draggable) stkMakeDraggable(host, it);
+    }
+    return ov;
+  }
+  function stkUpdate(host, video, ov) {
+    const st = stk(), it = ov.firstChild;
+    if (!st.on || !video || video.hidden || video.style.display === 'none') { ov.style.display = 'none'; return; }
+    const g = stkGeom(host, video); if (!g) { ov.style.display = 'none'; return; }
+    ov.style.display = 'block'; ov.style.clipPath = g.clip;
+    const sz = st.size * Math.min(g.dispW, g.dispH);
+    it.style.width = it.style.height = sz + 'px';
+    it.style.left = (g.offX + st.x * g.dispW) + 'px'; it.style.top = (g.offY + st.y * g.dispH) + 'px';
+    if (st.kind === 'img' && st.img) {
+      if (it.dataset.k !== 'img:' + st.img.length) { it.dataset.k = 'img:' + st.img.length; it.innerHTML = ''; const im = document.createElement('img'); im.src = st.img; im.draggable = false; it.appendChild(im); }
+      it.style.fontSize = '';
+    } else {
+      if (it.dataset.k !== 'e:' + st.emoji) { it.dataset.k = 'e:' + st.emoji; it.textContent = st.emoji || '🙈'; }
+      it.style.fontSize = Math.round(sz * 0.85) + 'px';
+    }
+  }
+  function stkMakeDraggable(host, it) {
+    let drag = false;
+    const move = (e) => {
+      if (!drag) return;
+      const v = byId('camStudyVideo'); if (!v) return;
+      const g = stkGeom(host, v); if (!g) return;
+      const hr = host.getBoundingClientRect(), st = stk();
+      st.x = Math.min(1, Math.max(0, (e.clientX - hr.left - g.offX) / g.dispW));
+      st.y = Math.min(1, Math.max(0, (e.clientY - hr.top - g.offY) / g.dispH));
+      refreshStickers(); stkSyncPanel(); e.preventDefault();
+    };
+    it.addEventListener('pointerdown', (e) => { drag = true; try { it.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    it.addEventListener('pointermove', move);
+    const end = () => { if (drag) { drag = false; stkSave(); } };
+    it.addEventListener('pointerup', end); it.addEventListener('pointercancel', end);
+  }
+  function refreshStickers() {
+    try {
+      const v = byId('camStudyVideo');
+      if (v) { const host = v.closest('.cam-stage') || v.parentElement; if (host) stkUpdate(host, v, stkOverlay(host, 'camStickerOverlay', true)); }
+      const wrap = byId('tfCamPipWrap'), pv = byId('tfCamPip');
+      if (wrap && pv) {
+        const ov = stkOverlay(wrap, 'tfStickerOverlay', false);
+        stkUpdate(wrap, pv, ov);
+      }
+    } catch (_) {}
+  }
+  // Existing preview hooks: har baar preview attach/refresh hone par sticker bhi update.
+  const origAttachPreview = attachCamStudyPreview;
+  attachCamStudyPreview = function () { const r = origAttachPreview.apply(this, arguments); stkLoadImg(); setTimeout(refreshStickers, 0); const v = byId('camStudyVideo'); if (v && !v.__stk) { v.__stk = 1; v.addEventListener('loadedmetadata', refreshStickers); } return r; };
+  const origAttachPip = attachCamPipPreview;
+  attachCamPipPreview = function () { const r = origAttachPip.apply(this, arguments); refreshStickers(); return r; };
+  window.addEventListener('resize', refreshStickers);
+  setInterval(refreshStickers, 800);
+  stkLoadImg();
+
+  function stickerPanelHtml() {
+    const st = stk();
+    return `<section class="card cam-sticker-card" id="camStickerCard"><div class="cam-capture-panel-head"><div><span class="cam-kicker">PRIVACY</span><h2>Face hide sticker 🫥</h2><p>Emoji ya apni photo camera ke upar lagao — preview, fullscreen aur timelapse frames me face chhup jayega. Preview pe sticker ko <b>drag</b> bhi kar sakte ho.</p></div><label class="cam-stk-switch"><input type="checkbox" id="camStkOn" ${st.on ? 'checked' : ''} onchange="IGRISSTK.toggle(this.checked)"><span>${st.on ? 'ON' : 'OFF'}</span></label></div>
+    <div class="cam-stk-emojis" id="camStkEmojis">${STK_EMOJIS.map(e => `<button type="button" class="cam-stk-emoji ${st.kind === 'emoji' && st.emoji === e ? 'sel' : ''}" onclick="IGRISSTK.emoji('${e}')">${e}</button>`).join('')}<button type="button" class="cam-stk-emoji cam-stk-photo ${st.kind === 'img' ? 'sel' : ''}" onclick="IGRISSTK.pickImage()" title="Device se photo / sticker">🖼️ Photo</button></div>
+    <div class="cam-stk-sliders"><label>Size <input type="range" id="camStkSize" min="10" max="100" value="${Math.round(st.size * 100)}" oninput="IGRISSTK.set('size',this.value)"></label><label>Left ↔ Right <input type="range" id="camStkX" min="0" max="100" value="${Math.round(st.x * 100)}" oninput="IGRISSTK.set('x',this.value)"></label><label>Up ↕ Down <input type="range" id="camStkY" min="0" max="100" value="${Math.round(st.y * 100)}" oninput="IGRISSTK.set('y',this.value)"></label></div>
+    <div class="actions"><button type="button" class="btn secondary mini" onclick="IGRISSTK.reset()">Reset position</button></div><small class="muted cam-limit-note">Sticker agle captured frames se lagna shuru hoga. Pehle se saved frames/videos change nahi hote.</small></section>`;
+  }
+  function stkSyncPanel() {
+    const st = stk(), set = (id, v) => { const e = byId(id); if (e) e.value = v; };
+    set('camStkSize', Math.round(st.size * 100)); set('camStkX', Math.round(st.x * 100)); set('camStkY', Math.round(st.y * 100));
+  }
+  function stkRerenderPanel() {
+    const c = byId('camStickerCard'); if (!c) return;
+    const t = document.createElement('div'); t.innerHTML = stickerPanelHtml(); c.replaceWith(t.firstElementChild);
+  }
+  function stkPickImage() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        try {
+          const MAX = 320, r = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          let data = c.toDataURL('image/webp', 0.85); if (!data.startsWith('data:image/webp')) data = c.toDataURL('image/png');
+          const st = stk(); st.kind = 'img'; st.img = data; st.on = true; stkSave(); stkLoadImg(); stkRerenderPanel(); refreshStickers();
+          tell('Photo sticker set ho gaya ✅');
+        } catch (e) { tell('Photo load nahi hui'); }
+        URL.revokeObjectURL(url);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); tell('Ye image open nahi ho paayi'); };
+      im.src = url;
+    });
+    document.body.appendChild(inp); inp.click();
+  }
+  window.IGRISSTK = {
+    toggle(on) { const st = stk(); st.on = !!on; if (st.kind === 'img' && !st.img) st.kind = 'emoji'; stkSave(); stkRerenderPanel(); refreshStickers(); },
+    emoji(e) { const st = stk(); st.kind = 'emoji'; st.emoji = e; st.on = true; stkSave(); stkRerenderPanel(); refreshStickers(); },
+    pickImage: stkPickImage,
+    set(k, v) { const st = stk(); st[k] = Math.min(1, Math.max(k === 'size' ? 0.1 : 0, Number(v) / 100)); refreshStickers(); clearTimeout(window.__stkSaveT); window.__stkSaveT = setTimeout(stkSave, 400); },
+    reset() { const st = stk(); st.x = 0.5; st.y = 0.45; st.size = 0.5; stkSave(); stkSyncPanel(); refreshStickers(); }
   };
 
   window.IGRISCAM = {

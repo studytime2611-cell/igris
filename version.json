@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.12-10",
-  "notes": "Cam Study links with mission timer: no block, ◉ Cam on missions, mission minutes tagged as Cam Study while capturing."
+  "version": "2026.12.13-1",
+  "notes": "Fix: Cam Study time doubling. New: Study Music player (device audio files, timer sync). New: Face-hide sticker (emoji/photo) for Cam Study preview + timelapse frames."
 }
