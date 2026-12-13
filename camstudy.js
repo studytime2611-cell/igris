@@ -607,6 +607,7 @@
     const end = byId('camEndCaptureSession'); if (end) end.disabled = !activeSessionId;
     const next = byId('camNextCapture'); if (next && activeSessionId) updateCaptureCountdown();
     renderLibrary();
+    try { musicSegInit(); } catch (_) {}
   }
 
   function renderLibrary() {
@@ -625,8 +626,31 @@
     }
   }
 
-  function extraPanel() {
-    return `${stickerPanelHtml()}<div id="camCapturePanelMount">${capturePanelHtml()}</div><section class="cam-library-section"><div class="section-head"><h2>My Timelapses</h2><small>LOCAL DEVICE LIBRARY</small></div><div class="card cam-merge-day-card"><div><span class="cam-kicker">END-OF-DAY EXPORT</span><h3>Merge Day Timelapses</h3><p>Combine all saved Cam Study captures from one date into a single daily video. Sessions must still have their source frames; export the merged video before removing those frames.</p></div><div class="cam-merge-controls"><label for="camMergeDate">Study date</label><input id="camMergeDate" type="date" value="${(typeof today==='function'?today():(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')))}"><button class="btn" onclick="IGRISCAM.mergeDay()">Merge selected day</button></div><small id="camMergeStatus" class="muted">Videos are generated locally on this device. Long days may take several minutes.</small></div><div class="card cam-storage-card"><div><b>Storage manager</b><p id="camStorageMeta">Checking local storage…</p><small id="camStorageWarning" class="cam-storage-warning" hidden></small></div><div class="actions"><button class="btn secondary mini" onclick="IGRISCAM.refresh()">Refresh storage</button></div></div><div id="camTimelapseList" class="cam-timelapse-list"><div class="empty">Loading your local recordings…</div></div></section>`;
+  /* ---------- Cam Study page layout: tabs (Capture / Timelapses / Customize / Today) ---------- */
+  let camTabSel = 'capture';
+  function recoveryBlockHtml() {
+    const recoveries = libraryCache.filter(s => s.status === 'interrupted' && (s.captureCount || 0) > 0);
+    const recoveryHtml = recoveries.length ? `<section class="card cam-recovery-card"><div class="cam-card-head"><div><span class="cam-kicker">RECOVERY</span><h2>Unfinished Cam Study session</h2></div><span class="tag gold">SAVED LOCALLY</span></div>${recoveries.map(s => `<div class="cam-recovery-row"><div><b>${safe(s.title || s.topic || s.subject || 'Cam Study')}</b><small>${dateTime(s.startTs)} · ${s.captureCount || 0} frames · ${s.missedIntervals || 0} missed interval(s)</small><p>Inactive time is not recorded. Resume needs camera permission again; Finish keeps the captured frames for timelapse creation.</p></div><div class="actions"><button class="btn mini" onclick="IGRISCAM.resume('${safe(s.id)}')">Resume</button><button class="btn secondary mini" onclick="IGRISCAM.finishRecovered('${safe(s.id)}')">Finish</button></div></div>`).join('')}</section>` : '';
+    return recoveryHtml;
+  }
+  function libraryHtml() { return `<section class="cam-library-section"><div class="section-head"><h2>My Timelapses</h2><small>LOCAL DEVICE LIBRARY</small></div><div class="card cam-merge-day-card"><div><span class="cam-kicker">END-OF-DAY EXPORT</span><h3>Merge Day Timelapses</h3><p>Combine all saved Cam Study captures from one date into a single daily video. Sessions must still have their source frames; export the merged video before removing those frames.</p></div><div class="cam-merge-controls"><label for="camMergeDate">Study date</label><input id="camMergeDate" type="date" value="${(typeof today==='function'?today():(new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0')+'-'+String(new Date().getDate()).padStart(2,'0')))}"><button class="btn" onclick="IGRISCAM.mergeDay()">Merge selected day</button></div><small id="camMergeStatus" class="muted">Videos are generated locally on this device. Long days may take several minutes.</small></div><div class="card cam-storage-card"><div><b>Storage manager</b><p id="camStorageMeta">Checking local storage…</p><small id="camStorageWarning" class="cam-storage-warning" hidden></small></div><div class="actions"><button class="btn secondary mini" onclick="IGRISCAM.refresh()">Refresh storage</button></div></div><div id="camTimelapseList" class="cam-timelapse-list"><div class="empty">Loading your local recordings…</div></div></section>`; }
+  const CAM_TABS = [['capture','◉ Capture'],['library','🎞 Timelapses'],['custom','🎛 Customize'],['today','📋 Today']];
+  function extraPanel(todayHtml) {
+    const pane = (id, inner) => `<div class="cam-pane" data-pane="${id}" ${camTabSel === id ? '' : 'hidden'}>${inner}</div>`;
+    const bar = `<nav class="cam-tabs" id="camTabs">${CAM_TABS.map(t => `<button type="button" class="cam-tab ${camTabSel === t[0] ? 'active' : ''}" data-tab="${t[0]}" onclick="IGRISCAM.tab('${t[0]}')">${t[1]}</button>`).join('')}</nav>`;
+    return bar
+      + pane('capture', `<div id="camRecoveryMount">${recoveryBlockHtml()}</div><div id="camCapturePanelMount">${capturePanelHtml()}</div>`)
+      + pane('library', libraryHtml())
+      + pane('custom', `${stickerPanelHtml()}${musicCardHtml()}`)
+      + pane('today', todayHtml || '');
+  }
+  function switchCamTab(id) {
+    camTabSel = id;
+    document.querySelectorAll('.cam-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('.cam-pane').forEach(p => { p.hidden = p.dataset.pane !== id; });
+    if (id === 'custom') musicSegInit();
+    if (id === 'library') camRefreshLibrary();
+    setTimeout(refreshStickers, 0);
   }
 
   // Wrap the existing Cam Study view so its shared timer and all other IGRIS UI remain intact.
@@ -638,9 +662,8 @@
       () => 'After Start Cam Study, one compressed still is saved every 30 seconds to this device only. No audio is captured and nothing is uploaded.'
     );
     const marker = '<div class="section-head"><h2>Today\'s linked study sessions</h2>';
-    if (html.includes(marker)) html = html.replace(marker, () => `${extraPanel()}${marker}`);
-    else html += extraPanel();
-    return html;
+    const i = html.indexOf(marker);
+    return i > -1 ? html.slice(0, i) + extraPanel(html.slice(i)) : html + extraPanel('');
   };
 
   const originalNavigate = navigate;
@@ -673,7 +696,7 @@
   async function buildVideo(sessionId) {
     if (videoBuildBusy) { tell('A timelapse is already being generated.'); return; }
     videoBuildBusy = true;
-    let recorder = null, stream = null;
+    let recorder = null, stream = null, musicRig = null;
     try {
       const session = await getRecord('sessions', sessionId);
       if (!session || !['complete','interrupted'].includes(session.status)) throw new Error('Finish or pause the session before generating its timelapse.');
@@ -696,13 +719,14 @@
       const thumbnail = await blobFromCanvas(thumbCanvas, 'image/jpeg', 0.64);
       firstBitmap.release();
       stream = canvas.captureStream(10);
-      const candidates = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+      musicRig = await prepareMusic(stream);
+      const candidates = mimeCandidates(!!musicRig);
       const mime = candidates.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-      recorder = mime ? new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:900000}) : new MediaRecorder(stream);
+      recorder = mime ? new MediaRecorder(stream, Object.assign({mimeType:mime, videoBitsPerSecond:900000}, musicRig ? {audioBitsPerSecond:128000} : {})) : new MediaRecorder(stream);
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       const stopped = new Promise((resolve, reject) => { recorder.onstop = resolve; recorder.onerror = e => reject(e.error || new Error('Video encoder failed.')); });
-      recorder.start(1000);
+      recorder.start(1000); if (musicRig) musicRig.start();
       // Load and draw one image at a time; the entire frame collection is never held in RAM.
       for (let i = 0; i < keys.length; i++) {
         const frame = await getRecord('frames', keys[i]);
@@ -736,6 +760,7 @@
     } finally {
       if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) {} }
       if (stream) stream.getTracks().forEach(t => t.stop());
+      if (musicRig) musicRig.stop();
       videoBuildBusy = false;
     }
   }
@@ -767,7 +792,7 @@
     if (missing && !confirm(`${missing} session(s) have no remaining source frames and cannot be included. Merge the ${frameRefs.length} available frames from ${includedSources.length} session(s)?`)) return;
     videoBuildBusy = true;
     const status = byId('camMergeStatus'); if (status) status.textContent = `Preparing ${frameRefs.length} frames from ${sources.length - missing} session(s)…`;
-    let recorder = null, stream = null;
+    let recorder = null, stream = null, musicRig = null;
     try {
       const first = await getRecord('frames', frameRefs[0].key);
       if (!first || !first.blob) throw new Error('A source frame is missing. No source data was deleted.');
@@ -784,12 +809,13 @@
       const thumbnail = await blobFromCanvas(thumbCanvas, 'image/jpeg', 0.64);
       firstBitmap.release();
       stream = canvas.captureStream(10);
-      const candidates = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+      musicRig = await prepareMusic(stream);
+      const candidates = mimeCandidates(!!musicRig);
       const mime = candidates.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-      recorder = mime ? new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:900000}) : new MediaRecorder(stream);
+      recorder = mime ? new MediaRecorder(stream, Object.assign({mimeType:mime, videoBitsPerSecond:900000}, musicRig ? {audioBitsPerSecond:128000} : {})) : new MediaRecorder(stream);
       const chunks = []; recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       const stopped = new Promise((resolve,reject) => { recorder.onstop=resolve; recorder.onerror=e=>reject(e.error || new Error('Daily video encoder failed.')); });
-      recorder.start(1000);
+      recorder.start(1000); if (musicRig) musicRig.start();
       for (let i=0; i<frameRefs.length; i++) {
         const frame = await getRecord('frames', frameRefs[i].key);
         if (!frame || !frame.blob) throw new Error('A frame could not be read. Original sessions remain unchanged.');
@@ -820,6 +846,7 @@
     } finally {
       if (recorder && recorder.state!=='inactive') { try { recorder.stop(); } catch(_){} }
       if (stream) stream.getTracks().forEach(t=>t.stop());
+      if (musicRig) musicRig.stop();
       videoBuildBusy=false;
     }
   }
@@ -889,6 +916,102 @@
     }).catch(() => {});
   };
 
+
+
+  /* ================= Timelapse background music =================
+   * Music library (music.js) ka koi song timelapse video me audio track ban ke mix hota hai. */
+  function mimeCandidates(withAudio) {
+    return withAudio
+      ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
+      : ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  }
+  async function prepareMusic(stream) {
+    try {
+      const id = db.settings && db.settings.camVideoMusic;
+      if (!id || !window.IGMUSIC || !IGMUSIC.getBlob) return null;
+      const blob = await IGMUSIC.getBlob(id);
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!blob || !AC) return null;
+      const ac = new AC();
+      const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+      const dest = ac.createMediaStreamDestination();
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const gain = ac.createGain(); gain.gain.value = 0.85;
+      const st0 = Number(db.settings.camVideoMusicStart) || 0, en0 = Number(db.settings.camVideoMusicEnd) || 0;
+      const ls = Math.min(Math.max(0, st0), Math.max(0, buf.duration - 1));
+      const le = (en0 > ls + 1) ? Math.min(en0, buf.duration) : buf.duration;
+      src.loopStart = ls; src.loopEnd = le; src._ls = ls;
+      src.connect(gain); gain.connect(dest);
+      const tracks = dest.stream.getAudioTracks();
+      if (!tracks.length) { ac.close(); return null; }
+      tracks.forEach(t => stream.addTrack(t));
+      return { start: () => { try { ac.resume(); src.start(0, src._ls || 0); } catch (_) {} }, stop: () => { try { src.stop(); } catch (_) {} try { ac.close(); } catch (_) {} } };
+    } catch (e) { console.warn('[IGRIS timelapse music]', e); tell('Song load nahi hua — video bina music ke banega.'); return null; }
+  }
+  function musicCardHtml() {
+    const cur = (db.settings && db.settings.camVideoMusic) || '';
+    const list = (window.IGMUSIC && IGMUSIC.getTracks) ? IGMUSIC.getTracks() : [];
+    const opts = `<option value="">🔇 No music</option>` + list.map(t => `<option value="${safe(t.id)}" ${t.id === cur ? 'selected' : ''}>${safe(t.name)}</option>`).join('');
+    return `<section class="card cam-sticker-card" id="camMusicCard"><div class="cam-capture-panel-head"><div><span class="cam-kicker">TIMELAPSE AUDIO</span><h2>Timelapse music 🎶</h2><p>Song chuno aur uska <b>beech ka part</b> select karo — wahi part naye timelapse / daily merge video ke background me chalega (video lamba ho to part repeat hoga). Songs 🎵 player se add karo.</p></div></div><div class="actions" style="gap:8px;align-items:center;flex-wrap:wrap"><select id="camVideoMusicSel" style="min-width:200px;max-width:100%" onfocus="IGRISCAM.refreshMusicOptions()" onchange="IGRISCAM.setMusic(this.value)">${opts}</select><button type="button" class="btn secondary mini" onclick="window.IGMUSIC&&IGMUSIC.open()">🎵 Add songs</button></div><div class="cam-seg" id="camMusicSeg" hidden><div class="cam-seg-row"><span>Start</span><input type="range" id="camSegStart" min="0" max="100" value="0" step="1" oninput="IGRISCAM.segChange('start')"><b id="camSegStartT">0:00</b></div><div class="cam-seg-row"><span>End</span><input type="range" id="camSegEnd" min="0" max="100" value="100" step="1" oninput="IGRISCAM.segChange('end')"><b id="camSegEndT">0:00</b></div><div class="cam-seg-info" id="camSegLen"></div><div class="actions" style="gap:8px"><button type="button" class="btn secondary mini" id="camSegPrev" onclick="IGRISCAM.segPreview()">▶ Preview</button><button type="button" class="btn ghost mini" onclick="IGRISCAM.segReset()">Poora song</button></div></div><small class="muted cam-limit-note">Video abhi ki tarah real-time me banta hai (frames × 0.1s). Video banate waqt screen on rakho aur tab open rakho. Purane videos me music nahi judta.</small></section>`;
+  }
+
+
+  /* ---------- Timelapse music: choose middle part of the song ---------- */
+  let segDur = 0, segPrev = null, segPrevUrl = null;
+  const fmtT = (sec) => { sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+  function segStop() { if (segPrev) { try { segPrev.pause(); } catch (_) {} segPrev = null; } if (segPrevUrl) { URL.revokeObjectURL(segPrevUrl); segPrevUrl = null; } const b = byId('camSegPrev'); if (b) b.textContent = '▶ Preview'; }
+  async function musicSegInit() {
+    segStop();
+    const box = byId('camMusicSeg'); if (!box) return;
+    const id = db.settings && db.settings.camVideoMusic;
+    if (!id || !window.IGMUSIC || !IGMUSIC.getBlob) { box.hidden = true; return; }
+    const blob = await IGMUSIC.getBlob(id); if (!blob) { box.hidden = true; return; }
+    const url = URL.createObjectURL(blob), a = new Audio();
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => {
+      segDur = Math.floor(a.duration || 0); URL.revokeObjectURL(url);
+      if (!segDur) { box.hidden = true; return; }
+      const s0 = Math.min(Number(db.settings.camVideoMusicStart) || 0, Math.max(0, segDur - 2));
+      const e0 = Number(db.settings.camVideoMusicEnd) || segDur;
+      const S = byId('camSegStart'), E = byId('camSegEnd');
+      S.max = E.max = segDur; S.value = s0; E.value = Math.min(segDur, Math.max(e0, s0 + 1));
+      box.hidden = false; segLabels();
+    };
+    a.onerror = () => { URL.revokeObjectURL(url); box.hidden = true; };
+    a.src = url;
+  }
+  function segLabels() {
+    const S = byId('camSegStart'), E = byId('camSegEnd'); if (!S || !E) return;
+    const s = Number(S.value), e = Number(E.value);
+    byId('camSegStartT').textContent = fmtT(s); byId('camSegEndT').textContent = fmtT(e);
+    byId('camSegLen').textContent = 'Selected part: ' + fmtT(s) + ' → ' + fmtT(e) + ' (' + fmtT(e - s) + ')';
+  }
+  function segChange(which) {
+    const S = byId('camSegStart'), E = byId('camSegEnd'); if (!S || !E) return;
+    let s = Number(S.value), e = Number(E.value);
+    if (which === 'start' && s > e - 1) { s = Math.max(0, e - 1); S.value = s; }
+    if (which === 'end' && e < s + 1) { e = Math.min(segDur, s + 1); E.value = e; }
+    db.settings.camVideoMusicStart = s; db.settings.camVideoMusicEnd = (e >= segDur) ? 0 : e;
+    segLabels(); clearTimeout(window.__segSaveT); window.__segSaveT = setTimeout(() => { try { save(); } catch (_) {} }, 400);
+    if (segPrev) { segStop(); }
+  }
+  async function segPreview() {
+    if (segPrev) { segStop(); return; }
+    const id = db.settings && db.settings.camVideoMusic; if (!id) return;
+    const blob = await IGMUSIC.getBlob(id); if (!blob) return;
+    try { if (IGMUSIC.pause) IGMUSIC.pause(); } catch (_) {}
+    const s = Number(byId('camSegStart').value), e = Number(byId('camSegEnd').value);
+    segPrevUrl = URL.createObjectURL(blob); segPrev = new Audio(segPrevUrl);
+    segPrev.currentTime = s;
+    segPrev.addEventListener('timeupdate', () => { if (segPrev && segPrev.currentTime >= e) segStop(); });
+    segPrev.addEventListener('ended', segStop);
+    const p = segPrev.play(); if (p && p.catch) p.catch(() => { segStop(); });
+    const b = byId('camSegPrev'); if (b) b.textContent = '⏹ Stop';
+  }
+  function segReset() {
+    db.settings.camVideoMusicStart = 0; db.settings.camVideoMusicEnd = 0; try { save(); } catch (_) {}
+    const S = byId('camSegStart'), E = byId('camSegEnd'); if (S) S.value = 0; if (E) E.value = segDur; segLabels(); segStop();
+  }
 
   /* ================= Face-hide sticker (emoji / device photo) =================
    * Preview pe overlay + har captured frame me bake hota hai => timelapse video me bhi face hide.
@@ -1065,7 +1188,10 @@
     refresh:refreshStorage,
     getLastFrameUrl:() => lastFrameUrl,
     getNextCaptureLeft,
-    isCapturing:() => !!activeSessionId
+    isCapturing:() => !!activeSessionId,
+    tab:switchCamTab, segChange, segPreview, segReset,
+    setMusic:(id) => { db.settings = db.settings || {}; db.settings.camVideoMusic = id || ''; db.settings.camVideoMusicStart = 0; db.settings.camVideoMusicEnd = 0; musicSegInit(); try { save(); } catch (_) {} tell(id ? 'Timelapse music set ✅' : 'Timelapse music off'); },
+    refreshMusicOptions:() => { const sel = byId('camVideoMusicSel'); if (!sel || !window.IGMUSIC || !IGMUSIC.getTracks) return; const cur = (db.settings && db.settings.camVideoMusic) || ''; sel.innerHTML = '<option value="">🔇 No music</option>' + IGMUSIC.getTracks().map(t => `<option value="${safe(t.id)}" ${t.id === cur ? 'selected' : ''}>${safe(t.name)}</option>`).join(''); }
   };
 
   // Recover sessions left in a recording/processing state by browser termination.
@@ -1086,13 +1212,6 @@
     } catch (err) { lastError = err.message || 'Local timelapse storage is unavailable.'; console.warn('[IGRIS Cam Study]', err); }
   })();
 
-  // Add recovery actions below Cam Study when interrupted sessions exist.
-  const originalExtraPanel = extraPanel;
-  extraPanel = function () {
-    const recoveries = libraryCache.filter(s => s.status === 'interrupted' && (s.captureCount || 0) > 0);
-    const recoveryHtml = recoveries.length ? `<section class="card cam-recovery-card"><div class="cam-card-head"><div><span class="cam-kicker">RECOVERY</span><h2>Unfinished Cam Study session</h2></div><span class="tag gold">SAVED LOCALLY</span></div>${recoveries.map(s => `<div class="cam-recovery-row"><div><b>${safe(s.title || s.topic || s.subject || 'Cam Study')}</b><small>${dateTime(s.startTs)} · ${s.captureCount || 0} frames · ${s.missedIntervals || 0} missed interval(s)</small><p>Inactive time is not recorded. Resume needs camera permission again; Finish keeps the captured frames for timelapse creation.</p></div><div class="actions"><button class="btn mini" onclick="IGRISCAM.resume('${safe(s.id)}')">Resume</button><button class="btn secondary mini" onclick="IGRISCAM.finishRecovered('${safe(s.id)}')">Finish</button></div></div>`).join('')}</section>` : '';
-    return `<div id="camRecoveryMount">${recoveryHtml}</div>${originalExtraPanel()}`;
-  };
 
   // Expose latest frame when returning to the Cam Study section.
   window.addEventListener('pageshow', captureLatestOnResume);

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.13-1",
-  "notes": "Fix: Cam Study time doubling. New: Study Music player (device audio files, timer sync). New: Face-hide sticker (emoji/photo) for Cam Study preview + timelapse frames."
+  "version": "2026.12.13-3",
+  "notes": "Fix: Cam Study time doubling. New: Study Music player (device audio). Timelapse music with start/end part picker. Face-hide sticker. Cam Study page reorganised into tabs with neon polish."
 }

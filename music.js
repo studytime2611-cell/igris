@@ -269,6 +269,9 @@ body.timer-full-open #igMusicPanel{bottom:auto;top:calc(116px + env(safe-area-in
   function togglePanel(force) { panelOpen = typeof force === 'boolean' ? force : !panelOpen; renderPanel(); }
 
   window.IGMUSIC = {
+    pause: () => { audio.pause(); autoStarted = false; },
+    getTracks: () => tracks.map(t => ({ id: t.id, name: t.name, size: t.size })),
+    getBlob: async (id) => { const t = tracks.find(x => x.id === id); return t ? t.blob : null; },
     open: () => togglePanel(true), close: () => togglePanel(false), toggle, next, prev,
     play: playId, remove: removeTrack, clear: clearAll, add: pickFiles,
     shuffle: () => { prefs.shuffle = !prefs.shuffle; savePrefs(); renderPanel(); },

@@ -49,3 +49,48 @@ html.theme-dark .cam-capture-panel{box-shadow:inset 0 1px 0 rgba(227,59,75,.13),
 .cam-stk-sliders label{display:grid;gap:6px;font-size:10px;color:var(--muted)}
 .cam-stk-sliders input{width:100%;accent-color:#e34a5a}
 @media(max-width:520px){.cam-sticker-card{padding:13px}.cam-stk-sliders{grid-template-columns:1fr}}
+
+/* ===== Cam Study — clean layout + neon/glow polish ===== */
+/* irrelevant / repeated explanations hidden (info still lives in the Capture tab note) */
+.cam-clock-note,.cam-combined-total p,.cam-permission-note,.cam-privacy,.cam-hero-copy p{display:none!important}
+.cam-combined-total{padding:10px 12px}
+.cam-hero{padding:16px 18px}
+
+/* tabs */
+.cam-tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 6px;padding:6px;border:1px solid rgba(227,59,75,.3);border-radius:15px;background:rgba(227,59,75,.045);scrollbar-width:none}
+.cam-tabs::-webkit-scrollbar{display:none}
+.cam-tab{flex:1;min-width:max-content;padding:11px 16px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--muted);font:700 11px 'DM Mono',monospace;letter-spacing:.7px;cursor:pointer;transition:all .18s}
+.cam-tab:hover{color:var(--text);border-color:rgba(227,59,75,.3)}
+.cam-tab.active{color:#fff;background:linear-gradient(135deg,#ee5566,#8f1e2b);border-color:rgba(255,140,150,.35);box-shadow:0 0 14px rgba(227,59,75,.5),0 0 34px -8px rgba(227,59,75,.65)}
+.cam-pane[hidden]{display:none!important}
+.cam-pane>.card:first-child,.cam-pane>div>.card:first-child{margin-top:12px}
+
+/* glowing cards */
+.cam-room-card,.cam-clock-card,.cam-capture-panel,.cam-sticker-card,.cam-merge-day-card,.cam-storage-card,.cam-video-card{box-shadow:0 0 0 1px rgba(227,59,75,.10),0 12px 30px -20px rgba(227,59,75,.5)}
+html.theme-dark .cam-room-card,html.theme-dark .cam-clock-card,html.theme-dark .cam-capture-panel,html.theme-dark .cam-sticker-card,html.theme-dark .cam-merge-day-card,html.theme-dark .cam-storage-card,html.theme-dark .cam-video-card{box-shadow:0 0 0 1px rgba(227,59,75,.22),0 0 26px -10px rgba(227,59,75,.5),inset 0 1px 0 rgba(255,255,255,.04)}
+html.theme-dark .cam-clock-display .timer-flip-val{text-shadow:0 0 14px rgba(255,90,105,.75),0 0 30px rgba(227,59,75,.4)}
+html.theme-dark .cam-kicker{text-shadow:0 0 10px rgba(227,59,75,.55)}
+html.theme-dark .cam-stage.is-live{box-shadow:0 0 0 1px rgba(227,59,75,.35),0 0 30px -8px rgba(227,59,75,.6)}
+.cam-on-btn,.cam-tab.active,.cam-stk-emoji.sel{transition:box-shadow .2s}
+html.theme-dark .cam-on-btn{box-shadow:0 0 18px rgba(227,59,75,.6),0 8px 22px -10px rgba(227,59,75,.9)!important}
+html.theme-dark .cam-stk-emoji.sel{box-shadow:0 0 14px rgba(227,59,75,.55),0 0 0 1px rgba(227,59,75,.6) inset}
+html.theme-dark .cam-stk-emoji{background:rgba(255,255,255,.03)}
+.cam-live-chip i{box-shadow:0 0 10px currentColor}
+
+/* song segment picker */
+.cam-seg{margin-top:12px;padding:12px;border:1px solid rgba(227,59,75,.25);border-radius:12px;background:rgba(227,59,75,.04);display:grid;gap:10px}
+.cam-seg[hidden]{display:none}
+.cam-seg-row{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:10px;font:10px 'DM Mono',monospace;color:var(--muted)}
+.cam-seg-row input{width:100%;accent-color:#e34a5a}
+.cam-seg-row b{color:var(--text);text-align:right}
+.cam-seg-info{font:10px 'DM Mono',monospace;color:#ff8490}
+@media(max-width:520px){.cam-tab{padding:10px 12px;font-size:10px}}
+
+/* consistent neon-red accents (dark theme had teal leftovers) + centred, larger camera preview */
+html.theme-dark .cam-kicker,html.theme-dark .cam-hero-copy .eyebrow{color:#ff8490}
+html.theme-dark .cam-hero h1 span{color:#ff6675;text-shadow:0 0 14px rgba(255,90,105,.7)}
+html.theme-dark .cam-hero-stats>div{border-color:rgba(227,59,75,.28);background:rgba(227,59,75,.06)}
+html.theme-dark .cam-timer-hint{color:#ff8490}
+.cam-stage.is-live{justify-content:center}
+.cam-preview{width:min(100%,340px);height:210px}
+@media(max-width:520px){.cam-preview{width:min(100%,260px);height:170px}}
