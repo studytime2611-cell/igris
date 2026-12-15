@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.15-2",
-  "notes": "Question Practice Timer: A/B/C/D option picker, tick correct/wrong/skip after submit, mistake type (silly/conceptual/other), auto Practice Log entry, timer counts in focus hours, analysis guide. Wrong Qs auto-add to Mistake Hunter."
+  "version": "2026.12.15-3",
+  "notes": "Question Practice Timer: A/B/C/D option picker, tick correct/wrong/skip after submit, mistake type (silly/conceptual/other), auto Practice Log entry, timer counts in focus hours, analysis guide. Wrong Qs auto-add to Mistake Hunter. Prev, mark-for-review, 1-4 option style, skip notes, total Qs, final lock."
 }
