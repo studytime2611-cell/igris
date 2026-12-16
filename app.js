@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.15-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.16-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6095,7 +6095,8 @@ function calDayReport(date){
     <div class="cal-rep-line">${streakTxt} · <span class="cal-when">${when}</span> · Qs ${qs}</div>
     ${w?`<div class="cal-rep-line">🕐 ${igTsClock(w.sTs)} → ${igTsClock(w.eTs)} · ${nSess} session${nSess===1?'':'s'}</div>`:(nSess?`<div class="cal-rep-line muted">🕐 ${nSess} session${nSess===1?'':'s'} · start/end time record nahi hai (naye timer sessions se judega)</div>`:'')}
     ${camM?`<div class="cal-rep-line">◉ Cam Study (camera): ${calHM(camM)} — Focus-only sessions isme nahi hain</div>`:''}
-    ${qt.sets?`<div class="cal-rep-line">🎯 Question Timer: ${qt.sets} set${qt.sets===1?'':'s'} · ${qt.q} Qs · ✅${qt.c} ❌${qt.w} ⏭${qt.s}</div>`:''}</div>`;
+    ${qt.sets?`<div class="cal-rep-line">🎯 Question Timer: ${qt.sets} set${qt.sets===1?'':'s'} · ${qt.q} Qs · ✅${qt.c} ❌${qt.w} ⏭${qt.s}</div>`:''}
+    ${chCalReportLine(date)}</div>`;
 }
 
 /* ---- trend (hours) ---- */
@@ -6190,7 +6191,7 @@ function calendarView(){
   let monthCount=0;
   for(let d=1;d<=days;d++){
     const iso=calISO(y,m,d),ev=calEventsFor(iso),counts={};ev.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);monthCount+=ev.length;
-    cells.push(`<button type="button" class="cal-day ${calDayClass(iso)}${iso===calendarSelected&&iso===today()?' is-selected':''}" onclick="selectCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
+    cells.push(`<button type="button" class="cal-day ${calDayClass(iso)}${iso===calendarSelected&&iso===today()?' is-selected':''}" onclick="selectCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}${chCalDot(iso)}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
   }
   const selectedEvents=calEventsFor(calendarSelected);
   const mSessions=(db.sessions||[]).filter(x=>x.date&&x.date.slice(0,7)===mk);
@@ -6290,9 +6291,467 @@ window.saveDayStart=()=>{
   toast(mins===0?'Din ab raat 12 baje badlega ✅':'Din ab '+igFmtClock(mins)+' par badlega ✅');
 };
 
+/* ===================== CHALLENGES (study + habits) ===================== */
+const CH_DAY_XP=15;
+const CH_STREAK_XP={7:30,14:60,21:100,30:150,45:200,60:300};
+const CH_M={
+  focus_hours:{emoji:'⏱',label:'Focus hours',unit:'h',auto:1,def:5,note:'Focus timer + Cam Study + Practice Timer — sab apne aap judta hai'},
+  deep_blocks:{emoji:'🧠',label:'Deep focus blocks',unit:'blocks',auto:1,def:3,note:'Ek session ≥ block minutes = 1 block (phone/break ke bina)'},
+  questions:{emoji:'🎯',label:'Questions solved',unit:'Qs',auto:1,def:100,note:'Practice Timer + Practice Log + Quiz + sessions se auto'},
+  accuracy:{emoji:'✅',label:'Accuracy (Practice Timer)',unit:'%',auto:1,def:75,note:'Practice Timer me ✅/❌ mark karne ke baad (min 10 checked Qs)'},
+  missions:{emoji:'⚔️',label:'Missions done',unit:'%',auto:1,def:60,note:'Daily Missions ka % complete'},
+  mistakes_tagged:{emoji:'🔍',label:'Mistake analysis done',unit:'',auto:1,def:1,note:'Practice Timer ke saare ❌ Qs ka mistake type select ho'},
+  check:{emoji:'☑️',label:'Yes/No habit',unit:'',auto:0,def:1,note:'Khud tick karo'},
+  number:{emoji:'🔢',label:'Number (manual)',unit:'',auto:0,def:1,note:'Khud number likho (sleep hrs, screen time, push-ups…)'}
+};
+const chUid=()=>Math.random().toString(36).slice(2,9);
+function chNewRule(metric,o){o=o||{};const m=CH_M[metric];return{id:chUid(),metric,label:o.label||m.label,target:o.target!==undefined?o.target:m.def,op:o.op||'>=',unit:o.unit!==undefined?o.unit:m.unit,blockMin:o.blockMin||50}}
+const CH_TPL=[
+  {key:'sprint',emoji:'📚',short:'Study Sprint',name:'Study Sprint',days:15,allowed:1,desc:'Focus + questions + accuracy + mistake analysis + revision — NEET result-makers.',rules:()=>[chNewRule('focus_hours',{target:6}),chNewRule('questions',{target:120}),chNewRule('accuracy',{target:75}),chNewRule('mistakes_tagged'),chNewRule('check',{label:'Pichle din ka revision (30 min)'})]},
+  {key:'discipline',emoji:'🔥',short:'30-Day Discipline',name:'30 Days Discipline',days:30,allowed:3,desc:'Roz focus + missions + time pe sona. Streak banane ke liye.',rules:()=>[chNewRule('focus_hours',{target:5}),chNewRule('missions',{target:60}),chNewRule('check',{label:'Raat ko time pe soya'})]},
+  {key:'qmachine',emoji:'🎯',short:'Question Machine',name:'Question Machine',days:15,allowed:2,desc:'Practice volume + accuracy. Practice Timer se auto track.',rules:()=>[chNewRule('questions',{target:120}),chNewRule('accuracy',{target:75}),chNewRule('mistakes_tagged'),chNewRule('check',{label:'Galat sawal dobara solve kiye'})]},
+  {key:'detox',emoji:'📵',short:'Dopamine Detox',name:'Dopamine Detox',days:21,allowed:2,desc:'Reels/shorts band, phone-free study window, screen time control.',rules:()=>[chNewRule('check',{label:'Zero Reels / Shorts / junk content'}),chNewRule('check',{label:'Subah ke pehle 60 min phone nahi'}),chNewRule('check',{label:'Study ke time phone dusre room me'}),chNewRule('number',{label:'Total screen time',target:90,op:'<=',unit:'min'})]},
+  {key:'rhythm',emoji:'🌙',short:'Sleep Rhythm',name:'Sleep & Wake Rhythm',days:21,allowed:2,desc:'Fix wake/sleep time, 7–7.5 hr neend, subah freshness.',rules:()=>[chNewRule('check',{label:'Fix time pe uthha'}),chNewRule('check',{label:'Fix time pe soya'}),chNewRule('number',{label:'Neend (hours)',target:7,op:'>=',unit:'hr'}),chNewRule('number',{label:'Subah freshness (1–10)',target:7,op:'>=',unit:'/10'})]},
+  {key:'fitness',emoji:'💪',short:'Fitness & Stamina',name:'Fitness & Stamina',days:30,allowed:4,desc:'Daily movement + clean fuel — lambe baithne ki stamina ke liye.',rules:()=>[chNewRule('check',{label:'30 min movement / workout'}),chNewRule('check',{label:'Clean fuel (no junk / late-night heavy)'}),chNewRule('number',{label:'Paani (glass)',target:8,op:'>=',unit:'glass'})]},
+  {key:'custom',emoji:'✨',short:'Custom',name:'',days:15,allowed:1,desc:'Apne rules khud banao.',rules:()=>[chNewRule('focus_hours',{target:4})]}
+];
+const CH_TIPS=[
+  {cat:'Study',emoji:'🧠',title:'Deep Focus Blocks (50 / 90 min)',body:'Bina phone, notification ya break ke 50 ya 90 minute ka ek block. 90 min tak brain peak focus me rehta hai (ultradian rhythm). Block ke baad 10–15 min ka break. Challenge me "Deep focus blocks" rule lagao.',m:['focus_hours','deep_blocks']},
+  {cat:'Practice',emoji:'⚖️',title:'30 / 70 Rule',body:'30% reading/lectures aur 70% question solving sabse best maana jata hai. Sirf padhne se nahi, sawal lagane se yaad rehta hai. Roz ke Qs ka target rakho aur accuracy 75%+ rakho.',m:['questions','accuracy']},
+  {cat:'Revision',emoji:'🔁',title:'Spaced Repetition: 1 · 3 · 7 · 21',body:'Aaj jo padha use 1st, 3rd, 7th aur 21st din revise karo. Bina revision ke brain 24 ghante me ~70% bhool jata hai (Forgetting Curve). Subah 30 min ka "pichle din ka revision" rule add karo.',m:[]},
+  {cat:'Practice',emoji:'🔍',title:'Mistake Notebook — reason likho',body:'Galat sawal ka reason: Silly mistake, Conceptual ya Other? Practice Timer me ❌ ke baad type select karo — wo Mistake Hunter me bhi chala jata hai. "Mistake analysis done" rule isi se auto tick hota hai.',m:['mistakes_tagged']},
+  {cat:'Strategy',emoji:'📅',title:'7 din vs 15 din — kya lein?',body:'7 din: sirf 1–2 weak / high-weightage subject pe jao; 7 din me sab chhoone se kuch solid nahi hota.\n15 din: "2 + 1" formula — 2 Main subjects (roz concepts + 100–120 Qs) aur 1 Revision subject (purane notes + 30–40 PYQs).',m:[]},
+  {cat:'Habit',emoji:'📵',title:'Dopamine & Screen Control',body:'• Zero Reels/Shorts (0 minute)\n• 7 ghante ka phone-free study window\n• Subah uthte hi pehle 60 min scroll nahi\n• Sone se 1 ghanta pehle phone nahi\n• 10 min quiet time (bina input ke)\nTrack karo: screen time kitna hua aur junk content kiya ya nahi.',m:[]},
+  {cat:'Habit',emoji:'🌙',title:'Fixed Sleep–Wake (Exam-day brain tuning)',body:'Roz ek hi time pe sona aur uthna (7–7.5 ghante). Apne exam slot par bina lete aur bina neend ke active rehna practice karo. Track: sone/uthne ka time + uthne ke 15 min baad freshness (1–10).',m:[]},
+  {cat:'Body',emoji:'💪',title:'Stamina & Sitting Endurance',body:'Din me 30 min movement (brisk walk / stretching / halka workout) — brain me oxygen aur blood flow. Clean fuel: zyada sugar, junk aur late-night heavy khana avoid karo, warna din me aalas aur brain fog aata hai.',m:[]},
+  {cat:'Strategy',emoji:'🎯',title:'Roz ke 5 numbers',body:'Raat ko sirf ye 5 dekho: ① Deep focus blocks ② Question count ③ Accuracy (>75%) ④ Mistake analysis ⑤ Revision done. Yehi 5 cheezein NEET me result banati hain.',m:[]},
+  {cat:'Strategy',emoji:'🧩',title:'Ek saath 2–3 challenge hi',body:'Zyada challenges = focus bikhar jata hai. Pehle 1 study + 1 habit challenge lo. Rules measurable rakho (number ya yes/no). Allowed misses 1–3 rakho — "never miss twice": ek din chhoot jaye to agla din zaroor.',m:[]},
+  {cat:'App',emoji:'⚙️',title:'Auto-tracking kaise hoti hai?',body:'Focus timer, Cam Study aur Practice Timer ke minutes/questions challenge me apne aap judte hain. Practice Timer me Final save karne se pehle ✅/❌ mark aur mistake type bhar do — accuracy aur mistake analysis rules tabhi tick honge.',m:[]},
+  {cat:'App',emoji:'🏆',title:'XP kaise milta hai?',body:`Har complete din +${CH_DAY_XP} XP (app ke XP me judta hai). Streak bonus: 7 din +30, 14 din +60, 21 din +100, 30 din +150. Challenge clear hone par bonus, aur bina miss ke clear karne par +100. Badges ke +25 XP alag.`,m:[]}
+];
+const CH_BADGES=[
+  {id:'first',emoji:'🚀',name:'Pehla Kadam',desc:'Pehla challenge banao',t:1,v:o=>o.created},
+  {id:'win1',emoji:'✅',name:'First Win',desc:'Ek din ka target poora karo',t:1,v:o=>o.done},
+  {id:'s7',emoji:'🔥',name:'7-Day Fire',desc:'7 din ki streak',t:7,v:o=>o.best},
+  {id:'s21',emoji:'⚡',name:'21-Day Habit',desc:'21 din ki streak',t:21,v:o=>o.best},
+  {id:'s30',emoji:'👑',name:'30-Day King',desc:'30 din ki streak',t:30,v:o=>o.best},
+  {id:'clear1',emoji:'🏆',name:'Challenge Cleared',desc:'Ek challenge poora clear karo',t:1,v:o=>o.comp},
+  {id:'clear3',emoji:'🎖️',name:'Serial Finisher',desc:'3 challenges clear karo',t:3,v:o=>o.comp},
+  {id:'perfect',emoji:'💎',name:'Perfect Run',desc:'Ek bhi miss ke bina challenge clear',t:1,v:o=>o.perfect},
+  {id:'hrs100',emoji:'⏱',name:'100 Focus Hours',desc:'Challenge dino me 100 ghante focus',t:100,v:o=>Math.round(o.hours)},
+  {id:'qs1000',emoji:'🎯',name:'1000 Qs Club',desc:'Challenge dino me 1000 questions',t:1000,v:o=>o.qs},
+  {id:'mist7',emoji:'🔍',name:'Mistake Slayer',desc:'7 din mistake analysis complete',t:7,v:o=>o.mist}
+];
+
+let chTab='home',chDate=null,chOpen=null,chDraft=null,chFilter='active',chTrackId=null,chMonth=null,chCalSel=null,chLast=0;
+const chMemo=new Map();
+const chList=()=>{if(!Array.isArray(db.challenges))db.challenges=[];return db.challenges};
+function chAdd(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dateKeyFromDate(x)}
+function chDates(ch){const a=[];for(let d=ch.start,g=0;d<=ch.end&&g<400;d=chAdd(d,1),g++)a.push(d);return a}
+
+/* ---- evaluate one rule on one date ---- */
+function chQtOn(date){let c=0,w=0,wt=0,sets=0;(db.qtSessions||[]).filter(r=>r.date===date).forEach(r=>{sets++;(r.items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w'){w++;if(i.mt)wt++}})});return{c,w,wt,sets}}
+function chRuleEval(ch,ru,date){
+  const m=ru.metric,tg=Number(ru.target)||0,lg=(((ch.log||{})[date]||{}).v)||{};
+  let val=0,pass=false,text='',short='',pct=0,has=true;
+  if(m==='focus_hours'){const mins=Math.round(calHoursOn(date)*60);val=mins/60;pass=mins>=Math.round(tg*60);text=`${(mins/60).toFixed(1)}h / ${tg}h`;short=(mins/60).toFixed(1)+'h';pct=tg?mins/(tg*60):0}
+  else if(m==='deep_blocks'){const bm=Number(ru.blockMin)||50;val=(db.sessions||[]).filter(x=>x.date===date&&(+x.minutes||0)>=bm).length;pass=val>=tg;text=`${val} / ${tg} blocks (${bm}+ min)`;short=String(val);pct=tg?val/tg:0}
+  else if(m==='questions'){val=calQuestionsOn(date);pass=val>=tg;text=`${val} / ${tg} Qs`;short=String(val);pct=tg?val/tg:0}
+  else if(m==='accuracy'){const q=chQtOn(date),att=q.c+q.w;val=att?Math.round(q.c/att*100):0;pass=att>=10&&val>=tg;text=att?`${val}% · ${att} Qs checked (target ${tg}%)`:'Practice Timer set + ✅/❌ marks chahiye (min 10 Qs)';short=att?val+'%':'–';pct=att?Math.min(1,val/(tg||1)):0;has=att>0}
+  else if(m==='missions'){const p=dayTasksProgress(date);val=Math.round(p.pct*100);pass=p.total>0&&val>=tg;text=p.total?`${p.done}/${p.total} missions (${val}%) · target ${tg}%`:'Aaj koi mission nahi';short=p.total?val+'%':'–';pct=p.total?Math.min(1,val/(tg||1)):0;has=p.total>0}
+  else if(m==='mistakes_tagged'){const q=chQtOn(date);val=q.wt;pass=q.sets>0&&q.w===q.wt;text=q.sets?(q.w?`${q.wt}/${q.w} wrong Qs ka type select`:'Koi wrong nahi — set done ✓'):'Practice Timer set nahi hua';short=q.sets?(pass?'✓':q.wt+'/'+q.w):'–';pct=q.sets?(q.w?q.wt/q.w:1):0;has=q.sets>0}
+  else if(m==='check'){val=!!lg[ru.id];pass=val;text=val?'Done ✓':'Tick karo';short=val?'✓':'–';pct=val?1:0}
+  else{const raw=lg[ru.id];has=raw!==undefined&&raw!==''&&raw!==null;val=has?Number(raw):0;const le=ru.op==='<=';pass=has&&(le?val<=tg:val>=tg);const u=ru.unit||'';text=has?`${val} ${u} (${le?'≤':'≥'} ${tg})`:`Number likho (${le?'≤':'≥'} ${tg} ${u})`;short=has?String(val):'–';pct=has?(le?(val<=tg?1:(val?tg/val:0)):Math.min(1,val/(tg||1))):0}
+  return{rule:ru,val,pass,text,short,pct:Math.max(0,Math.min(1,pct||0)),has};
+}
+function chDay(ch,date){
+  const k=ch.id+'|'+date,hit=chMemo.get(k);if(hit)return hit;
+  const rows=(ch.rules||[]).map(r=>chRuleEval(ch,r,date)),passed=rows.filter(r=>r.pass).length,total=rows.length;
+  const res={rows,passed,total,done:total>0&&passed===total,pct:total?passed/total:0};
+  chMemo.set(k,res);return res;
+}
+function chDayStatus(ch,d,t){
+  if((ch.pauseDays||{})[d])return 'paused';
+  if(d>t)return 'future';
+  const r=chDay(ch,d);
+  if(r.done)return 'done';
+  if(d===t)return 'today';
+  return r.passed>0?'partial':'missed';
+}
+function chStats(ch){
+  const t=today(),dates=chDates(ch);let done=0,missed=0,run=0,best=0,hours=0,qs=0,active=0;
+  dates.forEach(d=>{
+    const s=chDayStatus(ch,d,t);if(s==='paused'||s==='future')return;
+    active++;hours+=calHoursOn(d);qs+=calQuestionsOn(d);
+    if(s==='done'){done++;run++;if(run>best)best=run}
+    else if(s==='today'){}
+    else{missed++;run=0}
+  });
+  const dayNo=Math.min(ch.days,Math.max(1,active));
+  return{done,missed,streak:run,best,hours,qs,active,dayNo,pct:ch.days?Math.round(done/ch.days*100):0,left:Math.max(0,ch.days-done),over:missed>(ch.allowed||0)};
+}
+function chActiveOn(d){return chList().filter(c=>c.status==='active'&&c.start<=d&&c.end>=d&&!(c.pauseDays||{})[d])}
+function chCoverOn(d){return chList().filter(c=>['active','completed','failed','upcoming'].includes(c.status)&&c.start<=d&&c.end>=d&&!(c.pauseDays||{})[d])}
+
+/* ---- XP + lifecycle ---- */
+function chRevoke(ch,date){
+  const key='ch:'+ch.id+':'+date,amt=ch.xpDays[date];
+  if((db.xpHistory||[]).some(h=>h.taskId===key&&h.amount>0))removeXpForTask(key);else if(amt)addXp(-amt,'Challenge day undone',{name:ch.name});
+  delete ch.xpDays[date];
+}
+function chFinish(ch){
+  const s=chStats(ch),passed=s.missed<=(ch.allowed||0);
+  ch.status=passed?'completed':'failed';ch.finishedAt=Date.now();
+  ch.result={done:s.done,missed:s.missed,best:s.best,hours:Math.round(s.hours*10)/10,qs:s.qs,passed};
+  if(passed){
+    const b=ch.days*3;ch.xpBonus.complete=b;addXp(b,'🏆 Challenge clear · '+ch.name,{name:ch.name});
+    if(s.missed===0){ch.xpBonus.perfect=100;addXp(100,'💎 Perfect run · '+ch.name,{name:ch.name})}
+    try{playSfx('sparkle')}catch(_){}
+    toast('🏆 Challenge complete: '+ch.name+'!');
+  }else toast('Challenge khatam: '+ch.name+' — '+s.done+'/'+ch.days+' din. Dobara try karo 💪');
+  return true;
+}
+function chTotals(){
+  const list=chList(),t=today(),dateSet=new Set();let best=0,mist=0,done=0,comp=0,perfect=0;
+  list.forEach(ch=>{
+    const s=chStats(ch);best=Math.max(best,s.best);done+=s.done;
+    if(ch.status==='completed'){comp++;if(s.missed===0)perfect++}
+    chDates(ch).forEach(d=>{if(d<=t&&!(ch.pauseDays||{})[d])dateSet.add(d)});
+    const mr=(ch.rules||[]).find(r=>r.metric==='mistakes_tagged');
+    if(mr)chDates(ch).forEach(d=>{if(d<=t&&!(ch.pauseDays||{})[d]){const row=chDay(ch,d).rows.find(x=>x.rule.id===mr.id);if(row&&row.pass&&chQtOn(d).sets>0)mist++}});
+  });
+  let hours=0,qs=0;dateSet.forEach(d=>{hours+=calHoursOn(d);qs+=calQuestionsOn(d)});
+  return{created:list.length,done,best,comp,perfect,hours,qs,mist};
+}
+function chBadgeCheck(){
+  const tot=chTotals();db.chBadges=db.chBadges||{};let ch=false;
+  CH_BADGES.forEach(b=>{if(!db.chBadges[b.id]&&b.v(tot)>=b.t){db.chBadges[b.id]=Date.now();ch=true;toast('🎖 Badge unlocked: '+b.emoji+' '+b.name);addXp(25,'🎖 Badge · '+b.name)}});
+  return ch;
+}
+function chReconcile(force){
+  const nowMs=Date.now();if(!force&&nowMs-chLast<3000)return;chLast=nowMs;
+  const list=chList();if(!list.length)return;
+  chMemo.clear();
+  const t=today();let changed=false;
+  list.forEach(ch=>{
+    ch.xpDays=ch.xpDays||{};ch.xpBonus=ch.xpBonus||{};ch.pauseDays=ch.pauseDays||{};ch.log=ch.log||{};
+    if(ch.status==='upcoming'&&ch.start<=t){ch.status='active';changed=true}
+    if(ch.status!=='active')return;
+    const last=ch.end<t?ch.end:t;let run=0;
+    for(let d=ch.start,g=0;d<=last&&g<400;d=chAdd(d,1),g++){
+      if(ch.pauseDays[d])continue;
+      if(chDay(ch,d).done){
+        run++;
+        if(!ch.xpDays[d]){ch.xpDays[d]=CH_DAY_XP;addXp(CH_DAY_XP,'Challenge · '+ch.name+' · Day '+(daysBetween(ch.start,d)+1),{taskId:'ch:'+ch.id+':'+d,name:ch.name});changed=true}
+        const bx=CH_STREAK_XP[run];if(bx&&!ch.xpBonus['s'+run]){ch.xpBonus['s'+run]=bx;addXp(bx,'🔥 '+run+'-day streak · '+ch.name,{name:ch.name});changed=true}
+      }else{
+        if(ch.xpDays[d]){chRevoke(ch,d);changed=true}
+        if(d<t)run=0;
+      }
+    }
+    if(ch.end<t&&chFinish(ch))changed=true;
+  });
+  try{if(chBadgeCheck())changed=true}catch(e){console.warn('badge',e)}
+  if(changed)save();
+}
+function chTotalXp(){let x=0;chList().forEach(c=>{Object.values(c.xpDays||{}).forEach(v=>x+=v);Object.values(c.xpBonus||{}).forEach(v=>x+=v)});x+=Object.keys(db.chBadges||{}).length*25;return x}
+function chLevel(xp){return{lv:1+Math.floor(xp/200),next:200-(xp%200),pct:Math.round((xp%200)/2)}}
+
+/* ---- calendar integration (Study Calendar) ---- */
+function chCalDot(iso){try{return chCoverOn(iso).length?'<i class="dot-challenge"></i>':''}catch(_){return ''}}
+function chCalReportLine(date){
+  try{
+    const t=today(),cov=chCoverOn(date).filter(c=>c.status!=='upcoming'||c.start<=date);if(!cov.length)return '';
+    const parts=cov.map(c=>{const s=chDayStatus(c,date,t),r=chDay(c,date);const ic=s==='done'?'✅':s==='future'?'⏳':s==='today'?'⏳':s==='partial'?'🟡':'❌';return `${ic} ${esc(c.name)} (${r.passed}/${r.total})`});
+    return `<div class="cal-rep-line">🏆 Challenges: ${parts.join(' · ')}</div>`;
+  }catch(_){return ''}
+}
+
+/* ---- styles ---- */
+(function(){if(document.getElementById('chxStyle'))return;const st=document.createElement('style');st.id='chxStyle';st.textContent=`
+.chx-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px;scrollbar-width:none}
+.chx-tabs::-webkit-scrollbar{display:none}
+.chx-tab,.chx-chip{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chx-chip{padding:5px 11px;font-size:11px}
+.chx-tab.on,.chx-chip.on{background:var(--ch-a,#8b5cf6);border-color:var(--ch-a,#8b5cf6);color:#fff}
+.chx-card{margin-bottom:12px}
+.chx-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.chx-rule{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.chx-rule:last-of-type{border-bottom:0}
+.chx-rl{font-size:13px;font-weight:700}
+.chx-ok{color:#22c55e;font-weight:800}.chx-no{opacity:.5}
+.chx-num{width:84px;padding:7px 9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;font-family:inherit}
+.chx-in{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;font-family:inherit;box-sizing:border-box}
+.chx-note{width:100%;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:12px;font-family:inherit;box-sizing:border-box}
+.chx-win{margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);font-size:12px;font-weight:700}
+.chx-warn{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);font-size:11px;line-height:1.6}
+.chx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin:10px 0}
+.chx-d{aspect-ratio:1/1;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
+.chx-d.done{background:#22c55e;border-color:#22c55e;color:#fff}
+.chx-d.missed{background:rgba(239,68,68,.28);border-color:rgba(239,68,68,.6)}
+.chx-d.partial{background:rgba(245,158,11,.3);border-color:rgba(245,158,11,.7)}
+.chx-d.today{outline:2px solid var(--ch-a,#8b5cf6);outline-offset:1px}
+.chx-d.future{opacity:.4}.chx-d.paused{background:rgba(100,116,139,.3)}
+.chx-d.sel{box-shadow:0 0 0 2px var(--ch-a,#8b5cf6)}
+.chx-table{border-collapse:collapse;font-size:11px;min-width:100%}
+.chx-table th,.chx-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.chx-table td.p{background:rgba(34,197,94,.16)}.chx-table td.f{background:rgba(239,68,68,.12)}
+.chx-datebar{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 12px}
+.chx-pill{display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:11px}
+.chx-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chx-badge{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.chx-badge.lock{opacity:.55}
+.chx-badge b{display:block;font-size:12px;margin-top:4px}
+.chx-bars{display:flex;gap:3px;align-items:flex-end;height:54px;margin-top:8px}
+.chx-bars i{flex:1;border-radius:3px 3px 0 0;background:var(--ch-a,#8b5cf6);min-height:2px;opacity:.85}
+.chx-edit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.chx-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.cal-dots i.dot-challenge{background:#f59e0b;width:5px;height:5px;border-radius:50%;display:inline-block}
+`;document.head.appendChild(st)})();
+
+/* ---- small helpers ---- */
+const chWd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
+const chBar=(p,ok)=>`<div class="bar" style="height:6px;margin-top:6px"><span style="width:${Math.max(0,Math.min(100,Math.round(p)))}%;${ok?'background:#22c55e':''}"></span></div>`;
+const chStatusTag=c=>({active:'<span class="tag green">ACTIVE</span>',upcoming:'<span class="tag">UPCOMING</span>',paused:'<span class="tag gold">⏸ PAUSED</span>',completed:'<span class="tag green">🏆 CLEARED</span>',failed:'<span class="tag">ENDED</span>'})[c.status]||'';
+function chEmptyHTML(msg){
+  return `<div class="card"><div class="empty" style="padding:6px 0 12px">${msg}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${CH_TPL.filter(t=>t.key!=='custom').map(t=>`<button type="button" class="chx-chip" onclick="chNew('${t.key}')">${t.emoji} ${esc(t.short)}</button>`).join('')}<button type="button" class="chx-chip on" onclick="chNew('custom')">➕ Custom challenge</button></div></div>`;
+}
+
+/* ---- HOME (today check-in) ---- */
+function chRuleRow(ch,d,row){
+  const ru=row.rule,m=CH_M[ru.metric]||{emoji:'•'};
+  const mark=row.pass?'<span class="chx-ok">✓</span>':'<span class="chx-no">○</span>';
+  let ctl='';
+  if(ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
+  else if(ru.metric==='number')ctl=`<input type="number" step="any" inputmode="decimal" class="chx-num" value="${row.has?esc(String(row.val)):''}" placeholder="${esc(ru.unit||'')}" onchange="chSetNum('${ch.id}','${d}','${ru.id}',this.value)">`;
+  else ctl='<span class="muted" style="font-size:10px">AUTO</span>';
+  return `<div class="chx-rule"><div style="flex:1;min-width:0"><div class="chx-rl">${mark} ${m.emoji} ${esc(ru.label)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(row.text)}</div>${chBar(row.pct*100,row.pass)}</div><div>${ctl}</div></div>`;
+}
+function chTodayCard(ch,d){
+  const r=chDay(ch,d),s=chStats(ch),dayNo=daysBetween(ch.start,d)+1,note=((ch.log||{})[d]||{}).note||'';
+  return `<div class="card chx-card"><div class="chx-head"><div><h3 style="margin:0;font-size:15px">${esc(ch.emoji||'🏆')} ${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">Day ${dayNo} / ${ch.days} · 🔥 ${s.streak} streak · ${s.done}/${ch.days} done</div></div><span class="tag ${r.done?'green':''}">${r.passed}/${r.total}</span></div>
+  ${chBar(s.pct,false)}
+  <div style="margin-top:6px">${r.rows.map(x=>chRuleRow(ch,d,x)).join('')}</div>
+  ${r.done?`<div class="chx-win">🎉 Is din ka target complete · +${CH_DAY_XP} XP</div>`:''}
+  ${s.over?`<div class="chx-warn">⚠️ ${s.missed} din miss ho chuke (allowed ${ch.allowed}). Ab challenge "clear" nahi hoga — par XP aur streak chalte rahenge. Dobara try karne ka option My Challenges me hai.</div>`:''}
+  <input class="chx-note" placeholder="Is din ka note (optional) — kya acha/bura raha?" value="${esc(note)}" maxlength="200" onchange="chSetNote('${ch.id}','${d}',this.value)"></div>`;
+}
+function chHomeHTML(){
+  const t=today(),d=chDate||t,all=chList(),list=chActiveOn(d);
+  const act=all.filter(c=>c.status==='active').length,comp=all.filter(c=>c.status==='completed').length;
+  const xp=chTotalXp(),lv=chLevel(xp);
+  const best=Math.max(0,...all.map(c=>chStats(c).best));
+  const tip=CH_TIPS[(Math.floor(new Date(t+'T12:00:00').getTime()/86400000))%CH_TIPS.length];
+  let h=`<div class="stats">${stat('ACTIVE',act,'challenges chal rahi hain')}${stat('CLEARED',comp,'challenges complete')}${stat('CHALLENGE XP 🌼',xp,'Lv '+lv.lv+' · '+lv.next+' XP to next')}${stat('BEST STREAK','🔥 '+best,'days in a row')}</div>
+  <div class="card chx-card"><div class="chx-row" style="margin:0"><button type="button" class="btn" onclick="chNew('sprint')">➕ Create challenge</button><button type="button" class="btn ghost" onclick="navigate('focus')">⏱ Focus / Practice Timer</button><button type="button" class="btn ghost" onclick="chGo('tips')">💡 Tips</button></div></div>
+  <div class="chx-datebar"><button type="button" class="chx-chip" onclick="chShift(-1)">◀</button><div style="text-align:center"><b>${d===t?'Aaj · ':''}${esc(chWd(d))}</b></div><button type="button" class="chx-chip" ${d>=t?'disabled style="opacity:.35"':''} onclick="chShift(1)">▶</button></div>`;
+  if(!all.length)h+=chEmptyHTML('Abhi koi challenge nahi hai. Ek template chuno ya apna banao 👇');
+  else if(!list.length)h+=`<div class="card"><div class="empty">Is din koi active challenge nahi hai.${d!==t?' <button type="button" class="chx-chip" onclick="chShift(0)">Aaj pe jao</button>':''}</div></div>`;
+  else h+=list.map(c=>chTodayCard(c,d)).join('');
+  h+=`<div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">${tip.emoji} Tip of the day</h3><small>${esc(tip.cat).toUpperCase()}</small></div><b style="font-size:13px">${esc(tip.title)}</b><p class="muted" style="font-size:12px;line-height:1.7;margin:6px 0 0;white-space:pre-line">${esc(tip.body)}</p></div>`;
+  return h;
+}
+
+/* ---- LIST + detail ---- */
+function chDetailHTML(ch){
+  const s=chStats(ch),t=today();
+  const grid=chDates(ch).map((d,i)=>{const st=chDayStatus(ch,d,t);return `<button type="button" class="chx-d ${st}" title="${d}" onclick="chGoDate('${d}')">${i+1}</button>`}).join('');
+  const xp=Object.values(ch.xpDays||{}).reduce((a,b)=>a+b,0)+Object.values(ch.xpBonus||{}).reduce((a,b)=>a+b,0);
+  const pill=(a,b)=>`<span class="chx-pill"><span class="muted">${a}</span> <b>${b}</b></span>`;
+  const rules=(ch.rules||[]).map(r=>{const m=CH_M[r.metric]||{};const tg=r.metric==='check'?'roz':((r.op==='<='?'≤ ':'≥ ')+r.target+' '+(r.unit||m.unit||''));return `<div class="list-item" style="padding:6px 0"><span>${m.emoji||''} ${esc(r.label)}</span><span class="muted" style="font-size:11px">${esc(tg)}${m.auto?' · auto':''}</span></div>`}).join('');
+  const btns=[];
+  if(ch.status==='active'||ch.status==='upcoming')btns.push(`<button type="button" class="btn ghost" onclick="chPause('${ch.id}')">⏸ Pause</button>`);
+  if(ch.status==='paused')btns.push(`<button type="button" class="btn" onclick="chResume('${ch.id}')">▶ Resume</button>`);
+  if(ch.status==='completed'||ch.status==='failed')btns.push(`<button type="button" class="btn" onclick="chRestart('${ch.id}')">🔁 Dobara chalao</button>`);
+  btns.push(`<button type="button" class="btn ghost" onclick="chRename('${ch.id}')">✏️ Rename</button>`,`<button type="button" class="btn ghost" onclick="chTrackId='${ch.id}';chGo('track')">📋 Tracker</button>`,`<button type="button" class="btn ghost" style="color:#ef4444" onclick="chDelete('${ch.id}')">🗑 Delete</button>`);
+  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${pill('Done',s.done+'/'+ch.days)}${pill('Missed',s.missed+' (allowed '+(ch.allowed||0)+')')}${pill('Streak','🔥 '+s.streak)}${pill('Best','🏅 '+s.best)}${pill('Focus',s.hours.toFixed(1)+'h')}${pill('Qs',s.qs)}${pill('XP','🌼 '+xp)}</div>
+  <div class="chx-grid">${grid}</div>
+  <div class="muted" style="font-size:10px">🟩 done · 🟨 partial · 🟥 missed · ⬜ baaki · tap = us din ka check-in</div>
+  <div style="margin-top:10px"><b style="font-size:12px">Rules (roz)</b>${rules}</div>
+  ${ch.result?`<div class="chx-win" style="${ch.result.passed?'':'background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.4)'}">${ch.result.passed?'🏆 Cleared':'Ended'} · ${ch.result.done}/${ch.days} din · best streak ${ch.result.best}${ch.result.passed&&ch.result.missed===0?' · 💎 Perfect':''}</div>`:''}
+  ${ch.status==='paused'?`<div class="chx-warn">⏸ Paused since ${esc(ch.pauseFrom||'')} — resume karne par end date utne din aage badh jayegi.</div>`:''}
+  <div class="chx-row">${btns.join('')}</div></div>`;
+}
+function chCardHTML(ch){
+  const s=chStats(ch),open=chOpen===ch.id;
+  return `<div class="card chx-card"><div class="chx-head" style="cursor:pointer" onclick="chToggleOpen('${ch.id}')"><div><h3 style="margin:0;font-size:15px">${esc(ch.emoji||'🏆')} ${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">${esc(ch.start)} → ${esc(ch.end)} · ${ch.days} din · ${(ch.rules||[]).length} rules</div></div>${chStatusTag(ch)}</div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px"><span>${s.done}/${ch.days} done · 🔥 ${s.streak}</span><b>${s.pct}%</b></div>${chBar(s.pct,ch.status==='completed')}
+  ${open?chDetailHTML(ch):`<div style="text-align:right;margin-top:6px"><button type="button" class="chx-chip" onclick="chToggleOpen('${ch.id}')">Open ▾</button></div>`}</div>`;
+}
+function chDaysHint(n){
+  if(n<=7)return '7 din: sirf 1–2 weak / high-weightage subject pe jao. 7 din me sab subjects chhoone se kuch solid nahi hota — isse confidence turant badhta hai.';
+  if(n<=20)return '15 din: "2 + 1" formula — 2 Main subjects (roz concepts + 100–120 Qs) aur 1 Revision subject (purane notes + 30–40 PYQs). Sab subjects ek saath mat khicho.';
+  return '21+ din: habit challenge. Rules chhote aur measurable rakho (number ya yes/no), 1–2 habits se shuru karo, allowed misses 2–4 rakho.';
+}
+function chRuleEditHTML(ru,i){
+  const m=CH_M[ru.metric];
+  const opts=Object.keys(CH_M).map(k=>`<option value="${k}" ${k===ru.metric?'selected':''}>${CH_M[k].emoji} ${esc(CH_M[k].label)}</option>`).join('');
+  let extra='';
+  if(ru.metric==='number')extra=`<select class="chx-num" style="width:auto" onchange="chRuleSet(${i},'op',this.value)"><option value=">=" ${ru.op==='>='?'selected':''}>≥ kam se kam</option><option value="<=" ${ru.op==='<='?'selected':''}>≤ zyada se zyada</option></select><input class="chx-num" style="width:70px" placeholder="unit" value="${esc(ru.unit||'')}" maxlength="10" oninput="chRuleSet(${i},'unit',this.value)">`;
+  if(ru.metric==='deep_blocks')extra=`<input type="number" class="chx-num" style="width:70px" value="${ru.blockMin||50}" min="10" oninput="chRuleSet(${i},'blockMin',this.value)"><span class="muted" style="font-size:11px">min / block</span>`;
+  const tgt=ru.metric==='check'?'':`<input type="number" step="any" class="chx-num" value="${ru.target}" oninput="chRuleSet(${i},'target',this.value)"><span class="muted" style="font-size:11px">${esc(ru.metric==='number'?'':(m.unit||''))}</span>`;
+  return `<div class="chx-edit"><div class="chx-row" style="margin-top:0"><input class="chx-in" style="flex:1;min-width:140px" value="${esc(ru.label)}" maxlength="50" oninput="chRuleSet(${i},'label',this.value)"><button type="button" class="chx-chip" onclick="chRuleDel(${i})">✕</button></div><div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleMetric(${i},this.value)">${opts}</select>${tgt}${extra}</div><div class="muted" style="font-size:10px;margin-top:4px">${esc(m.note||'')}</div></div>`;
+}
+function chFormHTML(){
+  const d=chDraft;
+  const tpls=CH_TPL.map(t=>`<button type="button" class="chx-chip ${d.tpl===t.key?'on':''}" onclick="chPickTpl('${t.key}')">${t.emoji} ${esc(t.short)}</button>`).join('');
+  const days=[7,15,21,30,45,60].map(n=>`<button type="button" class="chx-chip ${d.days===n?'on':''}" onclick="chSetDays(${n})">${n}d</button>`).join('');
+  const cur=CH_TPL.find(t=>t.key===d.tpl);
+  const adds=Object.keys(CH_M).map(k=>`<option value="${k}">${CH_M[k].emoji} ${esc(CH_M[k].label)}</option>`).join('');
+  return `<div class="card chx-card"><div class="section-head" style="margin:0 0 10px"><h3 style="margin:0;font-size:14px">➕ Naya challenge</h3><small>RULES = ROZ KA TARGET</small></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${tpls}</div>
+  ${cur?`<p class="muted" style="font-size:11px;margin:0 0 10px">${esc(cur.desc)}</p>`:''}
+  <div class="chx-row" style="margin-top:0"><div style="width:64px"><label class="muted" style="font-size:10px">EMOJI</label><input class="chx-in" value="${esc(d.emoji)}" maxlength="4" oninput="chDraft.emoji=this.value"></div><div style="flex:1;min-width:150px"><label class="muted" style="font-size:10px">NAAM</label><input class="chx-in" value="${esc(d.name)}" maxlength="60" placeholder="e.g. 30 Days Discipline" oninput="chDraft.name=this.value"></div></div>
+  <div style="margin-top:10px"><label class="muted" style="font-size:10px">DURATION</label><div class="chx-row" style="margin-top:4px">${days}<input type="number" class="chx-num" style="width:70px" min="3" max="120" value="${d.days}" onchange="chSetDays(this.value)"><span class="muted" style="font-size:11px">din</span></div></div>
+  <div class="chx-warn" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)">💡 ${esc(chDaysHint(d.days))}</div>
+  <div class="chx-row"><span class="muted" style="font-size:11px">Start:</span><button type="button" class="chx-chip ${d.start==='today'?'on':''}" onclick="chDraft.start='today';render()">Aaj</button><button type="button" class="chx-chip ${d.start==='tomorrow'?'on':''}" onclick="chDraft.start='tomorrow';render()">Kal</button><span class="muted" style="font-size:11px;margin-left:8px">Allowed miss:</span><input type="number" class="chx-num" style="width:64px" min="0" max="30" value="${d.allowed}" onchange="chDraft.allowed=Math.max(0,parseInt(this.value)||0)"></div>
+  <div style="margin-top:14px"><b style="font-size:12px">Rules — din complete tab jab saare rules pass ho</b></div>
+  <div style="margin-top:6px">${d.rules.map((r,i)=>chRuleEditHTML(r,i)).join('')||'<div class="empty">Koi rule nahi — niche se add karo.</div>'}</div>
+  <div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleAdd(this.value)"><option value="">＋ Rule add karo…</option>${adds}</select></div>
+  ${chActiveOnAny()>=3?'<div class="chx-warn">⚠️ Pehle se 3+ challenges active hain. 2–3 se zyada hone par focus bikhar jata hai — soch ke banao.</div>':''}
+  <div class="chx-row" style="margin-top:14px"><button type="button" class="btn" onclick="chCreate()">🚀 Challenge shuru karo</button><button type="button" class="btn ghost" onclick="chDraft=null;render()">Cancel</button></div></div>`;
+}
+const chActiveOnAny=()=>chList().filter(c=>c.status==='active'||c.status==='upcoming').length;
+function chListHTML(){
+  if(chDraft)return chFormHTML();
+  const all=chList();
+  const F=[['active','Active'],['upcoming','Upcoming'],['paused','Paused'],['done','Finished'],['all','All']];
+  const match=c=>chFilter==='all'||(chFilter==='done'?(c.status==='completed'||c.status==='failed'):c.status===chFilter);
+  const list=all.filter(match).slice().reverse();
+  return `<div class="card chx-card"><div class="chx-row" style="margin:0"><button type="button" class="btn" onclick="chNew('sprint')">➕ Create challenge</button>${F.map(([k,l])=>`<button type="button" class="chx-chip ${chFilter===k?'on':''}" onclick="chFilter='${k}';render()">${l}</button>`).join('')}</div></div>`
+   +(list.length?list.map(chCardHTML).join(''):(all.length?'<div class="card"><div class="empty">Is filter me koi challenge nahi.</div></div>':chEmptyHTML('Abhi koi challenge nahi. Template chuno 👇')));
+}
+
+/* ---- TRACKER ---- */
+function chTrackHTML(){
+  const all=chList();if(!all.length)return chEmptyHTML('Tracker ke liye pehle ek challenge banao.');
+  const ch=all.find(c=>c.id===chTrackId)||all.find(c=>c.status==='active')||all[all.length-1];chTrackId=ch.id;
+  const t=today(),dates=chDates(ch).filter(d=>d<=t&&!(ch.pauseDays||{})[d]);
+  const chips=all.map(c=>`<button type="button" class="chx-chip ${c.id===ch.id?'on':''}" onclick="chTrackId='${c.id}';render()">${esc(c.emoji||'🏆')} ${esc(c.name)}</button>`).join('');
+  const head=`<tr><th>Day</th><th>Date</th>${ch.rules.map(r=>`<th title="${esc(r.label)}">${(CH_M[r.metric]||{}).emoji||''}<br><span style="font-weight:500">${esc(r.label.length>11?r.label.slice(0,10)+'…':r.label)}</span></th>`).join('')}<th>✓</th></tr>`;
+  const rows=dates.map(d=>{const r=chDay(ch,d);return `<tr onclick="chGoDate('${d}')" style="cursor:pointer"><td>${daysBetween(ch.start,d)+1}</td><td>${esc(d.slice(5))}</td>${r.rows.map(x=>`<td class="${x.pass?'p':(d<t?'f':'')}">${esc(x.short)}</td>`).join('')}<td>${r.done?'✅':(d<t?'❌':'⏳')}</td></tr>`}).join('');
+  const n=dates.length||1;let hrs=0,qs=0,att=0,cc=0;dates.forEach(d=>{hrs+=calHoursOn(d);qs+=calQuestionsOn(d);const q=chQtOn(d);att+=q.c+q.w;cc+=q.c});
+  const pill=(a,b)=>`<span class="chx-pill"><span class="muted">${a}</span> <b>${b}</b></span>`;
+  const bars=dates.slice(-30).map(d=>{const r=chDay(ch,d);return `<i title="${d}" style="height:${Math.max(4,Math.round(r.pct*100))}%;${r.done?'background:#22c55e':''}"></i>`}).join('');
+  return `<div class="card chx-card"><div style="display:flex;gap:6px;flex-wrap:wrap">${chips}</div></div>
+  <div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:14px">${esc(ch.emoji||'🏆')} ${esc(ch.name)} — Daily Tracker</h3><small>ROW TAP = EDIT DAY</small></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${pill('Avg focus',(hrs/n).toFixed(1)+'h/day')}${pill('Avg Qs',Math.round(qs/n)+'/day')}${pill('Accuracy',att?Math.round(cc/att*100)+'%':'–')}${pill('Days tracked',dates.length)}</div>
+  <div class="muted" style="font-size:10px;margin-top:8px">Roz kitne rules pass hue (hara = poora din complete)</div><div class="chx-bars">${bars||''}</div></div>
+  <div class="card chx-card" style="overflow-x:auto">${dates.length?`<table class="chx-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`:'<div class="empty">Challenge abhi shuru nahi hua.</div>'}</div>`;
+}
+
+/* ---- CALENDAR ---- */
+function chCalHTML(){
+  const t=today();if(!chMonth)chMonth=t.slice(0,7);if(!chCalSel)chCalSel=t;
+  const [y,m]=chMonth.split('-').map(Number),first=new Date(y,m-1,1),off=first.getDay(),dim=new Date(y,m,0).getDate();
+  const cells=[];for(let i=0;i<off;i++)cells.push('<div></div>');
+  for(let dd=1;dd<=dim;dd++){
+    const iso=calISO(y,m-1,dd),cov=chCoverOn(iso),total=cov.length;let done=0,anyP=false;
+    cov.forEach(c=>{const s=chDayStatus(c,iso,t);if(s==='done')done++;if(s==='partial')anyP=true});
+    let cls='';if(total){if(iso>t)cls='future';else if(done===total)cls='done';else if(done||anyP)cls='partial';else cls=iso===t?'':'missed'}
+    cells.push(`<button type="button" class="chx-d ${cls}${iso===t?' today':''}${iso===chCalSel?' sel':''}" onclick="chCalSel='${iso}';render()">${dd}<span style="display:block;font-size:8px;opacity:.85;line-height:1">${total?done+'/'+total:'&nbsp;'}</span></button>`);
+  }
+  const label=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const cov=chCoverOn(chCalSel);
+  const det=cov.length?cov.map(c=>{const r=chDay(c,chCalSel),s=chDayStatus(c,chCalSel,t);return `<div class="list-item" style="padding:8px 0"><span>${esc(c.emoji||'🏆')} <b>${esc(c.name)}</b><br><span class="muted" style="font-size:11px">${r.rows.map(x=>(x.pass?'✅ ':'▫️ ')+esc(x.rule.label)+': '+esc(x.short)).join(' · ')}</span></span><span class="tag ${s==='done'?'green':''}">${r.passed}/${r.total}</span></div>`}).join(''):'<div class="empty">Is din koi challenge nahi.</div>';
+  return `<div class="card chx-card"><div class="chx-datebar" style="margin-bottom:8px"><button type="button" class="chx-chip" onclick="chMonthShift(-1)">◀</button><b>${esc(label)}</b><button type="button" class="chx-chip" onclick="chMonthShift(1)">▶</button></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:10px" class="muted">${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px">${cells.join('')}</div>
+  <div class="muted" style="font-size:10px;margin-top:8px">🟩 saare challenges done · 🟨 kuch done · 🟥 miss · x/y = done / total challenges</div></div>
+  <div class="card chx-card"><div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:13px">${esc(chWd(chCalSel))}</h3>${chCalSel<=t?`<button type="button" class="chx-chip" onclick="chGoDate('${chCalSel}')">✍️ Check-in</button>`:''}</div>${det}</div>`;
+}
+
+/* ---- AWARDS ---- */
+function chAwardsHTML(){
+  const tot=chTotals(),xp=chTotalXp(),lv=chLevel(xp),rank=getXpRank(db.xp||0),got=db.chBadges||{};
+  const badges=CH_BADGES.map(b=>{const v=b.v(tot),ok=!!got[b.id],p=Math.min(100,Math.round(v/b.t*100));return `<div class="chx-badge ${ok?'':'lock'}"><div style="font-size:28px">${ok?b.emoji:'🔒'}</div><b>${esc(b.name)}</b><div class="muted" style="font-size:10px;margin-top:2px">${esc(b.desc)}</div>${chBar(p,ok)}<div class="muted" style="font-size:10px;margin-top:3px">${Math.min(v,b.t)} / ${b.t}</div></div>`}).join('');
+  const fin=chList().filter(c=>c.status==='completed'||c.status==='failed').slice().reverse();
+  return `<div class="stats">${stat('CHALLENGE LEVEL','Lv '+lv.lv,lv.next+' XP to next')}${stat('CHALLENGE XP 🌼',xp,'app XP me judta hai')}${stat('APP RANK',rank.emoji+' '+rank.title,(db.xp||0)+' XP total')}${stat('BADGES',Object.keys(got).length+'/'+CH_BADGES.length,'+25 XP each')}</div>
+  <div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">Level progress</h3><small>200 XP / LEVEL</small></div>${chBar(lv.pct,false)}</div>
+  <div class="card chx-card"><div class="section-head" style="margin:0 0 10px"><h3 style="margin:0;font-size:13px">🎖 Achievements</h3><small>${Object.keys(got).length} UNLOCKED</small></div><div class="chx-badges">${badges}</div></div>
+  <div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">🏛 Hall of Fame</h3><small>FINISHED CHALLENGES</small></div>${fin.length?fin.map(c=>`<div class="list-item"><span>${c.status==='completed'?'🏆':'▫️'} ${esc(c.emoji||'')} <b>${esc(c.name)}</b><br><span class="muted" style="font-size:11px">${c.result?c.result.done+'/'+c.days+' din · best 🔥'+c.result.best+' · '+c.result.hours+'h · '+c.result.qs+' Qs':''}</span></span><span class="tag ${c.status==='completed'?'green':''}">${c.status==='completed'?'CLEARED':'ENDED'}</span></div>`).join(''):'<div class="empty">Abhi koi challenge finish nahi hua.</div>'}</div>`;
+}
+
+/* ---- TIPS ---- */
+function chTipsHTML(){
+  const cats=[...new Set(CH_TIPS.map(t=>t.cat))];
+  const guide=`<div class="card chx-card"><div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:13px">🧭 Kaunsa challenge lun?</h3><small>QUICK GUIDE</small></div><p class="muted" style="font-size:12px;line-height:1.8;margin:0">• <b>7 din</b> → 1–2 weak / high-weightage subject (Study Sprint ya Question Machine)<br>• <b>15 din</b> → "2+1": 2 main subjects + 1 revision subject<br>• <b>21 din</b> → habit: Sleep Rhythm / Dopamine Detox<br>• <b>30 din</b> → Discipline / Fitness — chhote rules, streak bachao<br>• Ek saath max <b>2–3</b> challenges: 1 study + 1 habit best hai.</p><div class="chx-row"><button type="button" class="btn" onclick="chNew('sprint')">➕ Challenge banao</button></div></div>`;
+  return guide+cats.map(c=>`<div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">${esc(c)}</h3></div>${CH_TIPS.filter(t=>t.cat===c).map(t=>`<details class="group" style="margin-bottom:6px"><summary><b>${t.emoji} ${esc(t.title)}</b></summary><div class="group-body" style="padding:6px 4px 10px"><p class="muted" style="font-size:12px;line-height:1.8;margin:0;white-space:pre-line">${esc(t.body)}</p></div></details>`).join('')}</div>`).join('');
+}
+
+/* ---- main view ---- */
+function chTabsHTML(){
+  const T=[['home','🏠 Today'],['list','🏆 Challenges'],['track','📋 Tracker'],['cal','🗓 Calendar'],['awards','🎖 Awards'],['tips','💡 Tips']];
+  return `<div class="chx-tabs">${T.map(([k,l])=>`<button type="button" class="chx-tab ${chTab===k?'on':''}" onclick="chGo('${k}')">${l}</button>`).join('')}</div>`;
+}
+function challengesView(){
+  title('Challenges');
+  try{chReconcile(true)}catch(e){console.warn('chReconcile',e)}
+  chMemo.clear();
+  const B={list:chListHTML,track:chTrackHTML,cal:chCalHTML,awards:chAwardsHTML,tips:chTipsHTML};
+  return chTabsHTML()+(B[chTab]||chHomeHTML)();
+}
+
+/* ---- actions ---- */
+window.chGo=k=>{chTab=k;render()};
+window.chShift=n=>{const t=today();let d=n===0?t:chAdd(chDate||t,n);if(d>t)return;chDate=d;render()};
+window.chGoDate=(d)=>{if(d>today())return;chDate=d;chTab='home';render();try{window.scrollTo(0,0)}catch(_){}};
+window.chToggleOpen=id=>{chOpen=chOpen===id?null:id;render()};
+window.chMonthShift=n=>{const [y,m]=(chMonth||today().slice(0,7)).split('-').map(Number),d=new Date(y,m-1+n,1);chMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()};
+function chLogFor(ch,d){ch.log=ch.log||{};ch.log[d]=ch.log[d]||{v:{},note:''};ch.log[d].v=ch.log[d].v||{};return ch.log[d]}
+window.chToggle=(id,d,rid)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);l.v[rid]=!l.v[rid];save();chMemo.clear();chReconcile(true);render()};
+window.chSetNum=(id,d,rid,val)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);if(val===''||isNaN(Number(val)))delete l.v[rid];else l.v[rid]=Number(val);save();chMemo.clear();chReconcile(true);render()};
+window.chSetNote=(id,d,val)=>{const ch=chList().find(c=>c.id===id);if(!ch)return;chLogFor(ch,d).note=String(val||'').slice(0,200);save()};
+window.chNew=key=>{chDraft=chTplDraft(key||'custom');chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
+function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.length-1];return{tpl:t.key,emoji:t.emoji,name:t.name,days:t.days,allowed:t.allowed,start:'today',rules:t.rules()}}
+window.chPickTpl=key=>{const keep=chDraft&&chDraft.start;chDraft=chTplDraft(key);if(keep)chDraft.start=keep;render()};
+window.chSetDays=n=>{n=Math.max(3,Math.min(120,parseInt(n)||15));chDraft.days=n;chDraft.allowed=n<=7?0:n<=15?1:n<=21?2:n<=30?3:4;render()};
+window.chRuleSet=(i,f,v)=>{const r=chDraft.rules[i];if(!r)return;if(f==='target'||f==='blockMin')r[f]=parseFloat(v);else r[f]=v};
+window.chRuleMetric=(i,metric)=>{const old=chDraft.rules[i],nr=chNewRule(metric);nr.id=old.id;if(old.label&&old.label!==CH_M[old.metric].label)nr.label=old.label;chDraft.rules[i]=nr;render()};
+window.chRuleAdd=metric=>{if(!metric)return;chDraft.rules.push(chNewRule(metric));render()};
+window.chRuleDel=i=>{chDraft.rules.splice(i,1);render()};
+window.chCreate=()=>{
+  const d=chDraft;if(!d)return;
+  const name=(d.name||'').trim();
+  if(!name){toast('Challenge ka naam likho');return}
+  if(!d.rules.length){toast('Kam se kam 1 rule chahiye');return}
+  for(const r of d.rules){
+    if(!(r.label||'').trim()){toast('Har rule ka naam chahiye');return}
+    if(r.metric!=='check'&&!(Number(r.target)>=0)){toast('Rule "'+r.label+'" ka target number sahi likho');return}
+    if(r.metric!=='check'&&r.metric!=='number'&&!(Number(r.target)>0)){toast('Rule "'+r.label+'" ka target 0 se zyada rakho');return}
+  }
+  const t=today(),start=d.start==='tomorrow'?chAdd(t,1):t,days=Math.max(3,Math.min(120,parseInt(d.days)||15));
+  const ch={id:crypto.randomUUID(),name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
+  chList().push(ch);chDraft=null;chTab='home';chDate=null;chOpen=ch.id;save();chMemo.clear();chReconcile(true);
+  toast('🚀 Challenge shuru: '+name);render();
+};
+window.chPause=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const t=today();ch.pauseFrom=(ch.status==='active'&&chDay(ch,t).done)?chAdd(t,1):t;ch.status='paused';save();render()};
+window.chResume=id=>{
+  const ch=chList().find(c=>c.id===id);if(!ch)return;const t=today();ch.pauseDays=ch.pauseDays||{};let n=0;
+  for(let d=ch.pauseFrom||t;d<t;d=chAdd(d,1)){if(d>=ch.start&&d<=ch.end&&!ch.pauseDays[d]){ch.pauseDays[d]=1;n++}}
+  ch.end=chAdd(ch.end,n);delete ch.pauseFrom;ch.status=ch.start>t?'upcoming':'active';save();chMemo.clear();toast('▶ Resume — end date '+n+' din aage');render();
+};
+window.chRename=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const v=prompt('Naya naam:',ch.name);if(v&&v.trim()){ch.name=v.trim().slice(0,60);save();render()}};
+window.chRestart=id=>{const o=chList().find(c=>c.id===id);if(!o)return;chDraft={tpl:o.tpl||'custom',emoji:o.emoji||'🏆',name:o.name,days:o.days,allowed:o.allowed||0,start:'today',rules:(o.rules||[]).map(r=>({...r,id:chUid()}))};chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
+window.chDelete=id=>{
+  const ch=chList().find(c=>c.id===id);if(!ch)return;
+  const xp=Object.values(ch.xpDays||{}).reduce((a,b)=>a+b,0)+Object.values(ch.xpBonus||{}).reduce((a,b)=>a+b,0);
+  if(!confirm('"'+ch.name+'" delete karna hai?'+(xp?'\n\nIs challenge se mila '+xp+' XP bhi wapas ho jayega.':'')))return;
+  db.challenges=chList().filter(c=>c.id!==id);if(xp)addXp(-xp,'Challenge removed · '+ch.name);
+  if(chOpen===id)chOpen=null;if(chTrackId===id)chTrackId=null;save();render();
+};
+setInterval(()=>{try{
+  if(!chList().length)return;
+  chReconcile(true);
+  const a=document.activeElement,tg=a&&a.tagName||'';
+  if(current==='challenges'&&!chDraft&&!/INPUT|TEXTAREA|SELECT/.test(tg)&&!document.hidden)render();
+}catch(_){}},60000);
+
 function render(){
   try{
-    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    try{chReconcile()}catch(_){}
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
