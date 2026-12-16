@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.16-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -161,6 +161,8 @@ let camStudySessionSubject='Physics', camStudySessionTopic='';
 let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
+let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false;
+let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
 let practiceLogTab='log', practiceLogSubject='Biology', practiceLogFilterSource='All';
@@ -1258,6 +1260,20 @@ function navigate(v){
 function title(s){document.getElementById('viewTitle').textContent=s}
 function stat(label,value,note){return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`}
 function progress(label,done,total){let p=total?Math.round(done/total*100):0;return `<div class="progress-row"><div class="progress-meta"><span>${label}</span><span>${p}%</span></div><div class="bar"><span style="width:${p}%"></span></div></div>`}
+function circleProgress(label,done,total,size){
+  size=size||72;
+  const p=total?Math.round(done/total*100):0;
+  const r=(size/2)-6, c=2*Math.PI*r, dash=c*(p/100);
+  return `<div class="hq-circle" style="--sz:${size}px">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <circle class="hq-ring-bg" cx="${size/2}" cy="${size/2}" r="${r}" />
+      <circle class="hq-ring-fg" cx="${size/2}" cy="${size/2}" r="${r}" style="stroke-dasharray:${dash} ${c};transform:rotate(-90deg);transform-origin:50% 50%" />
+    </svg>
+    <div class="hq-circle-val"><b>${p}%</b><small>${done}/${total||0}</small></div>
+    <div class="hq-circle-label">${label}</div>
+  </div>`;
+}
+
 function todayTasks(){
   // Include incomplete daily tasks from past days (carry-over / overdue)
   return db.tasks.filter(t => isDaily(t) && (t.date === today() || (!t.done && t.date < today())));
@@ -1742,9 +1758,132 @@ function subjects(){
   const list=strengthFilter==='All'?allList:allList.filter(c=>(c.strength||'Medium')===strengthFilter);
   const cnt=k=>allList.filter(c=>k==='done'?c.done:(c.t||{})[k]).length;
   const weakCount=allList.filter(c=>c.strength==='Weak').length;
+  const subName=cfg.sub||trackTab;
+  // overall across subjects
+  let ovDone=0,ovTotal=0;
+  for(const k of TRACK_ORDER){const L=tabChapters(TRACK[k]);ovTotal+=L.length;ovDone+=L.filter(c=>c.done).length}
+  // analysis stats for this subject (Physics/Chem/Bio map)
+  const anSub = (subName==='Physics'||subName==='Biology')?subName:(cfg.branch? 'Chemistry' : (['Physical','Inorganic','Organic'].includes(trackTab)?'Chemistry':subName));
+  const anList=(typeof NEET_ANALYSIS!=='undefined'&&NEET_ANALYSIS[anSub])?NEET_ANALYSIS[anSub]:[];
+  db.analysisDone=db.analysisDone||{};
+  let anTopics=0,anDone=0;
+  anList.forEach(b=>b.topics.forEach(([t])=>{anTopics++;if(db.analysisDone[analysisDoneKey(anSub,b.ch,t)])anDone++}));
+  // vault materials count for subject
+  const vaultAll=db.vault||[];
+  const vaultSubCount=vaultAll.filter(v=>v.subject===subName||(anSub==='Chemistry'&&v.subject==='Chemistry')).length;
+  const focus=hqFocusChapterId?(allList.find(c=>c.id===hqFocusChapterId)||null):null;
 
-  return `<div class="section-head">
-    <h2>Chapter Tracker & Strength Matrix</h2>
+  const strengthColor=st=>st==='Weak'?'#fb7185':st==='Strong'?'#34d399':'#fbbf24';
+
+  const cardsHTML=list.length?`<div class="hq-cards">${list.map((c,i)=>{
+    const st=c.strength||'Medium';
+    const ticks=cols.filter(([k])=>k!=='done'&&(c.t||{})[k]).length;
+    const maxT=cols.filter(([k])=>k!=='done').length;
+    const matN=vaultAll.filter(v=>(v.chapter||'')===c.name&&(v.subject===subName||v.subject===anSub||v.subject==='Chemistry')).length;
+    const todos=(c.todos||[]);
+    const todoDone=todos.filter(t=>t.done).length;
+    const active=focus&&focus.id===c.id?' active':'';
+    return `<button type="button" class="hq-card${active}" onclick="hqOpenChapter('${c.id}')" style="--acc:${strengthColor(st)}">
+      <div class="hq-card-top"><span class="hq-card-idx">${String(i+1).padStart(2,'0')}</span><span class="hq-badge st-${st}">${st}</span></div>
+      <b class="hq-card-name">${esc(c.name)}</b>
+      <div class="hq-card-meta">
+        <span>✓ ${ticks}/${maxT}</span>
+        <span>📁 ${matN}</span>
+        <span>☐ ${todoDone}/${todos.length}</span>
+      </div>
+      ${c.weakTopics?`<div class="hq-card-weak">⚡ ${esc(String(c.weakTopics).slice(0,48))}</div>`:''}
+    </button>`;
+  }).join('')}</div>`:'<div class="card"><div class="empty">No chapters match this filter. Load NEET chapters or add one below.</div></div>';
+
+  // chapter detail panel
+  let detail='';
+  if(focus){
+    const st=focus.strength||'Medium';
+    const todos=focus.todos||[];
+    const mats=vaultAll.filter(v=>(v.chapter||'')===focus.name&&(v.subject===subName||v.subject===anSub||v.subject==='Chemistry'||v.subject==='Formula / Notes'));
+    // match analysis block by fuzzy chapter name
+    const anBlock=anList.find(b=>igrisSameChapter(b.ch,focus.name))||null;
+    const anTopicsHtml=anBlock?anBlock.topics.map(([t,n])=>{
+      const k=analysisDoneKey(anSub,anBlock.ch,t);
+      const isOn=!!db.analysisDone[k];
+      return `<label class="hq-todo ${isOn?'done':''}"><input type="checkbox" ${isOn?'checked':''} onchange='toggleAnalysisDone(${JSON.stringify(anSub)},${JSON.stringify(anBlock.ch)},${JSON.stringify(t)})'><span>${esc(t)}</span><span class="tag ${n>=10?'gold':n>=5?'blue':''}">${n} PYQ</span></label>`;
+    }).join(''):'<div class="muted" style="font-size:11px">Is chapter ke liye PYQ topic map nahi mila — NEET Analysis data me exact name match try karo.</div>';
+
+    detail=`<div class="hq-detail card">
+      <div class="hq-detail-head">
+        <div>
+          <div class="hq-eyebrow">${esc(cfg.label)} · CHAPTER DETAIL</div>
+          <h2 class="hq-glow-title">${esc(focus.name)}</h2>
+        </div>
+        <button type="button" class="icon-btn" onclick="hqCloseChapter()">×</button>
+      </div>
+      <div class="hq-detail-actions">
+        <select class="str-select str-${st}" onchange="updateChapterStrength('${cfg.sub}','${focus.id}',this.value)">
+          <option value="Weak" ${st==='Weak'?'selected':''}>Weak</option>
+          <option value="Medium" ${st==='Medium'?'selected':''}>Medium</option>
+          <option value="Strong" ${st==='Strong'?'selected':''}>Strong</option>
+        </select>
+        <input type="text" class="weak-input" style="flex:1;min-width:140px" value="${esc(focus.weakTopics||'')}" placeholder="Weak subtopics..." onchange="updateWeakTopics('${cfg.sub}','${focus.id}',this.value)">
+        <button type="button" class="btn secondary" style="padding:6px 10px" onclick="toggleCell('${focus.id}','done')">${focus.done?'↩ Undone':'✓ Mark done'}</button>
+      </div>
+
+      <div class="hq-detail-grid">
+        <div>
+          <div class="section-head" style="margin:12px 0 8px"><h3>Tracker matrix</h3><small>SMALL TICKS</small></div>
+          <div class="hq-ticks">${cols.map(([k,l,r])=>{
+            const v=k==='done'?(focus.done?'1':''):((focus.t||{})[k]||'');
+            return `<button type="button" class="hq-tick ${v?'on':''}" onclick="toggleCell('${focus.id}','${k}')"><span class="hq-tick-box">${v?'✓':''}</span><span>${esc(l)}</span>${r&&v&&v!=='1'?`<small>${shortDate(v)}</small>`:''}</button>`;
+          }).join('')}</div>
+
+          <div class="section-head" style="margin:16px 0 8px"><h3>To-do list</h3><small>CHAPTER TASKS</small></div>
+          <div class="hq-todos">
+            ${todos.length?todos.map(t=>`<label class="hq-todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="hqToggleTodo('${focus.id}','${t.id}')"><span>${esc(t.text)}</span><button type="button" class="icon-btn" style="padding:2px 6px;margin-left:auto" onclick="event.preventDefault();hqDeleteTodo('${focus.id}','${t.id}')">×</button></label>`).join(''):'<div class="muted" style="font-size:11px;margin-bottom:8px">Abhi koi to-do nahi. Neeche se add karo.</div>'}
+            <form class="hq-inline-form" onsubmit="hqAddTodo(event,'${focus.id}')">
+              <input name="text" required placeholder="e.g. DPP 1 complete / NCERT example revise" style="flex:1">
+              <button class="btn" type="submit">＋ Add</button>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="section-head" style="margin:12px 0 8px"><h3>Study material</h3><small>VAULT MERGED</small></div>
+          <div class="hq-mats">
+            ${mats.length?`<div class="vault-grid">${mats.map(vaultCardHTML).join('')}</div>`:'<div class="muted" style="font-size:11px;margin-bottom:8px">Is chapter me abhi koi material nahi.</div>'}
+            <details class="group" style="margin-top:8px" ${hqShowMaterialForm?'open':''}>
+              <summary><b>＋ Add study material</b></summary>
+              <div class="group-body" style="padding:10px">
+                <form id="hqVaultForm" onsubmit="event.preventDefault();hqSaveMaterial('${focus.id}')">
+                  <div class="field"><label>TITLE</label><input name="title" required placeholder="Notes / DPP / screenshot name"></div>
+                  <div class="field"><label>CATEGORY</label><select name="category"><option>Screenshot / Diagram</option><option>Short Notes PDF</option><option>DPP / Question Bank</option><option>NCERT Highlight</option><option>KPP</option><option>Allen Module</option><option>Assignment</option><option>Question Bank</option><option>JEE Mains PYQ</option><option>NEET PYQ</option><option>Error Less Book</option></select></div>
+                  <div class="field"><label>IMAGE OR PDF</label><input type="file" name="file" accept="image/*,application/pdf"></div>
+                  <div class="field"><label>OR LINK</label><input name="link" type="url" placeholder="https://drive.google.com/..."></div>
+                  <button type="submit" class="btn">⬆ Save material</button>
+                </form>
+              </div>
+            </details>
+          </div>
+
+          <div class="section-head" style="margin:16px 0 8px"><h3>High-yield topics</h3><small>PYQ MAP · ${anBlock?anBlock.n+' PYQ': '—'}</small></div>
+          <div class="hq-todos">${anTopicsHtml}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="hq-hero">
+    <div>
+      <div class="hq-eyebrow">SUBJECT COMMAND · VAULT + ANALYSIS MERGED</div>
+      <h1 class="hq-glow-title">Subject HQ</h1>
+      <p class="muted" style="font-size:12px;max-width:520px;line-height:1.65;margin:6px 0 0">Chapter cards pe click → to-do, study material, tracker ticks aur PYQ topics. Matrix table niche bhi available hai.</p>
+    </div>
+    <div class="hq-circles">
+      ${circleProgress(cfg.label, doneN, allList.length, 88)}
+      ${circleProgress('Overall', ovDone, ovTotal, 88)}
+      ${circleProgress('Topics', anDone, anTopics, 88)}
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>Chapter cards</h2>
     <div class="actions" style="align-items:center">
       <select class="str-select" style="background:#14141d;color:#ddd" onchange="setStrengthFilter(this.value)">
         <option value="All" ${strengthFilter==='All'?'selected':''}>All Levels (${allList.length})</option>
@@ -1755,9 +1894,17 @@ function subjects(){
       <button type="button" class="btn secondary" style="padding:7px 10px" onclick="loadSyllabus()">⬇ Load NEET chapters</button>
     </div>
   </div>
-  <div class="tabs tracktabs">${TRACK_ORDER.map(k=>`<button type="button" class="tab ${trackTab===k?'active':''}" onclick="setTrackTab('${k}')">${TRACK[k].label}<b>${tabChapters(TRACK[k]).length}</b></button>`).join('')}</div>
-  <div class="card" style="padding:12px 17px;margin-bottom:12px">${progress(cfg.label.toUpperCase()+' • CHAPTERS DONE',doneN,allList.length)}</div>
-  ${list.length?`<div class="track-wrap"><table class="track">
+  <div class="tabs tracktabs">${TRACK_ORDER.map(k=>`<button type="button" class="tab ${trackTab===k?'active':''}" onclick="setTrackTab('${k}');hqFocusChapterId=null">${TRACK[k].label}<b>${tabChapters(TRACK[k]).length}</b></button>`).join('')}</div>
+  <div class="hq-stats-row">
+    <span class="hq-pill">📁 Materials ${vaultSubCount}</span>
+    <span class="hq-pill">🎯 Topics ${anDone}/${anTopics||0}</span>
+    <span class="hq-pill">✅ Done ${doneN}/${allList.length}</span>
+  </div>
+  ${cardsHTML}
+  ${detail}
+
+  <div class="section-head" style="margin-top:22px"><h2>Strength matrix</h2><small>FULL TABLE · GLOW NAMES</small></div>
+  ${list.length?`<div class="track-wrap hq-matrix"><table class="track">
     <thead>
       <tr>
         <th>CHAPTER</th>
@@ -1770,8 +1917,8 @@ function subjects(){
     <tbody>
       ${list.map(c=>{
         const st=c.strength||'Medium';
-        return `<tr>
-          <td><div class="cn-wrap"><span class="cn">${esc(c.name)}</span></div></td>
+        return `<tr class="${focus&&focus.id===c.id?'hq-row-active':''}">
+          <td><div class="cn-wrap"><button type="button" class="cn hq-cn-btn" onclick="hqOpenChapter('${c.id}')">${esc(c.name)}</button></div></td>
           <td>
             <select class="str-select str-${st}" onchange="updateChapterStrength('${cfg.sub}','${c.id}',this.value)">
               <option value="Weak" ${st==='Weak'?'selected':''}>Weak</option>
@@ -4187,6 +4334,11 @@ function mistakes(){
   const initChapters=getChaptersForSubject('Physics');
   const reviewQs=(db.quizzes||[]).filter(q=>q.review);
   return `<div class="section-head"><h2>Turn errors into insight</h2><small>${db.mistakes.length} RECORDS</small></div>
+  <div class="hq-circles" style="margin-bottom:14px">
+    ${circleProgress('Open', mo.length, Math.max(1, db.mistakes.length), 80)}
+    ${circleProgress('Closed', mc.length, Math.max(1, db.mistakes.length), 80)}
+    ${circleProgress('Filtered', ml.length, Math.max(1, (mistakeTab==='open'?mo:mc).length), 80)}
+  </div>
   <div class="card" style="margin-bottom:14px">
     <div class="section-head" style="margin-top:0"><h3>Filter by type / subject</h3><small>CALCULATION • CONCEPT • …</small></div>
     <div class="actions" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">
@@ -4203,8 +4355,20 @@ function mistakes(){
       ${reviewQs.length?`<button type="button" class="btn secondary" onclick="startReviewMarkedQuiz()">🚩 Review marked Qs (${reviewQs.length})</button>`:''}
     </div>
   </div>
+  ${(() => {
+    const bars = Object.entries(typeCounts).filter(([k])=>k!=='All').sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const maxC = Math.max(1, ...bars.map(x=>x[1]));
+    const colors = ['#fb7185','#fbbf24','#60a5fa','#34d399','#a78bfa','#f472b6','#2dd4bf','#f97316'];
+    return bars.length ? `<div class="card" style="margin-bottom:14px">
+      <div class="section-head" style="margin-top:0"><h3>Type tracker</h3><small>GRAPH · OPEN/CLOSED FILTER</small></div>
+      <div class="mh-bars">${bars.map(([k,n],i)=>`<div class="mh-bar-row"><span class="mh-bar-lab">${esc(k)}</span><div class="mh-bar-track"><i style="width:${Math.round(n/maxC*100)}%;background:${colors[i%colors.length]}"></i></div><b>${n}</b></div>`).join('')}</div>
+    </div>` : '';
+  })()}
+  <div class="actions" style="margin-bottom:12px">
+    <button type="button" class="btn" onclick="showMistakeForm=!showMistakeForm;render()">${showMistakeForm?'✕ Form band karo':'＋ Naya mistake record karo'}</button>
+  </div>
   <div class="two-col">
-    <div class="card">
+    ${showMistakeForm?`<div class="card mh-form-card">
       <h3>Record a mistake</h3>
       <form id="mistakeForm">
         <div class="form-grid">
@@ -4223,7 +4387,7 @@ function mistakes(){
         <div class="field"><label>ATTACH QUESTION SCREENSHOT / PDF (OPTIONAL)</label><input type="file" name="attachment" accept="image/*,application/pdf"></div>
         <button type="submit" class="btn">＋ Save mistake</button>
       </form>
-    </div>
+    </div>`:'<div class="card"><div class="empty">Mistake add karne ke liye upar <b>＋ Naya mistake record karo</b> dabao. Form click pe khulta hai.</div></div>'}
     <div class="card">
       <h3>Learning log ${mistakeTypeFilter!=='All'||mistakeSubjectFilter!=='All'?`<span class="tag blue" style="font-size:10px">${mistakeSubjectFilter!=='All'?mistakeSubjectFilter+' • ':''}${mistakeTypeFilter!=='All'?mistakeTypeFilter:''}</span>`:''}</h3>
       ${tabsHTML(mistakeTab,mo.length,mc.length,'setMistakeTab')}
@@ -4325,47 +4489,7 @@ function vaultCardHTML(v){
         `;
 }
 
-function vault(){
-  title('Study Vault');
-  const all=db.vault||[];
-  const subjects4=['Physics','Chemistry','Biology','Formula / Notes'];
-  const hasChapters=vaultFilter!=='All'&&vaultFilter!=='Formula / Notes';
-  const chapList=hasChapters?getChaptersForSubject(vaultFilter):[];
-  const cnt=ch=>all.filter(v=>v.subject===vaultFilter&&(v.chapter||'')===ch).length;
-  const items=all.filter(v=>(vaultFilter==='All'||v.subject===vaultFilter)&&(vaultChapterFilter==='All'||(v.chapter||'')===vaultChapterFilter));
-  const formSubject=subjects4.includes(vaultFilter)?vaultFilter:'Physics';
-  const formChapter=hasChapters&&vaultChapterFilter!=='All'?vaultChapterFilter:'';
-  const groups={};
-  items.slice().reverse().forEach(v=>{const k=(v.subject||'')+'||'+(v.chapter||'');(groups[k]=groups[k]||{subject:v.subject||'',chapter:v.chapter||'',list:[]}).list.push(v)});
-  const gl=Object.values(groups).sort((a,b)=>subjects4.indexOf(a.subject)-subjects4.indexOf(b.subject)||a.chapter.localeCompare(b.chapter));
-  return `<div class="section-head">
-    <h2>NEET Material, Screenshots & PDFs</h2>
-    <div class="actions">
-      ${['All','Physics','Chemistry','Biology','Formula / Notes'].map(f=>`<button type="button" class="btn ${vaultFilter===f?'':'secondary'}" style="padding:6px 10px" onclick="setVaultFilter('${f}')">${f}</button>`).join('')}
-    </div>
-  </div>
-  <div class="two-col">
-    <div class="card">
-      <h3>Upload Study Material</h3>
-      <form id="vaultForm">
-        <div class="field"><label>TITLE / TOPIC NAME</label><input name="title" required placeholder="e.g. Organic Named Reactions Mindmap"></div>
-        <div class="form-grid">
-          <div class="field"><label>SUBJECT</label><select name="subject" onchange="refreshVaultChapters(this.value)">${subjects4.map(x=>`<option ${x===formSubject?'selected':''}>${x}</option>`).join('')}</select></div>
-          <div class="field"><label>CATEGORY</label><select name="category"><option>Screenshot / Diagram</option><option>Short Notes PDF</option><option>DPP / Question Bank</option><option>NCERT Highlight</option><option>KPP</option><option>Allen Module</option><option>Assignment</option><option>Question Bank</option><option>JEE Mains PYQ</option><option>NEET PYQ</option><option>Error Less Book</option></select></div>
-        </div>
-        <div class="field"><label>CHAPTER</label><select name="chapter" id="vaultChapterSelect">${chapterOptionsHTML(formSubject,formChapter)}</select></div>
-        <div class="field"><label>SELECT IMAGE OR PDF</label><input type="file" name="file" accept="image/*,application/pdf"></div>
-        <div class="field"><label>OR DRIVE / ONLINE LINK (OPTIONAL)</label><input name="link" type="url" placeholder="https://drive.google.com/..."></div>
-        <button type="submit" class="btn">⬆ Save to Study Vault</button>
-      </form>
-      <p class="muted" style="font-size:10px;line-height:1.6;margin-top:14px">Files are stored offline inside your browser's IndexedDB so large PDFs and screenshots load instantly without slowing down the app.</p>
-    </div>
-    <div class="card">
-      <h3>Saved Files (${items.length})</h3>
-      ${items.length?`<div class="muted" style="font-size:10px;margin-bottom:10px">${items.length} files • ${gl.length} chapters (chapter pe tap karke files kholo)</div>`+gl.map(g=>{const k=(g.subject||'')+'||'+(g.chapter||'');return `<details class="group" data-key="${esc(k)}" ${vaultOpenGroups.has(k)?'open':''} ontoggle="toggleVaultGroup(this)"><summary><span><b>📘 ${esc(g.chapter||'General')}</b> <span class="muted" style="font-size:10px">${esc(g.subject)}</span></span><span class="tag green">${g.list.length} files</span></summary><div class="group-body" style="padding:12px"><div class="vault-grid">${g.list.map(vaultCardHTML).join('')}</div></div></details>`}).join(''):'<div class="empty">No screenshots or PDFs uploaded yet. Add your first formula sheet or question screenshot.</div>'}
-    </div>
-  </div>`;
-}
+function vault(){ navigate('subjects'); toast('Study Vault ab Subject HQ me merge ho chuka hai 💙'); return subjects(); }
 
 const REV_STEPS=[['r3','+3d',3],['r7','+7d',7],['r21','+21d',21]];
 
@@ -5193,7 +5317,7 @@ const TRACK={
 };
 
 function keepScroll(fn){const w=document.querySelector('.track-wrap'),x=w?w.scrollLeft:0,y=window.scrollY;fn();const n=document.querySelector('.track-wrap');if(n)n.scrollLeft=x;window.scrollTo(0,y)}
-window.setTrackTab=k=>{trackTab=k;render()};
+window.setTrackTab=k=>{trackTab=k;hqFocusChapterId=null;render()};
 window.toggleCell=(id,key)=>{const cfg=TRACK[trackTab],c=(db.chapters[cfg.sub]||[]).find(x=>x.id===id);if(!c)return;if(key==='done')c.done=!c.done;else{c.t=c.t||{};if(c.t[key])delete c.t[key];else c.t[key]=today()}save();keepScroll(render)};
 window.addTrackChapter=e=>{e.preventDefault();const cfg=TRACK[trackTab],name=e.target.chapter.value.trim();if(!name)return;const ch={id:crypto.randomUUID(),name,done:false,strength:'Medium',weakTopics:''};if(cfg.branch)ch.branch=cfg.branch;db.chapters[cfg.sub].push(ch);save();keepScroll(render);toast('Chapter added.')};
 function allRevs(){const out=db.revisions.map(r=>({id:r.id,date:r.date,chapter:r.chapter,subject:r.subject,kind:r.kind,r3:r.r3,r7:r.r7,r21:r.r21}));for(const sub of Object.keys(db.chapters))for(const c of db.chapters[sub])for(const [k,d] of Object.entries(c.t||{}))if(/^r\d$/.test(k))out.push({date:d,chapter:c.name,subject:sub,kind:'Revision '+k.slice(1)});return out.sort((a,b)=>b.date.localeCompare(a.date))}
@@ -5335,29 +5459,45 @@ function xpView(){
   const next = nextXpRank(xp);
   const progressToNext = next ? Math.min(100, Math.round(((xp - rank.min) / (next.min - rank.min)) * 100)) : 100;
   const history = (db.xpHistory || []).slice(0, 15);
+  const rankIdx = XP_RANKS.findIndex(r => r.title === rank.title);
   return `<div class="stats">
     ${stat('TOTAL XP 🌼', xp, rank.tag)}
     ${stat('COMMAND RANK', `${rank.emoji} ${rank.title}`, next ? `${next.min - xp} XP to ${next.title}` : 'Max rank unlocked')}
     ${stat('NEXT MILESTONE', next ? next.min : '—', next ? `${next.emoji} ${next.title}` : 'You are at the top')}
     ${stat('STREAK', streakLabel(), 'Daily streak bonus +10 XP')}
   </div>
-  <div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin:0 0 10px"><h2>Progress to next rank</h2><small>${rank.emoji} ${rank.title} → ${next ? next.emoji+' '+next.title : 'MAX'}</small></div>
-    <div class="progress-row">
+  <div class="card xp-path-card" style="margin-bottom:14px">
+    <div class="section-head" style="margin:0 0 10px"><h2>Progress path</h2><small>${rank.emoji} ${rank.title} → ${next ? next.emoji+' '+next.title : 'MAX'}</small></div>
+    <div class="xp-path">
+      ${XP_RANKS.map((r,i)=>{
+        const unlocked = xp >= r.min;
+        const isCurrent = rank.title === r.title;
+        return `<div class="xp-node ${unlocked?'on':''} ${isCurrent?'current':''}" title="${r.title}">
+          <div class="xp-cube">${r.emoji}</div>
+          <b>${esc(r.title)}</b>
+          <small>${r.min}</small>
+        </div>${i<XP_RANKS.length-1?`<div class="xp-line ${xp>=XP_RANKS[i+1].min?'on':''}"></div>`:''}`;
+      }).join('')}
+    </div>
+    <div class="progress-row" style="margin-top:14px">
       <div class="progress-meta"><span>${xp} XP 🌼</span><span>${next ? next.min + ' XP' : 'Max'}</span></div>
-      <div class="bar"><span style="width:${progressToNext}%"></span></div>
+      <div class="bar xp-glow-bar"><span style="width:${progressToNext}%"></span></div>
     </div>
   </div>
   <div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin:0 0 10px"><h2>All Command Ranks</h2><small>XP THRESHOLDS</small></div>
+    <div class="section-head" style="margin:0 0 10px"><h2>All Command Ranks</h2><small>CUBE GRID</small></div>
+    <div class="xp-cube-grid">
     ${XP_RANKS.map(r => {
       const unlocked = xp >= r.min;
       const isCurrent = rank.title === r.title;
-      return `<div class="list-item" style="${isCurrent ? 'background:var(--soft);border-radius:8px;padding:10px 8px' : ''}">
-        <span>${unlocked ? '✅' : '🔒'} ${r.emoji} <b>${esc(r.title)}</b> <span class="tag ${isCurrent?'gold':unlocked?'green':''}">${esc(r.tag)}</span></span>
-        <span class="muted">${r.min} XP${isCurrent ? ' • YOU' : ''}</span>
+      return `<div class="xp-cube-card ${unlocked?'on':''} ${isCurrent?'current':''}">
+        <div class="xp-cube big">${r.emoji}</div>
+        <b>${esc(r.title)}</b>
+        <span class="tag ${isCurrent?'gold':unlocked?'green':''}">${esc(r.tag)}</span>
+        <small>${r.min} XP${isCurrent?' • YOU':unlocked?'':' • locked'}</small>
       </div>`;
     }).join('')}
+    </div>
   </div>
   <div class="card">
     <div class="section-head" style="margin:0 0 10px"><h2>Recent XP</h2><small>LAST 15</small></div>
@@ -5380,70 +5520,7 @@ function xpView(){
   </div>`;
 }
 
-function analysisView(){
-  title('NEET Analysis');
-  const sub=analysisTab in NEET_ANALYSIS?analysisTab:'Physics';
-  const list=NEET_ANALYSIS[sub]||[];
-  db.analysisDone=db.analysisDone||{};
-  let totalTopics=0,doneTopics=0,totalPyq=0;
-  list.forEach(b=>{
-    totalPyq+=b.n||0;
-    b.topics.forEach(([t])=>{
-      totalTopics++;
-      if(db.analysisDone[analysisDoneKey(sub,b.ch,t)])doneTopics++;
-    });
-  });
-  const pct=totalTopics?Math.round(doneTopics/totalTopics*100):0;
-  return `<div class="stats">
-    ${stat('SUBJECT',sub,'Past ~10 yrs PYQ map')}
-    ${stat('CHAPTERS',list.length,'High-yield ordered')}
-    ${stat('TOPICS DONE',`${doneTopics}/${totalTopics}`,`${pct}% ticked`)}
-    ${stat('Σ PYQ SIGNAL',totalPyq,'Relative frequency')}
-  </div>
-  <div class="card" style="margin-bottom:14px">
-    <div class="section-head" style="margin:0 0 10px"><h2>NEET chapter × topic weightage</h2><small>TICK WHEN DONE</small></div>
-    <p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 12px">Physics & Chemistry numbers follow last-10-years chapterwise analysis (Ankur Sir style). Biology is compiled from multi-year PYQ frequency research. Ye ranking relative hai — exact paper me count vary karta hai. Har topic ke saamne tick lagao jab complete / revise ho jaye.</p>
-    <div class="tabs three">
-      ${['Physics','Chemistry','Biology'].map(s=>`<button type="button" class="tab ${sub===s?'active':''}" onclick="setAnalysisTab('${s}')">${s}</button>`).join('')}
-    </div>
-    <div class="actions" style="margin-top:10px">
-      <button type="button" class="btn secondary" onclick="seedAnalysisTopicsToPractice()">＋ High-yield topics → Practice</button>
-      <span class="muted" style="font-size:11px">Practice & Quiz me chapter ke Topics list me add ho jayenge.</span>
-    </div>
-  </div>
-  ${list.map(b=>{
-    const done=b.topics.filter(([t])=>db.analysisDone[analysisDoneKey(sub,b.ch,t)]).length;
-    const all=b.topics.length;
-    const open=topicOpenGroups.has('an||'+sub+'||'+b.ch);
-    return `<details class="group" data-key="an||${esc(sub)}||${esc(b.ch)}" ${open?'open':''} ontoggle="toggleTopicGroup(this)">
-      <summary>
-        <span><b>${esc(b.ch)}</b> <span class="tag gold">${b.n} PYQ</span> <span class="tag ${done===all&&all?'green':''}">${done}/${all} topics</span></span>
-        <span class="muted" style="font-size:10px">${Math.round(done/all*100)||0}%</span>
-      </summary>
-      <div class="group-body" style="padding:4px 12px 12px">
-        <div class="actions" style="margin:6px 0 8px">
-          <button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick='markChapterAnalysisDone(${JSON.stringify(sub)},${JSON.stringify(b.ch)})'>${done===all?'Clear all ticks':'Tick all topics'}</button>
-        </div>
-        ${b.topics.map(([t,n])=>{
-          const k=analysisDoneKey(sub,b.ch,t);
-          const isOn=!!db.analysisDone[k];
-          const jsSub=JSON.stringify(sub),jsCh=JSON.stringify(b.ch),jsT=JSON.stringify(t);
-          return `<div class="list-item" style="gap:10px">
-            <label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;margin:0">
-              <input type="checkbox" ${isOn?'checked':''} onchange='toggleAnalysisDone(${jsSub},${jsCh},${jsT})' style="width:16px;height:16px;accent-color:var(--red)">
-              <span style="${isOn?'text-decoration:line-through;color:var(--muted)':''}">${esc(t)}</span>
-            </label>
-            <span class="tag ${n>=10?'gold':n>=5?'blue':''}">${n} Qs</span>
-          </div>`;
-        }).join('')}
-      </div>
-    </details>`;
-  }).join('')}
-  <div class="card" style="margin-top:14px">
-    <h3>How to use</h3>
-    <p class="muted" style="font-size:12px;line-height:1.7;margin:0">1) Subject tab choose karo → high PYQ chapters pehle. 2) Topic complete hone pe checkbox tick. 3) “High-yield topics → Practice” se same names Practice chapters me Topics list me aa jayenge — phir JSON import me <code>"topic"</code> field match karke topic quiz start kar sakte ho. 4) Existing dashboard / missions / mock lab bilkul same rahenge.</p>
-  </div>`;
-}
+function analysisView(){ navigate('subjects'); toast('NEET Analysis ab Subject HQ me merge ho chuka hai 📊'); return subjects(); }
 
 const LAB_KEYS=[['physics','Physics',45,180],['chemistry','Chemistry',45,180],['botany','Botany',45,180],['zoology','Zoology',45,180]];
 function labList(){return (db.mockLabs||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name))}
@@ -5855,12 +5932,19 @@ function practiceLogView(){
   for(let i=0;i<7;i++){ const d=igNow(); d.setDate(d.getDate()-i); weekKeys.push(dateKeyFromDate(d)); }
   const weekQs = (db.practiceLogs||[]).filter(p=>weekKeys.includes(p.date)).reduce((a,p)=>a+(p.questions||0),0);
   const allQs = (db.practiceLogs||[]).reduce((a,p)=>a+(p.questions||0),0);
+  const goalQs = (db.settings&&db.settings.dailyGoals&&db.settings.dailyGoals.qs)||40;
 
   const tabs = `<div class="tabs three" style="margin-bottom:14px">
     <button type="button" class="tab ${practiceLogTab==='log'?'active':''}" onclick="setPracticeLogTab('log')">＋ Log</button>
     <button type="button" class="tab ${practiceLogTab==='progress'?'active':''}" onclick="setPracticeLogTab('progress')">Progress</button>
     <button type="button" class="tab ${practiceLogTab==='history'?'active':''}" onclick="setPracticeLogTab('history')">History</button>
-  </div>`;
+  </div>
+  <div class="hq-circles" style="margin-bottom:14px">
+    ${circleProgress('Today', Math.min(todayQs,goalQs), goalQs, 80)}
+    ${circleProgress('Week', weekQs, Math.max(weekQs, goalQs*7), 80)}
+    ${circleProgress('All Qs', allQs, Math.max(allQs,1), 80)}
+  </div>
+  ${practiceLogTab!=='log'?`<div class="actions" style="margin-bottom:12px"><button type="button" class="btn" onclick="setPracticeLogTab('log')">＋ Naya practice log add karo</button></div>`:''}`;
 
   const subTabs = `<div class="tabs three" style="margin-bottom:12px">
     ${['Physics','Chemistry','Biology'].map(s=>`<button type="button" class="tab ${subject===s?'active':''}" onclick="setPracticeLogSubject('${s}')">${s}</button>`).join('')}
@@ -7476,6 +7560,73 @@ function igrisSameChapter(a,b){
   if(a===b)return true;
   return a.length>=5&&b.length>=5&&(a.includes(b)||b.includes(a));
 }
+
+/* ===== Subject HQ merged helpers ===== */
+window.hqOpenChapter=id=>{hqFocusChapterId=id;hqShowMaterialForm=false;keepScroll(render)};
+window.hqCloseChapter=()=>{hqFocusChapterId=null;keepScroll(render)};
+window.hqAddTodo=(e,chId)=>{
+  e.preventDefault();
+  const cfg=TRACK[trackTab];
+  const c=(db.chapters[cfg.sub]||[]).find(x=>x.id===chId);
+  if(!c)return;
+  const text=(e.target.text&&e.target.text.value||'').trim();
+  if(!text)return;
+  c.todos=c.todos||[];
+  c.todos.push({id:crypto.randomUUID(),text,done:false,at:Date.now()});
+  e.target.reset();
+  save();keepScroll(render);toast('To-do added ✅');
+};
+window.hqToggleTodo=(chId,todoId)=>{
+  const cfg=TRACK[trackTab];
+  const c=(db.chapters[cfg.sub]||[]).find(x=>x.id===chId);
+  if(!c||!c.todos)return;
+  const t=c.todos.find(x=>x.id===todoId);if(!t)return;
+  t.done=!t.done;save();keepScroll(render);
+};
+window.hqDeleteTodo=(chId,todoId)=>{
+  const cfg=TRACK[trackTab];
+  const c=(db.chapters[cfg.sub]||[]).find(x=>x.id===chId);
+  if(!c||!c.todos)return;
+  c.todos=c.todos.filter(x=>x.id!==todoId);save();keepScroll(render);
+};
+window.hqSaveMaterial=async(chId)=>{
+  const cfg=TRACK[trackTab];
+  const c=(db.chapters[cfg.sub]||[]).find(x=>x.id===chId);
+  if(!c){toast('Chapter nahi mila');return}
+  const form=document.getElementById('hqVaultForm');
+  if(!form)return;
+  const fd=new FormData(form);
+  const title=String(fd.get('title')||'').trim();
+  if(!title){toast('Title likho');return}
+  const category=String(fd.get('category')||'Screenshot / Diagram');
+  const link=String(fd.get('link')||'').trim();
+  const file=fd.get('file');
+  let fileId=null,fileType='';
+  try{
+    if(file&&file.size){
+      if(typeof storeFile==='function'){
+        fileId=await storeFile(file);
+        fileType=file.type||'';
+      }
+    }
+  }catch(err){console.warn(err);toast('File save fail');return}
+  if(!fileId&&!link){toast('File ya link zaroori hai');return}
+  db.vault=db.vault||[];
+  db.vault.push({
+    id:crypto.randomUUID(),
+    title,
+    subject:cfg.sub==='Chemistry'? 'Chemistry' : (cfg.sub||trackTab),
+    chapter:c.name,
+    category,
+    link:link||'',
+    fileId,
+    fileType,
+    at:Date.now(),
+    date:today()
+  });
+  save();form.reset();keepScroll(render);toast('Material saved to chapter 📁');
+};
+
 function weakRadarList(limit){
   limit=limit||5;
   const items=[];
