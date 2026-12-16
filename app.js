@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.16-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.16-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6305,12 +6305,12 @@ const CH_M={
   number:{emoji:'🔢',label:'Number (manual)',unit:'',auto:0,def:1,note:'Khud number likho (sleep hrs, screen time, push-ups…)'}
 };
 const chUid=()=>Math.random().toString(36).slice(2,9);
-function chNewRule(metric,o){o=o||{};const m=CH_M[metric];return{id:chUid(),metric,label:o.label||m.label,target:o.target!==undefined?o.target:m.def,op:o.op||'>=',unit:o.unit!==undefined?o.unit:m.unit,blockMin:o.blockMin||50}}
+function chNewRule(metric,o){o=o||{};const m=CH_M[metric];return{id:chUid(),metric,label:o.label||m.label,target:o.target!==undefined?o.target:m.def,op:o.op||'>=',unit:o.unit!==undefined?o.unit:m.unit,blockMin:o.blockMin||50,proof:!!o.proof}}
 const CH_TPL=[
   {key:'sprint',emoji:'📚',short:'Study Sprint',name:'Study Sprint',days:15,allowed:1,desc:'Focus + questions + accuracy + mistake analysis + revision — NEET result-makers.',rules:()=>[chNewRule('focus_hours',{target:6}),chNewRule('questions',{target:120}),chNewRule('accuracy',{target:75}),chNewRule('mistakes_tagged'),chNewRule('check',{label:'Pichle din ka revision (30 min)'})]},
   {key:'discipline',emoji:'🔥',short:'30-Day Discipline',name:'30 Days Discipline',days:30,allowed:3,desc:'Roz focus + missions + time pe sona. Streak banane ke liye.',rules:()=>[chNewRule('focus_hours',{target:5}),chNewRule('missions',{target:60}),chNewRule('check',{label:'Raat ko time pe soya'})]},
   {key:'qmachine',emoji:'🎯',short:'Question Machine',name:'Question Machine',days:15,allowed:2,desc:'Practice volume + accuracy. Practice Timer se auto track.',rules:()=>[chNewRule('questions',{target:120}),chNewRule('accuracy',{target:75}),chNewRule('mistakes_tagged'),chNewRule('check',{label:'Galat sawal dobara solve kiye'})]},
-  {key:'detox',emoji:'📵',short:'Dopamine Detox',name:'Dopamine Detox',days:21,allowed:2,desc:'Reels/shorts band, phone-free study window, screen time control.',rules:()=>[chNewRule('check',{label:'Zero Reels / Shorts / junk content'}),chNewRule('check',{label:'Subah ke pehle 60 min phone nahi'}),chNewRule('check',{label:'Study ke time phone dusre room me'}),chNewRule('number',{label:'Total screen time',target:90,op:'<=',unit:'min'})]},
+  {key:'detox',emoji:'📵',short:'Dopamine Detox',name:'Dopamine Detox',days:21,allowed:2,desc:'Reels/shorts band, phone-free study window, screen time control.',rules:()=>[chNewRule('check',{label:'Zero Reels / Shorts / junk content'}),chNewRule('check',{label:'Subah ke pehle 60 min phone nahi'}),chNewRule('check',{label:'Study ke time phone dusre room me'}),chNewRule('number',{label:'Total screen time',target:90,op:'<=',unit:'min',proof:true})]},
   {key:'rhythm',emoji:'🌙',short:'Sleep Rhythm',name:'Sleep & Wake Rhythm',days:21,allowed:2,desc:'Fix wake/sleep time, 7–7.5 hr neend, subah freshness.',rules:()=>[chNewRule('check',{label:'Fix time pe uthha'}),chNewRule('check',{label:'Fix time pe soya'}),chNewRule('number',{label:'Neend (hours)',target:7,op:'>=',unit:'hr'}),chNewRule('number',{label:'Subah freshness (1–10)',target:7,op:'>=',unit:'/10'})]},
   {key:'fitness',emoji:'💪',short:'Fitness & Stamina',name:'Fitness & Stamina',days:30,allowed:4,desc:'Daily movement + clean fuel — lambe baithne ki stamina ke liye.',rules:()=>[chNewRule('check',{label:'30 min movement / workout'}),chNewRule('check',{label:'Clean fuel (no junk / late-night heavy)'}),chNewRule('number',{label:'Paani (glass)',target:8,op:'>=',unit:'glass'})]},
   {key:'custom',emoji:'✨',short:'Custom',name:'',days:15,allowed:1,desc:'Apne rules khud banao.',rules:()=>[chNewRule('focus_hours',{target:4})]}
@@ -6507,11 +6507,42 @@ function chCalReportLine(date){
 .chx-edit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .chx-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .cal-dots i.dot-challenge{background:#f59e0b;width:5px;height:5px;border-radius:50%;display:inline-block}
+.chx-wrap{position:relative;isolation:isolate}
+.chx-wrap::before{content:"";position:absolute;inset:-24px -12px auto -12px;height:520px;z-index:-1;pointer-events:none;filter:blur(6px);background:radial-gradient(420px 220px at 12% 0,rgba(139,92,246,.30),transparent 70%),radial-gradient(380px 200px at 90% 8%,rgba(236,72,153,.24),transparent 70%),radial-gradient(460px 240px at 50% 55%,rgba(6,182,212,.14),transparent 70%),radial-gradient(300px 180px at 5% 85%,rgba(245,158,11,.12),transparent 70%)}
+.chx-tab.on,.chx-chip.on{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-color:transparent;box-shadow:0 0 16px rgba(236,72,153,.45)}
+.chx-tab{backdrop-filter:blur(6px)}
+.chx-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+.chx-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;margin-bottom:12px;background:linear-gradient(120deg,rgba(139,92,246,.35),rgba(236,72,153,.28) 55%,rgba(245,158,11,.22));border:1px solid rgba(236,72,153,.45);box-shadow:0 0 34px rgba(139,92,246,.30);animation:chxGlow 4.5s ease-in-out infinite alternate}
+.chx-lv{width:60px;height:60px;border-radius:50%;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800;line-height:1;background:conic-gradient(from 200deg,#f59e0b,#ec4899,#8b5cf6,#f59e0b);color:#fff;box-shadow:0 0 22px rgba(245,158,11,.5)}
+.chx-lv small{font-size:8px;font-weight:700;letter-spacing:1px;margin-top:3px}
+@keyframes chxGlow{from{box-shadow:0 0 22px rgba(139,92,246,.25)}to{box-shadow:0 0 42px rgba(236,72,153,.42)}}
+.chx-wrap .stats .stat:nth-child(1){background:linear-gradient(135deg,rgba(139,92,246,.24),transparent 70%);border-color:rgba(139,92,246,.5);box-shadow:0 0 24px rgba(139,92,246,.22)}
+.chx-wrap .stats .stat:nth-child(2){background:linear-gradient(135deg,rgba(34,197,94,.22),transparent 70%);border-color:rgba(34,197,94,.5);box-shadow:0 0 24px rgba(34,197,94,.20)}
+.chx-wrap .stats .stat:nth-child(3){background:linear-gradient(135deg,rgba(245,158,11,.24),transparent 70%);border-color:rgba(245,158,11,.5);box-shadow:0 0 24px rgba(245,158,11,.22)}
+.chx-wrap .stats .stat:nth-child(4){background:linear-gradient(135deg,rgba(236,72,153,.24),transparent 70%);border-color:rgba(236,72,153,.5);box-shadow:0 0 24px rgba(236,72,153,.22)}
+.chx-d.done{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#22c55e;color:#fff;box-shadow:0 0 12px rgba(34,197,94,.55)}
+.chx-win{background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(6,182,212,.12));box-shadow:0 0 20px rgba(34,197,94,.25)}
+.chx-badge{transition:transform .2s}.chx-badge:not(.lock):hover{transform:translateY(-2px)}
+.chx-dot{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.chx-dot.on{border-color:#fff;transform:scale(1.18)}
+.chx-proof{display:flex;align-items:center;gap:10px;margin-top:8px}
+.chx-proof img{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:#222;box-shadow:0 0 14px rgba(139,92,246,.4)}
+.chx-card{transition:box-shadow .25s}
 `;document.head.appendChild(st)})();
 
+/* ---- colours / glow ---- */
+const CH_COLORS=['#8b5cf6','#ec4899','#f59e0b','#22c55e','#06b6d4','#ef4444','#3b82f6','#a855f7'];
+const CH_TPL_COLOR={sprint:'#8b5cf6',discipline:'#f59e0b',qmachine:'#06b6d4',detox:'#ec4899',rhythm:'#3b82f6',fitness:'#22c55e',custom:'#a855f7'};
+function chColor(ch){if(ch.color)return ch.color;if(ch.tpl&&CH_TPL_COLOR[ch.tpl])return CH_TPL_COLOR[ch.tpl];let h=0;for(const c of String(ch.id))h=(h*31+c.charCodeAt(0))>>>0;return CH_COLORS[h%CH_COLORS.length]}
+const chGlow=c=>`--chc:${c};background:linear-gradient(135deg,${c}2e 0%,${c}0d 45%,transparent 100%),var(--card,#14141b);border:1px solid ${c}73;box-shadow:0 0 0 1px ${c}1f,0 8px 34px ${c}38`;
+/* ---- screenshot proof (IndexedDB) ---- */
+const chProofURL=new Map();
+function chProofOf(ch,d,rid){return((((ch.log||{})[d]||{}).p)||{})[rid]||null}
+function chCompressImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>{URL.revokeObjectURL(url);b?res(b):rej(new Error('blob'))},'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};img.src=url})}
+function chHydrateProofs(){document.querySelectorAll('img[data-chproof]').forEach(img=>{const id=img.getAttribute('data-chproof');if(chProofURL.has(id)){img.src=chProofURL.get(id);return}getStoredFile(id).then(r=>{if(r&&r.blob){const u=URL.createObjectURL(r.blob);chProofURL.set(id,u);img.src=u}}).catch(()=>{})})}
 /* ---- small helpers ---- */
 const chWd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'});
-const chBar=(p,ok)=>`<div class="bar" style="height:6px;margin-top:6px"><span style="width:${Math.max(0,Math.min(100,Math.round(p)))}%;${ok?'background:#22c55e':''}"></span></div>`;
+const chBar=(p,ok,c)=>{c=c||'#8b5cf6';const bg=ok?'linear-gradient(90deg,#22c55e,#4ade80)':`linear-gradient(90deg,${c},${c}bb)`;return `<div class="bar" style="height:6px;margin-top:6px;overflow:visible"><span style="width:${Math.max(0,Math.min(100,Math.round(p)))}%;background:${bg};box-shadow:0 0 10px ${ok?'#22c55e':c}99"></span></div>`};
 const chStatusTag=c=>({active:'<span class="tag green">ACTIVE</span>',upcoming:'<span class="tag">UPCOMING</span>',paused:'<span class="tag gold">⏸ PAUSED</span>',completed:'<span class="tag green">🏆 CLEARED</span>',failed:'<span class="tag">ENDED</span>'})[c.status]||'';
 function chEmptyHTML(msg){
   return `<div class="card"><div class="empty" style="padding:6px 0 12px">${msg}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${CH_TPL.filter(t=>t.key!=='custom').map(t=>`<button type="button" class="chx-chip" onclick="chNew('${t.key}')">${t.emoji} ${esc(t.short)}</button>`).join('')}<button type="button" class="chx-chip on" onclick="chNew('custom')">➕ Custom challenge</button></div></div>`;
@@ -6519,64 +6550,71 @@ function chEmptyHTML(msg){
 
 /* ---- HOME (today check-in) ---- */
 function chRuleRow(ch,d,row){
-  const ru=row.rule,m=CH_M[ru.metric]||{emoji:'•'};
+  const ru=row.rule,m=CH_M[ru.metric]||{emoji:'•'},c=chColor(ch);
   const mark=row.pass?'<span class="chx-ok">✓</span>':'<span class="chx-no">○</span>';
   let ctl='';
-  if(ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
+  if(ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.5)':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
   else if(ru.metric==='number')ctl=`<input type="number" step="any" inputmode="decimal" class="chx-num" value="${row.has?esc(String(row.val)):''}" placeholder="${esc(ru.unit||'')}" onchange="chSetNum('${ch.id}','${d}','${ru.id}',this.value)">`;
   else ctl='<span class="muted" style="font-size:10px">AUTO</span>';
-  return `<div class="chx-rule"><div style="flex:1;min-width:0"><div class="chx-rl">${mark} ${m.emoji} ${esc(ru.label)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(row.text)}</div>${chBar(row.pct*100,row.pass)}</div><div>${ctl}</div></div>`;
+  let proof='';
+  if(ru.proof){
+    const p=chProofOf(ch,d,ru.id);
+    proof=p?`<div class="chx-proof"><img data-chproof="${p.id}" alt="screenshot" onclick="chProofView('${ch.id}','${d}','${ru.id}')"><span class="muted" style="font-size:10px;flex:1">📷 Screenshot saved · tap = bada dekho</span><button type="button" class="chx-chip" onclick="chProofRemove('${ch.id}','${d}','${ru.id}')">✕ Remove</button></div>`
+      :`<button type="button" class="chx-chip" style="margin-top:8px" onclick="chProofPick('${ch.id}','${d}','${ru.id}')">📷 Screenshot add karo</button>`;
+  }
+  return `<div class="chx-rule"><div style="flex:1;min-width:0"><div class="chx-rl">${mark} ${m.emoji} ${esc(ru.label)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(row.text)}</div>${chBar(row.pct*100,row.pass,c)}${proof}</div><div>${ctl}</div></div>`;
 }
 function chTodayCard(ch,d){
-  const r=chDay(ch,d),s=chStats(ch),dayNo=daysBetween(ch.start,d)+1,note=((ch.log||{})[d]||{}).note||'';
-  return `<div class="card chx-card"><div class="chx-head"><div><h3 style="margin:0;font-size:15px">${esc(ch.emoji||'🏆')} ${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">Day ${dayNo} / ${ch.days} · 🔥 ${s.streak} streak · ${s.done}/${ch.days} done</div></div><span class="tag ${r.done?'green':''}">${r.passed}/${r.total}</span></div>
-  ${chBar(s.pct,false)}
+  const r=chDay(ch,d),s=chStats(ch),dayNo=daysBetween(ch.start,d)+1,note=((ch.log||{})[d]||{}).note||'',c=chColor(ch);
+  return `<div class="card chx-card" style="${chGlow(c)}"><div class="chx-head"><div style="display:flex;gap:12px;align-items:center"><div class="chx-ico" style="background:linear-gradient(135deg,${c},${c}88);box-shadow:0 0 18px ${c}88">${esc(ch.emoji||'🏆')}</div><div><h3 style="margin:0;font-size:15px">${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">Day ${dayNo} / ${ch.days} · 🔥 ${s.streak} streak · ${s.done}/${ch.days} done</div></div></div><span class="tag ${r.done?'green':''}">${r.passed}/${r.total}</span></div>
+  ${chBar(s.pct,false,c)}
   <div style="margin-top:6px">${r.rows.map(x=>chRuleRow(ch,d,x)).join('')}</div>
   ${r.done?`<div class="chx-win">🎉 Is din ka target complete · +${CH_DAY_XP} XP</div>`:''}
   ${s.over?`<div class="chx-warn">⚠️ ${s.missed} din miss ho chuke (allowed ${ch.allowed}). Ab challenge "clear" nahi hoga — par XP aur streak chalte rahenge. Dobara try karne ka option My Challenges me hai.</div>`:''}
   <input class="chx-note" placeholder="Is din ka note (optional) — kya acha/bura raha?" value="${esc(note)}" maxlength="200" onchange="chSetNote('${ch.id}','${d}',this.value)"></div>`;
 }
+function chHeroHTML(xp,lv){return `<div class="chx-hero"><div class="chx-lv">${lv.lv}<small>LEVEL</small></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>Challenge Level ${lv.lv}</span><span>${xp} XP 🌼</span></div>${chBar(lv.pct,false,'#f59e0b')}<div style="font-size:11px;margin-top:6px;opacity:.85">${lv.next} XP aur → Level ${lv.lv+1}</div></div></div>`}
 function chHomeHTML(){
   const t=today(),d=chDate||t,all=chList(),list=chActiveOn(d);
   const act=all.filter(c=>c.status==='active').length,comp=all.filter(c=>c.status==='completed').length;
   const xp=chTotalXp(),lv=chLevel(xp);
   const best=Math.max(0,...all.map(c=>chStats(c).best));
   const tip=CH_TIPS[(Math.floor(new Date(t+'T12:00:00').getTime()/86400000))%CH_TIPS.length];
-  let h=`<div class="stats">${stat('ACTIVE',act,'challenges chal rahi hain')}${stat('CLEARED',comp,'challenges complete')}${stat('CHALLENGE XP 🌼',xp,'Lv '+lv.lv+' · '+lv.next+' XP to next')}${stat('BEST STREAK','🔥 '+best,'days in a row')}</div>
+  let h=chHeroHTML(xp,lv)+`<div class="stats">${stat('ACTIVE',act,'challenges chal rahi hain')}${stat('CLEARED',comp,'challenges complete')}${stat('CHALLENGE XP 🌼',xp,'Lv '+lv.lv+' · '+lv.next+' XP to next')}${stat('BEST STREAK','🔥 '+best,'days in a row')}</div>
   <div class="card chx-card"><div class="chx-row" style="margin:0"><button type="button" class="btn" onclick="chNew('sprint')">➕ Create challenge</button><button type="button" class="btn ghost" onclick="navigate('focus')">⏱ Focus / Practice Timer</button><button type="button" class="btn ghost" onclick="chGo('tips')">💡 Tips</button></div></div>
   <div class="chx-datebar"><button type="button" class="chx-chip" onclick="chShift(-1)">◀</button><div style="text-align:center"><b>${d===t?'Aaj · ':''}${esc(chWd(d))}</b></div><button type="button" class="chx-chip" ${d>=t?'disabled style="opacity:.35"':''} onclick="chShift(1)">▶</button></div>`;
   if(!all.length)h+=chEmptyHTML('Abhi koi challenge nahi hai. Ek template chuno ya apna banao 👇');
   else if(!list.length)h+=`<div class="card"><div class="empty">Is din koi active challenge nahi hai.${d!==t?' <button type="button" class="chx-chip" onclick="chShift(0)">Aaj pe jao</button>':''}</div></div>`;
   else h+=list.map(c=>chTodayCard(c,d)).join('');
-  h+=`<div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">${tip.emoji} Tip of the day</h3><small>${esc(tip.cat).toUpperCase()}</small></div><b style="font-size:13px">${esc(tip.title)}</b><p class="muted" style="font-size:12px;line-height:1.7;margin:6px 0 0;white-space:pre-line">${esc(tip.body)}</p></div>`;
+  h+=`<div class="card chx-card" style="background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(236,72,153,.10) 60%,transparent),var(--card,#14141b);border:1px solid rgba(245,158,11,.4);box-shadow:0 0 28px rgba(245,158,11,.16)"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">${tip.emoji} Tip of the day</h3><small>${esc(tip.cat).toUpperCase()}</small></div><b style="font-size:13px">${esc(tip.title)}</b><p class="muted" style="font-size:12px;line-height:1.7;margin:6px 0 0;white-space:pre-line">${esc(tip.body)}</p></div>`;
   return h;
 }
 
 /* ---- LIST + detail ---- */
 function chDetailHTML(ch){
-  const s=chStats(ch),t=today();
+  const s=chStats(ch),t=today(),c=chColor(ch);
   const grid=chDates(ch).map((d,i)=>{const st=chDayStatus(ch,d,t);return `<button type="button" class="chx-d ${st}" title="${d}" onclick="chGoDate('${d}')">${i+1}</button>`}).join('');
   const xp=Object.values(ch.xpDays||{}).reduce((a,b)=>a+b,0)+Object.values(ch.xpBonus||{}).reduce((a,b)=>a+b,0);
   const pill=(a,b)=>`<span class="chx-pill"><span class="muted">${a}</span> <b>${b}</b></span>`;
-  const rules=(ch.rules||[]).map(r=>{const m=CH_M[r.metric]||{};const tg=r.metric==='check'?'roz':((r.op==='<='?'≤ ':'≥ ')+r.target+' '+(r.unit||m.unit||''));return `<div class="list-item" style="padding:6px 0"><span>${m.emoji||''} ${esc(r.label)}</span><span class="muted" style="font-size:11px">${esc(tg)}${m.auto?' · auto':''}</span></div>`}).join('');
+  const rules=(ch.rules||[]).map(r=>{const m=CH_M[r.metric]||{};const tg=r.metric==='check'?'roz':((r.op==='<='?'≤ ':'≥ ')+r.target+' '+(r.unit||m.unit||''));return `<div class="list-item" style="padding:6px 0;gap:6px"><span style="flex:1">${m.emoji||''} ${esc(r.label)}<br><span class="muted" style="font-size:11px">${esc(tg)}${m.auto?' · auto':''}</span></span><button type="button" class="chx-chip ${r.proof?'on':''}" title="Screenshot option on/off" onclick="chProofToggleRule('${ch.id}','${r.id}')">📷 ${r.proof?'ON':'OFF'}</button></div>`}).join('');
   const btns=[];
   if(ch.status==='active'||ch.status==='upcoming')btns.push(`<button type="button" class="btn ghost" onclick="chPause('${ch.id}')">⏸ Pause</button>`);
   if(ch.status==='paused')btns.push(`<button type="button" class="btn" onclick="chResume('${ch.id}')">▶ Resume</button>`);
   if(ch.status==='completed'||ch.status==='failed')btns.push(`<button type="button" class="btn" onclick="chRestart('${ch.id}')">🔁 Dobara chalao</button>`);
-  btns.push(`<button type="button" class="btn ghost" onclick="chRename('${ch.id}')">✏️ Rename</button>`,`<button type="button" class="btn ghost" onclick="chTrackId='${ch.id}';chGo('track')">📋 Tracker</button>`,`<button type="button" class="btn ghost" style="color:#ef4444" onclick="chDelete('${ch.id}')">🗑 Delete</button>`);
-  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+  btns.push(`<button type="button" class="btn ghost" onclick="chRename('${ch.id}')">✏️ Rename</button>`,`<button type="button" class="btn ghost" onclick="chColorNext('${ch.id}')">🎨 Colour</button>`,`<button type="button" class="btn ghost" onclick="chTrackId='${ch.id}';chGo('track')">📋 Tracker</button>`,`<button type="button" class="btn ghost" style="color:#ef4444" onclick="chDelete('${ch.id}')">🗑 Delete</button>`);
+  return `<div style="border-top:1px solid ${c}44;margin-top:10px;padding-top:10px">
   <div style="display:flex;gap:6px;flex-wrap:wrap">${pill('Done',s.done+'/'+ch.days)}${pill('Missed',s.missed+' (allowed '+(ch.allowed||0)+')')}${pill('Streak','🔥 '+s.streak)}${pill('Best','🏅 '+s.best)}${pill('Focus',s.hours.toFixed(1)+'h')}${pill('Qs',s.qs)}${pill('XP','🌼 '+xp)}</div>
   <div class="chx-grid">${grid}</div>
   <div class="muted" style="font-size:10px">🟩 done · 🟨 partial · 🟥 missed · ⬜ baaki · tap = us din ka check-in</div>
-  <div style="margin-top:10px"><b style="font-size:12px">Rules (roz)</b>${rules}</div>
+  <div style="margin-top:10px"><b style="font-size:12px">Rules (roz)</b><div class="muted" style="font-size:10px;margin:2px 0 4px">📷 = us rule me screenshot add karne ka option (on/off)</div>${rules}</div>
   ${ch.result?`<div class="chx-win" style="${ch.result.passed?'':'background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.4)'}">${ch.result.passed?'🏆 Cleared':'Ended'} · ${ch.result.done}/${ch.days} din · best streak ${ch.result.best}${ch.result.passed&&ch.result.missed===0?' · 💎 Perfect':''}</div>`:''}
   ${ch.status==='paused'?`<div class="chx-warn">⏸ Paused since ${esc(ch.pauseFrom||'')} — resume karne par end date utne din aage badh jayegi.</div>`:''}
   <div class="chx-row">${btns.join('')}</div></div>`;
 }
 function chCardHTML(ch){
-  const s=chStats(ch),open=chOpen===ch.id;
-  return `<div class="card chx-card"><div class="chx-head" style="cursor:pointer" onclick="chToggleOpen('${ch.id}')"><div><h3 style="margin:0;font-size:15px">${esc(ch.emoji||'🏆')} ${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">${esc(ch.start)} → ${esc(ch.end)} · ${ch.days} din · ${(ch.rules||[]).length} rules</div></div>${chStatusTag(ch)}</div>
-  <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px"><span>${s.done}/${ch.days} done · 🔥 ${s.streak}</span><b>${s.pct}%</b></div>${chBar(s.pct,ch.status==='completed')}
+  const s=chStats(ch),open=chOpen===ch.id,c=chColor(ch);
+  return `<div class="card chx-card" style="${chGlow(c)}"><div class="chx-head" style="cursor:pointer" onclick="chToggleOpen('${ch.id}')"><div style="display:flex;gap:12px;align-items:center"><div class="chx-ico" style="background:linear-gradient(135deg,${c},${c}88);box-shadow:0 0 18px ${c}88">${esc(ch.emoji||'🏆')}</div><div><h3 style="margin:0;font-size:15px">${esc(ch.name)}</h3><div class="muted" style="font-size:11px;margin-top:3px">${esc(ch.start)} → ${esc(ch.end)} · ${ch.days} din · ${(ch.rules||[]).length} rules</div></div></div>${chStatusTag(ch)}</div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:8px"><span>${s.done}/${ch.days} done · 🔥 ${s.streak}</span><b>${s.pct}%</b></div>${chBar(s.pct,ch.status==='completed',c)}
   ${open?chDetailHTML(ch):`<div style="text-align:right;margin-top:6px"><button type="button" class="chx-chip" onclick="chToggleOpen('${ch.id}')">Open ▾</button></div>`}</div>`;
 }
 function chDaysHint(n){
@@ -6591,7 +6629,7 @@ function chRuleEditHTML(ru,i){
   if(ru.metric==='number')extra=`<select class="chx-num" style="width:auto" onchange="chRuleSet(${i},'op',this.value)"><option value=">=" ${ru.op==='>='?'selected':''}>≥ kam se kam</option><option value="<=" ${ru.op==='<='?'selected':''}>≤ zyada se zyada</option></select><input class="chx-num" style="width:70px" placeholder="unit" value="${esc(ru.unit||'')}" maxlength="10" oninput="chRuleSet(${i},'unit',this.value)">`;
   if(ru.metric==='deep_blocks')extra=`<input type="number" class="chx-num" style="width:70px" value="${ru.blockMin||50}" min="10" oninput="chRuleSet(${i},'blockMin',this.value)"><span class="muted" style="font-size:11px">min / block</span>`;
   const tgt=ru.metric==='check'?'':`<input type="number" step="any" class="chx-num" value="${ru.target}" oninput="chRuleSet(${i},'target',this.value)"><span class="muted" style="font-size:11px">${esc(ru.metric==='number'?'':(m.unit||''))}</span>`;
-  return `<div class="chx-edit"><div class="chx-row" style="margin-top:0"><input class="chx-in" style="flex:1;min-width:140px" value="${esc(ru.label)}" maxlength="50" oninput="chRuleSet(${i},'label',this.value)"><button type="button" class="chx-chip" onclick="chRuleDel(${i})">✕</button></div><div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleMetric(${i},this.value)">${opts}</select>${tgt}${extra}</div><div class="muted" style="font-size:10px;margin-top:4px">${esc(m.note||'')}</div></div>`;
+  return `<div class="chx-edit"><div class="chx-row" style="margin-top:0"><input class="chx-in" style="flex:1;min-width:140px" value="${esc(ru.label)}" maxlength="50" oninput="chRuleSet(${i},'label',this.value)"><button type="button" class="chx-chip" onclick="chRuleDel(${i})">✕</button></div><div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleMetric(${i},this.value)">${opts}</select>${tgt}${extra}</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;cursor:pointer"><input type="checkbox" ${ru.proof?'checked':''} onchange="chRuleSet(${i},'proof',this.checked)"> 📷 Screenshot add karne ka option <span class="muted" style="font-size:10px">(zarurat ho tabhi)</span></label><div class="muted" style="font-size:10px;margin-top:4px">${esc(m.note||'')}</div></div>`;
 }
 function chFormHTML(){
   const d=chDraft;
@@ -6599,10 +6637,11 @@ function chFormHTML(){
   const days=[7,15,21,30,45,60].map(n=>`<button type="button" class="chx-chip ${d.days===n?'on':''}" onclick="chSetDays(${n})">${n}d</button>`).join('');
   const cur=CH_TPL.find(t=>t.key===d.tpl);
   const adds=Object.keys(CH_M).map(k=>`<option value="${k}">${CH_M[k].emoji} ${esc(CH_M[k].label)}</option>`).join('');
-  return `<div class="card chx-card"><div class="section-head" style="margin:0 0 10px"><h3 style="margin:0;font-size:14px">➕ Naya challenge</h3><small>RULES = ROZ KA TARGET</small></div>
+  return `<div class="card chx-card" style="${chGlow(d.color||'#8b5cf6')}"><div class="section-head" style="margin:0 0 10px"><h3 style="margin:0;font-size:14px">➕ Naya challenge</h3><small>RULES = ROZ KA TARGET</small></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${tpls}</div>
   ${cur?`<p class="muted" style="font-size:11px;margin:0 0 10px">${esc(cur.desc)}</p>`:''}
   <div class="chx-row" style="margin-top:0"><div style="width:64px"><label class="muted" style="font-size:10px">EMOJI</label><input class="chx-in" value="${esc(d.emoji)}" maxlength="4" oninput="chDraft.emoji=this.value"></div><div style="flex:1;min-width:150px"><label class="muted" style="font-size:10px">NAAM</label><input class="chx-in" value="${esc(d.name)}" maxlength="60" placeholder="e.g. 30 Days Discipline" oninput="chDraft.name=this.value"></div></div>
+  <div class="chx-row"><span class="muted" style="font-size:11px">Colour:</span>${CH_COLORS.map(x=>`<button type="button" class="chx-dot${d.color===x?' on':''}" style="background:${x};box-shadow:0 0 10px ${x}99" onclick="chDraft.color='${x}';render()"></button>`).join('')}</div>
   <div style="margin-top:10px"><label class="muted" style="font-size:10px">DURATION</label><div class="chx-row" style="margin-top:4px">${days}<input type="number" class="chx-num" style="width:70px" min="3" max="120" value="${d.days}" onchange="chSetDays(this.value)"><span class="muted" style="font-size:11px">din</span></div></div>
   <div class="chx-warn" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)">💡 ${esc(chDaysHint(d.days))}</div>
   <div class="chx-row"><span class="muted" style="font-size:11px">Start:</span><button type="button" class="chx-chip ${d.start==='today'?'on':''}" onclick="chDraft.start='today';render()">Aaj</button><button type="button" class="chx-chip ${d.start==='tomorrow'?'on':''}" onclick="chDraft.start='tomorrow';render()">Kal</button><span class="muted" style="font-size:11px;margin-left:8px">Allowed miss:</span><input type="number" class="chx-num" style="width:64px" min="0" max="30" value="${d.allowed}" onchange="chDraft.allowed=Math.max(0,parseInt(this.value)||0)"></div>
@@ -6630,12 +6669,12 @@ function chTrackHTML(){
   const t=today(),dates=chDates(ch).filter(d=>d<=t&&!(ch.pauseDays||{})[d]);
   const chips=all.map(c=>`<button type="button" class="chx-chip ${c.id===ch.id?'on':''}" onclick="chTrackId='${c.id}';render()">${esc(c.emoji||'🏆')} ${esc(c.name)}</button>`).join('');
   const head=`<tr><th>Day</th><th>Date</th>${ch.rules.map(r=>`<th title="${esc(r.label)}">${(CH_M[r.metric]||{}).emoji||''}<br><span style="font-weight:500">${esc(r.label.length>11?r.label.slice(0,10)+'…':r.label)}</span></th>`).join('')}<th>✓</th></tr>`;
-  const rows=dates.map(d=>{const r=chDay(ch,d);return `<tr onclick="chGoDate('${d}')" style="cursor:pointer"><td>${daysBetween(ch.start,d)+1}</td><td>${esc(d.slice(5))}</td>${r.rows.map(x=>`<td class="${x.pass?'p':(d<t?'f':'')}">${esc(x.short)}</td>`).join('')}<td>${r.done?'✅':(d<t?'❌':'⏳')}</td></tr>`}).join('');
+  const rows=dates.map(d=>{const r=chDay(ch,d);return `<tr onclick="chGoDate('${d}')" style="cursor:pointer"><td>${daysBetween(ch.start,d)+1}</td><td>${esc(d.slice(5))}</td>${r.rows.map(x=>`<td class="${x.pass?'p':(d<t?'f':'')}">${esc(x.short)}${chProofOf(ch,d,x.rule.id)?' 📷':''}</td>`).join('')}<td>${r.done?'✅':(d<t?'❌':'⏳')}</td></tr>`}).join('');
   const n=dates.length||1;let hrs=0,qs=0,att=0,cc=0;dates.forEach(d=>{hrs+=calHoursOn(d);qs+=calQuestionsOn(d);const q=chQtOn(d);att+=q.c+q.w;cc+=q.c});
   const pill=(a,b)=>`<span class="chx-pill"><span class="muted">${a}</span> <b>${b}</b></span>`;
   const bars=dates.slice(-30).map(d=>{const r=chDay(ch,d);return `<i title="${d}" style="height:${Math.max(4,Math.round(r.pct*100))}%;${r.done?'background:#22c55e':''}"></i>`}).join('');
   return `<div class="card chx-card"><div style="display:flex;gap:6px;flex-wrap:wrap">${chips}</div></div>
-  <div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:14px">${esc(ch.emoji||'🏆')} ${esc(ch.name)} — Daily Tracker</h3><small>ROW TAP = EDIT DAY</small></div>
+  <div class="card chx-card" style="${chGlow(chColor(ch))}"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:14px">${esc(ch.emoji||'🏆')} ${esc(ch.name)} — Daily Tracker</h3><small>ROW TAP = EDIT DAY</small></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${pill('Avg focus',(hrs/n).toFixed(1)+'h/day')}${pill('Avg Qs',Math.round(qs/n)+'/day')}${pill('Accuracy',att?Math.round(cc/att*100)+'%':'–')}${pill('Days tracked',dates.length)}</div>
   <div class="muted" style="font-size:10px;margin-top:8px">Roz kitne rules pass hue (hara = poora din complete)</div><div class="chx-bars">${bars||''}</div></div>
   <div class="card chx-card" style="overflow-x:auto">${dates.length?`<table class="chx-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`:'<div class="empty">Challenge abhi shuru nahi hua.</div>'}</div>`;
@@ -6665,7 +6704,7 @@ function chCalHTML(){
 /* ---- AWARDS ---- */
 function chAwardsHTML(){
   const tot=chTotals(),xp=chTotalXp(),lv=chLevel(xp),rank=getXpRank(db.xp||0),got=db.chBadges||{};
-  const badges=CH_BADGES.map(b=>{const v=b.v(tot),ok=!!got[b.id],p=Math.min(100,Math.round(v/b.t*100));return `<div class="chx-badge ${ok?'':'lock'}"><div style="font-size:28px">${ok?b.emoji:'🔒'}</div><b>${esc(b.name)}</b><div class="muted" style="font-size:10px;margin-top:2px">${esc(b.desc)}</div>${chBar(p,ok)}<div class="muted" style="font-size:10px;margin-top:3px">${Math.min(v,b.t)} / ${b.t}</div></div>`}).join('');
+  const badges=CH_BADGES.map(b=>{const v=b.v(tot),ok=!!got[b.id],p=Math.min(100,Math.round(v/b.t*100));return `<div class="chx-badge ${ok?'':'lock'}" style="${ok?chGlow(CH_COLORS[CH_BADGES.indexOf(b)%CH_COLORS.length]):''}"><div style="font-size:28px;${ok?'filter:drop-shadow(0 0 10px rgba(255,255,255,.45))':''}">${ok?b.emoji:'🔒'}</div><b>${esc(b.name)}</b><div class="muted" style="font-size:10px;margin-top:2px">${esc(b.desc)}</div>${chBar(p,ok)}<div class="muted" style="font-size:10px;margin-top:3px">${Math.min(v,b.t)} / ${b.t}</div></div>`}).join('');
   const fin=chList().filter(c=>c.status==='completed'||c.status==='failed').slice().reverse();
   return `<div class="stats">${stat('CHALLENGE LEVEL','Lv '+lv.lv,lv.next+' XP to next')}${stat('CHALLENGE XP 🌼',xp,'app XP me judta hai')}${stat('APP RANK',rank.emoji+' '+rank.title,(db.xp||0)+' XP total')}${stat('BADGES',Object.keys(got).length+'/'+CH_BADGES.length,'+25 XP each')}</div>
   <div class="card chx-card"><div class="section-head" style="margin:0 0 8px"><h3 style="margin:0;font-size:13px">Level progress</h3><small>200 XP / LEVEL</small></div>${chBar(lv.pct,false)}</div>
@@ -6690,7 +6729,7 @@ function challengesView(){
   try{chReconcile(true)}catch(e){console.warn('chReconcile',e)}
   chMemo.clear();
   const B={list:chListHTML,track:chTrackHTML,cal:chCalHTML,awards:chAwardsHTML,tips:chTipsHTML};
-  return chTabsHTML()+(B[chTab]||chHomeHTML)();
+  return `<div class="chx-wrap">`+chTabsHTML()+(B[chTab]||chHomeHTML)()+`</div>`;
 }
 
 /* ---- actions ---- */
@@ -6704,7 +6743,7 @@ window.chToggle=(id,d,rid)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>toda
 window.chSetNum=(id,d,rid,val)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);if(val===''||isNaN(Number(val)))delete l.v[rid];else l.v[rid]=Number(val);save();chMemo.clear();chReconcile(true);render()};
 window.chSetNote=(id,d,val)=>{const ch=chList().find(c=>c.id===id);if(!ch)return;chLogFor(ch,d).note=String(val||'').slice(0,200);save()};
 window.chNew=key=>{chDraft=chTplDraft(key||'custom');chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
-function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.length-1];return{tpl:t.key,emoji:t.emoji,name:t.name,days:t.days,allowed:t.allowed,start:'today',rules:t.rules()}}
+function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.length-1];return{tpl:t.key,emoji:t.emoji,name:t.name,days:t.days,allowed:t.allowed,start:'today',color:CH_TPL_COLOR[t.key]||'#8b5cf6',rules:t.rules()}}
 window.chPickTpl=key=>{const keep=chDraft&&chDraft.start;chDraft=chTplDraft(key);if(keep)chDraft.start=keep;render()};
 window.chSetDays=n=>{n=Math.max(3,Math.min(120,parseInt(n)||15));chDraft.days=n;chDraft.allowed=n<=7?0:n<=15?1:n<=21?2:n<=30?3:4;render()};
 window.chRuleSet=(i,f,v)=>{const r=chDraft.rules[i];if(!r)return;if(f==='target'||f==='blockMin')r[f]=parseFloat(v);else r[f]=v};
@@ -6722,7 +6761,7 @@ window.chCreate=()=>{
     if(r.metric!=='check'&&r.metric!=='number'&&!(Number(r.target)>0)){toast('Rule "'+r.label+'" ka target 0 se zyada rakho');return}
   }
   const t=today(),start=d.start==='tomorrow'?chAdd(t,1):t,days=Math.max(3,Math.min(120,parseInt(d.days)||15));
-  const ch={id:crypto.randomUUID(),name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
+  const ch={id:crypto.randomUUID(),color:d.color||CH_TPL_COLOR[d.tpl]||'#8b5cf6',name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
   chList().push(ch);chDraft=null;chTab='home';chDate=null;chOpen=ch.id;save();chMemo.clear();chReconcile(true);
   toast('🚀 Challenge shuru: '+name);render();
 };
@@ -6733,11 +6772,42 @@ window.chResume=id=>{
   ch.end=chAdd(ch.end,n);delete ch.pauseFrom;ch.status=ch.start>t?'upcoming':'active';save();chMemo.clear();toast('▶ Resume — end date '+n+' din aage');render();
 };
 window.chRename=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const v=prompt('Naya naam:',ch.name);if(v&&v.trim()){ch.name=v.trim().slice(0,60);save();render()}};
-window.chRestart=id=>{const o=chList().find(c=>c.id===id);if(!o)return;chDraft={tpl:o.tpl||'custom',emoji:o.emoji||'🏆',name:o.name,days:o.days,allowed:o.allowed||0,start:'today',rules:(o.rules||[]).map(r=>({...r,id:chUid()}))};chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
+window.chRestart=id=>{const o=chList().find(c=>c.id===id);if(!o)return;chDraft={tpl:o.tpl||'custom',color:chColor(o),emoji:o.emoji||'🏆',name:o.name,days:o.days,allowed:o.allowed||0,start:'today',rules:(o.rules||[]).map(r=>({...r,id:chUid()}))};chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
+window.chColorNext=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const i=CH_COLORS.indexOf(chColor(ch));ch.color=CH_COLORS[(i+1)%CH_COLORS.length];save();render()};
+window.chProofToggleRule=(id,rid)=>{const ch=chList().find(c=>c.id===id);const r=ch&&ch.rules.find(x=>x.id===rid);if(!r)return;r.proof=!r.proof;save();render()};
+window.chProofPick=(id,d,rid)=>{
+  const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=async()=>{
+    const f=inp.files&&inp.files[0];if(!f)return;
+    try{
+      toast('Screenshot save ho raha hai…');
+      const blob=await chCompressImage(f),file=new File([blob],'proof-'+d+'.jpg',{type:'image/jpeg'}),meta=await storeFile(file);
+      const l=chLogFor(ch,d);l.p=l.p||{};
+      if(l.p[rid]){chProofURL.delete(l.p[rid].id);deleteStoredFile(l.p[rid].id)}
+      l.p[rid]={id:meta.id,name:file.name};save();toast('📷 Screenshot add ho gaya ✅');render();
+    }catch(e){console.warn('proof',e);toast('Screenshot save nahi ho paya')}
+  };
+  inp.click();
+};
+window.chProofClose=()=>{const o=document.getElementById('chProofOv');if(o)o.remove()};
+window.chProofRemove=(id,d,rid)=>{
+  const ch=chList().find(c=>c.id===id);const p=ch&&chProofOf(ch,d,rid);if(!p)return;
+  if(!confirm('Ye screenshot remove karna hai?'))return;
+  deleteStoredFile(p.id);chProofURL.delete(p.id);delete ch.log[d].p[rid];save();chProofClose();render();
+};
+window.chProofView=(id,d,rid)=>{
+  const ch=chList().find(c=>c.id===id);const p=ch&&chProofOf(ch,d,rid);if(!p)return;
+  chProofClose();
+  const o=document.createElement('div');o.id='chProofOv';o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px';
+  o.innerHTML=`<img data-chproof="${p.id}" style="max-width:100%;max-height:78vh;border-radius:12px;box-shadow:0 0 40px rgba(139,92,246,.5)"><div style="display:flex;gap:10px"><button type="button" class="btn" onclick="chProofClose()">Close</button><button type="button" class="btn ghost" style="color:#ef4444" onclick="chProofRemove('${id}','${d}','${rid}')">🗑 Remove</button></div>`;
+  document.body.appendChild(o);chHydrateProofs();
+};
 window.chDelete=id=>{
   const ch=chList().find(c=>c.id===id);if(!ch)return;
   const xp=Object.values(ch.xpDays||{}).reduce((a,b)=>a+b,0)+Object.values(ch.xpBonus||{}).reduce((a,b)=>a+b,0);
   if(!confirm('"'+ch.name+'" delete karna hai?'+(xp?'\n\nIs challenge se mila '+xp+' XP bhi wapas ho jayega.':'')))return;
+  Object.values(ch.log||{}).forEach(l=>Object.values(l.p||{}).forEach(p=>{if(p&&p.id){deleteStoredFile(p.id);chProofURL.delete(p.id)}}));
   db.challenges=chList().filter(c=>c.id!==id);if(xp)addXp(-xp,'Challenge removed · '+ch.name);
   if(chOpen===id)chOpen=null;if(chTrackId===id)chTrackId=null;save();render();
 };
@@ -6762,6 +6832,7 @@ function render(){
     }
     bindForms();
     try{igSectionAccents()}catch(_){}
+    if(current==='challenges'){try{chHydrateProofs()}catch(_){}}
     updateTopFocusUI();
     try{updateStreakBadge()}catch(_){}
     if(current==='dashboard')startLiveCountdown();
