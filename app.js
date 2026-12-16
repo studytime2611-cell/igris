@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.16-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.16-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6821,7 +6821,7 @@ setInterval(()=>{try{
 function render(){
   try{
     try{chReconcile()}catch(_){}
-    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,guide:(window.guideView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NEET Playbook load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
