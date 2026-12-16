@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -161,7 +161,7 @@ let camStudySessionSubject='Physics', camStudySessionTopic='';
 let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
-let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false;
+let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPanelTab='cards', showMissionDeploy=false;
 let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
@@ -1653,7 +1653,6 @@ function migrateOpenMissionsToClosed(){
 
 function missions(){
   title('Daily Missions');
-  // One-time style migration: old Open list → Closed queue
   migrateOpenMissionsToClosed();
   const tdy=today();
   const lists={
@@ -1671,43 +1670,74 @@ function missions(){
     done:'Complete hue missions, date ke saath. Untick karoge to wapas Today me aa jayega.'
   };
   const empty={
-    closed:'Closed list khali hai. Right side se naya mission add karo.',
-    today:'Aaj ka koi mission nahi. Closed list ke ＋ se add karo (streak ke liye zaruri hai 🔥).',
+    closed:'Closed list khali hai. Upar se naya mission deploy karo.',
+    today:'Aaj ka koi mission nahi. Deploy se add karo (streak ke liye zaruri hai 🔥).',
     done:'Abhi koi done mission nahi. Today me ✅ tick karo.'
   }[missionTab];
   const notifyStatus=('Notification' in window)?Notification.permission:'unsupported';
   const addTo=missionTab==='done'?'closed':missionTab;
-  const opt=(v,l)=>`<option value="${v}" ${addTo===v?'selected':''}>${l}</option>`;
-  return `<div class="section-head"><h2>Mission Board</h2><small>${dateText()} • ${td}/${tt.length} TODAY</small></div>
-  <div class="two-col">
-    <div class="card"><h3>${heads[missionTab]}</h3>${missionTabsHTML(counts)}<p class="muted" style="font-size:10px;line-height:1.6;margin:0 0 10px">${hints[missionTab]}</p>${groupedMissionsHTML(list,empty)}<div style="margin-top:12px">${progress('TODAY’S COMPLETION',td,tt.length)}</div></div>
-    <div class="card"><h3>Deploy a new mission</h3>
-      <form id="taskForm">
-        <div class="field"><label>TASK DESCRIPTION</label><input name="text" placeholder="e.g. Redox rxn lec -02 / 30 MCQs" oninput="onMissionDescInput(this)" required></div>
-        <div class="form-grid">
-          <div class="field"><label>SUBJECT</label><select name="subject" onchange="this.dataset.manual='1'"><option>General</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div>
-          <div class="field"><label>MISSION TYPE TAG</label><select name="missionType" onchange="this.dataset.manual='1'"><option value="Practice">Practice</option><option value="Revision">Revision</option><option value="Lecture">Lecture</option></select></div>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label>DIFFICULTY (XP)</label><select name="difficulty"><option value="easy">Easy · 10 XP</option><option value="medium" selected>Medium · 15 XP</option><option value="hard">Hard · 20 XP</option></select></div>
-          <div class="field"><label>FOCUS DURATION (MINS)</label><input name="focusMins" type="number" min="1" max="720" placeholder="e.g. 45"></div>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
-          <div class="field"><label>ADD TO</label><select name="stage">${opt('closed','🔐 Closed (queue)')}${opt('today','Today (daily mission)')}</select></div>
-        </div>
-        <div class="actions" style="margin-top:4px">
-          <button type="submit" class="btn">＋ Add mission</button>
-          <button type="button" class="btn secondary" onclick="requestBrowserNotifyPermission()">🔔 Top Alert (${esc(notifyStatus)})</button>
-        </div>
-      </form>
-      <div class="actions" style="margin-top:12px">
-        <button type="button" class="btn secondary" onclick="generateWeakMissions()">⚔ Weak chapters → missions</button>
+  const opt=(v,l)=>'<option value="'+v+'" '+(addTo===v?'selected':'')+'>'+l+'</option>';
+  const weakN=(typeof weakRadarList==='function')?weakRadarList(20).length:0;
+  const openMist=(db.mistakes||[]).filter(m=>!m.closed).length;
+  const totalAll=Math.max(1, counts.closed+counts.today+counts.done);
+
+  const deployHTML = showMissionDeploy ? `
+  <div class="card mb-deploy-card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>Deploy a new mission</h3><small>FORM</small></div>
+    <form id="taskForm">
+      <div class="field"><label>TASK DESCRIPTION</label><input name="text" placeholder="e.g. Redox rxn lec -02 / 30 MCQs" oninput="onMissionDescInput(this)" required></div>
+      <div class="form-grid">
+        <div class="field"><label>SUBJECT</label><select name="subject" onchange="this.dataset.manual='1'"><option>General</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div>
+        <div class="field"><label>MISSION TYPE</label><select name="missionType"><option>Practice</option><option>Revision</option><option>Lecture</option></select></div>
       </div>
-      <p class="muted" style="font-size:10px;line-height:1.6;margin-top:16px">Flow: 🔐 Closed (queue) ＋→ Today ✅→ Done. Har list Physics, Chemistry, Biology me banti hai — subject ke andar Practice, Revision, Lecture blocks. Weak-auto missions seedhe Today me aate hain.</p>
+      <div class="form-grid">
+        <div class="field"><label>DIFFICULTY (XP)</label><select name="difficulty"><option value="easy">Easy · 10 XP</option><option value="medium" selected>Medium · 15 XP</option><option value="hard">Hard · 20 XP</option></select></div>
+        <div class="field"><label>FOCUS DURATION (MINS)</label><input name="focusMins" type="number" min="1" max="720" placeholder="e.g. 45"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
+        <div class="field"><label>ADD TO</label><select name="stage">${opt('closed','🔐 Closed (queue)')}${opt('today','Today (daily mission)')}</select></div>
+      </div>
+      <div class="actions" style="margin-top:4px">
+        <button type="submit" class="btn">＋ Add mission</button>
+        <button type="button" class="btn secondary" onclick="requestBrowserNotifyPermission()">🔔 Top Alert (${esc(notifyStatus)})</button>
+      </div>
+    </form>
+    <p class="muted" style="font-size:10px;line-height:1.6;margin-top:12px">Flow: 🔐 Closed → Today → Done. Subject blocks: Practice / Revision / Lecture.</p>
+  </div>` : '';
+
+  return `<div class="section-head"><h2>Mission Board</h2><small>${dateText()} • ${td}/${tt.length} TODAY</small></div>
+  <div class="hq-circles" style="margin-bottom:14px">
+    ${circleProgress('Today', td, Math.max(1,tt.length), 80)}
+    ${circleProgress('Queue', counts.closed, totalAll, 80)}
+    ${circleProgress('Done', counts.done, totalAll, 80)}
+  </div>
+  <div class="mb-track-row">
+    <span class="hq-pill">⚔ Today ${td}/${tt.length}</span>
+    <span class="hq-pill">🔐 Queue ${counts.closed}</span>
+    <span class="hq-pill">✅ Done ${counts.done}</span>
+    <span class="hq-pill">🎯 Weak ${weakN}</span>
+    <span class="hq-pill">✧ Mistakes ${openMist}</span>
+  </div>
+  <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <button type="button" class="btn" onclick="showMissionDeploy=!showMissionDeploy;render()">${showMissionDeploy?'✕ Deploy band karo':'＋ Deploy / Add mission'}</button>
+    <button type="button" class="btn secondary" onclick="generateWeakMissions()">⚔ Weak → missions</button>
+    <button type="button" class="btn secondary" onclick="navigate('subjects')">📊 HQ tracker</button>
+    <button type="button" class="btn secondary" onclick="navigate('mistakes')">✧ Analysis</button>
+  </div>
+  ${deployHTML}
+  <div class="card mb-board-card">
+    <h3>${heads[missionTab]}</h3>
+    ${missionTabsHTML(counts)}
+    <p class="muted" style="font-size:10px;line-height:1.55;margin:0 0 10px">${hints[missionTab]}</p>
+    ${groupedMissionsHTML(list,empty)}
+    <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      ${circleProgress("Today done", td, Math.max(1,tt.length), 72)}
+      <div class="muted" style="font-size:11px;line-height:1.6;max-width:280px">Full width to-do board. Deploy form only jab button dabao — layout clean rehta hai.</div>
     </div>
   </div>`;
 }
+
 
 window.generateWeakMissions=()=>{
   const weak=backlogDueList().slice(0,5);
@@ -1759,21 +1789,18 @@ function subjects(){
   const cnt=k=>allList.filter(c=>k==='done'?c.done:(c.t||{})[k]).length;
   const weakCount=allList.filter(c=>c.strength==='Weak').length;
   const subName=cfg.sub||trackTab;
-  // overall across subjects
   let ovDone=0,ovTotal=0;
   for(const k of TRACK_ORDER){const L=tabChapters(TRACK[k]);ovTotal+=L.length;ovDone+=L.filter(c=>c.done).length}
-  // analysis stats for this subject (Physics/Chem/Bio map)
   const anSub = (subName==='Physics'||subName==='Biology')?subName:(cfg.branch? 'Chemistry' : (['Physical','Inorganic','Organic'].includes(trackTab)?'Chemistry':subName));
   const anList=(typeof NEET_ANALYSIS!=='undefined'&&NEET_ANALYSIS[anSub])?NEET_ANALYSIS[anSub]:[];
   db.analysisDone=db.analysisDone||{};
   let anTopics=0,anDone=0;
   anList.forEach(b=>b.topics.forEach(([t])=>{anTopics++;if(db.analysisDone[analysisDoneKey(anSub,b.ch,t)])anDone++}));
-  // vault materials count for subject
   const vaultAll=db.vault||[];
   const vaultSubCount=vaultAll.filter(v=>v.subject===subName||(anSub==='Chemistry'&&v.subject==='Chemistry')).length;
-  const focus=hqFocusChapterId?(allList.find(c=>c.id===hqFocusChapterId)||null):null;
-
+  const focus=hqFocusChapterId?(allList.find(c=>c.id===hqFocusChapterId)||(db.chapters[cfg.sub]||[]).find(c=>c.id===hqFocusChapterId)||null):null;
   const strengthColor=st=>st==='Weak'?'#fb7185':st==='Strong'?'#34d399':'#fbbf24';
+  if(!hqPanelTab) hqPanelTab='cards';
 
   const cardsHTML=list.length?`<div class="hq-cards">${list.map((c,i)=>{
     const st=c.strength||'Medium';
@@ -1795,116 +1822,7 @@ function subjects(){
     </button>`;
   }).join('')}</div>`:'<div class="card"><div class="empty">No chapters match this filter. Load NEET chapters or add one below.</div></div>';
 
-  // chapter detail panel
-  let detail='';
-  if(focus){
-    const st=focus.strength||'Medium';
-    const todos=focus.todos||[];
-    const mats=vaultAll.filter(v=>(v.chapter||'')===focus.name&&(v.subject===subName||v.subject===anSub||v.subject==='Chemistry'||v.subject==='Formula / Notes'));
-    // match analysis block by fuzzy chapter name
-    const anBlock=anList.find(b=>igrisSameChapter(b.ch,focus.name))||null;
-    const anTopicsHtml=anBlock?anBlock.topics.map(([t,n])=>{
-      const k=analysisDoneKey(anSub,anBlock.ch,t);
-      const isOn=!!db.analysisDone[k];
-      return `<label class="hq-todo ${isOn?'done':''}"><input type="checkbox" ${isOn?'checked':''} onchange='toggleAnalysisDone(${JSON.stringify(anSub)},${JSON.stringify(anBlock.ch)},${JSON.stringify(t)})'><span>${esc(t)}</span><span class="tag ${n>=10?'gold':n>=5?'blue':''}">${n} PYQ</span></label>`;
-    }).join(''):'<div class="muted" style="font-size:11px">Is chapter ke liye PYQ topic map nahi mila — NEET Analysis data me exact name match try karo.</div>';
-
-    detail=`<div class="hq-detail card">
-      <div class="hq-detail-head">
-        <div>
-          <div class="hq-eyebrow">${esc(cfg.label)} · CHAPTER DETAIL</div>
-          <h2 class="hq-glow-title">${esc(focus.name)}</h2>
-        </div>
-        <button type="button" class="icon-btn" onclick="hqCloseChapter()">×</button>
-      </div>
-      <div class="hq-detail-actions">
-        <select class="str-select str-${st}" onchange="updateChapterStrength('${cfg.sub}','${focus.id}',this.value)">
-          <option value="Weak" ${st==='Weak'?'selected':''}>Weak</option>
-          <option value="Medium" ${st==='Medium'?'selected':''}>Medium</option>
-          <option value="Strong" ${st==='Strong'?'selected':''}>Strong</option>
-        </select>
-        <input type="text" class="weak-input" style="flex:1;min-width:140px" value="${esc(focus.weakTopics||'')}" placeholder="Weak subtopics..." onchange="updateWeakTopics('${cfg.sub}','${focus.id}',this.value)">
-        <button type="button" class="btn secondary" style="padding:6px 10px" onclick="toggleCell('${focus.id}','done')">${focus.done?'↩ Undone':'✓ Mark done'}</button>
-      </div>
-
-      <div class="hq-detail-grid">
-        <div>
-          <div class="section-head" style="margin:12px 0 8px"><h3>Tracker matrix</h3><small>SMALL TICKS</small></div>
-          <div class="hq-ticks">${cols.map(([k,l,r])=>{
-            const v=k==='done'?(focus.done?'1':''):((focus.t||{})[k]||'');
-            return `<button type="button" class="hq-tick ${v?'on':''}" onclick="toggleCell('${focus.id}','${k}')"><span class="hq-tick-box">${v?'✓':''}</span><span>${esc(l)}</span>${r&&v&&v!=='1'?`<small>${shortDate(v)}</small>`:''}</button>`;
-          }).join('')}</div>
-
-          <div class="section-head" style="margin:16px 0 8px"><h3>To-do list</h3><small>CHAPTER TASKS</small></div>
-          <div class="hq-todos">
-            ${todos.length?todos.map(t=>`<label class="hq-todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="hqToggleTodo('${focus.id}','${t.id}')"><span>${esc(t.text)}</span><button type="button" class="icon-btn" style="padding:2px 6px;margin-left:auto" onclick="event.preventDefault();hqDeleteTodo('${focus.id}','${t.id}')">×</button></label>`).join(''):'<div class="muted" style="font-size:11px;margin-bottom:8px">Abhi koi to-do nahi. Neeche se add karo.</div>'}
-            <form class="hq-inline-form" onsubmit="hqAddTodo(event,'${focus.id}')">
-              <input name="text" required placeholder="e.g. DPP 1 complete / NCERT example revise" style="flex:1">
-              <button class="btn" type="submit">＋ Add</button>
-            </form>
-          </div>
-        </div>
-        <div>
-          <div class="section-head" style="margin:12px 0 8px"><h3>Study material</h3><small>VAULT MERGED</small></div>
-          <div class="hq-mats">
-            ${mats.length?`<div class="vault-grid">${mats.map(vaultCardHTML).join('')}</div>`:'<div class="muted" style="font-size:11px;margin-bottom:8px">Is chapter me abhi koi material nahi.</div>'}
-            <details class="group" style="margin-top:8px" ${hqShowMaterialForm?'open':''}>
-              <summary><b>＋ Add study material</b></summary>
-              <div class="group-body" style="padding:10px">
-                <form id="hqVaultForm" onsubmit="event.preventDefault();hqSaveMaterial('${focus.id}')">
-                  <div class="field"><label>TITLE</label><input name="title" required placeholder="Notes / DPP / screenshot name"></div>
-                  <div class="field"><label>CATEGORY</label><select name="category"><option>Screenshot / Diagram</option><option>Short Notes PDF</option><option>DPP / Question Bank</option><option>NCERT Highlight</option><option>KPP</option><option>Allen Module</option><option>Assignment</option><option>Question Bank</option><option>JEE Mains PYQ</option><option>NEET PYQ</option><option>Error Less Book</option></select></div>
-                  <div class="field"><label>IMAGE OR PDF</label><input type="file" name="file" accept="image/*,application/pdf"></div>
-                  <div class="field"><label>OR LINK</label><input name="link" type="url" placeholder="https://drive.google.com/..."></div>
-                  <button type="submit" class="btn">⬆ Save material</button>
-                </form>
-              </div>
-            </details>
-          </div>
-
-          <div class="section-head" style="margin:16px 0 8px"><h3>High-yield topics</h3><small>PYQ MAP · ${anBlock?anBlock.n+' PYQ': '—'}</small></div>
-          <div class="hq-todos">${anTopicsHtml}</div>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  return `<div class="hq-hero">
-    <div>
-      <div class="hq-eyebrow">SUBJECT COMMAND · VAULT + ANALYSIS MERGED</div>
-      <h1 class="hq-glow-title">Subject HQ</h1>
-      <p class="muted" style="font-size:12px;max-width:520px;line-height:1.65;margin:6px 0 0">Chapter cards pe click → to-do, study material, tracker ticks aur PYQ topics. Matrix table niche bhi available hai.</p>
-    </div>
-    <div class="hq-circles">
-      ${circleProgress(cfg.label, doneN, allList.length, 88)}
-      ${circleProgress('Overall', ovDone, ovTotal, 88)}
-      ${circleProgress('Topics', anDone, anTopics, 88)}
-    </div>
-  </div>
-
-  <div class="section-head">
-    <h2>Chapter cards</h2>
-    <div class="actions" style="align-items:center">
-      <select class="str-select" style="background:#14141d;color:#ddd" onchange="setStrengthFilter(this.value)">
-        <option value="All" ${strengthFilter==='All'?'selected':''}>All Levels (${allList.length})</option>
-        <option value="Weak" ${strengthFilter==='Weak'?'selected':''}>🔴 Weak (${weakCount})</option>
-        <option value="Medium" ${strengthFilter==='Medium'?'selected':''}>🟡 Medium (${allList.filter(c=>(c.strength||'Medium')==='Medium').length})</option>
-        <option value="Strong" ${strengthFilter==='Strong'?'selected':''}>🟢 Strong (${allList.filter(c=>(c.strength||'Medium')==='Strong').length})</option>
-      </select>
-      <button type="button" class="btn secondary" style="padding:7px 10px" onclick="loadSyllabus()">⬇ Load NEET chapters</button>
-    </div>
-  </div>
-  <div class="tabs tracktabs">${TRACK_ORDER.map(k=>`<button type="button" class="tab ${trackTab===k?'active':''}" onclick="setTrackTab('${k}');hqFocusChapterId=null">${TRACK[k].label}<b>${tabChapters(TRACK[k]).length}</b></button>`).join('')}</div>
-  <div class="hq-stats-row">
-    <span class="hq-pill">📁 Materials ${vaultSubCount}</span>
-    <span class="hq-pill">🎯 Topics ${anDone}/${anTopics||0}</span>
-    <span class="hq-pill">✅ Done ${doneN}/${allList.length}</span>
-  </div>
-  ${cardsHTML}
-  ${detail}
-
-  <div class="section-head" style="margin-top:22px"><h2>Strength matrix</h2><small>FULL TABLE · GLOW NAMES</small></div>
-  ${list.length?`<div class="track-wrap hq-matrix"><table class="track">
+  const matrixHTML=list.length?`<div class="track-wrap hq-matrix"><table class="track">
     <thead>
       <tr>
         <th>CHAPTER</th>
@@ -1937,12 +1855,124 @@ function subjects(){
         </tr>`;
       }).join('')}
     </tbody>
-  </table></div>`:'<div class="card"><div class="empty">No chapters match this filter.</div></div>'}
+  </table></div>`:'<div class="card"><div class="empty">No chapters match this filter.</div></div>';
+
+  // Modal detail
+  let modal='';
+  if(focus){
+    const st=focus.strength||'Medium';
+    const todos=focus.todos||[];
+    const mats=vaultAll.filter(v=>(v.chapter||'')===focus.name&&(v.subject===subName||v.subject===anSub||v.subject==='Chemistry'||v.subject==='Formula / Notes'));
+    const anBlock=anList.find(b=>igrisSameChapter(b.ch,focus.name))||null;
+    const anTopicsHtml=anBlock?anBlock.topics.map(([t,n])=>{
+      const k=analysisDoneKey(anSub,anBlock.ch,t);
+      const isOn=!!db.analysisDone[k];
+      return `<label class="hq-todo ${isOn?'done':''}"><input type="checkbox" ${isOn?'checked':''} onchange='toggleAnalysisDone(${JSON.stringify(anSub)},${JSON.stringify(anBlock.ch)},${JSON.stringify(t)})'><span>${esc(t)}</span><span class="tag ${n>=10?'gold':n>=5?'blue':''}">${n} PYQ</span></label>`;
+    }).join(''):'<div class="muted" style="font-size:11px">Is chapter ke liye PYQ topic map nahi mila.</div>';
+
+    modal=`<div class="hq-modal" onclick="if(event.target===this)hqCloseChapter()">
+      <div class="hq-modal-card">
+        <div class="hq-detail-head">
+          <div>
+            <div class="hq-eyebrow">${esc(cfg.label)} · CHAPTER</div>
+            <h2 class="hq-glow-title" style="font-size:22px">${esc(focus.name)}</h2>
+          </div>
+          <button type="button" class="icon-btn" onclick="hqCloseChapter()">×</button>
+        </div>
+        <div class="hq-detail-actions">
+          <select class="str-select str-${st}" onchange="updateChapterStrength('${cfg.sub}','${focus.id}',this.value)">
+            <option value="Weak" ${st==='Weak'?'selected':''}>Weak</option>
+            <option value="Medium" ${st==='Medium'?'selected':''}>Medium</option>
+            <option value="Strong" ${st==='Strong'?'selected':''}>Strong</option>
+          </select>
+          <input type="text" class="weak-input" style="flex:1;min-width:120px" value="${esc(focus.weakTopics||'')}" placeholder="Weak subtopics..." onchange="updateWeakTopics('${cfg.sub}','${focus.id}',this.value)">
+          <button type="button" class="btn secondary" style="padding:6px 10px" onclick="toggleCell('${focus.id}','done')">${focus.done?'↩ Undone':'✓ Mark done'}</button>
+        </div>
+        <div class="hq-detail-grid">
+          <div>
+            <div class="section-head" style="margin:8px 0"><h3>Tracker</h3><small>TICKS</small></div>
+            <div class="hq-ticks">${cols.map(([k,l,r])=>{
+              const v=k==='done'?(focus.done?'1':''):((focus.t||{})[k]||'');
+              return `<button type="button" class="hq-tick ${v?'on':''}" onclick="toggleCell('${focus.id}','${k}')"><span class="hq-tick-box">${v?'✓':''}</span><span>${esc(l)}</span>${r&&v&&v!=='1'?`<small>${shortDate(v)}</small>`:''}</button>`;
+            }).join('')}</div>
+            <div class="section-head" style="margin:14px 0 8px"><h3>To-do</h3><small>CHAPTER TASKS</small></div>
+            <div class="hq-todos">
+              ${todos.length?todos.map(t=>`<label class="hq-todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="hqToggleTodo('${focus.id}','${t.id}')"><span>${esc(t.text)}</span><button type="button" class="icon-btn" style="padding:2px 6px;margin-left:auto" onclick="event.preventDefault();hqDeleteTodo('${focus.id}','${t.id}')">×</button></label>`).join(''):'<div class="muted" style="font-size:11px;margin-bottom:8px">Abhi koi to-do nahi.</div>'}
+              <form class="hq-inline-form" onsubmit="hqAddTodo(event,'${focus.id}')">
+                <input name="text" required placeholder="e.g. DPP 1 / NCERT revise" style="flex:1">
+                <button class="btn" type="submit">＋ Add</button>
+              </form>
+            </div>
+          </div>
+          <div>
+            <div class="section-head" style="margin:8px 0"><h3>Study material</h3><small>VAULT</small></div>
+            <div class="hq-mats">
+              ${mats.length?`<div class="vault-grid">${mats.map(vaultCardHTML).join('')}</div>`:'<div class="muted" style="font-size:11px;margin-bottom:8px">Koi material nahi.</div>'}
+              <details class="group" style="margin-top:8px">
+                <summary><b>＋ Add study material</b></summary>
+                <div class="group-body" style="padding:10px">
+                  <form id="hqVaultForm" onsubmit="event.preventDefault();hqSaveMaterial('${focus.id}')">
+                    <div class="field"><label>TITLE</label><input name="title" required placeholder="Notes / DPP name"></div>
+                    <div class="field"><label>CATEGORY</label><select name="category"><option>Screenshot / Diagram</option><option>Short Notes PDF</option><option>DPP / Question Bank</option><option>NCERT Highlight</option><option>KPP</option><option>Allen Module</option><option>Assignment</option><option>Question Bank</option><option>JEE Mains PYQ</option><option>NEET PYQ</option><option>Error Less Book</option></select></div>
+                    <div class="field"><label>IMAGE OR PDF</label><input type="file" name="file" accept="image/*,application/pdf"></div>
+                    <div class="field"><label>OR LINK</label><input name="link" type="url" placeholder="https://drive.google.com/..."></div>
+                    <button type="submit" class="btn">⬆ Save material</button>
+                  </form>
+                </div>
+              </details>
+            </div>
+            <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
+            <div class="hq-todos">${anTopicsHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="hq-hero">
+    <div>
+      <div class="hq-eyebrow">SUBJECT COMMAND · VAULT + ANALYSIS MERGED</div>
+      <h1 class="hq-glow-title">Subject HQ</h1>
+      <p class="muted" style="font-size:12px;max-width:520px;line-height:1.65;margin:6px 0 0">Cards ya Matrix tab. Chapter card pe click → popup detail (to-do, material, tracker, PYQ).</p>
+    </div>
+    <div class="hq-circles">
+      ${circleProgress(cfg.label, doneN, allList.length, 88)}
+      ${circleProgress('Overall', ovDone, ovTotal, 88)}
+      ${circleProgress('Topics', anDone, anTopics, 88)}
+    </div>
+  </div>
+
+  <div class="tabs three" style="margin-bottom:12px">
+    <button type="button" class="tab ${hqPanelTab==='cards'?'active':''}" onclick="hqPanelTab='cards';render()">🃏 Chapter cards</button>
+    <button type="button" class="tab ${hqPanelTab==='matrix'?'active':''}" onclick="hqPanelTab='matrix';render()">▦ Strength matrix</button>
+  </div>
+
+  <div class="section-head">
+    <h2>${hqPanelTab==='matrix'?'Strength matrix':'Chapter cards'}</h2>
+    <div class="actions" style="align-items:center">
+      <select class="str-select" style="background:#14141d;color:#ddd" onchange="setStrengthFilter(this.value)">
+        <option value="All" ${strengthFilter==='All'?'selected':''}>All Levels (${allList.length})</option>
+        <option value="Weak" ${strengthFilter==='Weak'?'selected':''}>🔴 Weak (${weakCount})</option>
+        <option value="Medium" ${strengthFilter==='Medium'?'selected':''}>🟡 Medium (${allList.filter(c=>(c.strength||'Medium')==='Medium').length})</option>
+        <option value="Strong" ${strengthFilter==='Strong'?'selected':''}>🟢 Strong (${allList.filter(c=>(c.strength||'Medium')==='Strong').length})</option>
+      </select>
+      <button type="button" class="btn secondary" style="padding:7px 10px" onclick="loadSyllabus()">⬇ Load NEET chapters</button>
+    </div>
+  </div>
+  <div class="tabs tracktabs">${TRACK_ORDER.map(k=>`<button type="button" class="tab ${trackTab===k?'active':''}" onclick="setTrackTab('${k}')">${TRACK[k].label}<b>${tabChapters(TRACK[k]).length}</b></button>`).join('')}</div>
+  <div class="hq-stats-row">
+    <span class="hq-pill">📁 Materials ${vaultSubCount}</span>
+    <span class="hq-pill">🎯 Topics ${anDone}/${anTopics||0}</span>
+    <span class="hq-pill">✅ Done ${doneN}/${allList.length}</span>
+  </div>
+  ${hqPanelTab==='matrix'?matrixHTML:cardsHTML}
+  ${modal}
   <form class="card addrow" onsubmit="addTrackChapter(event)" style="margin-top:12px">
     <div class="field" style="flex:1;margin:0"><label>ADD CHAPTER TO ${cfg.label.toUpperCase()}</label><input name="chapter" placeholder="Chapter name" required></div>
     <button class="btn secondary">＋ Add</button>
   </form>`;
 }
+
 
 function timerParts(sec){
   const h=Math.floor(sec/3600);
@@ -2353,11 +2383,47 @@ window.qtDelete=id=>{
   save();qtRefresh();
 };
 
+
+function focusWeekSeries(){
+  const out=[];
+  for(let i=6;i>=0;i--){
+    const d=igNow(); d.setDate(d.getDate()-i);
+    const key=dateKeyFromDate?dateKeyFromDate(d):(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+    let mins=0, qs=0;
+    for(const s of (db.sessions||[])){
+      if(s.date===key){ mins+=(s.minutes||0); qs+=(s.questions||0); }
+    }
+    out.push({date:key, label:new Date(key+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}), mins, qs});
+  }
+  return out;
+}
+function focusWeekChartHTML(){
+  const series=focusWeekSeries();
+  const maxM=Math.max(1, ...series.map(x=>x.mins));
+  const total=series.reduce((a,x)=>a+x.mins,0);
+  const colors=['#60a5fa','#a78bfa','#f472b6','#34d399','#fbbf24','#fb7185','#2dd4bf'];
+  return `<div class="card fr-week-card">
+    <div class="section-head" style="margin-top:0"><h3>Last 7 days focus</h3><small>${total} MIN TOTAL · PREMIUM TRACK</small></div>
+    <div class="fr-week-chart">
+      ${series.map((x,i)=>{
+        const h=Math.max(4, Math.round((x.mins/maxM)*110));
+        return `<div class="fr-bar-col" title="${esc(x.date)} · ${x.mins} min">
+          <b>${x.mins||''}</b>
+          <div class="fr-bar" style="height:${h}px;background:linear-gradient(180deg,${colors[i]},${colors[i]}88);box-shadow:0 0 14px ${colors[i]}55"></div>
+          <small>${esc(x.label)}</small>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="fr-week-meta muted">Highest day pe glow zyada · empty din = 0 min</div>
+  </div>`;
+}
+
 function focus(){
   title('Focus Room');
   const {h,m,s}=timerParts(timerSeconds);
   const notifyStatus=('Notification' in window)?Notification.permission:'unsupported';
   return `<div class="section-head"><h2>Deep Work Protocol</h2><small>FLIP TIMER • TOP ALERT</small></div>
+  ${focusWeekChartHTML()}
   <div class="two-col">
     <div class="card timer-wrap">
       <div class="timer-top-bar">
@@ -6267,6 +6333,43 @@ function calWindowCard(){
   return `<section class="card cal-window"><div class="section-head"><h3>Start &amp; End Time</h3><small>WHEN YOU STUDY · BAR = FIRST START → LAST END</small></div><div class="cal-seg">${seg(7,'7 days')}${seg(14,'14 days')}${seg(30,'30 days')}</div>${chips}${c.html}<p class="muted" style="font-size:9px;margin:6px 0 0">White line = start · violet line = end. Din ka reset: ${igFmtClock(igDayStartMin())} (⏰ se badlo).</p></section>`;
 }
 
+
+function calendarAlertsHTML(){
+  const items=[];
+  const t=today();
+  // missions with reminder today/overdue
+  for(const task of (db.tasks||[])){
+    if(task.done) continue;
+    if(task.reminderAt){
+      const r=new Date(task.reminderAt);
+      if(!isNaN(r.getTime()) && r.getTime()<=Date.now()+864e5){
+        items.push({tone:'gold', text:`🔔 Mission reminder: ${task.text||'Mission'}`, when:r.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});
+      }
+    }
+    if(isDaily(task)&&task.date===t) items.push({tone:'red', text:`⚔ Today mission: ${task.text||'Mission'}`, when:'Today'});
+  }
+  // due revisions
+  try{
+    for(const r of (typeof dueRevisionsList==='function'?dueRevisionsList():[]).slice(0,5)){
+      items.push({tone:r.pending&&r.pending.state==='red'?'red':'blue', text:`↻ Revision due: ${r.chapter||''}`, when:r.pending?r.pending.date:''});
+    }
+  }catch(_){}
+  // upcoming tests within 3 days
+  for(const u of (db.upcomingTests||[])){
+    if(!u.date) continue;
+    const gap=daysBetween(t,u.date);
+    if(gap>=0 && gap<=3) items.push({tone:'purple', text:`📝 Test in ${gap}d: ${u.name||'Test'}`, when:`${u.date}${u.time?' · '+u.time:''}`});
+  }
+  // unique by text
+  const seen=new Set(); const uniq=[];
+  for(const it of items){ if(seen.has(it.text)) continue; seen.add(it.text); uniq.push(it); if(uniq.length>=8) break; }
+  if(!uniq.length) return `<div class="card cal-alert-card"><div class="section-head" style="margin:0"><h3>Smart alerts</h3><small>ALL CLEAR</small></div><p class="muted" style="font-size:12px;margin:6px 0 0">Aaj koi urgent reminder nahi 🎉 Missions, revisions aur tests yahan dikhenge.</p></div>`;
+  return `<div class="card cal-alert-card">
+    <div class="section-head" style="margin:0 0 8px"><h3>Smart alerts</h3><small>${uniq.length} LIVE</small></div>
+    <div class="cal-alert-list">${uniq.map(it=>`<div class="cal-alert-item tone-${it.tone}"><span>${esc(it.text)}</span><small>${esc(it.when||'')}</small></div>`).join('')}</div>
+  </div>`;
+}
+
 function calendarView(){
   title('Study Calendar');
   const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),mk=calMonthKey(y,m);
@@ -6289,8 +6392,7 @@ function calendarView(){
   const sel=new Date(calendarSelected+'T12:00:00'),mon=new Date(sel);mon.setDate(sel.getDate()-((sel.getDay()+6)%7));
   const week=Array.from({length:7},(_,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);const iso=calISO(day.getFullYear(),day.getMonth(),day.getDate());const ev=(db.tasks||[]).filter(t=>t.date===iso);return `<button type="button" class="cal-week-day ${iso===calendarSelected?'active':''}" onclick="selectCalendarDate('${iso}')"><small>${day.toLocaleDateString('en-IN',{weekday:'short'})}</small><b>${day.getDate()}</b><span>${ev.filter(t=>t.done).length}/${ev.length}</span></button>`}).join('');
   const hb=new Date(today()+'T12:00:00');
-  const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');
-  return `<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
+  const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');return `${calendarAlertsHTML()}<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
   <div class="cal-stats stats">${stat('STUDY TIME',Math.floor(studyMins/60)+'h '+studyMins%60+'m','Recorded this month')}${stat('MISSIONS',doneTasks+'/'+totalTasks,'Completed this month')}${stat('ACTIVE DAYS',activeDays,'Days with study sessions')}${stat('NEXT TEST',upcoming?`${Math.max(0,daysBetween(today(),upcoming.date))}d`:'—',upcoming?esc(upcoming.name):'No upcoming test')}</div>
   <div class="cal-layout"><section class="card cal-month-card"><div class="cal-toolbar"><button class="icon-btn" onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><div><h3>${calMonthLabel(calendarCursor)}</h3><small>${monthCount} scheduled items</small></div><button class="icon-btn" onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="goCalendarToday()">Today</button></div>
   <div class="cal-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-grid">${cells.join('')}</div>
