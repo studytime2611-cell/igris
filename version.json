@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17-3",
-  "notes": "Subject HQ: Cards/Matrix tabs + chapter popup modal. Focus Room 7-day graph. Mission Board deploy-on-button + trackers. Calendar smart alerts."
+  "version": "2026.12.17-4",
+  "notes": "Deploy mission popup modal. Upcoming tests on Mission Board. Delete test confirmation. Calendar glow day cubes + day detail popup. Smart alerts strip removed from calendar."
 }

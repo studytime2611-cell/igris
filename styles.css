@@ -1059,3 +1059,51 @@ html.theme-light .hq-modal-card{background:#fff}
 .cal-alert-item.tone-gold{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
 .cal-alert-item.tone-blue{border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.08)}
 .cal-alert-item.tone-purple{border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.08)}
+
+
+/* ===== Mission deploy modal + upcoming tests ===== */
+.mb-deploy-modal{border-color:rgba(251,113,133,.45)!important;box-shadow:0 0 50px -10px rgba(251,113,133,.55),0 24px 80px -20px rgba(0,0,0,.8)!important}
+.mb-tests-card{border-color:rgba(167,139,250,.35)!important;background:linear-gradient(160deg,rgba(139,92,246,.1),var(--panel))!important}
+.mb-tests-list{display:flex;flex-direction:column;gap:8px}
+.mb-test-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.04)}
+.mb-test-row b{font-size:12px}
+.mb-test-syl{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45}
+
+/* ===== Calendar glowing cubes + day modal ===== */
+.cal-day.cal-cube{
+  min-height:64px!important;
+  border-radius:14px!important;
+  border:1px solid rgba(147,197,253,.22)!important;
+  background:linear-gradient(160deg,rgba(59,130,246,.12),rgba(15,23,42,.55))!important;
+  box-shadow:0 0 16px -10px rgba(59,130,246,.45);
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.cal-day.cal-cube:hover{
+  transform:translateY(-2px);
+  border-color:rgba(191,219,254,.55)!important;
+  box-shadow:0 0 22px -6px rgba(96,165,250,.65);
+}
+.cal-day.cal-cube.is-today{
+  border-color:rgba(251,113,133,.55)!important;
+  box-shadow:0 0 20px -6px rgba(251,113,133,.55);
+}
+.cal-day.cal-cube.is-selected{
+  border-color:rgba(251,191,36,.65)!important;
+  background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(15,23,42,.55))!important;
+  box-shadow:0 0 24px -6px rgba(251,191,36,.55);
+}
+.cal-day.cal-cube .cal-day-num{font-size:15px;font-weight:800;text-shadow:0 0 10px rgba(147,197,253,.35)}
+.cal-modal-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.cal-modal-stats>div{padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.04);text-align:center}
+.cal-modal-stats small{display:block;font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.06em}
+.cal-modal-stats b{display:block;margin-top:4px;font-size:16px}
+.cal-modal-sec{margin:12px 0}
+.cal-modal-sec h4{margin:0 0 8px;font-size:12px;color:#93c5fd}
+.cal-modal-item{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;font-size:12px}
+.cal-modal-item.done span{text-decoration:line-through;color:var(--muted)}
+.cal-modal-item small{color:var(--muted);font-size:10px}
+@media(max-width:520px){
+  .cal-day.cal-cube{min-height:52px!important;border-radius:11px!important}
+  .cal-modal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mb-test-row{flex-direction:column}
+}

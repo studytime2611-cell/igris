@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-4'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1681,29 +1681,57 @@ function missions(){
   const openMist=(db.mistakes||[]).filter(m=>!m.closed).length;
   const totalAll=Math.max(1, counts.closed+counts.today+counts.done);
 
-  const deployHTML = showMissionDeploy ? `
-  <div class="card mb-deploy-card" style="margin-bottom:14px">
-    <div class="section-head" style="margin-top:0"><h3>Deploy a new mission</h3><small>FORM</small></div>
-    <form id="taskForm">
-      <div class="field"><label>TASK DESCRIPTION</label><input name="text" placeholder="e.g. Redox rxn lec -02 / 30 MCQs" oninput="onMissionDescInput(this)" required></div>
-      <div class="form-grid">
-        <div class="field"><label>SUBJECT</label><select name="subject" onchange="this.dataset.manual='1'"><option>General</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div>
-        <div class="field"><label>MISSION TYPE</label><select name="missionType"><option>Practice</option><option>Revision</option><option>Lecture</option></select></div>
+  // upcoming tests (next 5)
+  const upTests=(db.upcomingTests||[]).slice().filter(t=>t.date&&t.date>=tdy).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.time||'').localeCompare(String(b.time||''))).slice(0,5);
+  const upTestsHTML = upTests.length ? `<div class="card mb-tests-card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>📝 Upcoming tests</h3><small>SYLLABUS · PLAN</small></div>
+    <div class="mb-tests-list">${upTests.map(t=>{
+      const syl=String(t.syllabus||t.note||'').trim();
+      return `<div class="mb-test-row">
+        <div><b>${esc(t.name||'Test')}</b><div class="muted" style="font-size:10px;margin-top:3px">${esc(t.date)}${t.time?' · '+esc(t.time):''}${t.subject?' · '+esc(t.subject):''}</div>
+        ${syl?`<div class="mb-test-syl">${esc(syl.slice(0,140))}${syl.length>140?'…':''}</div>`:''}
+        </div>
+        <div class="actions" style="flex-shrink:0">
+          <button type="button" class="btn secondary mini" onclick="missionFromUpcomingTest('${t.id}')">＋ Mission</button>
+          <button type="button" class="btn ghost mini" onclick="navigate('testcenter')">Open</button>
+        </div>
+      </div>`;
+    }).join('')}</div>
+    <div class="actions" style="margin-top:8px"><button type="button" class="btn secondary mini" onclick="navigate('testcenter')">Saare tests → Test Center</button></div>
+  </div>` : `<div class="card mb-tests-card" style="margin-bottom:14px"><div class="section-head" style="margin-top:0"><h3>📝 Upcoming tests</h3><small>EMPTY</small></div><p class="muted" style="font-size:12px;margin:0">Koi upcoming test nahi. Test Center se schedule karo, yahan syllabus + mission add dikhega.</p><div class="actions" style="margin-top:8px"><button type="button" class="btn secondary mini" onclick="navigate('testcenter')">Open Test Center</button></div></div>`;
+
+  const deployModal = showMissionDeploy ? `
+  <div class="hq-modal" onclick="if(event.target===this){showMissionDeploy=false;render()}">
+    <div class="hq-modal-card mb-deploy-modal">
+      <div class="hq-detail-head">
+        <div>
+          <div class="hq-eyebrow">MISSION DEPLOY</div>
+          <h2 class="hq-glow-title" style="font-size:22px">Deploy a new mission</h2>
+        </div>
+        <button type="button" class="icon-btn" onclick="showMissionDeploy=false;render()">×</button>
       </div>
-      <div class="form-grid">
-        <div class="field"><label>DIFFICULTY (XP)</label><select name="difficulty"><option value="easy">Easy · 10 XP</option><option value="medium" selected>Medium · 15 XP</option><option value="hard">Hard · 20 XP</option></select></div>
-        <div class="field"><label>FOCUS DURATION (MINS)</label><input name="focusMins" type="number" min="1" max="720" placeholder="e.g. 45"></div>
-      </div>
-      <div class="form-grid">
-        <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
-        <div class="field"><label>ADD TO</label><select name="stage">${opt('closed','🔐 Closed (queue)')}${opt('today','Today (daily mission)')}</select></div>
-      </div>
-      <div class="actions" style="margin-top:4px">
-        <button type="submit" class="btn">＋ Add mission</button>
-        <button type="button" class="btn secondary" onclick="requestBrowserNotifyPermission()">🔔 Top Alert (${esc(notifyStatus)})</button>
-      </div>
-    </form>
-    <p class="muted" style="font-size:10px;line-height:1.6;margin-top:12px">Flow: 🔐 Closed → Today → Done. Subject blocks: Practice / Revision / Lecture.</p>
+      <form id="taskForm">
+        <div class="field"><label>TASK DESCRIPTION</label><input name="text" placeholder="e.g. Redox rxn lec -02 / 30 MCQs" oninput="onMissionDescInput(this)" required autofocus></div>
+        <div class="form-grid">
+          <div class="field"><label>SUBJECT</label><select name="subject" onchange="this.dataset.manual='1'"><option>General</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select></div>
+          <div class="field"><label>MISSION TYPE</label><select name="missionType"><option>Practice</option><option>Revision</option><option>Lecture</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>DIFFICULTY (XP)</label><select name="difficulty"><option value="easy">Easy · 10 XP</option><option value="medium" selected>Medium · 15 XP</option><option value="hard">Hard · 20 XP</option></select></div>
+          <div class="field"><label>FOCUS DURATION (MINS)</label><input name="focusMins" type="number" min="1" max="720" placeholder="e.g. 45"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>REMINDER TIME (OPTIONAL)</label><input type="datetime-local" name="reminderAt"></div>
+          <div class="field"><label>ADD TO</label><select name="stage">${opt('closed','🔐 Closed (queue)')}${opt('today','Today (daily mission)')}</select></div>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button type="submit" class="btn">＋ Add mission</button>
+          <button type="button" class="btn secondary" onclick="requestBrowserNotifyPermission()">🔔 Top Alert (${esc(notifyStatus)})</button>
+          <button type="button" class="btn ghost" onclick="showMissionDeploy=false;render()">Cancel</button>
+        </div>
+      </form>
+      <p class="muted" style="font-size:10px;line-height:1.6;margin-top:12px">Flow: 🔐 Closed → Today → Done · Practice / Revision / Lecture</p>
+    </div>
   </div>` : '';
 
   return `<div class="section-head"><h2>Mission Board</h2><small>${dateText()} • ${td}/${tt.length} TODAY</small></div>
@@ -1720,12 +1748,12 @@ function missions(){
     <span class="hq-pill">✧ Mistakes ${openMist}</span>
   </div>
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
-    <button type="button" class="btn" onclick="showMissionDeploy=!showMissionDeploy;render()">${showMissionDeploy?'✕ Deploy band karo':'＋ Deploy / Add mission'}</button>
+    <button type="button" class="btn" onclick="showMissionDeploy=true;render()">＋ Deploy / Add mission</button>
     <button type="button" class="btn secondary" onclick="generateWeakMissions()">⚔ Weak → missions</button>
     <button type="button" class="btn secondary" onclick="navigate('subjects')">📊 HQ tracker</button>
     <button type="button" class="btn secondary" onclick="navigate('mistakes')">✧ Analysis</button>
   </div>
-  ${deployHTML}
+  ${upTestsHTML}
   <div class="card mb-board-card">
     <h3>${heads[missionTab]}</h3>
     ${missionTabsHTML(counts)}
@@ -1733,9 +1761,10 @@ function missions(){
     ${groupedMissionsHTML(list,empty)}
     <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
       ${circleProgress("Today done", td, Math.max(1,tt.length), 72)}
-      <div class="muted" style="font-size:11px;line-height:1.6;max-width:280px">Full width to-do board. Deploy form only jab button dabao — layout clean rehta hai.</div>
+      <div class="muted" style="font-size:11px;line-height:1.6;max-width:280px">Deploy form popup me khulta hai — board clean rehta hai.</div>
     </div>
-  </div>`;
+  </div>
+  ${deployModal}`;
 }
 
 
@@ -4739,7 +4768,10 @@ function upcomingTestsHTML(){
 }
 window.deleteUpcomingTest=async id=>{
   const t=(db.upcomingTests||[]).find(x=>x.id===id);
-  if(t&&t.fileId)await deleteStoredFile(t.fileId);
+  if(!t)return;
+  const label=(t.name||'Upcoming test')+(t.date?(' · '+t.date):'');
+  if(!confirm('Kya aap sach me is test ko remove karna chahte ho?\n\n"'+label+'"\n\nYe undo nahi hoga.'))return;
+  if(t.fileId)await deleteStoredFile(t.fileId);
   db.upcomingTests=(db.upcomingTests||[]).filter(x=>x.id!==id);
   save();render();toast('Upcoming test removed.');
 };
@@ -4747,7 +4779,9 @@ window.deleteUpcomingTest=async id=>{
 window.toggleTestAnalysis=id=>{const t=db.tests.find(x=>x.id===id);if(t){t.analysisDone=!t.analysisDone;save();render()}};
 window.removeTest=async id=>{
   const t=db.tests.find(x=>x.id===id);
-  if(t&&t.fileId)await deleteStoredFile(t.fileId);
+  if(!t)return;
+  if(!confirm('Kya aap sach me is test record ko delete karna chahte ho?\n\n"'+(t.name||'Test')+'"\n\nYe undo nahi hoga.'))return;
+  if(t.fileId)await deleteStoredFile(t.fileId);
   db.tests=db.tests.filter(x=>x.id!==id);
   save();render();toast('Record removed.');
 };
@@ -6370,6 +6404,80 @@ function calendarAlertsHTML(){
   </div>`;
 }
 
+
+function calDayDetailHTML(iso){
+  const ev=typeof calEventsFor==='function'?calEventsFor(iso):[];
+  const sessions=(db.sessions||[]).filter(s=>s.date===iso);
+  const mins=sessions.reduce((a,s)=>a+(+s.minutes||0),0);
+  const qs=sessions.reduce((a,s)=>a+(+s.questions||0),0);
+  const tasks=(db.tasks||[]).filter(t=>t.date===iso);
+  const done=tasks.filter(t=>t.done).length;
+  const logs=(db.practiceLogs||[]).filter(p=>p.date===iso);
+  const logQs=logs.reduce((a,p)=>a+(p.questions||0),0);
+  const tests=(db.upcomingTests||[]).filter(t=>t.date===iso);
+  const revs=(db.revisions||[]).filter(r=>{
+    try{const p=revisionPending(r);return p&&p.date===iso}catch(_){return false}
+  });
+  let body='';
+  body+=`<div class="cal-modal-stats">
+    <div><small>FOCUS</small><b>${mins}m</b></div>
+    <div><small>MISSIONS</small><b>${done}/${tasks.length}</b></div>
+    <div><small>Qs (app)</small><b>${qs}</b></div>
+    <div><small>Log Qs</small><b>${logQs}</b></div>
+  </div>`;
+  if(tasks.length){
+    body+=`<div class="cal-modal-sec"><h4>⚔ Missions</h4>${tasks.map(t=>`<div class="cal-modal-item ${t.done?'done':''}"><span>${t.done?'✅':'○'} ${esc(t.text||'')}</span><small>${esc(t.subject||'')}</small></div>`).join('')}</div>`;
+  }
+  if(tests.length){
+    body+=`<div class="cal-modal-sec"><h4>📝 Tests</h4>${tests.map(t=>`<div class="cal-modal-item"><span>${esc(t.name||'Test')}</span><small>${esc(t.time||'')}${t.syllabus?' · '+esc(String(t.syllabus).slice(0,60)):''}</small></div>`).join('')}</div>`;
+  }
+  if(sessions.length){
+    body+=`<div class="cal-modal-sec"><h4>◷ Focus sessions</h4>${sessions.map(s=>`<div class="cal-modal-item"><span>${esc(s.subject||'Focus')} · ${s.minutes||0}m</span><small>${s.questions?s.questions+' Qs':''}</small></div>`).join('')}</div>`;
+  }
+  if(logs.length){
+    body+=`<div class="cal-modal-sec"><h4>📋 Practice log</h4>${logs.map(p=>`<div class="cal-modal-item"><span>${esc(p.source||'')} · ${esc(p.chapter||'')}</span><small>${p.questions||0} Qs</small></div>`).join('')}</div>`;
+  }
+  if(ev.length){
+    body+=`<div class="cal-modal-sec"><h4>✦ Calendar items</h4>${ev.map(e=>`<div class="cal-modal-item"><span>${esc(e.label||e.kind||'Item')}</span><small>${esc(e.sub||e.kind||'')}</small></div>`).join('')}</div>`;
+  }
+  if(!tasks.length&&!tests.length&&!sessions.length&&!logs.length&&!ev.length){
+    body+=`<div class="empty" style="padding:18px 0">Is din pe koi track nahi. Mission / event add kar sakte ho.</div>`;
+  }
+  body+=`<div class="actions" style="margin-top:14px;flex-wrap:wrap">
+    <button type="button" class="btn" onclick="calCloseDayModal();showMissionDeploy=true;navigate('missions')">＋ Mission</button>
+    <button type="button" class="btn secondary" onclick="calCloseDayModal();openCalendarEventForm&&openCalendarEventForm()">＋ Event</button>
+    <button type="button" class="btn ghost" onclick="calCloseDayModal()">Close</button>
+  </div>`;
+  return body;
+}
+window.calOpenDayModal=iso=>{
+  calendarSelected=iso;
+  const label=new Date(iso+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  const html=`<div class="hq-modal cal-day-modal" id="calDayModal" onclick="if(event.target===this)calCloseDayModal()">
+    <div class="hq-modal-card">
+      <div class="hq-detail-head">
+        <div>
+          <div class="hq-eyebrow">DAY TRACK</div>
+          <h2 class="hq-glow-title" style="font-size:22px">${esc(label)}</h2>
+        </div>
+        <button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button>
+      </div>
+      ${calDayDetailHTML(iso)}
+    </div>
+  </div>`;
+  // inject into view without full re-render of calendar cursor issues
+  let host=document.getElementById('calDayModal');
+  if(host) host.remove();
+  const wrap=document.createElement('div');
+  wrap.innerHTML=html;
+  document.body.appendChild(wrap.firstElementChild);
+};
+window.calCloseDayModal=()=>{
+  const el=document.getElementById('calDayModal');
+  if(el) el.remove();
+};
+
+
 function calendarView(){
   title('Study Calendar');
   const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),mk=calMonthKey(y,m);
@@ -6378,7 +6486,7 @@ function calendarView(){
   let monthCount=0;
   for(let d=1;d<=days;d++){
     const iso=calISO(y,m,d),ev=calEventsFor(iso),counts={};ev.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);monthCount+=ev.length;
-    cells.push(`<button type="button" class="cal-day ${calDayClass(iso)}${iso===calendarSelected&&iso===today()?' is-selected':''}" onclick="selectCalendarDate('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}${chCalDot(iso)}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
+    cells.push(`<button type="button" class="cal-day cal-cube ${calDayClass(iso)}${iso===calendarSelected?' is-selected':''}${iso===today()?' is-today':''}" onclick="selectCalendarDate('${iso}');calOpenDayModal('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}${chCalDot(iso)}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
   }
   const selectedEvents=calEventsFor(calendarSelected);
   const mSessions=(db.sessions||[]).filter(x=>x.date&&x.date.slice(0,7)===mk);
@@ -6392,7 +6500,7 @@ function calendarView(){
   const sel=new Date(calendarSelected+'T12:00:00'),mon=new Date(sel);mon.setDate(sel.getDate()-((sel.getDay()+6)%7));
   const week=Array.from({length:7},(_,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);const iso=calISO(day.getFullYear(),day.getMonth(),day.getDate());const ev=(db.tasks||[]).filter(t=>t.date===iso);return `<button type="button" class="cal-week-day ${iso===calendarSelected?'active':''}" onclick="selectCalendarDate('${iso}')"><small>${day.toLocaleDateString('en-IN',{weekday:'short'})}</small><b>${day.getDate()}</b><span>${ev.filter(t=>t.done).length}/${ev.length}</span></button>`}).join('');
   const hb=new Date(today()+'T12:00:00');
-  const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');return `${calendarAlertsHTML()}<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
+  const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');return `<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
   <div class="cal-stats stats">${stat('STUDY TIME',Math.floor(studyMins/60)+'h '+studyMins%60+'m','Recorded this month')}${stat('MISSIONS',doneTasks+'/'+totalTasks,'Completed this month')}${stat('ACTIVE DAYS',activeDays,'Days with study sessions')}${stat('NEXT TEST',upcoming?`${Math.max(0,daysBetween(today(),upcoming.date))}d`:'—',upcoming?esc(upcoming.name):'No upcoming test')}</div>
   <div class="cal-layout"><section class="card cal-month-card"><div class="cal-toolbar"><button class="icon-btn" onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><div><h3>${calMonthLabel(calendarCursor)}</h3><small>${monthCount} scheduled items</small></div><button class="icon-btn" onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="goCalendarToday()">Today</button></div>
   <div class="cal-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-grid">${cells.join('')}</div>
