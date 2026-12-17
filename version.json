@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17-5",
-  "notes": "Subject HQ chapter: open mistakes + retest. Practice Log: progress-first, add popup, streak, week graph, remaining sheets. Revision Log: popup form, HQ weak suggestions, tips."
+  "version": "2026.12.17-6",
+  "notes": "Fix: Study Calendar (calMonthKey) and Challenges (calHoursOn) screen load errors. Restored missing calendar helpers, day report/trend/window cards, day modal, and a few missing handlers."
 }

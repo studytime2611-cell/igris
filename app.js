@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-5'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-6'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6263,6 +6263,139 @@ function practiceLogView(){
   ${formModal}`;
 }
 
+
+/* ===== Study Calendar + misc helpers (restored in 2026.12.17-6) =====
+   These were referenced all over the app but their definitions were missing,
+   which caused "calMonthKey / calHoursOn is not defined" on Calendar + Challenges. */
+function calISO(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function calMonthKey(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+function calMonthLabel(d){return d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+function igFmtClock(mins){mins=Math.max(0,Math.round(+mins||0));let h=Math.floor(mins/60)%24;const m=mins%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
+function calMinsOn(date){return (db.sessions||[]).reduce((a,x)=>x&&x.date===date?a+(+x.minutes||0):a,0)}
+function calHoursOn(date){return calMinsOn(date)/60}
+function calQuestionsOn(date){
+  let q=(db.practiceLogs||[]).reduce((a,p)=>p&&p.date===date?a+(+p.questions||0):a,0);
+  q+=(db.sessions||[]).reduce((a,x)=>x&&x.date===date?a+(+x.questions||0):a,0);
+  return q;
+}
+function calFmtMins(m){m=Math.round(m||0);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
+function calAllEventsFor(iso){
+  const out=[];
+  (db.tasks||[]).forEach(t=>{if(t&&t.date===iso&&(t.done||isDaily(t)))out.push({id:t.id,kind:'mission',label:t.text||'Mission',sub:[t.subject,t.missionType].filter(Boolean).join(' · ')||'Mission',done:!!t.done})});
+  (db.revisions||[]).forEach(r=>{
+    const ds=revisionScheduleDates(r),ms=r.milestones||{};
+    REV_STEPS.forEach(([key,label,gap])=>{if(ds['d'+gap]===iso)out.push({id:r.id+':'+key,kind:'revision',label:r.chapter||'Revision',sub:'Revision '+label+(r.subject?' · '+r.subject:''),done:!!ms[key]})});
+  });
+  (db.upcomingTests||[]).forEach(t=>{if(t&&t.date===iso)out.push({id:t.id,kind:'test',label:t.name||'Test',sub:'Upcoming test'+(t.time?' · '+t.time:''),done:false})});
+  (db.tests||[]).forEach(t=>{if(t&&t.date===iso)out.push({id:t.id,kind:'test',label:t.name||'Test',sub:'Score '+(t.score!=null?t.score:'—')+' / 720',done:true})});
+  const ss=(db.sessions||[]).filter(x=>x&&x.date===iso&&(+x.minutes||0)>0);
+  if(ss.length){const subs=[...new Set(ss.map(x=>x.subject).filter(Boolean))];out.push({id:'study:'+iso,kind:'study',label:'Study · '+calFmtMins(ss.reduce((a,x)=>a+(+x.minutes||0),0)),sub:ss.length+' session'+(ss.length>1?'s':'')+(subs.length?' · '+subs.join(', '):''),done:true})}
+  (db.calendarEvents||[]).forEach(e=>{if(e&&e.date===iso)out.push({id:e.id,kind:'personal',label:e.title||'Event',sub:e.note||'Personal event',done:false})});
+  return out;
+}
+function calEventsFor(iso){const all=calAllEventsFor(iso);return calendarFilter==='all'?all:all.filter(e=>e.kind===calendarFilter)}
+function calDayClass(iso){
+  const c=[];if(calMinsOn(iso)>0)c.push('has-study');
+  const t=(db.tasks||[]).filter(x=>x.date===iso&&(x.done||isDaily(x)));
+  if(t.length&&t.every(x=>x.done))c.push('all-done');
+  return c.join(' ');
+}
+function calRender(){render()}
+
+function calDayStats(iso){
+  const mins=calMinsOn(iso),qs=calQuestionsOn(iso),tasks=(db.tasks||[]).filter(x=>x.date===iso&&(x.done||isDaily(x)));
+  return{mins,qs,done:tasks.filter(x=>x.done).length,total:tasks.length,sessions:(db.sessions||[]).filter(x=>x.date===iso&&(+x.minutes||0)>0).length};
+}
+function calDayReport(iso){
+  const s=calDayStats(iso),t=today(),prev=calDayStats(addDays(iso,-1));
+  const when=iso===t?'Today':iso<t?(daysBetween(iso,t)===1?'Yesterday':daysBetween(iso,t)+'d ago'):'In '+daysBetween(t,iso)+'d';
+  let line;
+  if(iso>t)line='Future day — plan missions aur tests yahan se add karo.';
+  else if(!s.mins&&!s.qs&&!s.total)line='Is din koi study record nahi.';
+  else{
+    const d=s.mins-prev.mins;
+    line=(d>0?'Pichhle din se +'+calFmtMins(d):d<0?'Pichhle din se −'+calFmtMins(-d):'Pichhle din jitna hi')+' study · '+s.sessions+' session'+(s.sessions===1?'':'s');
+  }
+  return `<div class="cal-report"><div class="cal-rep-grid"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QUESTIONS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div><div class="cal-rep-line"><span class="cal-when">${when}</span> ${esc(line)}</div></div>`;
+}
+window.calCloseDayModal=()=>{const m=document.getElementById('calDayModal');if(m)m.remove()};
+window.calOpenDayModal=iso=>{
+  calCloseDayModal();
+  const s=calDayStats(iso),ev=calAllEventsFor(iso).filter(e=>e.kind!=='study');
+  const sessions=(db.sessions||[]).filter(x=>x.date===iso&&(+x.minutes||0)>0);
+  const evHTML=ev.length?ev.map(e=>`<div class="cal-modal-item ${e.done?'done':''}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></div>`).join(''):'<div class="muted" style="font-size:11px">Koi scheduled item nahi.</div>';
+  const sesHTML=sessions.length?sessions.map(x=>`<div class="cal-modal-item"><span>${esc(x.topic||x.subject||'Session')}</span><small>${calFmtMins(x.minutes)}${x.subject?' · '+esc(x.subject):''}</small></div>`).join(''):'<div class="muted" style="font-size:11px">Koi study session nahi.</div>';
+  const d=document.createElement('div');d.id='calDayModal';d.className='ig-modal';
+  d.onclick=e=>{if(e.target===d)calCloseDayModal()};
+  d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button></div>
+  <div class="cal-modal-stats"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div>
+  <div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div></div>`;
+  document.body.appendChild(d);
+};
+
+function calBars(days,valFn,labelFn,color){
+  const vals=days.map(valFn),max=Math.max(1,...vals);
+  return `<div style="display:flex;align-items:flex-end;gap:${days.length>14?2:6}px;height:110px;padding:4px 0">${days.map((d,i)=>`<div title="${d}: ${vals[i]}" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%"><div style="width:100%;max-width:26px;height:${Math.max(vals[i]?4:1,Math.round(vals[i]/max*86))}px;border-radius:5px 5px 2px 2px;background:${color};opacity:${vals[i]?1:.25}"></div>${days.length<=14?`<small style="font-size:8px;color:var(--muted)">${labelFn(d)}</small>`:''}</div>`).join('')}</div>`;
+}
+function calRange(end,n){return Array.from({length:n},(_,i)=>addDays(end,-(n-1-i)))}
+function calTrendCard(){
+  const n=calTrendMode==='month'?30:7,days=calRange(today(),n);
+  const mins=days.map(calMinsOn),qs=days.map(calQuestionsOn),tot=mins.reduce((a,b)=>a+b,0),active=mins.filter(x=>x>0).length;
+  const wd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'narrow'});
+  return `<section class="card"><div class="section-head"><h3>Study Trend</h3><small>MINUTES / DAY</small></div>
+  <div class="cal-seg"><button type="button" class="${calTrendMode==='week'?'on':''}" onclick="setCalTrend('week')">7 days</button><button type="button" class="${calTrendMode==='month'?'on':''}" onclick="setCalTrend('month')">30 days</button></div>
+  <div class="cal-chips"><span class="cal-chip">Total ${calFmtMins(tot)}</span><span class="cal-chip">Avg ${calFmtMins(tot/n)}/day</span><span class="cal-chip">${active}/${n} active days</span><span class="cal-chip">${qs.reduce((a,b)=>a+b,0)} Qs</span></div>
+  ${calBars(days,d=>calMinsOn(d),wd,'linear-gradient(180deg,#fb7185,#8b5cf6)')}</section>`;
+}
+function calWindowCard(){
+  const n=calWinDays,cur=calRange(today(),n),prevEnd=addDays(today(),-n),prev=calRange(prevEnd,n);
+  const sum=(arr,f)=>arr.reduce((a,d)=>a+f(d),0);
+  const m=sum(cur,calMinsOn),pm=sum(prev,calMinsOn),q=sum(cur,calQuestionsOn),pq=sum(prev,calQuestionsOn),act=cur.filter(d=>calMinsOn(d)>0).length;
+  const chip=(label,a,b,fmt)=>{const d=a-b,cls=d>0?'trend-up':d<0?'trend-down':'trend-steady';return `<span class="cal-chip ${cls}">${label}: ${fmt(a)} ${d>0?'▲ '+fmt(d):d<0?'▼ '+fmt(-d):'• same'}</span>`};
+  const opt=v=>`<button type="button" class="${calWinDays===v?'on':''}" onclick="setCalWin(${v})">${v}d</button>`;
+  return `<section class="card"><div class="section-head"><h3>Window Report</h3><small>VS PREVIOUS ${n} DAYS</small></div>
+  <div class="cal-seg">${opt(7)}${opt(14)}${opt(30)}</div>
+  <div class="cal-chips">${chip('Study',m,pm,calFmtMins)}${chip('Questions',q,pq,x=>String(Math.round(x)))}</div>
+  <div class="cal-rep-grid"><div><small>STUDY</small><b>${calFmtMins(m)}</b></div><div><small>QUESTIONS</small><b>${q}</b></div><div><small>ACTIVE DAYS</small><b>${act}/${n}</b></div><div><small>AVG / DAY</small><b>${calFmtMins(m/n)}</b></div></div></section>`;
+}
+
+/* ---- other helpers that were referenced but missing ---- */
+function igSectionAccents(){
+  try{
+    const act=document.querySelector('.nav.active'),rgb=act&&getComputedStyle(act).getPropertyValue('--nv').trim();
+    if(rgb)document.documentElement.style.setProperty('--sw-rgb',rgb);
+  }catch(_){}
+}
+window.missionFromUpcomingTest=id=>{
+  const t=(db.upcomingTests||[]).find(x=>x.id===id);if(!t){toast('Test nahi mila.');return}
+  const text=`Prep: ${t.name||'Test'}${t.syllabus?' — '+String(t.syllabus).slice(0,60):''}`;
+  if((db.tasks||[]).some(x=>!x.done&&x.date===today()&&x.text===text)){toast('Ye mission already aaj ke liye added hai.');return}
+  db.tasks.push({id:crypto.randomUUID(),date:today(),text,subject:t.subject||'General',stage:'today',missionType:'Practice',difficulty:'medium',done:false,focusMins:45,source:'upcoming-test'});
+  save();render();toast('Mission added for '+(t.name||'test')+' ✅');
+};
+window.revisionPrefillChapter=name=>{
+  showRevisionForm=true;render();
+  setTimeout(()=>{
+    const f=document.getElementById('revisionForm');if(!f)return;
+    f.chapter.value=name||'';
+    for(const sub of Object.keys(db.chapters||{})){if((db.chapters[sub]||[]).some(c=>String(c.name).trim().toLowerCase()===String(name).trim().toLowerCase())){f.subject.value=sub;break}}
+    try{f.chapter.focus()}catch(_){}
+  },30);
+};
+window.autoCalcMockScore=()=>{
+  const f=document.getElementById('testForm');if(!f||!f.score)return;
+  const ev=window.event,tg=ev&&ev.target&&ev.target.name;
+  if(tg==='score'){f.score.dataset.manual='1';return}
+  if(!['physics','chemistry','biology'].includes(tg)||f.score.dataset.manual==='1')return;
+  const p=+f.physics.value||0,c=+f.chemistry.value||0,b=+f.biology.value||0;
+  if(p||c||b)f.score.value=p+c+b;
+};
+window.hqRetestChapterMistakes=(sub,chapter)=>{
+  const om=openMistakesForChapter(sub,chapter);
+  if(!om.length){toast('Is chapter pe open mistake nahi 🎉');return}
+  hqFocusChapterId=null;
+  focusMistakeRetest(om[0].id);
+};
 
 function calendarView(){
   title('Study Calendar');
