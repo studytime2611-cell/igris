@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17-6",
-  "notes": "Fix: Study Calendar (calMonthKey) and Challenges (calHoursOn) screen load errors. Restored missing calendar helpers, day report/trend/window cards, day modal, and a few missing handlers."
+  "version": "2026.12.17-7",
+  "notes": "Fix: Practice Log History now shows notes (editable), timer-set badge + 'Open set' link to Question Practice Timer, delete button, date-wise sorting. Fixed 'Add new source' in Practice Log form and form closing on invalid save."
 }

@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-6'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-7'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -620,7 +620,14 @@ function load(){
       : {Physics:[],Chemistry:[],Biology:[]};
     for(const s of ['Physics','Chemistry','Biology']){
       if(!Array.isArray(merged.customPracticeSources[s])) merged.customPracticeSources[s]=[];
+      /* old form bug could save the placeholder '__custom__' as a real source — clean it */
+      merged.customPracticeSources[s]=merged.customPracticeSources[s].filter(x=>x&&x!=='__custom__'&&x!=='__add_new__');
     }
+    merged.practiceLogs=merged.practiceLogs.filter(x=>x&&typeof x==='object').map(x=>{
+      if(!x.id)x.id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('pl'+Date.now()+Math.random().toString(36).slice(2));
+      if(x.source==='__custom__'||x.source==='__add_new__')x.source='Custom';
+      return x;
+    });
     return merged;
   }catch(e){
     try{const raw=localStorage.getItem(KEY);if(raw){localStorage.setItem(KEY+'-corrupt-'+Date.now(),raw);window.__igrisCorruptLoad=true}}catch(_){}
@@ -6038,6 +6045,7 @@ window.savePracticeLogEntry = () => {
       db.practiceTargets.push({id:crypto.randomUUID(), subject, source, chapter, total: totalSet});
     }
   }
+  showPracticeLogForm = false;
   save(); render(); toast(`+${questions} Qs logged • ${source}`);
 };
 
@@ -6060,6 +6068,28 @@ window.setPracticeTarget = (subject, source, chapter) => {
 window.deletePracticeLog = id => {
   db.practiceLogs = (db.practiceLogs||[]).filter(x => x.id !== id);
   save(); render(); toast('Log removed');
+};
+
+window.setPracticeLogNote = (id, v) => {
+  const l = (db.practiceLogs||[]).find(x => x.id === id);
+  if(!l || l.qtId) return;
+  l.note = String(v||'').trim().slice(0,200);
+  save(); toast('Note saved ✅');
+};
+window.plDeleteEntry = id => {
+  const l = (db.practiceLogs||[]).find(x => x.id === id);
+  if(!l) return;
+  if(l.qtId){ qtDelete(l.qtId); render(); return; }
+  if(!confirm('Ye practice log entry delete karni hai?')) return;
+  deletePracticeLog(id);
+};
+window.plOpenQt = id => {
+  if(typeof qt!=='undefined' && qt.phase==='run'){ toast('Timer abhi chal raha hai — pehle usse end karo.'); navigate('focus'); return; }
+  const rec = (db.qtSessions||[]).find(r => r.id === id);
+  if(!rec){ toast('Ye timer set ab nahi mila (delete ho chuka hai).'); return; }
+  qt.sid = id; qt.phase = 'review'; qt.rf = 'all';
+  navigate('focus');
+  setTimeout(() => { const b = document.getElementById('qtBox'); if(b && b.scrollIntoView) b.scrollIntoView({behavior:'smooth', block:'start'}); }, 200);
 };
 
 window.deletePracticeTarget = id => {
@@ -6133,7 +6163,7 @@ function practiceLogView(){
         <div><div class="hq-eyebrow">PRACTICE LOG</div><h2 class="hq-glow-title" style="font-size:22px">Log practice</h2></div>
         <button type="button" class="icon-btn" onclick="showPracticeLogForm=false;render()">×</button>
       </div>
-      <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry();showPracticeLogForm=false;">
+      <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry();">
         <div class="form-grid">
           <div class="field"><label>SUBJECT</label>
             <select name="subject" onchange="onPracticeLogSubjectChange(this)">
@@ -6141,7 +6171,7 @@ function practiceLogView(){
             </select>
           </div>
           <div class="field"><label>SOURCE</label>
-            <select name="source">${sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}<option value="__custom__">＋ Custom source…</option></select>
+            <select name="source" onchange="onPracticeLogSourceChange(this)">${sourceSelectHTML(subject, sources[0])}</select>
           </div>
         </div>
         <div class="form-grid">
@@ -6215,7 +6245,20 @@ function practiceLogView(){
   </div>` : '';
 
   if(practiceLogTab === 'history'){
-    const hist=(db.practiceLogs||[]).slice().reverse().filter(p=>p.subject===subject).slice(0,40);
+    const hist=(db.practiceLogs||[]).map((p,i)=>({p,i})).filter(x=>x.p&&x.p.subject===subject)
+      .sort((a,b)=>String(b.p.date||'').localeCompare(String(a.p.date||''))||(b.i-a.i)).slice(0,80).map(x=>x.p);
+    const histRow=p=>{
+      const isQt=!!p.qtId;
+      const qtRec=isQt?(db.qtSessions||[]).find(r=>r.id===p.qtId):null;
+      const noteHTML=isQt
+        ? (p.note?`<div class="muted" style="font-size:11px;margin-top:3px">📝 ${esc(p.note)}</div>`:'')
+        : `<input value="${esc(p.note||'')}" maxlength="200" placeholder="📝 Note likho (optional)" onchange="setPracticeLogNote('${esc(p.id)}',this.value)" style="width:100%;margin-top:5px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:11px">`;
+      const linkBtn=isQt?`<button type="button" class="btn ghost" style="padding:3px 8px;font-size:10px" onclick="plOpenQt('${esc(p.qtId)}')">${qtRec?'⏱ Open set':'⏱ Timer set'}</button>`:'';
+      return `<div class="list-item" style="align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0"><div><b>${esc(p.chapter||'')}</b> · ${esc(p.source||'')} · ${p.questions||0} Qs${isQt?' <span class="tag">⏱ Timer</span>':''}</div>${noteHTML}</div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="muted" style="font-size:11px">${esc(p.date||'')}</span><span style="display:flex;gap:4px">${linkBtn}<button type="button" class="icon-btn" style="padding:2px 7px;font-size:11px" title="Delete" onclick="plDeleteEntry('${esc(p.id)}')">🗑</button></span></div>
+      </div>`;
+    };
     return `<div class="stats">
       ${stat('TODAY', todayQs, 'Logged today')}
       ${stat('STREAK 🔥', streak, 'Practice days')}
@@ -6225,7 +6268,7 @@ function practiceLogView(){
     <div class="actions" style="margin-bottom:12px"><button type="button" class="btn" onclick="showPracticeLogForm=true;render()">＋ Add practice log</button></div>
     ${subTabs}
     <div class="card"><div class="section-head" style="margin-top:0"><h3>${esc(subject)} history</h3><small>LATEST</small></div>
-    ${hist.length?hist.map(p=>`<div class="list-item"><span><b>${esc(p.chapter||'')}</b> · ${esc(p.source||'')} · ${p.questions||0} Qs</span><span class="muted">${esc(p.date)}</span></div>`).join(''):'<div class="empty">No logs yet.</div>'}
+    ${hist.length?hist.map(histRow).join(''):'<div class="empty">No logs yet.</div>'}
     </div>${formModal}`;
   }
 
