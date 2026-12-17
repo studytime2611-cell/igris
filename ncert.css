@@ -1,0 +1,211 @@
+/* =====================================================================
+   IGRIS NCERT Biology Revision Section — Multi-Color Neon Glow Layer
+   Standalone stylesheet: does NOT alter any existing IGRIS styles.
+   ===================================================================== */
+
+.nav[data-view=ncert]{--nv:16,185,129}
+
+/* Hero Banner */
+.ncert-hero{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:20px 22px;margin-bottom:16px;border-radius:16px;
+  border:1px solid rgba(16,185,129,.35);
+  background:radial-gradient(ellipse at 85% 10%,rgba(16,185,129,.18),transparent 52%),
+             radial-gradient(ellipse at 10% 90%,rgba(59,130,246,.12),transparent 50%),
+             var(--panel);
+  box-shadow:0 0 28px -12px rgba(16,185,129,.45);
+}
+.ncert-eyebrow{
+  font:700 10px 'DM Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;
+  color:#34d399;text-shadow:0 0 10px rgba(52,211,153,.55);margin-bottom:6px;
+}
+.ncert-hero h1{margin:0;font-size:24px;line-height:1.2}
+.ncert-hero h1 span{color:#34d399;text-shadow:0 0 14px rgba(52,211,153,.65)}
+.ncert-hero p{margin:6px 0 0;font-size:12px;color:var(--muted);max-width:560px;line-height:1.6}
+.ncert-hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.ncert-stat{
+  padding:10px 14px;border-radius:12px;min-width:96px;text-align:center;
+  border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.07);
+}
+.ncert-stat small{display:block;font:700 8px 'DM Mono',monospace;letter-spacing:.7px;color:var(--muted)}
+.ncert-stat b{display:block;font:800 18px 'DM Mono',monospace;color:#34d399;margin-top:3px}
+
+/* Chapter Selector Pills */
+.ncert-ch-bar{
+  display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:10px;scrollbar-width:none;
+}
+.ncert-ch-bar::-webkit-scrollbar{display:none}
+.ncert-ch-pill{
+  flex:0 0 auto;padding:9px 15px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  font:700 11px 'DM Mono',monospace;transition:all .18s;
+}
+.ncert-ch-pill:hover{border-color:#34d399;color:var(--text)}
+.ncert-ch-pill.active{
+  color:#fff;border-color:rgba(52,211,153,.6);
+  background:linear-gradient(135deg,#10b981,#047857);
+  box-shadow:0 0 16px rgba(16,185,129,.55);
+}
+
+/* Section Filter Tabs (Multi-Color Glow) */
+.ncert-tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px;padding:6px;
+  border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.04);
+}
+.ncert-tab{
+  flex:1;min-width:max-content;padding:9px 14px;border-radius:10px;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font:700 11px 'DM Mono',monospace;cursor:pointer;transition:all .18s;
+}
+.ncert-tab.active[data-tab="concepts"]{
+  color:#ecfeff;background:linear-gradient(135deg,#06b6d4,#0e7490);
+  box-shadow:0 0 14px rgba(6,182,212,.55);
+}
+.ncert-tab.active[data-tab="tables"]{
+  color:#f5f3ff;background:linear-gradient(135deg,#8b5cf6,#5b21b6);
+  box-shadow:0 0 14px rgba(139,92,246,.55);
+}
+.ncert-tab.active[data-tab="traps"]{
+  color:#fffbeb;background:linear-gradient(135deg,#f59e0b,#b45309);
+  box-shadow:0 0 14px rgba(245,158,11,.55);
+}
+.ncert-tab.active[data-tab="pyq"]{
+  color:#fff1f2;background:linear-gradient(135deg,#f43f5e,#9f1239);
+  box-shadow:0 0 14px rgba(244,63,94,.55);
+}
+.ncert-tab.active[data-tab="flow"]{
+  color:#ecfdf5;background:linear-gradient(135deg,#10b981,#065f46);
+  box-shadow:0 0 14px rgba(16,185,129,.55);
+}
+.ncert-tab.active[data-tab="all"]{
+  color:#fff;background:linear-gradient(135deg,#3b82f6,#1d4ed8);
+  box-shadow:0 0 14px rgba(59,130,246,.5);
+}
+
+/* Color-Coded Glow Cards */
+.nc-card{
+  border-radius:14px;padding:16px 18px;margin-bottom:14px;
+  border:1px solid var(--line);background:var(--panel);
+  position:relative;overflow:hidden;
+}
+.nc-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+}
+.nc-cyan{border-color:rgba(6,182,212,.35);box-shadow:0 0 22px -12px rgba(6,182,212,.55)}
+.nc-cyan::before{background:#06b6d4;box-shadow:0 0 12px #06b6d4}
+.nc-cyan .nc-badge{background:rgba(6,182,212,.15);color:#22d3ee;border-color:rgba(6,182,212,.4)}
+
+.nc-emerald{border-color:rgba(16,185,129,.35);box-shadow:0 0 22px -12px rgba(16,185,129,.55)}
+.nc-emerald::before{background:#10b981;box-shadow:0 0 12px #10b981}
+.nc-emerald .nc-badge{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.4)}
+
+.nc-amber{border-color:rgba(245,158,11,.42);box-shadow:0 0 22px -12px rgba(245,158,11,.6)}
+.nc-amber::before{background:#f59e0b;box-shadow:0 0 12px #f59e0b}
+.nc-amber .nc-badge{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.45)}
+
+.nc-rose{border-color:rgba(244,63,94,.4);box-shadow:0 0 22px -12px rgba(244,63,94,.6)}
+.nc-rose::before{background:#f43f5e;box-shadow:0 0 12px #f43f5e}
+.nc-rose .nc-badge{background:rgba(244,63,94,.15);color:#fb7185;border-color:rgba(244,63,94,.45)}
+
+.nc-violet{border-color:rgba(139,92,246,.38);box-shadow:0 0 22px -12px rgba(139,92,246,.55)}
+.nc-violet::before{background:#8b5cf6;box-shadow:0 0 12px #8b5cf6}
+.nc-violet .nc-badge{background:rgba(139,92,246,.15);color:#a78bfa;border-color:rgba(139,92,246,.45)}
+
+.nc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.nc-head h3{margin:0;font-size:15px}
+.nc-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  border:1px solid;font:700 9px 'DM Mono',monospace;letter-spacing:.6px;text-transform:uppercase;
+}
+
+/* Step-by-Step Breakdown */
+.nc-steps{display:grid;gap:9px;margin:8px 0 0;padding:0;list-style:none}
+.nc-step{
+  display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:flex-start;
+  padding:9px 11px;border-radius:10px;background:rgba(127,127,127,.05);border:1px solid var(--line);
+}
+.nc-step-num{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  font:800 11px 'DM Mono',monospace;color:#fff;
+  background:linear-gradient(135deg,#06b6d4,#2563eb);box-shadow:0 0 10px rgba(6,182,212,.45);
+}
+.nc-step b{display:block;font-size:12.5px;margin-bottom:2px}
+.nc-step span{font-size:12px;color:var(--muted);line-height:1.55}
+
+/* High-yield highlights */
+.nc-hl{padding:1px 5px;border-radius:5px;font-weight:700;background:rgba(245,158,11,.18);color:#fbbf24}
+html.theme-light .nc-hl{color:#92400e;background:rgba(245,158,11,.22)}
+
+/* Tables */
+.nc-table-wrap{overflow-x:auto;border-radius:10px;border:1px solid rgba(139,92,246,.3);margin-top:8px}
+.nc-table{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
+.nc-table th{
+  text-align:left;padding:10px 12px;font:700 10px 'DM Mono',monospace;letter-spacing:.6px;
+  color:#e9d5ff;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(76,29,149,.35));
+  border-bottom:1px solid rgba(139,92,246,.35);
+}
+.nc-table td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.nc-table tr:nth-child(even) td{background:rgba(139,92,246,.04)}
+.nc-table tr:last-child td{border-bottom:none}
+
+/* Flowchart */
+.nc-flow{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+.nc-flow-node{
+  width:min(100%,540px);padding:10px 14px;border-radius:12px;text-align:center;
+  border:1px solid rgba(16,185,129,.45);
+  background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(6,182,212,.08));
+  box-shadow:0 0 16px -6px rgba(16,185,129,.5);
+}
+.nc-flow-node b{display:block;font-size:13px;color:var(--text)}
+.nc-flow-node small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.nc-flow-arrow{font:800 16px 'DM Mono',monospace;color:#34d399;text-shadow:0 0 8px rgba(52,211,153,.7);line-height:1}
+
+/* NEET Trap Items */
+.nc-trap-list{display:grid;gap:8px}
+.nc-trap{
+  padding:10px 12px;border-radius:10px;
+  border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);
+}
+.nc-trap-wrong{color:#fb7185;font-size:12px;margin-bottom:3px}
+.nc-trap-right{color:#34d399;font-size:12px;font-weight:700}
+
+/* PYQ Cards */
+.nc-pyq-list{display:grid;gap:10px}
+.nc-pyq{
+  padding:11px 13px;border-radius:10px;
+  border:1px solid rgba(244,63,94,.3);background:rgba(244,63,94,.05);
+}
+.nc-pyq-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+.nc-pyq-yr{font:700 9px 'DM Mono',monospace;padding:2px 7px;border-radius:6px;background:rgba(244,63,94,.2);color:#fb7185}
+.nc-pyq p{margin:0;font-size:12.5px;line-height:1.55}
+.nc-pyq small{display:block;margin-top:5px;color:#34d399;font-size:11.5px}
+
+@media(max-width:600px){
+  .ncert-hero{padding:15px}
+  .ncert-hero h1{font-size:20px}
+  .nc-card{padding:13px 14px}
+}
+
+/* Light-theme contrast tuning: neon accents remain, body text stays readable. */
+html.theme-light .ncert-eyebrow{color:#047857;text-shadow:none}
+html.theme-light .ncert-hero h1 span{color:#047857;text-shadow:none}
+html.theme-light .ncert-stat b{color:#047857}
+html.theme-light .ncert-ch-pill.active{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="concepts"]{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="tables"]{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="traps"]{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="pyq"]{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="flow"]{color:#fff}
+html.theme-light .ncert-tab.active[data-tab="all"]{color:#fff}
+html.theme-light .nc-cyan .nc-badge{color:#075985}
+html.theme-light .nc-emerald .nc-badge{color:#065f46}
+html.theme-light .nc-amber .nc-badge{color:#92400e}
+html.theme-light .nc-rose .nc-badge{color:#9f1239}
+html.theme-light .nc-violet .nc-badge{color:#5b21b6}
+html.theme-light .nc-table th{color:#4c1d95}
+html.theme-light .nc-step-num{color:#fff}
+html.theme-light .nc-flow-arrow{color:#047857;text-shadow:none}
+html.theme-light .nc-trap-wrong{color:#be123c}
+html.theme-light .nc-trap-right{color:#047857}
+html.theme-light .nc-pyq-yr{color:#9f1239}
+html.theme-light .nc-pyq small{color:#047857}
