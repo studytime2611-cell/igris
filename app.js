@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-4'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.17-5'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -165,7 +165,7 @@ let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPan
 let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
-let practiceLogTab='log', practiceLogSubject='Biology', practiceLogFilterSource='All';
+let practiceLogTab='progress', practiceLogSubject='Biology', practiceLogFilterSource='All', showPracticeLogForm=false, showRevisionForm=false;
 let skipDrill=false, drillNet=0, drillForced=0, drillRight=0, drillWrong=0, drillSkip=0;
 let mockBuild={step:'subject', subjects:['Physics','Chemistry','Biology'], chapters:[], source:'both', count:45};
 let quizReview=new Set(); // question ids marked for review in active quiz
@@ -1952,6 +1952,16 @@ function subjects(){
             </div>
             <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
             <div class="hq-todos">${anTopicsHtml}</div>
+            ${(() => {
+              const om = openMistakesForChapter(anSub, focus.name);
+              if(!om.length) return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>0</small></div><div class="muted" style="font-size:11px">Is chapter pe open mistake nahi 🎉</div>`;
+              return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>${om.length} OPEN · RETEST</small></div>
+              <div class="hq-mist-list">${om.slice(0,8).map(m=>`<div class="hq-mist-item"><div><b>${esc((m.error||'').slice(0,90))}</b><div class="muted" style="font-size:10px">${esc(m.type||'Untagged')}${m.fix?' · '+esc(String(m.fix).slice(0,40)):''}</div></div></div>`).join('')}</div>
+              <div class="actions" style="margin-top:8px">
+                <button type="button" class="btn" onclick="hqRetestChapterMistakes('${esc(anSub)}','${esc(focus.name).replace(/'/g,"\\'")}')">🔁 Retest ${om.length} mistakes</button>
+                <button type="button" class="btn secondary" onclick="hqCloseChapter();mistakeSubjectFilter='${anSub}';navigate('mistakes')">Open Mistake Hunter</button>
+              </div>`;
+            })()}
           </div>
         </div>
       </div>
@@ -4689,29 +4699,69 @@ function revision(){
   const red=dueList.filter(r=>r.pending.state==='red');
   const dueToday=dueList.filter(r=>r.pending.state==='today');
   const hist=allRevs();
-  return `<div class="section-head"><h2>Revision Tracker</h2><small>SPACED REVISION RECORD (+3 / +7 / +21 DAYS)</small></div>
+  const weak=(typeof weakRadarList==='function'?weakRadarList(6):[]);
+
+  const formModal = showRevisionForm ? `<div class="hq-modal" onclick="if(event.target===this){showRevisionForm=false;render()}">
+    <div class="hq-modal-card">
+      <div class="hq-detail-head">
+        <div><div class="hq-eyebrow">REVISION LOG</div><h2 class="hq-glow-title" style="font-size:22px">Log a revision</h2></div>
+        <button type="button" class="icon-btn" onclick="showRevisionForm=false;render()">×</button>
+      </div>
+      <form id="revisionForm">
+        <div class="field"><label>CHAPTER / TOPIC</label><input name="chapter" required placeholder="e.g. Human Reproduction"></div>
+        <div class="form-grid">
+          <div class="field"><label>SUBJECT</label><select name="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option></select></div>
+          <div class="field"><label>REVISION TYPE</label><select name="kind"><option>Short notes</option><option>NCERT</option><option>Active recall</option><option>Questions / PYQs</option><option>Full chapter</option></select></div>
+        </div>
+        <div class="actions"><button class="btn">Save revision</button>
+        <button type="button" class="btn ghost" onclick="showRevisionForm=false;render()">Cancel</button></div>
+      </form>
+      <div class="card" style="margin-top:12px;padding:12px">
+        <b style="font-size:12px">💡 Quick tips</b>
+        <p class="muted" style="font-size:11px;line-height:1.65;margin:6px 0 0">Active recall > re-read. Spaced: +3 / +7 / +21. Red zone = overdue — Done dabao to dates aaj se re-base hongi. Weak chapters neeche se suggest ho rahe hain.</p>
+      </div>
+    </div>
+  </div>` : '';
+
+  const suggest2 = weak.length ? `<div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>🎯 HQ suggestions</h3><small>WEAK / MISTAKE RADAR</small></div>
+    ${weak.map(o=>`<div class="list-item"><div><b>${esc(o.name)}</b><div class="muted" style="font-size:10px">${esc(o.sub||'')} · ${esc((o.why||[]).slice(0,2).join(' · '))}</div></div>
+      <button type="button" class="btn secondary mini" onclick='revisionPrefillChapter(${JSON.stringify(o.name)})'>Revise</button>
+    </div>`).join('')}
+  </div>` : '';
+
+  return `<div class="section-head"><h2>Revision Tracker</h2><small>SPACED · +3 / +7 / +21</small></div>
+  <div class="hq-circles" style="margin-bottom:14px">
+    ${circleProgress('Red', red.length, Math.max(1,dueList.length||1), 80)}
+    ${circleProgress('Today', dueToday.length, Math.max(1,dueList.length||1), 80)}
+    ${circleProgress('Due', dueList.length, Math.max(1,dueList.length||1), 80)}
+  </div>
+  <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <button type="button" class="btn" onclick="showRevisionForm=true;render()">＋ Log revision</button>
+    <button type="button" class="btn secondary" onclick="navigate('subjects')">Subject HQ</button>
+  </div>
+  ${suggest2}
   <div class="card red-zone" style="margin-bottom:14px">
-    <div class="section-head" style="margin-top:0"><h3>🟥 Red Zone ☠️ (${red.length})</h3><span class="tag red">MISSED</span></div>
-    <p class="muted" style="font-size:11px;margin-bottom:8px">Due date tak revision complete nahi hua to yaha aata hai. ✅ Done karte hi aage ki dates (+7 / +21) us din se re-set ho jati hain.</p>
+    <div class="section-head" style="margin-top:0"><h3>🟥 Red Zone (${red.length})</h3><span class="tag red">MISSED</span></div>
+    <p class="muted" style="font-size:11px;margin-bottom:8px">Overdue spaced revision. ✅ Done → aage ki dates aaj se re-base.</p>
     ${red.length?red.map(r=>revDueRowHTML(r,true)).join(''):'<div class="empty">Red zone clear hai 💪</div>'}
   </div>
   <div class="card" style="margin-bottom:14px">
     <div class="section-head" style="margin-top:0"><h3>Due Today (${dueToday.length})</h3><span class="tag gold">SPACED DUE</span></div>
     ${dueToday.length?dueToday.map(r=>revDueRowHTML(r,false)).join(''):'<div class="empty">Aaj koi revision due nahi.</div>'}
   </div>
-  <div class="two-col"><div class="card"><h3>Log a revision session</h3><form id="revisionForm"><div class="field"><label>CHAPTER / TOPIC</label><input name="chapter" required placeholder="e.g. Human Reproduction"></div><div class="form-grid"><div class="field"><label>SUBJECT</label><select name="subject"><option>Biology</option><option>Chemistry</option><option>Physics</option></select></div><div class="field"><label>REVISION TYPE</label><select name="kind"><option>Short notes</option><option>NCERT</option><option>Active recall</option><option>Questions / PYQs</option><option>Full chapter</option></select></div></div><button class="btn">Save revision</button></form></div><div class="card"><h3>Revision history</h3>${hist.length?hist.slice(0,60).map(r=>{const rec=r.id?db.revisions.find(x=>x.id===r.id):db.revisions.find(x=>x.chapter===r.chapter&&x.date===r.date);const p=rec?revisionPending(rec):null;const isRed=p&&p.state==='red';return `<div class="list-item" style="align-items:flex-start"><div><b>${esc(r.chapter)}</b> ${isRed?'<span class="tag red">RED ZONE ☠️</span>':''}<div class="muted" style="margin:3px 0 5px">${esc(r.subject)} • ${esc(r.kind)}</div>${rec?revChipsHTML(rec):''}</div><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span>${shortDate(r.date)}</span>${r.id?`<button type="button" class="btn ghost mini" title="Remove" onclick="deleteRevision('${r.id}')">✕</button>`:`<button type="button" class="btn ghost mini" title="Remove" data-sub="${esc(r.subject||'')}" data-ch="${esc(r.chapter||'')}" data-d="${esc(r.date||'')}" data-k="${esc(r.kind||'')}" onclick="deleteChapterRev(this)">✕</button>`}</span></div>`}).join(''):'<div class="empty">Your revision history will appear here.</div>'}</div></div>`;
+  <div class="card">
+    <div class="section-head" style="margin-top:0"><h3>Revision history</h3><small>LATEST</small></div>
+    ${hist.length?hist.slice(0,40).map(r=>{
+      const rec=r.id?db.revisions.find(x=>x.id===r.id):db.revisions.find(x=>x.chapter===r.chapter&&x.date===r.date);
+      const p=rec?revisionPending(rec):null;
+      const isRed=p&&p.state==='red';
+      return `<div class="list-item" style="align-items:flex-start"><div><b>${esc(r.chapter)}</b> ${isRed?'<span class="tag red">RED</span>':''}<div class="muted" style="margin:3px 0 5px">${esc(r.subject)} • ${esc(r.kind)}</div>${rec?revChipsHTML(rec):''}</div><span class="muted">${shortDate(r.date)}</span></div>`;
+    }).join(''):'<div class="empty">No revision history yet.</div>'}
+  </div>
+  ${formModal}`;
 }
 
-window.autoCalcMockScore=()=>{
-  const f=document.getElementById('testForm');
-  if(!f)return;
-  const p=Number(f.physics?.value||0);
-  const c=Number(f.chemistry?.value||0);
-  const b=Number(f.biology?.value||0);
-  if(p>0 || c>0 || b>0){
-    f.score.value=Math.min(720,p+c+b);
-  }
-};
 
 function daysUntil(iso){
   const [y,m,d]=String(iso).split('-').map(Number);
@@ -6017,6 +6067,34 @@ window.deletePracticeTarget = id => {
   save(); render(); toast('Target removed');
 };
 
+
+function openMistakesForChapter(sub, chapter){
+  const list=(db.mistakes||[]).filter(m=>!m.closed && igrisSameChapter(m.chapter, chapter) && (!sub || !m.subject || m.subject===sub || m.subject==='General'));
+  return list;
+}
+function practiceStreakDays(){
+  const days=new Set((db.practiceLogs||[]).map(p=>p.date).filter(Boolean));
+  let streak=0; let d=igNow();
+  for(;;){
+    const key=dateKeyFromDate(d);
+    if(days.has(key)){ streak++; d.setDate(d.getDate()-1); continue; }
+    // allow today empty if streak already counting from yesterday
+    if(streak===0 && key===today()){ d.setDate(d.getDate()-1); continue; }
+    break;
+  }
+  return streak;
+}
+function practiceWeekSeries(){
+  const out=[];
+  for(let i=6;i>=0;i--){
+    const d=igNow(); d.setDate(d.getDate()-i);
+    const key=dateKeyFromDate(d);
+    const qs=(db.practiceLogs||[]).filter(p=>p.date===key).reduce((a,p)=>a+(p.questions||0),0);
+    out.push({date:key, label:new Date(key+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}), qs});
+  }
+  return out;
+}
+
 function practiceLogView(){
   title('Practice Log');
   db.practiceLogs = db.practiceLogs || [];
@@ -6026,40 +6104,36 @@ function practiceLogView(){
   const chapters = syllabusChaptersFor(subject);
   const doneMap = practiceDoneMap();
   const targetMap = practiceTargetMap();
-
   const todayQs = (db.practiceLogs||[]).filter(p=>p.date===today()).reduce((a,p)=>a+(p.questions||0),0);
   const weekKeys = [];
   for(let i=0;i<7;i++){ const d=igNow(); d.setDate(d.getDate()-i); weekKeys.push(dateKeyFromDate(d)); }
   const weekQs = (db.practiceLogs||[]).filter(p=>weekKeys.includes(p.date)).reduce((a,p)=>a+(p.questions||0),0);
   const allQs = (db.practiceLogs||[]).reduce((a,p)=>a+(p.questions||0),0);
   const goalQs = (db.settings&&db.settings.dailyGoals&&db.settings.dailyGoals.qs)||40;
+  const streak = practiceStreakDays();
+  const series = practiceWeekSeries();
+  const maxQ = Math.max(1, ...series.map(x=>x.qs));
+  const colors=['#60a5fa','#a78bfa','#f472b6','#34d399','#fbbf24','#fb7185','#2dd4bf'];
+
+  // default tab progress
+  if(practiceLogTab==='log') practiceLogTab='progress';
 
   const tabs = `<div class="tabs three" style="margin-bottom:14px">
-    <button type="button" class="tab ${practiceLogTab==='log'?'active':''}" onclick="setPracticeLogTab('log')">＋ Log</button>
     <button type="button" class="tab ${practiceLogTab==='progress'?'active':''}" onclick="setPracticeLogTab('progress')">Progress</button>
     <button type="button" class="tab ${practiceLogTab==='history'?'active':''}" onclick="setPracticeLogTab('history')">History</button>
-  </div>
-  <div class="hq-circles" style="margin-bottom:14px">
-    ${circleProgress('Today', Math.min(todayQs,goalQs), goalQs, 80)}
-    ${circleProgress('Week', weekQs, Math.max(weekQs, goalQs*7), 80)}
-    ${circleProgress('All Qs', allQs, Math.max(allQs,1), 80)}
-  </div>
-  ${practiceLogTab!=='log'?`<div class="actions" style="margin-bottom:12px"><button type="button" class="btn" onclick="setPracticeLogTab('log')">＋ Naya practice log add karo</button></div>`:''}`;
+  </div>`;
 
   const subTabs = `<div class="tabs three" style="margin-bottom:12px">
     ${['Physics','Chemistry','Biology'].map(s=>`<button type="button" class="tab ${subject===s?'active':''}" onclick="setPracticeLogSubject('${s}')">${s}</button>`).join('')}
   </div>`;
 
-  if(practiceLogTab === 'log'){
-    return `<div class="stats">
-      ${stat('TODAY', todayQs, 'From practice log')}
-      ${stat('THIS WEEK', weekQs, 'Last 7 days')}
-      ${stat('ALL TIME', allQs, 'All logged Qs')}
-      ${stat('DAILY GOAL', totalQuestionsToday(), 'Includes app + log')}
-    </div>${tabs}${subTabs}
-    <div class="card">
-      <div class="section-head" style="margin-top:0"><h3>Log practice</h3><small>MODULE / BOOK / PYQ — APP KE BAHAR</small></div>
-      <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry()">
+  const formModal = showPracticeLogForm ? `<div class="hq-modal" onclick="if(event.target===this){showPracticeLogForm=false;render()}">
+    <div class="hq-modal-card pl-form-modal">
+      <div class="hq-detail-head">
+        <div><div class="hq-eyebrow">PRACTICE LOG</div><h2 class="hq-glow-title" style="font-size:22px">Log practice</h2></div>
+        <button type="button" class="icon-btn" onclick="showPracticeLogForm=false;render()">×</button>
+      </div>
+      <form id="practiceLogForm" onsubmit="event.preventDefault();savePracticeLogEntry();showPracticeLogForm=false;">
         <div class="form-grid">
           <div class="field"><label>SUBJECT</label>
             <select name="subject" onchange="onPracticeLogSubjectChange(this)">
@@ -6067,25 +6141,19 @@ function practiceLogView(){
             </select>
           </div>
           <div class="field"><label>SOURCE</label>
-            <select name="source" required onchange="onPracticeLogSourceChange(this)">
-              ${sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}
-              <option value="__add_new__">＋ Add new source…</option>
-            </select>
+            <select name="source">${sources.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}<option value="__custom__">＋ Custom source…</option></select>
           </div>
         </div>
         <div class="form-grid">
           <div class="field"><label>CHAPTER (LIST)</label>
-            <select name="chapter">
-              <option value="">— select or type below —</option>
-              ${chapters.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
-            </select>
+            <select name="chapter"><option value="">— select or type below —</option>${chapters.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
           </div>
           <div class="field"><label>OR TYPE CHAPTER / TOPIC</label>
             <input name="chapterText" placeholder="e.g. Cell Cycle and Cell Division">
           </div>
         </div>
         <div class="form-grid">
-          <div class="field"><label>QUESTIONS SOLVED TODAY</label>
+          <div class="field"><label>QUESTIONS SOLVED</label>
             <input name="questions" type="number" min="1" max="2000" required placeholder="e.g. 50">
           </div>
           <div class="field"><label>DATE</label>
@@ -6093,389 +6161,107 @@ function practiceLogView(){
           </div>
         </div>
         <div class="form-grid">
-          <div class="field"><label>TOTAL Qs IN THIS SOURCE (OPTIONAL)</label>
-            <input name="totalQs" type="number" min="0" max="5000" placeholder="e.g. 200 — kitne total hain">
+          <div class="field"><label>TOTAL Qs IN SOURCE (OPTIONAL)</label>
+            <input name="totalQs" type="number" min="0" max="5000" placeholder="e.g. 200">
           </div>
           <div class="field"><label>NOTE (OPTIONAL)</label>
             <input name="note" placeholder="e.g. Exercise 1 only">
           </div>
         </div>
-        <button type="submit" class="btn">Save practice log</button>
+        <div class="actions"><button type="submit" class="btn">Save practice log</button>
+        <button type="button" class="btn ghost" onclick="showPracticeLogForm=false;render()">Cancel</button></div>
       </form>
-      <p class="muted" style="font-size:11px;line-height:1.6;margin-top:12px">Example: NCERT PUNCH 👊 → Cell Cycle → 50 Qs. Next time same source+chapter pe 50 aur log karoge to Progress me <b>100</b> dikhega. Total set karoge to remaining bhi dikhega.</p>
-    </div>`;
-  }
+    </div>
+  </div>` : '';
 
-  if(practiceLogTab === 'progress'){
-    // build rows from all keys that have done or target
-    const keys = new Set([...Object.keys(doneMap), ...Object.keys(targetMap)]);
-    let rows = [...keys].map(k => {
-      const [sub, source, chapKey] = k.split('||');
-      if(sub !== subject) return null;
-      if(practiceLogFilterSource !== 'All' && source !== practiceLogFilterSource) return null;
-      const done = doneMap[k] || 0;
-      const tgt = targetMap[k];
-      const total = tgt ? tgt.total : 0;
-      const chapter = tgt ? tgt.chapter : (db.practiceLogs||[]).find(p => practiceLogKey(p.subject,p.source,p.chapter)===k)?.chapter || chapKey;
-      return {sub, source, chapter, done, total, remaining: total ? Math.max(0, total - done) : null, pct: total ? Math.min(100, Math.round(done/total*100)) : null, targetId: tgt?.id};
-    }).filter(Boolean).sort((a,b)=> b.done - a.done);
+  const weekChart = `<div class="card pl-week-card">
+    <div class="section-head" style="margin-top:0"><h3>Last 7 days · questions</h3><small>${weekQs} Qs · STREAK ${streak}🔥</small></div>
+    <div class="fr-week-chart">
+      ${series.map((x,i)=>{
+        const h=Math.max(4, Math.round((x.qs/maxQ)*110));
+        return `<div class="fr-bar-col" title="${x.date}: ${x.qs} Qs">
+          <b>${x.qs||''}</b>
+          <div class="fr-bar" style="height:${h}px;background:linear-gradient(180deg,${colors[i]},${colors[i]}88);box-shadow:0 0 14px ${colors[i]}55"></div>
+          <small>${esc(x.label)}</small>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
 
+  // progress rows
+  const keys = new Set([...Object.keys(doneMap), ...Object.keys(targetMap)]);
+  let rows = [...keys].map(k => {
+    const [sub, source, chapKey] = k.split('||');
+    if(sub !== subject) return null;
+    if(practiceLogFilterSource !== 'All' && source !== practiceLogFilterSource) return null;
+    const done = doneMap[k] || 0;
+    const tgt = targetMap[k];
+    const total = tgt ? tgt.total : 0;
+    const chapter = tgt ? tgt.chapter : (db.practiceLogs||[]).find(p => practiceLogKey(p.subject,p.source,p.chapter)===k)?.chapter || chapKey;
+    return {sub, source, chapter, done, total, remaining: total ? Math.max(0, total - done) : null, pct: total ? Math.min(100, Math.round(done/total*100)) : null};
+  }).filter(Boolean).sort((a,b)=> b.done - a.done);
+
+  const remainChart = rows.filter(r=>r.total>0).slice(0,8);
+  const remainHTML = remainChart.length ? `<div class="card pl-remain-card">
+    <div class="section-head" style="margin-top:0"><h3>Sheets remaining</h3><small>TARGET − DONE</small></div>
+    <div class="pl-remain-list">${remainChart.map(r=>{
+      const left=r.remaining||0; const pct=r.pct||0;
+      return `<div class="pl-remain-row">
+        <div class="pl-remain-lab"><b>${esc(r.chapter)}</b><small>${esc(r.source)}</small></div>
+        <div class="pl-remain-bar"><i style="width:${pct}%"></i></div>
+        <span class="pl-remain-n">${r.done}/${r.total}</span>
+      </div>`;
+    }).join('')}</div>
+  </div>` : '';
+
+  if(practiceLogTab === 'history'){
+    const hist=(db.practiceLogs||[]).slice().reverse().filter(p=>p.subject===subject).slice(0,40);
     return `<div class="stats">
       ${stat('TODAY', todayQs, 'Logged today')}
+      ${stat('STREAK 🔥', streak, 'Practice days')}
       ${stat('THIS WEEK', weekQs, '7 days')}
-      ${stat('ENTRIES', rows.length, subject)}
       ${stat('ALL TIME', allQs, 'All subjects')}
-    </div>${tabs}${subTabs}
-    <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
-      ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\'")}')">${esc(s)}</button>`).join('')}
-    </div>
-    <div class="card">
-      <div class="section-head" style="margin-top:0"><h3>${esc(subject)} progress</h3><small>SOURCE × CHAPTER • CUMULATIVE</small></div>
-      ${rows.length ? rows.map(r => `
-        <div style="padding:12px 0;border-bottom:1px solid var(--line)">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
-            <div>
-              <b style="font-size:13px">${esc(r.chapter)}</b>
-              <div class="muted" style="font-size:11px;margin-top:3px">${esc(r.source)}</div>
-            </div>
-            <div style="text-align:right">
-              <b style="font-size:16px">${r.done}${r.total ? ' / '+r.total : ''}</b>
-              <div class="muted" style="font-size:10px">${r.total ? (r.remaining===0 ? '✅ Complete' : r.remaining+' left') : 'Total not set'}</div>
-            </div>
-          </div>
-          ${r.total ? `<div class="bar" style="margin-top:8px"><span style="width:${r.pct}%;background:${r.pct>=100?'#22c55e':'#3b82f6'}"></span></div>` : ''}
-          <div class="actions" style="margin-top:8px">
-            <button type="button" class="btn secondary" style="padding:5px 10px;font-size:11px" onclick="setPracticeTarget('${r.sub.replace(/'/g,"\\'")}','${r.source.replace(/'/g,"\\'")}','${r.chapter.replace(/'/g,"\\'")}')">${r.total?'Edit total':'Set total Qs'}</button>
-          </div>
-        </div>
-      `).join('') : '<div class="empty">Abhi is subject me koi log nahi. Log tab se pehle entry daalo.</div>'}
-    </div>`;
+    </div>${tabs}
+    <div class="actions" style="margin-bottom:12px"><button type="button" class="btn" onclick="showPracticeLogForm=true;render()">＋ Add practice log</button></div>
+    ${subTabs}
+    <div class="card"><div class="section-head" style="margin-top:0"><h3>${esc(subject)} history</h3><small>LATEST</small></div>
+    ${hist.length?hist.map(p=>`<div class="list-item"><span><b>${esc(p.chapter||'')}</b> · ${esc(p.source||'')} · ${p.questions||0} Qs</span><span class="muted">${esc(p.date)}</span></div>`).join(''):'<div class="empty">No logs yet.</div>'}
+    </div>${formModal}`;
   }
 
-  // history
-  let logs = (db.practiceLogs||[]).slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
-  if(subject) logs = logs.filter(p => p.subject === subject);
-  if(practiceLogFilterSource !== 'All') logs = logs.filter(p => p.source === practiceLogFilterSource);
-
+  // progress (default)
   return `<div class="stats">
-    ${stat('TODAY', todayQs, 'Logged today')}
-    ${stat('THIS WEEK', weekQs, '7 days')}
-    ${stat('ENTRIES', logs.length, subject)}
-    ${stat('ALL TIME', allQs, 'All subjects')}
-  </div>${tabs}${subTabs}
+    ${stat('TODAY', todayQs, 'From practice log')}
+    ${stat('STREAK 🔥', streak, 'Day streak')}
+    ${stat('THIS WEEK', weekQs, 'Last 7 days')}
+    ${stat('ALL TIME', allQs, 'All logged Qs')}
+  </div>${tabs}
+  <div class="hq-circles" style="margin-bottom:14px">
+    ${circleProgress('Today', Math.min(todayQs,goalQs), goalQs, 80)}
+    ${circleProgress('Week', weekQs, Math.max(weekQs, goalQs*7), 80)}
+    ${circleProgress('Streak', Math.min(streak,30), 30, 80)}
+  </div>
+  <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <button type="button" class="btn pl-add-btn" onclick="showPracticeLogForm=true;render()">＋ Add practice log</button>
+  </div>
+  ${subTabs}
+  ${weekChart}
+  ${remainHTML}
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
     <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
-    ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\'")}')">${esc(s)}</button>`).join('')}
+    ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\\\'")}')">${esc(s)}</button>`).join('')}
   </div>
   <div class="card">
-    <div class="section-head" style="margin-top:0"><h3>History</h3><small>NEWEST FIRST</small></div>
-    ${logs.length ? logs.map(p => `
-      <div class="list-item" style="align-items:flex-start">
-        <div>
-          <b style="font-size:12px">${esc(p.chapter)}</b>
-          <div class="muted" style="font-size:10px;margin-top:3px">${esc(p.source)} · ${esc(p.subject)} · ${esc(p.date)}</div>
-          ${p.note ? `<div class="muted" style="font-size:10px;margin-top:2px">${esc(p.note)}</div>` : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          ${p.qtId?`<span class="muted" style="font-size:10px">✅${p.c||0} ❌${p.w||0} ⏭${p.s||0}</span>`:''}<b class="tag blue">${p.questions} Qs</b>
-          <button type="button" class="icon-btn" onclick="deletePracticeLog('${p.id}')">×</button>
-        </div>
+    <div class="section-head" style="margin-top:0"><h3>${esc(subject)} progress</h3><small>SOURCE × CHAPTER</small></div>
+    ${rows.length?rows.map(r=>`<div class="list-item" style="align-items:flex-start">
+      <div><b>${esc(r.chapter)}</b><div class="muted" style="font-size:10px">${esc(r.source)}</div>
+      ${r.total?`<div class="bar" style="margin-top:6px;max-width:220px"><span style="width:${r.pct||0}%"></span></div>`:''}
       </div>
-    `).join('') : '<div class="empty">No practice logs yet.</div>'}
-  </div>`;
+      <span class="muted">${r.done}${r.total?(' / '+r.total):''} Qs${r.remaining!=null?' · left '+r.remaining:''}</span>
+    </div>`).join(''):'<div class="empty">Abhi progress nahi — ＋ Add practice log se pehli entry daalo.</div>'}
+  </div>
+  ${formModal}`;
 }
-
-
-/* ===== Section accent colours (visual-only; sets a CSS var on cards by heading text) ===== */
-const IG_ACC=[[/revision|spaced/i,'167,139,250'],[/daily goals|goal/i,'230,189,104'],[/weekly streak|streak/i,'251,146,60'],[/progress to next rank/i,'227,59,75'],[/command ranks|rank/i,'167,139,250'],[/recent xp|xp/i,'56,189,248'],[/weak|radar|mistake/i,'244,114,182'],[/practice|quiz|test/i,'96,165,250'],[/subject|chapter/i,'45,212,191'],[/focus|timer|break/i,'139,92,246'],[/mission/i,'227,59,75'],[/analytics|analysis|progress/i,'56,189,248']];
-function igSectionAccents(){
-  const v=document.getElementById('view');if(!v)return;
-  v.querySelectorAll('.card').forEach(c=>{
-    if(c.classList.contains('timer-wrap'))return;
-    let h=c.querySelector('h2,h3,summary b');
-    if(!h){const p=c.previousElementSibling;if(p&&p.classList&&p.classList.contains('section-head'))h=p.querySelector('h2,h3')}
-    const t=h?h.textContent:'';
-    const m=t&&IG_ACC.find(x=>x[0].test(t));
-    if(m){c.style.setProperty('--sec',m[1]);c.classList.add('sec-acc')}
-  });
-}
-/* ===== IGRIS STUDY CALENDAR v3 — day report, trends, start/end time, custom day start ===== */
-function calISO(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
-function calMonthLabel(dt){return dt.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
-function calRender(){
-  const els=[document.scrollingElement,document.querySelector('main'),(document.getElementById('view')||{}).parentElement].filter(Boolean);
-  const pos=els.map(e=>e.scrollTop);
-  render();
-  requestAnimationFrame(()=>els.forEach((e,i)=>{try{e.scrollTop=pos[i]}catch(_){}}));
-}
-function igFmtClock(min){const h24=Math.floor(min/60)%24,m=min%60;return (h24%12||12)+':'+String(m).padStart(2,'0')+' '+(h24>=12?'PM':'AM')}
-function igFmtHour(min){const h24=Math.floor(((min%1440)+1440)%1440/60);return (h24%12||12)+(h24>=12?' PM':' AM')}
-function igTsClock(ts){const d=new Date(ts);return igFmtClock(d.getHours()*60+d.getMinutes())}
-function calHM(mins){mins=Math.round(mins||0);return Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m'}
-function calEventsFor(date){
-  const out=[],t0=today();
-  (db.tasks||[]).forEach(t=>{if(t.date===date)out.push({kind:'mission',label:t.text||'Mission',sub:(t.subject||'Study')+(t.difficulty?' · '+t.difficulty:''),done:!!t.done,id:t.id,source:t})});
-  (db.revisions||[]).forEach(r=>{
-    const dates=revisionScheduleDates(r),ms=r.milestones||{};
-    for(const [key,label,gap] of REV_STEPS){
-      if(ms[key]===date)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+label+' ✓',sub:(r.subject||'Revision')+' · revised',done:true,id:r.id});
-      else if(!ms[key]&&dates['d'+gap]===date)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+label,sub:r.subject||'Revision',id:r.id});
-    }
-    if(date===t0){const p=revisionPending(r);if(p&&p.date<t0)out.push({kind:'revision',label:(r.chapter||'Revision')+' · '+p.label+' · overdue',sub:(r.subject||'Revision')+' · '+p.late+'d late',id:r.id})}
-  });
-  (db.chapters?Object.entries(db.chapters):[]).forEach(([sub,arr])=>(arr||[]).forEach(c=>Object.entries(c.t||{}).forEach(([k,d])=>{if(/^r\d+$/.test(k)&&d===date)out.push({kind:'revision',label:(c.name||'Chapter')+' · '+k.toUpperCase()+' ✓',sub:sub+' · revised',done:true,id:c.id||c.name})})));
-  (db.upcomingTests||[]).forEach(t=>{if(t.date===date)out.push({kind:'test',label:t.name||'Upcoming test',sub:t.time||'Test Center',id:t.id,source:t})});
-  (db.tests||[]).forEach(t=>{if(t.date===date)out.push({kind:'testdone',label:t.name||'Completed test',sub:'Score: '+(t.score??'—'),done:true,id:t.id,source:t})});
-  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:x.source==='Cam Study'?'camstudy':'study',label:x.topic||x.subject||'Study session',sub:(x.source==='Cam Study'?'◉ Cam · ':'')+(x.subject?x.subject+' · ':'')+(x.minutes||0)+' min'+(x.startTs?' · '+igTsClock(x.startTs):''),id:x.id,source:x}));
-  (db.calendarEvents||[]).filter(x=>x.date===date).forEach(x=>out.push({kind:'personal',label:x.title,sub:x.note||'Personal event',id:x.id,source:x}));
-  try{if(examDate()===date)out.push({kind:'test',label:'NEET exam day 🎯',sub:'Give it everything',id:'exam-day'})}catch(_){}
-  return out.filter(e=>calendarFilter==='all'||e.kind===calendarFilter||(calendarFilter==='test'&&e.kind==='testdone'));
-}
-function calDayClass(d){return d===today()?'is-today':d===calendarSelected?'is-selected':''}
-function calMonthKey(y,m){return calISO(y,m,1).slice(0,7)}
-
-/* ---- per-day data helpers (read-only) ---- */
-function calHoursOn(date){return (db.sessions||[]).filter(x=>x.date===date).reduce((a,x)=>a+(+x.minutes||0),0)/60}
-function calQuestionsOn(date){
-  let n=(db.sessions||[]).filter(s=>s.date===date).reduce((a,s)=>a+(+s.questions||0),0);
-  (db.quizAttempts||[]).forEach(a=>{if(a.date===date)n+=(+a.total||0)});
-  (db.practiceLogs||[]).forEach(p=>{if(p.date===date)n+=(+p.questions||0)});
-  return n;
-}
-function calQtOn(date){let sets=0,q=0,c=0,w=0,s=0;(db.qtSessions||[]).filter(r=>r.date===date).forEach(r=>{sets++;(r.items||[]).forEach(i=>{q++;if(i.st==='c')c++;else if(i.st==='w')w++;else if(i.st==='s')s++})});return{sets,q,c,w,s}}
-function calDayWindow(date){
-  const ds=igDayStartMin();let best=null;
-  const add=(sTs,eTs)=>{
-    if(!(sTs>0&&eTs>sTs))return;
-    const sd=new Date(sTs),sRel=(((sd.getHours()*60+sd.getMinutes())-ds)%1440+1440)%1440,eRel=sRel+(eTs-sTs)/60000;
-    if(!best)best={sRel,eRel,sTs,eTs};else{if(sRel<best.sRel){best.sRel=sRel;best.sTs=sTs}if(eRel>best.eRel){best.eRel=eRel;best.eTs=eTs}}
-  };
-  (db.sessions||[]).filter(x=>x.date===date).forEach(x=>add(x.startTs,x.endTs));
-  (db.qtSessions||[]).filter(x=>x.date===date).forEach(x=>add(x.startTs,x.endTs));
-  return best;
-}
-function calStreakInfo(date){
-  const sd=db.streakDays||{},sf=db.streakFreezes||{};
-  const live=dayQualifiesLive(date),locked=!!sd[date],fr=!!sf[date]&&!(live||locked);
-  let chain=0;const d=new Date(date+'T12:00:00');
-  for(let i=0;i<400;i++){const k=dateKeyFromDate(d);if(sd[k]||sf[k]||dayQualifiesLive(k)){chain++;d.setDate(d.getDate()-1)}else break}
-  return{ok:live||locked,freeze:fr,chain,mins:dayFocusMins(date),p:dayTasksProgress(date)};
-}
-function calDayReport(date){
-  const mins=Math.round(calHoursOn(date)*60),qs=calQuestionsOn(date),qt=calQtOn(date),st=calStreakInfo(date),w=calDayWindow(date);
-  const nSess=(db.sessions||[]).filter(x=>x.date===date).length,tp=dayTasksProgress(date),t0=today();
-  let streakTxt,streakVal;
-  if(st.ok){streakVal='🔥 D-'+String(st.chain).padStart(2,'0');streakTxt='Streak day ✓'}
-  else if(st.freeze){streakVal='❄️ D-'+String(st.chain).padStart(2,'0');streakTxt='Freeze used for this day'}
-  else if(date===t0){streakVal='⏳';streakTxt=`In progress · focus ${calHM(st.mins)}/6h · missions ${Math.round(st.p.pct*100)}%/60%`}
-  else if(date>t0){streakVal='—';streakTxt='Upcoming day'}
-  else{streakVal='✖';streakTxt=`Missed · focus ${calHM(st.mins)} · missions ${Math.round(st.p.pct*100)}%`}
-  const when=date<t0?'Past':date===t0?'Today':'In '+daysBetween(t0,date)+'d';
-  const camM=Math.round(camStudyMinsOn(date));
-  return `<div class="cal-report"><div class="cal-rep-grid">
-    <div><small>STUDY</small><b>${calHM(mins)}</b></div><div><small>CAM STUDY</small><b>${calHM(camM)}</b></div>
-    <div><small>MISSIONS</small><b>${tp.done}/${tp.total}</b></div><div><small>STREAK</small><b>${streakVal}</b></div></div>
-    <div class="cal-rep-line">${streakTxt} · <span class="cal-when">${when}</span> · Qs ${qs}</div>
-    ${w?`<div class="cal-rep-line">🕐 ${igTsClock(w.sTs)} → ${igTsClock(w.eTs)} · ${nSess} session${nSess===1?'':'s'}</div>`:(nSess?`<div class="cal-rep-line muted">🕐 ${nSess} session${nSess===1?'':'s'} · start/end time record nahi hai (naye timer sessions se judega)</div>`:'')}
-    ${camM?`<div class="cal-rep-line">◉ Cam Study (camera): ${calHM(camM)} — Focus-only sessions isme nahi hain</div>`:''}
-    ${qt.sets?`<div class="cal-rep-line">🎯 Question Timer: ${qt.sets} set${qt.sets===1?'':'s'} · ${qt.q} Qs · ✅${qt.c} ❌${qt.w} ⏭${qt.s}</div>`:''}
-    ${chCalReportLine(date)}</div>`;
-}
-
-/* ---- trend (hours) ---- */
-function calTrendData(mode){
-  const base=new Date(today()+'T12:00:00'),iso=d=>calISO(d.getFullYear(),d.getMonth(),d.getDate()),pts=[];
-  if(mode==='day'){
-    for(let i=13;i>=0;i--){const d=new Date(base);d.setDate(base.getDate()-i);pts.push({label:d.toLocaleDateString('en-IN',{weekday:'short'}).slice(0,2),v:calHoursOn(iso(d)),days:1})}
-    const cur=pts.slice(7).reduce((a,p)=>a+p.v,0)/7,prev=pts.slice(0,7).reduce((a,p)=>a+p.v,0)/7;
-    return{pts,cur,prev,unit:'last 7d vs previous 7d'};
-  }
-  if(mode==='week'){
-    const mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
-    for(let w=7;w>=0;w--){const s=new Date(mon);s.setDate(mon.getDate()-7*w);let v=0,days=0;for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);if(iso(d)>today())break;v+=calHoursOn(iso(d));days++}pts.push({label:s.getDate()+'/'+(s.getMonth()+1),v,days:Math.max(days,1)})}
-    const a=pts[pts.length-1],b=pts[pts.length-2];
-    return{pts,cur:a.v/a.days,prev:b.v/b.days,unit:'this week vs last week (avg/day)'};
-  }
-  for(let k=5;k>=0;k--){
-    const first=new Date(base.getFullYear(),base.getMonth()-k,1),dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();let v=0,days=0;
-    for(let d=1;d<=dim;d++){const key=calISO(first.getFullYear(),first.getMonth(),d);if(key>today())break;v+=calHoursOn(key);days++}
-    pts.push({label:first.toLocaleDateString('en-IN',{month:'short'}),v,days:Math.max(days,1)});
-  }
-  const a=pts[pts.length-1],b=pts[pts.length-2];
-  return{pts,cur:a.v/a.days,prev:b.v/b.days,unit:'this month vs last month (avg/day)'};
-}
-function calTrendChart(pts){
-  const W=420,H=190,pl=30,pr=10,pt=22,pb=24,n=pts.length,max=Math.max(1,...pts.map(p=>p.v))*1.15,slot=(W-pl-pr)/n,bw=Math.min(30,slot*.62);
-  const Y=v=>pt+(H-pt-pb)*(1-v/max),X=i=>pl+slot*i+slot/2;
-  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Study hours trend" style="color:var(--muted)"><defs><linearGradient id="calG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-a)"/><stop offset="1" style="stop-color:var(--ch-b)"/></linearGradient></defs>`;
-  const step=max>12?4:max>6?2:1;
-  for(let g=0;g<=max;g+=step){o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="currentColor" opacity=".16" stroke-dasharray="3 4"/><text x="${pl-5}" y="${Y(g)+3}" font-size="8" text-anchor="end" fill="currentColor">${g}h</text>`}
-  const avg=pts.reduce((a,p)=>a+p.v,0)/n;
-  pts.forEach((p,i)=>{const h=Math.max(p.v>0?3:0,(H-pt-pb)*p.v/max);o+=`<rect x="${X(i)-bw/2}" y="${H-pb-h}" width="${bw}" height="${h}" rx="4" fill="url(#calG)" opacity="${p.v>0?.9:.25}"/>`;
-    if(n<=8||i%2===1)o+=`<text x="${X(i)}" y="${H-pb-h-4}" font-size="8" text-anchor="middle" fill="currentColor">${p.v>0?(Math.round(p.v*10)/10):''}</text>`;
-    o+=`<text x="${X(i)}" y="${H-8}" font-size="8" text-anchor="middle" fill="currentColor">${esc(p.label)}</text>`});
-  o+=`<polyline points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--text)" stroke-width="1.4" opacity=".6" stroke-linejoin="round"/>`;
-  o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--ch-a)" stroke-width="1" stroke-dasharray="5 4" opacity=".9"/>`;
-  return o+'</svg>';
-}
-function calTrendCard(){
-  const m=calTrendMode,d=calTrendData(m),total=d.pts.reduce((a,p)=>a+p.v,0),days=d.pts.reduce((a,p)=>a+p.days,0);
-  const delta=d.prev>0?((d.cur-d.prev)/d.prev*100):(d.cur>0?100:0),dir=Math.abs(delta)<5?'steady':delta>0?'up':'down';
-  const best=d.pts.reduce((a,p)=>p.v>a.v?p:a,d.pts[0]);
-  const seg=(k,l)=>`<button type="button" class="${m===k?'on':''}" onclick="setCalTrend('${k}')">${l}</button>`;
-  return `<section class="card cal-trend"><div class="section-head"><h3>Study Trend</h3><small>HOURS · INCREASING / DECREASING</small></div>
-  <div class="cal-seg">${seg('day','Daily')}${seg('week','Weekly')}${seg('month','Monthly')}</div>
-  <div class="cal-chips"><span class="cal-chip trend-${dir}">${dir==='up'?'▲ Increasing':dir==='down'?'▼ Decreasing':'● Steady'} ${dir==='steady'?'':Math.abs(Math.round(delta))+'%'}</span><span class="cal-chip">Total ${calHM(total*60)}</span><span class="cal-chip">Avg ${calHM(total/Math.max(days,1)*60)}/day</span><span class="cal-chip">Best ${esc(best.label)} · ${Math.round(best.v*10)/10}h</span></div>
-  ${calTrendChart(d.pts)}<p class="muted" style="font-size:9px;margin:6px 0 0">${d.unit} · dashed line = average</p></section>`;
-}
-
-/* ---- start / end time chart ---- */
-function calWindowChart(n){
-  const base=new Date(today()+'T12:00:00'),rows=[];
-  for(let i=n-1;i>=0;i--){const d=new Date(base);d.setDate(base.getDate()-i);const iso=calISO(d.getFullYear(),d.getMonth(),d.getDate());rows.push({iso,d,w:calDayWindow(iso)})}
-  const have=rows.filter(r=>r.w);
-  if(!have.length)return{html:'<div class="cal-empty-state">Abhi start/end time ka data nahi hai. Ab se timer chalane par har session ka start aur end time apne aap save hoga ✦</div>',have:[]};
-  const ds=igDayStartMin();
-  let lo=Math.floor((Math.min(...have.map(r=>r.w.sRel))-30)/60)*60,hi=Math.ceil((Math.max(...have.map(r=>r.w.eRel))+30)/60)*60;
-  if(hi-lo<240)hi=lo+240;
-  const W=420,H=250,pl=44,pr=10,pt=16,pb=26,slot=(W-pl-pr)/n,bw=Math.min(28,slot*.64),Y=m=>pt+(H-pt-pb)*((m-lo)/(hi-lo)),X=i=>pl+slot*i+slot/2;
-  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Study start and end time" style="color:var(--muted)"><defs><linearGradient id="calG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ch-a)"/><stop offset="1" style="stop-color:var(--ch-b)"/></linearGradient></defs>`;
-  const step=(hi-lo)<=360?60:(hi-lo)<=720?120:180;
-  for(let g=lo;g<=hi;g+=step){o+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="currentColor" opacity=".14" stroke-dasharray="3 4"/><text x="${pl-5}" y="${Y(g)+3}" font-size="8" text-anchor="end" fill="currentColor">${igFmtHour(ds+g)}</text>`}
-  const sp=[],ep=[];
-  rows.forEach((r,i)=>{
-    if(r.w){const y1=Y(r.w.sRel),y2=Y(r.w.eRel);o+=`<rect x="${X(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(4,y2-y1)}" rx="${Math.min(bw/2,8)}" fill="url(#calG2)" opacity=".88"/>`;
-      if(n<=8)o+=`<text x="${X(i)}" y="${y1-4}" font-size="7.5" text-anchor="middle" fill="currentColor">${igTsClock(r.w.sTs).replace(':00','').replace(' ','')}</text><text x="${X(i)}" y="${y2+10}" font-size="7.5" text-anchor="middle" fill="currentColor">${igTsClock(r.w.eTs).replace(':00','').replace(' ','')}</text>`;
-      sp.push(X(i)+','+y1);ep.push(X(i)+','+y2)}
-    const lab=n<=8?r.d.toLocaleDateString('en-IN',{weekday:'short'}):(i%(n>14?5:2)===0?r.d.getDate():'');
-    o+=`<text x="${X(i)}" y="${H-8}" font-size="8" text-anchor="middle" fill="currentColor">${lab}</text>`;
-  });
-  if(sp.length>1)o+=`<polyline points="${sp.join(' ')}" fill="none" stroke="var(--text)" stroke-width="1.3" opacity=".7" stroke-linejoin="round"/><polyline points="${ep.join(' ')}" fill="none" stroke="var(--ch-a)" stroke-width="1.3" opacity=".9" stroke-linejoin="round"/>`;
-  sp.forEach(p=>{const [x,y]=p.split(',');o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--text)"/>`});
-  ep.forEach(p=>{const [x,y]=p.split(',');o+=`<circle cx="${x}" cy="${y}" r="2.6" fill="var(--ch-a)"/>`});
-  return{html:o+'</svg>',have};
-}
-function calWindowCard(){
-  const n=calWinDays,c=calWindowChart(n),seg=(k,l)=>`<button type="button" class="${n===k?'on':''}" onclick="setCalWin(${k})">${l}</button>`;
-  let chips='';
-  if(c.have.length){
-    const avg=f=>Math.round(c.have.reduce((a,r)=>a+f(r.w),0)/c.have.length),ds=igDayStartMin();
-    const aS=avg(w=>w.sRel),aE=avg(w=>w.eRel);
-    chips=`<div class="cal-chips"><span class="cal-chip">Avg start ${igFmtClock(ds+aS)}</span><span class="cal-chip">Avg end ${igFmtClock(ds+aE)}</span><span class="cal-chip">Avg window ${calHM(aE-aS)}</span><span class="cal-chip">${c.have.length}/${n} days tracked</span></div>`;
-  }
-  return `<section class="card cal-window"><div class="section-head"><h3>Start &amp; End Time</h3><small>WHEN YOU STUDY · BAR = FIRST START → LAST END</small></div><div class="cal-seg">${seg(7,'7 days')}${seg(14,'14 days')}${seg(30,'30 days')}</div>${chips}${c.html}<p class="muted" style="font-size:9px;margin:6px 0 0">White line = start · violet line = end. Din ka reset: ${igFmtClock(igDayStartMin())} (⏰ se badlo).</p></section>`;
-}
-
-
-function calendarAlertsHTML(){
-  const items=[];
-  const t=today();
-  // missions with reminder today/overdue
-  for(const task of (db.tasks||[])){
-    if(task.done) continue;
-    if(task.reminderAt){
-      const r=new Date(task.reminderAt);
-      if(!isNaN(r.getTime()) && r.getTime()<=Date.now()+864e5){
-        items.push({tone:'gold', text:`🔔 Mission reminder: ${task.text||'Mission'}`, when:r.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})});
-      }
-    }
-    if(isDaily(task)&&task.date===t) items.push({tone:'red', text:`⚔ Today mission: ${task.text||'Mission'}`, when:'Today'});
-  }
-  // due revisions
-  try{
-    for(const r of (typeof dueRevisionsList==='function'?dueRevisionsList():[]).slice(0,5)){
-      items.push({tone:r.pending&&r.pending.state==='red'?'red':'blue', text:`↻ Revision due: ${r.chapter||''}`, when:r.pending?r.pending.date:''});
-    }
-  }catch(_){}
-  // upcoming tests within 3 days
-  for(const u of (db.upcomingTests||[])){
-    if(!u.date) continue;
-    const gap=daysBetween(t,u.date);
-    if(gap>=0 && gap<=3) items.push({tone:'purple', text:`📝 Test in ${gap}d: ${u.name||'Test'}`, when:`${u.date}${u.time?' · '+u.time:''}`});
-  }
-  // unique by text
-  const seen=new Set(); const uniq=[];
-  for(const it of items){ if(seen.has(it.text)) continue; seen.add(it.text); uniq.push(it); if(uniq.length>=8) break; }
-  if(!uniq.length) return `<div class="card cal-alert-card"><div class="section-head" style="margin:0"><h3>Smart alerts</h3><small>ALL CLEAR</small></div><p class="muted" style="font-size:12px;margin:6px 0 0">Aaj koi urgent reminder nahi 🎉 Missions, revisions aur tests yahan dikhenge.</p></div>`;
-  return `<div class="card cal-alert-card">
-    <div class="section-head" style="margin:0 0 8px"><h3>Smart alerts</h3><small>${uniq.length} LIVE</small></div>
-    <div class="cal-alert-list">${uniq.map(it=>`<div class="cal-alert-item tone-${it.tone}"><span>${esc(it.text)}</span><small>${esc(it.when||'')}</small></div>`).join('')}</div>
-  </div>`;
-}
-
-
-function calDayDetailHTML(iso){
-  const ev=typeof calEventsFor==='function'?calEventsFor(iso):[];
-  const sessions=(db.sessions||[]).filter(s=>s.date===iso);
-  const mins=sessions.reduce((a,s)=>a+(+s.minutes||0),0);
-  const qs=sessions.reduce((a,s)=>a+(+s.questions||0),0);
-  const tasks=(db.tasks||[]).filter(t=>t.date===iso);
-  const done=tasks.filter(t=>t.done).length;
-  const logs=(db.practiceLogs||[]).filter(p=>p.date===iso);
-  const logQs=logs.reduce((a,p)=>a+(p.questions||0),0);
-  const tests=(db.upcomingTests||[]).filter(t=>t.date===iso);
-  const revs=(db.revisions||[]).filter(r=>{
-    try{const p=revisionPending(r);return p&&p.date===iso}catch(_){return false}
-  });
-  let body='';
-  body+=`<div class="cal-modal-stats">
-    <div><small>FOCUS</small><b>${mins}m</b></div>
-    <div><small>MISSIONS</small><b>${done}/${tasks.length}</b></div>
-    <div><small>Qs (app)</small><b>${qs}</b></div>
-    <div><small>Log Qs</small><b>${logQs}</b></div>
-  </div>`;
-  if(tasks.length){
-    body+=`<div class="cal-modal-sec"><h4>⚔ Missions</h4>${tasks.map(t=>`<div class="cal-modal-item ${t.done?'done':''}"><span>${t.done?'✅':'○'} ${esc(t.text||'')}</span><small>${esc(t.subject||'')}</small></div>`).join('')}</div>`;
-  }
-  if(tests.length){
-    body+=`<div class="cal-modal-sec"><h4>📝 Tests</h4>${tests.map(t=>`<div class="cal-modal-item"><span>${esc(t.name||'Test')}</span><small>${esc(t.time||'')}${t.syllabus?' · '+esc(String(t.syllabus).slice(0,60)):''}</small></div>`).join('')}</div>`;
-  }
-  if(sessions.length){
-    body+=`<div class="cal-modal-sec"><h4>◷ Focus sessions</h4>${sessions.map(s=>`<div class="cal-modal-item"><span>${esc(s.subject||'Focus')} · ${s.minutes||0}m</span><small>${s.questions?s.questions+' Qs':''}</small></div>`).join('')}</div>`;
-  }
-  if(logs.length){
-    body+=`<div class="cal-modal-sec"><h4>📋 Practice log</h4>${logs.map(p=>`<div class="cal-modal-item"><span>${esc(p.source||'')} · ${esc(p.chapter||'')}</span><small>${p.questions||0} Qs</small></div>`).join('')}</div>`;
-  }
-  if(ev.length){
-    body+=`<div class="cal-modal-sec"><h4>✦ Calendar items</h4>${ev.map(e=>`<div class="cal-modal-item"><span>${esc(e.label||e.kind||'Item')}</span><small>${esc(e.sub||e.kind||'')}</small></div>`).join('')}</div>`;
-  }
-  if(!tasks.length&&!tests.length&&!sessions.length&&!logs.length&&!ev.length){
-    body+=`<div class="empty" style="padding:18px 0">Is din pe koi track nahi. Mission / event add kar sakte ho.</div>`;
-  }
-  body+=`<div class="actions" style="margin-top:14px;flex-wrap:wrap">
-    <button type="button" class="btn" onclick="calCloseDayModal();showMissionDeploy=true;navigate('missions')">＋ Mission</button>
-    <button type="button" class="btn secondary" onclick="calCloseDayModal();openCalendarEventForm&&openCalendarEventForm()">＋ Event</button>
-    <button type="button" class="btn ghost" onclick="calCloseDayModal()">Close</button>
-  </div>`;
-  return body;
-}
-window.calOpenDayModal=iso=>{
-  calendarSelected=iso;
-  const label=new Date(iso+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
-  const html=`<div class="hq-modal cal-day-modal" id="calDayModal" onclick="if(event.target===this)calCloseDayModal()">
-    <div class="hq-modal-card">
-      <div class="hq-detail-head">
-        <div>
-          <div class="hq-eyebrow">DAY TRACK</div>
-          <h2 class="hq-glow-title" style="font-size:22px">${esc(label)}</h2>
-        </div>
-        <button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button>
-      </div>
-      ${calDayDetailHTML(iso)}
-    </div>
-  </div>`;
-  // inject into view without full re-render of calendar cursor issues
-  let host=document.getElementById('calDayModal');
-  if(host) host.remove();
-  const wrap=document.createElement('div');
-  wrap.innerHTML=html;
-  document.body.appendChild(wrap.firstElementChild);
-};
-window.calCloseDayModal=()=>{
-  const el=document.getElementById('calDayModal');
-  if(el) el.remove();
-};
 
 
 function calendarView(){
@@ -7210,7 +6996,7 @@ function bindForms(){
     db.vault.push({id:crypto.randomUUID(),date:today(),title:f.title.value.trim(),subject:f.subject.value,chapter:(f.chapter&&f.chapter.value)||'',category:f.category.value,...(saved?{fileId:saved.id,fileName:saved.name,fileType:saved.type}:{}),...(link?{link}:{})});
     save();render();toast('Saved to Study Vault.');
   });
-  bind('revisionForm',f=>{
+  bind('revisionForm',f=>{ showRevisionForm=false;
     const d=today();
     db.revisions.push({id:crypto.randomUUID(),date:d,r3:addDays(d,3),r7:addDays(d,7),r21:addDays(d,21),chapter:f.chapter.value.trim(),subject:f.subject.value,kind:f.kind.value});
     save();render();toast('Revision logged (+3d / +7d / +21d scheduled).');

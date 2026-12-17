@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17-4",
-  "notes": "Deploy mission popup modal. Upcoming tests on Mission Board. Delete test confirmation. Calendar glow day cubes + day detail popup. Smart alerts strip removed from calendar."
+  "version": "2026.12.17-5",
+  "notes": "Subject HQ chapter: open mistakes + retest. Practice Log: progress-first, add popup, streak, week graph, remaining sheets. Revision Log: popup form, HQ weak suggestions, tips."
 }

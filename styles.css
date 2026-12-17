@@ -1107,3 +1107,19 @@ html.theme-light .hq-modal-card{background:#fff}
   .cal-modal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mb-test-row{flex-direction:column}
 }
+
+
+/* Practice log premium */
+.pl-form-modal{border-color:rgba(52,211,153,.4)!important;box-shadow:0 0 48px -10px rgba(52,211,153,.5),0 24px 80px -20px rgba(0,0,0,.8)!important}
+.pl-add-btn{background:linear-gradient(135deg,#34d399,#059669)!important;box-shadow:0 0 18px rgba(52,211,153,.45)}
+.pl-week-card{margin-bottom:14px;border-color:rgba(52,211,153,.28)!important;background:linear-gradient(160deg,rgba(52,211,153,.08),var(--panel))!important}
+.pl-remain-card{margin-bottom:14px;border-color:rgba(167,139,250,.28)!important;background:linear-gradient(160deg,rgba(139,92,246,.08),var(--panel))!important}
+.pl-remain-list{display:flex;flex-direction:column;gap:10px}
+.pl-remain-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) 64px;gap:10px;align-items:center}
+.pl-remain-lab b{display:block;font-size:12px}.pl-remain-lab small{font-size:10px;color:var(--muted)}
+.pl-remain-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.12);overflow:hidden}
+.pl-remain-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a78bfa,#60a5fa);box-shadow:0 0 10px rgba(167,139,250,.45)}
+.pl-remain-n{font:10px 'DM Mono',monospace;color:var(--muted);text-align:right}
+.hq-mist-list{display:flex;flex-direction:column;gap:6px}
+.hq-mist-item{padding:8px 10px;border-radius:10px;border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.06);font-size:11px}
+@media(max-width:520px){.pl-remain-row{grid-template-columns:1fr}}
