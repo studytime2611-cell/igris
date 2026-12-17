@@ -186,26 +186,24 @@ html.theme-light .nc-hl{color:#92400e;background:rgba(245,158,11,.22)}
   .nc-card{padding:13px 14px}
 }
 
-/* Light-theme contrast tuning: neon accents remain, body text stays readable. */
-html.theme-light .ncert-eyebrow{color:#047857;text-shadow:none}
-html.theme-light .ncert-hero h1 span{color:#047857;text-shadow:none}
-html.theme-light .ncert-stat b{color:#047857}
-html.theme-light .ncert-ch-pill.active{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="concepts"]{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="tables"]{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="traps"]{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="pyq"]{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="flow"]{color:#fff}
-html.theme-light .ncert-tab.active[data-tab="all"]{color:#fff}
-html.theme-light .nc-cyan .nc-badge{color:#075985}
-html.theme-light .nc-emerald .nc-badge{color:#065f46}
-html.theme-light .nc-amber .nc-badge{color:#92400e}
-html.theme-light .nc-rose .nc-badge{color:#9f1239}
-html.theme-light .nc-violet .nc-badge{color:#5b21b6}
-html.theme-light .nc-table th{color:#4c1d95}
-html.theme-light .nc-step-num{color:#fff}
-html.theme-light .nc-flow-arrow{color:#047857;text-shadow:none}
-html.theme-light .nc-trap-wrong{color:#be123c}
-html.theme-light .nc-trap-right{color:#047857}
-html.theme-light .nc-pyq-yr{color:#9f1239}
+/* NCERT chapter-reader refinements: topic-separated, readable guide-like layout */
+.nc-card{margin:0 0 18px;border-radius:18px}
+.nc-head{gap:12px;align-items:flex-start}
+.nc-head h3{font-size:clamp(15px,3.8vw,18px);line-height:1.45;letter-spacing:-.15px}
+.nc-steps{gap:13px;padding-left:0}
+.nc-step{align-items:flex-start;gap:12px;padding:12px 13px;border-radius:13px;background:rgba(127,127,127,.045);border:1px solid var(--line)}
+.nc-step-num{flex:0 0 27px}
+.nc-step div:last-child{min-width:0}
+.nc-step b{display:block;font-size:13px;line-height:1.55;margin-bottom:4px}
+.nc-step span{display:block;font-size:13px;line-height:1.8;white-space:normal;overflow-wrap:anywhere}
+.nc-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nc-table{min-width:560px}
+.nc-table td,.nc-table th{font-size:12px;line-height:1.65;white-space:normal}
+.nc-flow-node{padding:12px 14px}
+.nc-flow-node b{font-size:13px;line-height:1.5}
+.nc-flow-node small{font-size:11.5px;line-height:1.6}
+html.theme-light .nc-step{background:rgba(255,255,255,.72)}
+html.theme-light .nc-step span{color:#263044}
+html.theme-light .nc-step b{color:#111827}
+html.theme-light .nc-pyq p{color:#1f2937}
 html.theme-light .nc-pyq small{color:#047857}

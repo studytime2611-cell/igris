@@ -7077,7 +7077,7 @@ setInterval(()=>{try{
 function render(){
   try{
     try{chReconcile()}catch(_){}
-    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,ncert:(window.renderNcertView||(()=>'<div class="card"><p class="muted">NCERT module load ho raha hai… page refresh karo.</p></div>')),guide:(window.guideView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NEET Playbook load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,ncert:(window.renderNcertView||(()=>'<div class="card"><p class="muted">NCERT module load ho raha hai… refresh karo.</p></div>')),guide:(window.guideView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NEET Playbook load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');
