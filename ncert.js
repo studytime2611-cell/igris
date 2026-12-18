@@ -151,7 +151,9 @@
   function figHTML(c, id) {
     var f = (c.figs || []).filter(function (x) { return x.id === id; })[0];
     if (!f) return '';
-    return '<div class="nc-fig" style="--c:' + f.c + '"><img src="' + E(f.src) + '" alt="' + E(f.t) + '" loading="lazy" onclick="ncZoom(this.src)"><small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
+    var key = String(f.src || '').split('/').pop().replace(/\.[a-z]+$/i, '');
+    var src = (window.NCERT_IMG && window.NCERT_IMG[key]) || f.src;
+    return '<div class="nc-fig" style="--c:' + f.c + '"><img src="' + E(src) + '" alt="' + E(f.t) + '" onerror="this.style.display=\'none\';this.nextElementSibling.insertAdjacentHTML(\'afterbegin\',\'<b>⚠️ Image load nahi hui — ncert-img-17.js file check karo.</b><br>\')" onclick="ncZoom(this.src)"><small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
   }
   function tableHTML(t) {
     var h = '<div class="nc-card" style="--c:' + t.c + '"><h4>' + E(t.t) + '</h4><div class="nc-tw"><table><thead><tr>' + t.head.map(function (x) { return '<th>' + E(x) + '</th>'; }).join('') + '</tr></thead><tbody>';

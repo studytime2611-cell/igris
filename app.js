@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.17-8'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.18-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -614,6 +614,7 @@ function load(){
     merged.streakDays = merged.streakDays && typeof merged.streakDays==='object' ? merged.streakDays : {};
     merged.breakLogs = Array.isArray(merged.breakLogs) ? merged.breakLogs : [];
     merged.qtSessions = Array.isArray(merged.qtSessions) ? merged.qtSessions : [];
+    qtFixTotals(merged);
     merged.calendarEvents = Array.isArray(merged.calendarEvents) ? merged.calendarEvents : [];
     merged.customPracticeSources = merged.customPracticeSources && typeof merged.customPracticeSources==='object'
       ? merged.customPracticeSources
@@ -2261,7 +2262,7 @@ function qtReviewBody(rec){
   const fchip=(k,label)=>`<button type="button" class="btn ${f===k?'':'ghost'}" style="padding:3px 9px;font-size:11px" onclick="qtSetFilter('${k}')">${label}</button>`;
   const filters=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin:0 0 4px">${fchip('all','All '+rec.items.length)}${fchip('w','❌ '+st.w)}${fchip('s','⏭ '+st.s)}${fchip('f','🚩 '+flagged)}${fchip('u','⏳ '+st.u)}</div>`;
   const tq=rec.totalQ>0?rec.totalQ:rec.items.length;
-  const foot=`<div class="field" style="margin-top:12px"><label>TOTAL QUESTIONS (PRACTICE LOG ME SAVE HOGA)</label><input type="number" min="1" max="999" value="${tq}"${dis} onchange="qtSetTotal('${rec.id}',this.value)"><div class="muted" style="font-size:10px;margin-top:4px">Timer me ${rec.items.length}/${rec.n} Qs attempt hue.</div></div>`
+  const foot=`<div class="field" style="margin-top:12px"><label>SHEET ME KUL QUESTIONS (progress me X / total dikhega)</label><input type="number" min="1" max="999" value="${tq}"${dis} onchange="qtSetTotal('${rec.id}',this.value)"><div class="muted" style="font-size:10px;margin-top:4px">Practice log me <b>${rec.items.length}</b> Qs (attempted) jaayenge; total ${tq} sheet ka size hai → progress <b>${rec.items.length} / ${tq}</b>.</div></div>`
     +(lk?`<div style="text-align:center;margin:8px 0 2px"><span class="tag gold">🔒 Final saved — ab edit nahi hoga</span></div>`:`<div class="actions" style="justify-content:center;margin-top:6px"><button type="button" class="btn" onclick="qtFinal('${rec.id}')">🔒 Final save / Done</button></div><p class="muted" style="font-size:10px;text-align:center;margin:4px 0 0">Sab check karke Final dabao — uske baad marks edit nahi honge.</p>`);
   return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><span class="tag">✅ ${st.c}</span><span class="tag">❌ ${st.w}</span><span class="tag">⏭ ${st.s}</span><span class="tag">🚩 ${flagged}</span><span class="tag gold">⏳ ${st.u} unchecked</span><span class="tag">Acc ${st.acc}%</span><span class="tag">Score ${st.score} (+4/−1)</span><span class="tag">${qtFmt(secs)}</span></div>${qtAnalysisHTML(rec)}${filters}${rows||'<div class="empty" style="padding:10px">Is filter me koi question nahi.</div>'}${foot}`;
 }
@@ -2373,7 +2374,7 @@ window.qtSetTotal=(id,v)=>{
   const rec=(db.qtSessions||[]).find(r=>r.id===id);if(!rec||qtLocked(rec))return;
   const n=parseInt(v,10);
   if(!(n>=1&&n<=999)||n<rec.items.length){toast('Total questions kam se kam '+rec.items.length+' (attempted) hone chahiye.');qtRedrawEntry(rec);return}
-  rec.totalQ=n;qtSyncLog(rec);save();toast('Total '+n+' Qs — practice log me save ✅');
+  rec.totalQ=n;qtSyncLog(rec);save();toast('Sheet total '+n+' Qs — progress '+rec.items.length+' / '+n+' ✅');
 };
 window.qtFinal=id=>{
   const rec=(db.qtSessions||[]).find(r=>r.id===id);if(!rec||rec.final)return;
@@ -2400,9 +2401,37 @@ function qtSyncLog(rec){
   try{rec.items.forEach((_,i)=>{if(rec.items[i].st==='w'||(db.mistakes||[]).some(x=>x.qtKey===rec.id+':'+rec.items[i].q))qtSyncMistake(rec,i)})}catch(_){}
   const st=qtStats(rec.items);
   const l=(db.practiceLogs||[]).find(x=>x.qtId===rec.id);
-  if(l){l.questions=(rec.totalQ>0?rec.totalQ:rec.items.length);l.c=st.c;l.w=st.w;l.s=st.s;l.u=st.u;l.subject=rec.subject||l.subject;l.chapter=(rec.name||'').trim()||'Practice timer set';l.note='Practice Timer · ✅'+st.c+' ❌'+st.w+' ⏭'+st.s+(st.u?' · ⏳'+st.u:'')+(rec.final?' · 🔒 final':'')}
+  if(l){l.questions=rec.items.length;l.c=st.c;l.w=st.w;l.s=st.s;l.u=st.u;l.subject=rec.subject||l.subject;l.chapter=(rec.name||'').trim()||'Practice timer set';l.note='Practice Timer · ✅'+st.c+' ❌'+st.w+' ⏭'+st.s+(st.u?' · ⏳'+st.u:'')+(rec.final?' · 🔒 final':'')}
   const se=(db.sessions||[]).find(x=>x.qtId===rec.id);
   if(se)se.topic='Practice Timer · '+(rec.name||'Practice set');
+
+  try{if(l)qtUpsertTarget(db,rec,l)}catch(_){}
+}
+/* Timer "TOTAL QUESTIONS" = sheet ke kul questions. Practice log me sirf attempted (items.length) jaata hai,
+   total progress target ban jaata hai -> "25 / 98 Qs" */
+function qtUpsertTarget(d,rec,l){
+  d.practiceTargets=Array.isArray(d.practiceTargets)?d.practiceTargets:[];
+  let t=d.practiceTargets.find(x=>x&&x.qtId===rec.id);
+  const tot=rec.totalQ>0?rec.totalQ:0;
+  if(!tot){if(t)d.practiceTargets=d.practiceTargets.filter(x=>x!==t);return}
+  const key=practiceLogKey(l.subject,l.source,l.chapter);
+  if(!t){
+    const manual=d.practiceTargets.find(x=>x&&!x.qtId&&practiceLogKey(x.subject,x.source,x.chapter)===key);
+    if(manual)return;
+    t={id:crypto.randomUUID(),qtId:rec.id};d.practiceTargets.push(t);
+  }
+  t.subject=l.subject;t.source=l.source;t.chapter=l.chapter;t.total=tot;
+}
+function qtFixTotals(m){
+  try{
+    (m.practiceLogs||[]).forEach(l=>{
+      if(!l||!l.qtId)return;
+      const rec=(m.qtSessions||[]).find(r=>r&&r.id===l.qtId);
+      if(!rec||!Array.isArray(rec.items))return;
+      l.questions=rec.items.length;
+      qtUpsertTarget(m,rec,l);
+    });
+  }catch(_){}
 }
 function qtRedrawEntry(rec){document.querySelectorAll('[id="qtEntry_'+rec.id+'"]').forEach(e=>{e.innerHTML=qtReviewBody(rec)})}
 window.qtSetMark=(id,idx,k)=>{
@@ -2424,6 +2453,7 @@ window.qtDelete=id=>{
   if(!confirm('Ye practice set delete karna hai? (Practice log, Mistake Hunter + focus time se bhi hat jayega)'))return;
   db.qtSessions=(db.qtSessions||[]).filter(r=>r.id!==id);
   db.practiceLogs=(db.practiceLogs||[]).filter(x=>x.qtId!==id);
+  db.practiceTargets=(db.practiceTargets||[]).filter(x=>!(x&&x.qtId===id));
   db.sessions=(db.sessions||[]).filter(x=>x.qtId!==id);
   db.mistakes=(db.mistakes||[]).filter(x=>!String(x.qtKey||'').startsWith(id+':'));
   save();qtRefresh();
