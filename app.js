@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.18-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.18-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -384,6 +384,22 @@ const PRACTICE_SHEET_CATALOG = [
     chapter: "KPP-03 Motion in a Plane",
     count: 84,
     dataKey: "phy_msl_kpp03"
+  },
+  {
+    id: "bio-tapasya-body-fluids",
+    subject: "Biology",
+    book: "Tapasya Practice Sheet",
+    chapter: "Body Fluids and Circulation",
+    count: 63,
+    dataKey: "bio_tapasya_body_fluids"
+  },
+  {
+    id: "bio-ncert-w2w-body-fluids",
+    subject: "Biology",
+    book: "NCERT Word to Word",
+    chapter: "Body Fluids and Circulation",
+    count: 138,
+    dataKey: "bio_ncert_w2w_body_fluids"
   }
 ];
 let practiceSheetSubject = 'Biology';
@@ -407,8 +423,10 @@ function quizImgCandidates(src){
   const list = [
     s,
     s.replace(/^\.\//,''),
+    'images/biology/' + base,
     'images/physics/' + base,
     'images/chemistry/' + base,
+    './images/biology/' + base,
     './images/chemistry/' + base,
     './images/physics/' + base,
     'images/' + base,
@@ -3663,6 +3681,7 @@ function saveQuizAttemptIfDone(){
     date:today(),
     subject:activeQuizMeta.subject||'Mixed',
     chapter:activeQuizMeta.chapter||'General Practice',
+    sheetId:activeQuizMeta.sheetId||null,
     score:quizScore,
     total,
     accuracy:acc,
@@ -3963,12 +3982,12 @@ function practiceView(){
 
   
   ${practiceTab==='sheets' && !(activeQuiz)?`
-    <div class="card" style="margin-bottom:14px">
+    <div class="card ps-hero" style="margin-bottom:14px">
       <div class="section-head" style="margin-top:0">
-        <h2>Practice Sheets</h2>
-        <small>CURATED NCERT / COACHING PACKS • SAME QUIZ RUNNER</small>
+        <h2 class="ps-hero-title">Practice Sheets</h2>
+        <small>CURATED PACKS • TRACKER + QUIZ RUNNER</small>
       </div>
-      <p class="muted" style="font-size:12px;line-height:1.7;max-width:640px;margin:0 0 14px">Subject → Book → Chapter sheet pe click karo. Quiz structure Bulk Practice jaisa hi hai (keys 1–4, skip, review, pace, resume).</p>
+      <p class="muted" style="font-size:12px;line-height:1.7;max-width:640px;margin:0 0 14px">Subject → Book → glowing sheet cards. Attempts, accuracy aur progress yahin dikhega. Keys 1–4 · skip · review · pace · resume.</p>
       <div class="tabs three" style="margin-bottom:14px">
         ${['Physics','Chemistry','Biology'].map(s=>`<button type="button" class="tab ${practiceSheetSubject===s?'active':''}" onclick="setPracticeSheetSubject('${s}')">${s}</button>`).join('')}
       </div>
@@ -3992,6 +4011,20 @@ function practiceView(){
         const sources = filtered.filter(s => !isTopic(s));
         const topics  = filtered.filter(s => isTopic(s));
 
+        const sheetStats = (s) => {
+            const atts = (db.quizAttempts||[]).filter(a => a.sheetId===s.id || (a.chapter||'').includes(s.chapter||'') && (a.subject===s.subject));
+            const attempts = atts.length;
+            let bestAcc = 0, lastAcc = 0, totalQ = 0, rightQ = 0;
+            atts.forEach(a=>{
+              const acc = Number(a.accuracy)||0;
+              if(acc>bestAcc) bestAcc = acc;
+              lastAcc = acc;
+              totalQ += Number(a.total)||0;
+              rightQ += Number(a.score)||0;
+            });
+            const overall = totalQ ? Math.round(rightQ/totalQ*100) : 0;
+            return {attempts,bestAcc,lastAcc,overall,totalQ,rightQ,wrongQ:Math.max(0,totalQ-rightQ)};
+        };
         const sheetCard = (s) => {
             const qs = getPracticeSheetQuestions(s);
             const n = qs.length || s.count || 0;
@@ -3999,20 +4032,30 @@ function practiceView(){
             qs.forEach(q=>{const m=normalizeMark(q.mark||q.tag);if(counts[m]!==undefined)counts[m]++});
             const progKey = 'sheet:'+s.id;
             const prog = (db.quizProgress||{})[progKey];
-            const progNote = prog && prog.idx < (prog.ids||[]).length ? ` · ▶ Q${(prog.idx||0)+1}/${(prog.ids||[]).length}` : '';
+            const hasProg = prog && prog.idx < (prog.ids||[]).length;
+            const progNote = hasProg ? `▶ Resume Q${(prog.idx||0)+1}/${(prog.ids||[]).length}` : '';
             const title = (s.chapter||'').replace(/^Topic\s*·\s*/i,'');
-            return `<div class="list-item" style="align-items:flex-start;flex-wrap:wrap">
-              <div style="flex:1;min-width:180px">
-                <b>${esc(title)}</b>
-                <div class="muted" style="margin-top:3px">${n} Q${progNote}</div>
-                <div class="actions" style="margin-top:8px;flex-wrap:wrap;gap:5px">
-                  <button type="button" class="btn" style="padding:5px 10px" onclick="startPracticeSheet('${s.id}','All')">All (${n})</button>
-                  ${['Imp','Easy','Medium','Hard'].map(m=>{
-                    const c=counts[m]||0;
-                    if(!c) return `<button type="button" class="btn ghost" disabled style="padding:5px 10px;opacity:.4">${m} (0)</button>`;
-                    return `<button type="button" class="btn ghost" style="padding:5px 10px;${markBadgeStyle(m)}" onclick="startPracticeSheet('${s.id}','${m}')">${m} (${c})</button>`;
-                  }).join('')}
-                </div>
+            const st = sheetStats(s);
+            const accColor = st.overall>=75?'#6ee7b7':st.overall>=50?'#fcd34d':st.attempts?'#fca5a5':'#94a3b8';
+            return `<div class="ps-cube ${st.attempts?'done-ish':''} ${hasProg?'has-prog':''}">
+              <div class="ps-cube-glow"></div>
+              <div class="ps-cube-top">
+                <span class="ps-cube-q">${n} Q</span>
+                ${st.attempts?`<span class="ps-cube-acc" style="color:${accColor}">${st.overall}% acc</span>`:'<span class="ps-cube-acc muted">New</span>'}
+              </div>
+              <div class="ps-cube-title">${esc(title)}</div>
+              <div class="ps-cube-meta">
+                ${st.attempts?`<span>${st.attempts} attempt${st.attempts>1?'s':''}</span><span>Best ${st.bestAcc}%</span><span>✓${st.rightQ} / ✕${st.wrongQ}</span>`:'<span>Not attempted yet</span>'}
+                ${progNote?`<span class="ps-prog">${progNote}</span>`:''}
+              </div>
+              <div class="ps-cube-bar"><i style="width:${Math.min(100,st.overall)}%;background:${accColor}"></i></div>
+              <div class="ps-cube-actions">
+                <button type="button" class="btn" style="padding:6px 12px" onclick="startPracticeSheet('${s.id}','All')">${hasProg?'▶ Continue':'Start All'} (${n})</button>
+                ${['Imp','Easy','Medium','Hard'].map(m=>{
+                  const c=counts[m]||0;
+                  if(!c) return '';
+                  return `<button type="button" class="btn ghost" style="padding:5px 9px;font-size:10px;${markBadgeStyle(m)}" onclick="startPracticeSheet('${s.id}','${m}')">${m} ${c}</button>`;
+                }).join('')}
               </div>
             </div>`;
         };
@@ -4020,28 +4063,47 @@ function practiceView(){
         const groupBlock = (key, label, list, openDefault) => {
           if(!list.length) return '';
           const open = practiceSheetGroupOpen[key] !== undefined ? practiceSheetGroupOpen[key] : openDefault;
-          const totalQ = list.reduce((a,s)=>a+(s.count||0),0);
-          return `<details class="group" style="margin-bottom:10px" ${open?'open':''} ontoggle="practiceSheetGroupOpen['${key}']=this.open">
-            <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
-              <span><b>${esc(label)}</b> <span class="muted" style="font-size:11px">· ${list.length} sheet${list.length===1?'':'s'} · ${totalQ} Q</span></span>
+          const totalQ = list.reduce((a,s)=>a+(getPracticeSheetQuestions(s).length||s.count||0),0);
+          const tried = list.filter(s=>sheetStats(s).attempts>0).length;
+          return `<details class="ps-group" ${open?'open':''} ontoggle="practiceSheetGroupOpen['${key}']=this.open">
+            <summary class="ps-group-sum">
+              <span><b class="ps-glow-text">${esc(label)}</b> <span class="muted" style="font-size:11px">· ${list.length} sheet · ${totalQ} Q · ${tried} attempted</span></span>
               <span class="muted" style="font-size:11px">${open?'▾':'▸'}</span>
             </summary>
-            <div style="padding:8px 2px 4px">${list.map(sheetCard).join('')}</div>
+            <div class="ps-cube-grid">${list.map(sheetCard).join('')}</div>
           </details>`;
         };
 
-        return `
-          <div class="actions" style="flex-wrap:wrap;margin-bottom:12px;gap:6px">
-            ${books.map(b=>`<button type="button" class="btn ${b===activeBook?'':'ghost'}" style="padding:6px 12px" onclick="setPracticeSheetBook('${esc(b)}')">${esc(b)}</button>`).join('')}
+        // Subject tracker strip
+        const allSub = PRACTICE_SHEET_CATALOG.filter(s=>s.subject===practiceSheetSubject);
+        const subAtt = (db.quizAttempts||[]).filter(a=>a.subject===practiceSheetSubject && (a.sheetId || (a.chapter||'')));
+        let sQ=0,sR=0,sAtt=subAtt.length;
+        subAtt.forEach(a=>{sQ+=Number(a.total)||0;sR+=Number(a.score)||0});
+        const sAcc = sQ?Math.round(sR/sQ*100):0;
+        const tracker = `<div class="ps-tracker">
+          <div class="ps-track-item"><small>SHEETS</small><b>${allSub.length}</b></div>
+          <div class="ps-track-item"><small>ATTEMPTS</small><b>${sAtt}</b></div>
+          <div class="ps-track-item"><small>QUESTIONS</small><b>${sR}/${sQ||0}</b></div>
+          <div class="ps-track-item"><small>ACCURACY</small><b style="color:${sAcc>=75?'#6ee7b7':sAcc>=50?'#fcd34d':sAtt?'#fca5a5':'inherit'}">${sAtt?sAcc+'%':'—'}</b></div>
+          <div class="ps-track-bars" title="Correct vs Wrong">
+            <div class="ps-track-bar-row"><span>✓ Correct</span><div class="ps-track-bar"><i style="width:${sQ?Math.round(sR/sQ*100):0}%;background:#34d399"></i></div><b>${sR}</b></div>
+            <div class="ps-track-bar-row"><span>✕ Wrong</span><div class="ps-track-bar"><i style="width:${sQ?Math.round((sQ-sR)/sQ*100):0}%;background:#f87171"></i></div><b>${Math.max(0,sQ-sR)}</b></div>
           </div>
-          <div class="actions" style="margin-bottom:12px;gap:8px;flex-wrap:wrap;align-items:center">
-            <input type="search" value="${esc(practiceSheetQuery)}" placeholder="Search sheets…" oninput="setPracticeSheetQuery(this.value)" style="flex:1;min-width:180px;max-width:320px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit">
+        </div>`;
+
+        return `
+          ${tracker}
+          <div class="ps-book-row">
+            ${books.map(b=>`<button type="button" class="ps-book-chip ${b===activeBook?'on':''}" onclick="setPracticeSheetBook('${esc(b)}')">${esc(b)}</button>`).join('')}
+          </div>
+          <div class="actions" style="margin-bottom:14px;gap:8px;flex-wrap:wrap;align-items:center">
+            <input type="search" value="${esc(practiceSheetQuery)}" placeholder="Search sheets…" oninput="setPracticeSheetQuery(this.value)" style="flex:1;min-width:180px;max-width:320px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit">
             <span class="muted" style="font-size:11px">${esc(activeBook)} · ${filtered.length}/${bookSheets.length} shown</span>
           </div>
           ${filtered.length ? `
             ${groupBlock('sources','Source packs', sources, true)}
             ${groupBlock('topics','Topic drills', topics, false)}
-            ${!sources.length && !topics.length ? filtered.map(sheetCard).join('') : ''}
+            ${!sources.length && !topics.length ? `<div class="ps-cube-grid">${filtered.map(sheetCard).join('')}</div>` : ''}
           ` : `<div class="empty">No sheet match “${esc(practiceSheetQuery)}”.</div>`}
         `;
       })()}
@@ -4092,7 +4154,7 @@ ${practiceTab==='skipdrill'&&!(activeQuiz&&skipDrill)?`
                 ${MARKS.map(mk=>`<button type="button" class="btn ${curMark===mk?'':'ghost'}" style="padding:4px 8px;font-size:10px;${curMark===mk?markBadgeStyle(mk):''}" onclick="setQuestionMark('${mk}')">${mk}</button>`).join('')}
               </div>
             </div>
-            <p style="font-size:13px;font-weight:700;line-height:1.6;margin:10px 0 12px">${esc(q.q)}</p>
+            <p style="font-size:13px;font-weight:700;line-height:1.65;margin:10px 0 12px;white-space:pre-wrap">${esc(q.q)}</p>
             ${q.img?`<div class="quiz-fig" style="margin:0 0 14px;text-align:center">
               <img src="${esc(resolveQuizImg(quizImgCandidates(q.img)[0]||q.img))}" alt="Figure"
                 data-cands="${esc(quizImgCandidates(q.img).join('|'))}" data-i="0"
@@ -6397,11 +6459,42 @@ window.calOpenDayModal=iso=>{
   const s=calDayStats(iso),ev=calAllEventsFor(iso).filter(e=>e.kind!=='study');
   const sessions=(db.sessions||[]).filter(x=>x.date===iso&&(+x.minutes||0)>0);
   const evHTML=ev.length?ev.map(e=>`<div class="cal-modal-item ${e.done?'done':''}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></div>`).join(''):'<div class="muted" style="font-size:11px">Koi scheduled item nahi.</div>';
-  const sesHTML=sessions.length?sessions.map(x=>`<div class="cal-modal-item"><span>${esc(x.topic||x.subject||'Session')}</span><small>${calFmtMins(x.minutes)}${x.subject?' · '+esc(x.subject):''}</small></div>`).join(''):'<div class="muted" style="font-size:11px">Koi study session nahi.</div>';
+  const fmtTs=ts=>{if(!ts)return '';try{const d=new Date(ts);return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
+  const sesHTML=sessions.length?sessions.map(x=>{const st=fmtTs(x.startTs||x.startedAt);const en=fmtTs(x.endTs||x.endedAt);const timeBit=(st&&en)?`${st} → ${en} · `:(st?`${st} · `:'');return `<div class="cal-modal-item"><span>${esc(x.topic||x.subject||'Session')}</span><small>${timeBit}${calFmtMins(x.minutes)}${x.subject?' · '+esc(x.subject):''}</small></div>`}).join(''):'<div class="muted" style="font-size:11px">Koi study session nahi.</div>';
   const d=document.createElement('div');d.id='calDayModal';d.className='ig-modal';
   d.onclick=e=>{if(e.target===d)calCloseDayModal()};
+  // Hourly study timeline (start→end)
+  const hours=Array.from({length:18},(_,i)=>i+5); // 5am–10pm
+  const hourMins=hours.map(h=>0);
+  sessions.forEach(x=>{
+    const st=x.startTs||x.startedAt, en=x.endTs||x.endedAt;
+    if(st&&en){
+      const a=new Date(st), b=new Date(en);
+      let t=a.getTime();
+      while(t<b.getTime()){
+        const hh=new Date(t).getHours();
+        const idx=hours.indexOf(hh);
+        if(idx>=0) hourMins[idx]+=Math.min(60,(b.getTime()-t)/60000);
+        t=new Date(t); t.setMinutes(0,0,0); t=t.getTime()+3600000;
+      }
+    }else if(+x.minutes){
+      // no timestamps — dump into a midday bucket as fallback
+      const idx=hours.indexOf(12); if(idx>=0) hourMins[idx]+=+x.minutes;
+    }
+  });
+  const maxH=Math.max(1,...hourMins);
+  const timeline=sessions.length?`<div class="cal-modal-sec"><h4>Day timeline (start → end)</h4>
+    <div style="display:flex;align-items:flex-end;gap:3px;height:90px;padding:6px 0 0">
+      ${hours.map((h,i)=>`<div title="${h}:00 · ${Math.round(hourMins[i])}m" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%">
+        <div style="width:100%;max-width:14px;height:${Math.max(hourMins[i]?3:1,Math.round(hourMins[i]/maxH*70))}px;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#fb7185,#8b5cf6);opacity:${hourMins[i]?1:.2}"></div>
+        <small style="font-size:7px;color:var(--muted)">${h%2===0?h:''}</small>
+      </div>`).join('')}
+    </div>
+  </div>`:'';
+
   d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button></div>
   <div class="cal-modal-stats"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div>
+  ${timeline}
   <div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div></div>`;
   document.body.appendChild(d);
 };
