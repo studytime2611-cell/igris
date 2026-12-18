@@ -169,16 +169,31 @@
     });
     return h + '</div></div>';
   }
+  /* Display order of options. Own quiz MCQs are spread so the right answer is not always B/C.
+   * Stored answers keep the ORIGINAL option index, so old progress stays valid. PYQs / assertion-statement formats keep paper order. */
+  function optOrder(kind, q) {
+    var n = q.o.length, order = [], i;
+    for (i = 0; i < n; i++) order.push(i);
+    if (kind !== 'quiz' || n !== 4) return order;
+    if (/^(A aur R|A sahi|A galat|Dono|Sirf|Only|Both)/.test(String(q.o[0]))) return order;
+    var num = parseInt(String(q.id).replace(/\D+/g, ''), 10) || 0;
+    var t = [2, 0, 3, 1, 0, 3, 1, 2][num % 8];
+    var rest = order.filter(function (x) { return x !== q.a; });
+    var out = [];
+    for (i = 0; i < n; i++) out.push(i === t ? q.a : rest.shift());
+    return out;
+  }
   function mcqHTML(kind, c, q, idx, g) {
     var sel = g[kind][q.id];
     var answered = typeof sel === 'number';
     var h = '<div class="nc-card" style="--c:' + (q.c || '139,92,246') + '"><div class="nc-q"><div style="margin-bottom:6px"><span class="nc-tag">' + (kind === 'pyq' ? E(q.y) : 'Q' + (idx + 1)) + '</span><span class="nc-tag" style="--c:45,212,191">' + E(q.tag) + '</span></div><div class="qt">' + F(q.q) + '</div>';
-    q.o.forEach(function (o, i) {
-      var cls = 'nc-o';
-      if (answered) { cls += ' lock'; if (i === q.a) cls += ' ok'; else if (i === sel) cls += ' no'; }
-      h += '<button type="button" class="' + cls + '"' + (answered ? '' : ' onclick="ncAns(\'' + kind + '\',\'' + c.id + '\',\'' + q.id + '\',' + i + ')"') + '>' + String.fromCharCode(65 + i) + '. ' + F(o) + '</button>';
+    var ord = optOrder(kind, q);
+    ord.forEach(function (oi, pos) {
+      var o = q.o[oi], cls = 'nc-o';
+      if (answered) { cls += ' lock'; if (oi === q.a) cls += ' ok'; else if (oi === sel) cls += ' no'; }
+      h += '<button type="button" class="' + cls + '"' + (answered ? '' : ' onclick="ncAns(\'' + kind + '\',\'' + c.id + '\',\'' + q.id + '\',' + oi + ')"') + '>' + String.fromCharCode(65 + pos) + '. ' + F(o) + '</button>';
     });
-    if (answered) h += '<div class="nc-why">' + (sel === q.a ? '✅ Sahi! ' : '❌ Galat — sahi answer <b>' + String.fromCharCode(65 + q.a) + '</b>. ') + F(q.why) + '</div>';
+    if (answered) h += '<div class="nc-why">' + (sel === q.a ? '✅ Sahi! ' : '❌ Galat — sahi answer <b>' + String.fromCharCode(65 + ord.indexOf(q.a)) + '</b>. ') + F(q.why) + '</div>';
     return h + '</div></div>';
   }
 
@@ -218,6 +233,10 @@
     h += '<div class="nc-card" style="--c:244,63,94"><h4>🎯 PYQ analysis (verified set: ' + p.list.length + ' Qs)</h4><div class="nc-bars">' +
       p.analysis.map(function (a) { return '<div class="row" style="--c:' + a.c + '"><span class="lab">' + E(a.tag) + '</span><span class="tr"><i style="width:' + Math.round(a.n * 100 / max) + '%"></i></span><b>' + a.n + '</b></div><div class="nc-note" style="margin:0 0 4px">' + F(a.note) + '</div>'; }).join('') +
       '</div></div>';
+    if (p.marked && p.marked.length) {
+      h += '<div class="nc-card" style="--c:34,197,94"><h4>📌 Tumhare PDF ke NEET-marked lines (' + p.marked.length + ')</h4><div class="nc-note" style="margin:0 0 6px">Ye tumne apni annotated NCERT PDF me NEET year ke saath mark kiye the — in lines ko sabse pehle pakka karo.</div>' +
+        p.marked.map(function (m) { return '<div class="nc-qa"><b class="q"><span class="nc-tag">' + E(m.y) + '</span>' + E(m.where || '') + '</b><p>' + F(m.line) + '</p></div>'; }).join('') + '</div>';
+    }
     h += '<div class="nc-card" style="--c:245,158,11"><h4>📈 Pattern</h4><ul>' + p.patterns.map(function (x) { return '<li>' + F(x) + '</li>'; }).join('') + '</ul><div class="nc-note">' + F(p.note) + '</div></div>';
     h += '<div class="nc-note" style="margin:0 0 8px">' + F(p.source) + ' <i>(Options ko Hinglish me likha hai; meaning same.)</i></div>';
     var s = stats(c);
@@ -257,7 +276,7 @@
 
   /* --------------------------------------------------------------- views */
   function homeHTML() {
-    var list = chapters().filter(function (c) { return c.subject === st.subj; });
+    var list = chapters().filter(function (c) { return c.subject === st.subj; }).sort(function (a, b) { return a.no - b.no; });
     var total = 0, done = 0;
     chapters().forEach(function (c) { var s = stats(c); total += s.total; done += s.done; });
     var h = '<div class="nc-hero"><h2>📚 NCERT Lab</h2><p>Chapter-wise concept revision: step-by-step notes, tables, diagrams, flow charts, NEET traps, PYQ analysis aur practice questions — padhne ke baad turant test.</p><div class="nc-chips">' +
