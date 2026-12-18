@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.18-3'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.18-4'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -2116,7 +2116,7 @@ function missionFocusRowsHTML(){
   }).join('');
 }
 function todaySessionsHTML(){
-  return db.sessions.filter(s=>s.date===today()).map(s=>`<div class="list-item"><span>${esc(s.subject)} — ${esc(s.topic||'Study session')}${s.questions?` <span class="tag blue">${s.questions} Qs</span>`:''}${s.plannedMins&&s.minutes<s.plannedMins?` <span class="tag gold">${s.minutes}m of ${s.plannedMins}m planned</span>`:''}</span><div style="display:flex;align-items:center;gap:8px"><b>${s.minutes}m</b><button type="button" class="icon-btn" style="padding:2px 6px" onclick="removeItem('sessions','${s.id}')">×</button></div></div>`).join('')||'<div class="empty">No sessions logged today.</div>';
+  return db.sessions.filter(s=>s.date===today()).map(s=>`<div class="list-item"><span>${esc(s.subject)} — ${esc(s.topic||'Study session')}${calSessRange(s)?` <span class="muted" style="font-size:10px;display:block">🕐 ${calSessRange(s)}</span>`:''}${s.questions?` <span class="tag blue">${s.questions} Qs</span>`:''}${s.plannedMins&&s.minutes<s.plannedMins?` <span class="tag gold">${s.minutes}m of ${s.plannedMins}m planned</span>`:''}</span><div style="display:flex;align-items:center;gap:8px"><b>${s.minutes}m</b><button type="button" class="icon-btn" style="padding:2px 6px" onclick="removeItem('sessions','${s.id}')">×</button></div></div>`).join('')||'<div class="empty">No sessions logged today.</div>';
 }
 function refreshFocusPanels(){
   const a=document.getElementById('missionFocusList');if(a)a.innerHTML=missionFocusRowsHTML();
@@ -2126,7 +2126,7 @@ function refreshFocusPanels(){
 
 /* ===== Question Practice Timer (isolated feature; data lives in db.qtSessions only) ===== */
 const QT_ST={c:['✅','Correct','#22c55e'],w:['❌','Wrong','#ef4444'],s:['⏭','Skip','#f59e0b']};
-let qt={n:20,per:120,name:'',mode:'strict',phase:'setup',q:1,t:0,last:0,run:false,alerted:false,items:[],iv:null,sid:null,subject:'Biology',source:'',pick:'',flag:false,opt:'abcd',rf:'all'};
+let qt={n:20,per:120,name:'',mode:'strict',phase:'setup',ask:false,q:1,t:0,last:0,run:false,alerted:false,items:[],iv:null,sid:null,subject:'Biology',source:'',pick:'',flag:false,opt:'abcd',rf:'all'};
 try{if(localStorage.getItem('igris-qt-opt')==='num')qt.opt='num'}catch(_){}
 try{const p=JSON.parse(localStorage.getItem('igris-qt-prefs')||'{}');if(p.n>0)qt.n=p.n;if(p.per>0)qt.per=p.per;if(typeof p.name==='string')qt.name=p.name;if(p.mode==='light')qt.mode='light';if(['Physics','Chemistry','Biology'].includes(p.subject))qt.subject=p.subject;if(typeof p.source==='string')qt.source=p.source}catch(_){}
 (function(){const st=document.createElement('style');st.id='qtStyle';st.textContent=`
@@ -2135,6 +2135,29 @@ html.theme-dark #qtBox{--qt-fg:#f4f2ff;--qt-in:#15121f;--qt-track:rgba(255,255,2
 #qtFullBox{--qt-fg:#f6f4ff;--qt-in:rgba(14,11,26,.86);--qt-track:rgba(255,255,255,.16);--qt-acc:#c4b5fd;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,400px);max-height:92vh;overflow:auto;padding:18px 18px 16px;border-radius:26px;background:rgba(10,8,20,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--qt-fg);z-index:6;text-align:center}
 #qtFullBox .muted{color:rgba(246,244,255,.7)}
 .timer-full.qt-on .tf-time,.timer-full.qt-on .tf-state,.timer-full.qt-on .tf-label,.timer-full.qt-on>.actions{display:none!important}
+.qt-more-box{text-align:center;padding:6px 2px 2px}
+.qt-more-box .qt-big{font:800 19px Manrope;color:var(--qt-fg);text-shadow:0 0 14px rgba(167,139,250,.65),0 0 30px rgba(244,114,182,.35)}
+.qt-more-btn{min-width:74px;font-weight:800;border-color:rgba(167,139,250,.7)!important;box-shadow:0 0 14px -2px rgba(167,139,250,.75),inset 0 0 10px rgba(167,139,250,.18)}
+.qt-more-btn:hover{box-shadow:0 0 22px 0 rgba(244,114,182,.8),inset 0 0 12px rgba(244,114,182,.25)}
+.qtrow{border-bottom:1px solid var(--line);padding:7px 0}
+.qtrow.m-ok{background:linear-gradient(90deg,rgba(34,197,94,.10),transparent 70%)}
+.qtrow.m-bad{background:linear-gradient(90deg,rgba(239,68,68,.11),transparent 70%)}
+.qt-keyrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.qt-keyrow .qk-l{font-size:10px;color:var(--muted);margin-right:2px;letter-spacing:.04em}
+.qtk{min-width:34px;padding:5px 0;border-radius:9px;border:1px solid var(--line);background:rgba(127,127,127,.06);color:inherit;font-weight:800;font-size:12px;cursor:pointer;transition:.15s}
+.qtk[disabled]{opacity:.55;cursor:default}
+.qtk.pk{border-color:#60a5fa;box-shadow:0 0 0 1px rgba(96,165,250,.65),0 0 9px -1px rgba(96,165,250,.7)}
+.qtk.pk.wrongpick{border-color:#ef4444;box-shadow:0 0 0 1px rgba(239,68,68,.7),0 0 10px -1px rgba(239,68,68,.8);color:#fca5a5}
+.qtk.on{background:#16a34a;border-color:#4ade80;color:#fff;box-shadow:0 0 14px 1px rgba(74,222,128,.8),inset 0 0 8px rgba(255,255,255,.25)}
+.qtres{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.qtres.ok{color:#4ade80;border-color:rgba(74,222,128,.6);box-shadow:0 0 10px -2px rgba(74,222,128,.8)}
+.qtres.bad{color:#fca5a5;border-color:rgba(239,68,68,.65);box-shadow:0 0 10px -2px rgba(239,68,68,.85)}
+.qtres.sk{color:#fbbf24;border-color:rgba(251,191,36,.55)}
+.qtres.no{color:var(--muted);font-weight:600;white-space:normal}
+.qt-tag-key{min-width:20px;text-align:center;color:#4ade80!important;border-color:rgba(74,222,128,.7)!important;box-shadow:0 0 10px -2px rgba(74,222,128,.9)}
+.qt-tag-bad{min-width:20px;text-align:center;color:#fca5a5!important;border-color:rgba(239,68,68,.7)!important;box-shadow:0 0 10px -2px rgba(239,68,68,.9);text-decoration:line-through}
+.qt-tag-ok{min-width:20px;text-align:center;color:#4ade80!important;border-color:rgba(74,222,128,.7)!important;box-shadow:0 0 10px -2px rgba(74,222,128,.9)}
+.qt-keyhint{font-size:10px;color:var(--muted);line-height:1.5;margin:2px 0 8px;padding:7px 10px;border:1px dashed rgba(167,139,250,.45);border-radius:11px}
 `;document.head.appendChild(st)})();
 const qtEl=id=>document.getElementById(id);
 function qtFmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -2180,15 +2203,17 @@ function qtSetupHTML(){
   <div class="actions" style="justify-content:center"><button type="button" class="btn" onclick="qtStart()">▶ Start practice</button></div>
   <details class="group" style="margin-top:12px"><summary><b>📜 Practice history</b> <span class="muted" style="font-size:10px;font-weight:400">${(db.qtSessions||[]).length} sets</span></summary><div class="group-body" style="padding-bottom:8px">${qtHistoryHTML()}</div></details>`;
 }
-window.qtPick=l=>{if(qt.phase!=='run')return;if(!qt.run){qt.run=true;qt.last=Date.now()}qt.pick=qt.pick===l?'':l;qtRefresh()};
+window.qtPick=l=>{if(qt.phase!=='run'||qt.ask)return;if(!qt.run){qt.run=true;qt.last=Date.now()}qt.pick=qt.pick===l?'':l;qtRefresh()};
 function qtOptLbl(l){return qt.opt==='num'?({A:'1',B:'2',C:'3',D:'4'})[l]||l:l}
 function qtOptAlt(l){return qt.opt==='num'?l:({A:'1',B:'2',C:'3',D:'4'})[l]||''}
 window.qtOptStyle=()=>{qt.opt=qt.opt==='num'?'abcd':'num';try{localStorage.setItem('igris-qt-opt',qt.opt)}catch(_){}qtRefresh();qtRedrawAll()};
-window.qtFlagNow=()=>{if(qt.phase!=='run')return;qt.flag=!qt.flag;qtRefresh()};
+window.qtFlagNow=()=>{if(qt.phase!=='run'||qt.ask)return;qt.flag=!qt.flag;qtRefresh()};
 window.qtPrev=()=>{
   if(qt.phase!=='run'||!qt.items.length)return;
+  const wasAsk=qt.ask;qt.ask=false;
   if(qt.run)qtTick();
   if(qt.phase!=='run')return;
+  if(wasAsk)qt.run=true;
   const it=qt.items.pop();
   qt.q=it.q;qt.pick=it.pick||'';qt.flag=!!it.flag;
   qt.t=qt.mode==='light'?(it.secs||0):Math.min(it.secs||0,Math.max(0,qt.per-1));
@@ -2196,6 +2221,7 @@ window.qtPrev=()=>{
   qtRefresh();
 };
 function qtRunHTML(p,full){
+  if(qt.ask)return qtMoreHTML(full);
   const pct=Math.min(100,qt.t/qt.per*100);
   const size=full?'clamp(190px,36vmin,250px)':'150px';
   const fs=full?'clamp(34px,8vmin,50px)':'32px';
@@ -2224,6 +2250,37 @@ function qtRunHTML(p,full){
     <button type="button" class="btn ghost" onclick="qtOptStyle()">${qt.opt==='num'?'🔤 A-B-C-D':'🔢 1-2-3-4'}</button>
   </div>`;
 }
+
+/* ---- set complete? ek click me +10 / +20 / custom aur, flow bina toote ---- */
+function qtMoreHTML(full){
+  const st=qtStats(qt.items),secs=qt.items.reduce((a,i)=>a+(i.secs||0),0),n=qt.items.length||1;
+  const btn=k=>`<button type="button" class="btn qt-more-btn" onclick="qtMore(${k})">＋${k} Qs</button>`;
+  return `<div class="qt-more-box">
+    <div class="qt-big">🎯 ${qt.n} / ${qt.n} complete!</div>
+    <div class="muted" style="font-size:11px;margin:5px 0 12px">${esc(qt.name||'Practice')} · ${qtFmt(secs)} total · avg ${qtFmt(secs/n)}/Q${st.s?` · ⏭ ${st.s} skip`:''}</div>
+    <div style="font-size:13px;font-weight:800;margin-bottom:9px">Aur practice karni hai? 🔥</div>
+    <div class="actions" style="justify-content:center;gap:7px;flex-wrap:wrap">${[10,20,30].map(btn).join('')}<button type="button" class="btn ghost qt-more-btn" onclick="qtMoreCustom()">✍️ Custom</button></div>
+    <p class="muted" style="font-size:10px;margin:9px 4px 12px;line-height:1.55">Flow nahi tutega — timer seedha Q${qt.n+1} se chalu hoga aur sheet ka total badh jayega.</p>
+    <div class="actions" style="justify-content:center;gap:7px;flex-wrap:wrap">
+      <button type="button" class="btn ghost" style="font-size:11px" onclick="qtPrev()">⬅ Q${qt.n} wapas</button>
+      <button type="button" class="btn" style="font-size:12px" onclick="qtFinishSet()">✔ Bas, end &amp; marks lagao</button>
+    </div>
+  </div>`;
+}
+window.qtMore=k=>{
+  if(qt.phase!=='run'||!qt.ask)return;
+  k=parseInt(k,10);if(!(k>=1))return;
+  if(qt.n>=300){toast('Ek set me max 300 Qs — end karke naya set lo.');return}
+  if(qt.n+k>300){k=300-qt.n;toast('Max 300 tak hi: +'+k+' add hua.')}
+  qt.n+=k;qt.ask=false;qt.q++;qt.t=0;qt.alerted=false;qt.run=true;qt.last=Date.now();
+  qtRefresh();
+  toast('＋'+k+' Qs ✅ — Q'+qt.q+' chalu');
+};
+window.qtMoreCustom=()=>{
+  const v=parseInt(prompt('Kitne aur questions add karne hain? (1–100)','15'),10);
+  if(v>=1)qtMore(Math.min(v,100));
+};
+window.qtFinishSet=()=>{if(qt.phase!=='run')return;qt.ask=false;qtEnd(false)};
 const QT_MT={silly:['🤦','Silly mistake'],concept:['🧠','Conceptual'],other:['✍️','Other']};
 function qtAnalysisHTML(rec){
   const it=rec.items||[];if(!it.length)return '';
@@ -2234,7 +2291,7 @@ function qtAnalysisHTML(rec){
   const typed=mt.silly+mt.concept+mt.other;
   const slow=it.reduce((m,i)=>i.secs>m.secs?i:m,it[0]);
   const L=[];
-  if(st.u)L.push(`⏳ ${st.u} Qs abhi unchecked hain — answer key se tick karo, tab analysis poora hoga.`);
+  if(st.u)L.push(`⏳ ${st.u} Qs abhi unchecked hain — har Q me 🔑 sahi option tap karo, auto ✅/❌ ho jayega aur analysis poora hoga.`);
   if(att){
     if(st.acc<60)L.push(`🔴 Accuracy ${st.acc}% — pehle concept/NCERT revise karo, phir ye sheet dobara lagao. Speed baad me.`);
     else if(st.acc<80)L.push(`🟡 Accuracy ${st.acc}% — theek hai, par 50-50 guesses skip karo (−1 se score girta hai).`);
@@ -2259,13 +2316,24 @@ function qtReviewBody(rec){
   const st=qtStats(rec.items);
   const flagged=rec.items.filter(i=>i.flag).length;
   const f=qt.rf||'all';
-  const pass=({all:()=>true,w:i=>i.st==='w',s:i=>i.st==='s',f:i=>!!i.flag,u:i=>!i.st})[f]||(()=>true);
+  const pass=({all:()=>true,w:i=>i.st==='w',s:i=>i.st==='s',f:i=>!!i.flag,u:i=>!i.st,k:i=>!i.key})[f]||(()=>true);
   const inpCss='width:100%;margin-top:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:12px';
   const rows=rec.items.map((it,idx)=>{
     if(!pass(it))return '';
-    const pk=it.pick?`<span class="tag blue" style="min-width:20px;text-align:center">${esc(qtOptLbl(it.pick))}</span>`:'<span class="tag" style="opacity:.55;min-width:20px;text-align:center">–</span>';
+    const hasKey=!!it.key,match=hasKey&&it.pick&&it.pick===it.key,miss=hasKey&&it.pick&&it.pick!==it.key;
+    const pk=it.pick?`<span class="tag ${match?'qt-tag-ok':miss?'qt-tag-bad':'blue'}" style="min-width:20px;text-align:center">${esc(qtOptLbl(it.pick))}</span>`:'<span class="tag" style="opacity:.55;min-width:20px;text-align:center">–</span>';
+    const kt=(miss||(hasKey&&!it.pick))?`<span class="muted" style="font-size:11px">→</span><span class="tag qt-tag-key" title="Sahi answer">${esc(qtOptLbl(it.key))} ✔</span>`:'';
     const marks=['c','w','s'].map(k=>`<button type="button"${dis} class="btn ${it.st===k?'':'ghost'}" style="padding:4px 10px;font-size:12px;${it.st===k?`background:${QT_ST[k][2]};border-color:${QT_ST[k][2]};color:#fff`:''}" onclick="qtSetMark('${rec.id}',${idx},'${k}')">${QT_ST[k][0]}</button>`).join('');
     const fb=`<button type="button"${dis} class="btn ${it.flag?'':'ghost'}" style="padding:4px 8px;font-size:12px;${it.flag?'background:#a855f7;border-color:#a855f7;color:#fff':''}" onclick="qtSetFlag('${rec.id}',${idx})">🚩</button>`;
+    const kb=['A','B','C','D'].map(l=>`<button type="button"${dis} class="qtk${it.key===l?' on':''}${it.pick===l?' pk':''}${(it.pick===l&&miss)?' wrongpick':''}" onclick="qtSetKey('${rec.id}',${idx},'${l}')" title="Sahi answer ${l}">${qtOptLbl(l)}</button>`).join('');
+    let res='';
+    if(hasKey){
+      if(match)res='<span class="qtres ok">✅ Match</span>';
+      else if(miss)res=`<span class="qtres bad">❌ Tumhara ${esc(qtOptLbl(it.pick))} · Sahi ${esc(qtOptLbl(it.key))}</span>`;
+      else if(it.st==='s')res=`<span class="qtres sk">⏭ Skip · Sahi ${esc(qtOptLbl(it.key))}</span>`;
+      else res='<span class="qtres no">Attempt me option select nahi tha — ✅/❌ khud lagao</span>';
+    }
+    const keyrow=`<div class="qt-keyrow"><span class="qk-l">🔑 SAHI</span>${kb}${res}</div>`;
     let extra='';
     if(it.st==='w'){
       const chips=Object.keys(QT_MT).map(k=>`<button type="button"${dis} class="btn ${it.mt===k?'':'ghost'}" style="padding:3px 9px;font-size:11px" onclick="qtSetMT('${rec.id}',${idx},'${k}')">${QT_MT[k][0]} ${QT_MT[k][1]}</button>`).join('');
@@ -2274,11 +2342,12 @@ function qtReviewBody(rec){
     }else if(it.st==='s'){
       extra=`<div style="margin:4px 0 6px"><input value="${esc(it.sn||'')}" maxlength="120" placeholder="Skip kyu kiya? (text)"${dis} onchange="qtSetSN('${rec.id}',${idx},this.value)" style="${inpCss};margin-top:0"></div>`;
     }
-    return `<div style="border-bottom:1px solid var(--line);padding:6px 0"><div class="list-item" style="padding:0;gap:6px;border:0"><span style="min-width:104px;display:flex;align-items:center;gap:6px"><b>Q${it.q}</b>${pk}<span class="muted" style="font-size:10px">${qtFmt(it.secs)}${(it.auto||it.secs>rec.per)?' ⏰':''}</span></span><span style="display:flex;gap:4px">${fb}${marks}</span></div>${extra}</div>`;
+    return `<div class="qtrow${match?' m-ok':miss?' m-bad':''}"><div class="list-item" style="padding:0;gap:6px;border:0"><span style="min-width:104px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>Q${it.q}</b>${pk}${kt}<span class="muted" style="font-size:10px">${qtFmt(it.secs)}${(it.auto||it.secs>rec.per)?' ⏰':''}</span></span><span style="display:flex;gap:4px">${fb}${marks}</span></div>${keyrow}${extra}</div>`;
   }).join('');
   const secs=rec.items.reduce((a,i)=>a+(i.secs||0),0);
   const fchip=(k,label)=>`<button type="button" class="btn ${f===k?'':'ghost'}" style="padding:3px 9px;font-size:11px" onclick="qtSetFilter('${k}')">${label}</button>`;
-  const filters=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin:0 0 4px">${fchip('all','All '+rec.items.length)}${fchip('w','❌ '+st.w)}${fchip('s','⏭ '+st.s)}${fchip('f','🚩 '+flagged)}${fchip('u','⏳ '+st.u)}</div>`;
+  const noKey=rec.items.filter(i=>!i.key).length;
+  const filters=`<div class="qt-keyhint">🔑 <b>Auto-match:</b> har Q me <b>sahi option</b> tap karo — tumhare attempt se match hote hi ✅/❌ apne aap lag jayega, galat hone par sahi answer side me dikhega. ✅/❌/⏭ se manual override bhi ho sakta hai. <button type="button" class="btn ghost" style="padding:2px 8px;font-size:10px;margin-left:4px" onclick="qtOptStyle()">${qt.opt==='num'?'🔤 A-B-C-D':'🔢 1-2-3-4'}</button></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin:0 0 4px">${fchip('all','All '+rec.items.length)}${fchip('w','❌ '+st.w)}${fchip('s','⏭ '+st.s)}${fchip('f','🚩 '+flagged)}${fchip('u','⏳ '+st.u)}${fchip('k','🔑 key baaki '+noKey)}</div>`;
   const tq=rec.totalQ>0?rec.totalQ:rec.items.length;
   const foot=`<div class="field" style="margin-top:12px"><label>SHEET ME KUL QUESTIONS (progress me X / total dikhega)</label><input type="number" min="1" max="999" value="${tq}"${dis} onchange="qtSetTotal('${rec.id}',this.value)"><div class="muted" style="font-size:10px;margin-top:4px">Practice log me <b>${rec.items.length}</b> Qs (attempted) jaayenge; total ${tq} sheet ka size hai → progress <b>${rec.items.length} / ${tq}</b>.</div></div>`
     +(lk?`<div style="text-align:center;margin:8px 0 2px"><span class="tag gold">🔒 Final saved — ab edit nahi hoga</span></div>`:`<div class="actions" style="justify-content:center;margin-top:6px"><button type="button" class="btn" onclick="qtFinal('${rec.id}')">🔒 Final save / Done</button></div><p class="muted" style="font-size:10px;text-align:center;margin:4px 0 0">Sab check karke Final dabao — uske baad marks edit nahi honge.</p>`);
@@ -2333,7 +2402,7 @@ function qtTick(){
     if(qt.t>=qt.per&&!qt.alerted){qt.alerted=true;playSfx('aachi');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
   }else{
     let g=0;
-    while(qt.phase==='run'&&qt.t>=qt.per&&g++<400){const carry=qt.t-qt.per;qt.t=qt.per;qtFinishQ('',true);if(qt.phase==='run'){qt.t=carry}}
+    while(qt.phase==='run'&&!qt.ask&&qt.t>=qt.per&&g++<400){const carry=qt.t-qt.per;qt.t=qt.per;qtFinishQ('',true);if(qt.phase==='run'&&!qt.ask){qt.t=carry}}
   }
   qtPaint();
 }
@@ -2341,12 +2410,12 @@ function qtFinishQ(st,auto){
   const secs=qt.mode==='light'?Math.round(qt.t):Math.round(Math.min(qt.t,qt.per));
   qt.items.push({q:qt.q,secs,st:st||'',auto:!!auto,pick:st==='s'?'':(qt.pick||''),flag:!!qt.flag});qt.pick='';qt.flag=false;
   if(auto){playSfx('aachi');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
-  if(qt.q>=qt.n){qtEnd(auto);return}
+  if(qt.q>=qt.n){qt.run=false;qt.ask=true;qt.t=0;qt.alerted=false;qtRefresh();return}
   qt.q++;qt.t=0;qt.alerted=false;qt.last=Date.now();
   qtRefresh();
 }
 function qtEnd(natural){
-  clearInterval(qt.iv);qt.run=false;
+  clearInterval(qt.iv);qt.run=false;qt.ask=false;
   if(!qt.items.length){qt.phase='setup';qtRefresh();return}
   db.qtSessions=Array.isArray(db.qtSessions)?db.qtSessions:[];
   const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',subject:qt.subject||'Biology',source:qt.source||'',n:qt.n,per:qt.per,mode:qt.mode,startTs:qt.startTs||null,endTs:Date.now(),items:qt.items.map(i=>({...i}))};
@@ -2372,12 +2441,12 @@ window.qtStart=()=>{
   if(!(n>=1&&n<=300)||!(p>=5&&p<=3600)){toast('Questions 1–300 aur seconds 5–3600 daalo.');return}
   qt.n=n;qt.per=p;qt.name=((qtEl('qtName')||{}).value||qt.name||'').trim().slice(0,80);
   try{localStorage.setItem('igris-qt-prefs',JSON.stringify({n,per:p,name:qt.name,mode:qt.mode,subject:qt.subject,source:qt.source}))}catch(_){}
-  qt.pick='';qt.flag=false;qt.startTs=Date.now();qt.phase='run';qt.q=1;qt.t=0;qt.alerted=false;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
+  qt.pick='';qt.flag=false;qt.ask=false;qt.startTs=Date.now();qt.phase='run';qt.q=1;qt.t=0;qt.alerted=false;qt.items=[];qt.sid=null;qt.run=true;qt.last=Date.now();
   clearInterval(qt.iv);qt.iv=setInterval(qtTick,250);
   qtRefresh();
 };
-window.qtMark=k=>{if(qt.phase!=='run')return;if(!qt.run){qt.run=true;qt.last=Date.now()}qtTick();if(qt.phase!=='run')return;qtFinishQ(k,false)};
-window.qtPause=()=>{if(qt.phase!=='run')return;if(qt.run){qtTick();qt.run=false}else{qt.run=true;qt.last=Date.now()}qtRefresh()};
+window.qtMark=k=>{if(qt.phase!=='run'||qt.ask)return;if(!qt.run){qt.run=true;qt.last=Date.now()}qtTick();if(qt.phase!=='run')return;qtFinishQ(k,false)};
+window.qtPause=()=>{if(qt.phase!=='run'||qt.ask)return;if(qt.run){qtTick();qt.run=false}else{qt.run=true;qt.last=Date.now()}qtRefresh()};
 window.qtAbort=()=>{if(qt.phase!=='run')return;if(!confirm('Set yahin end karna hai? Ab tak ke questions save ho jayenge.'))return;qtEnd(false)};
 window.qtNew=()=>{qt.phase='setup';qtRefresh()};
 window.qtSetSN=(id,idx,v)=>{
@@ -2412,7 +2481,7 @@ function qtSyncMistake(rec,idx){
   m.chapter=nm;
   m.type=({silly:'Silly mistake',concept:'Concept gap',other:'Other'})[it.mt]||'Untagged';
   m.whyNote=it.mt==='other'?(it.mn||''):'';
-  m.error=nm+' — Q'+it.q+(it.pick?' (tumhara option: '+it.pick+')':'')+' · '+qtFmt(it.secs);
+  m.error=nm+' — Q'+it.q+(it.pick?' (tumhara option: '+it.pick+(it.key?', sahi: '+it.key:'')+')':(it.key?' (sahi: '+it.key+')':''))+' · '+qtFmt(it.secs);
   m.fix='Apni sheet ka answer key / solution dekho, concept samjho, phir dobara solve karo.';
 }
 function qtSyncLog(rec){
@@ -2454,7 +2523,17 @@ function qtFixTotals(m){
 function qtRedrawEntry(rec){document.querySelectorAll('[id="qtEntry_'+rec.id+'"]').forEach(e=>{e.innerHTML=qtReviewBody(rec)})}
 window.qtSetMark=(id,idx,k)=>{
   const rec=(db.qtSessions||[]).find(r=>r.id===id);if(!rec||!rec.items[idx])return;if(qtLocked(rec))return;
-  rec.items[idx].st=rec.items[idx].st===k?'':k;
+  rec.items[idx].st=rec.items[idx].st===k?'':k;rec.items[idx].am=0;
+  qtSyncMistake(rec,idx);qtSyncLog(rec);save();qtRedrawEntry(rec);
+};
+window.qtSetKey=(id,idx,l)=>{
+  const rec=(db.qtSessions||[]).find(r=>r.id===id);if(!rec||!rec.items[idx])return;if(qtLocked(rec))return;
+  const it=rec.items[idx];
+  it.key=it.key===l?'':l;
+  if(it.key){
+    if(it.pick){it.st=it.pick===it.key?'c':'w';it.am=1}
+    else if(it.st!=='s'){toast('Q'+it.q+': attempt me option select nahi tha — ✅/❌ khud lagao.')}
+  }else if(it.am){it.st='';it.am=0}
   qtSyncMistake(rec,idx);qtSyncLog(rec);save();qtRedrawEntry(rec);
 };
 window.qtSetMT=(id,idx,k)=>{
@@ -2575,8 +2654,13 @@ function focus(){
         <form id="sessionForm">
           <div class="form-grid">
             <div class="field"><label>SUBJECT</label><select name="subject"><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Revision</option></select></div>
-            <div class="field"><label>DURATION (MINUTES)</label><input name="minutes" type="number" min="1" max="1440" placeholder="e.g. 50" required></div>
+            <div class="field"><label>DURATION (MINUTES) — ya neeche start/end time do</label><input name="minutes" type="number" min="1" max="1440" placeholder="e.g. 50"></div>
           </div>
+          <div class="form-grid">
+            <div class="field"><label>START TIME (OPTIONAL)</label><input name="startTime" type="time"></div>
+            <div class="field"><label>END TIME (OPTIONAL)</label><input name="endTime" type="time"></div>
+          </div>
+          <div class="field"><label>DATE</label><input name="date" type="date" value="${today()}"></div>
           <div class="form-grid">
             <div class="field"><label>WHAT DID YOU WORK ON?</label><input name="topic" placeholder="e.g. Electrostatics numericals"></div>
             <div class="field"><label>MCQS SOLVED (OPTIONAL)</label><input name="questions" type="number" min="0" max="500" placeholder="e.g. 45"></div>
@@ -6296,19 +6380,7 @@ function practiceLogView(){
     </div>
   </div>` : '';
 
-  const weekChart = `<div class="card pl-week-card">
-    <div class="section-head" style="margin-top:0"><h3>Last 7 days · questions</h3><small>${weekQs} Qs · STREAK ${streak}🔥</small></div>
-    <div class="fr-week-chart">
-      ${series.map((x,i)=>{
-        const h=Math.max(4, Math.round((x.qs/maxQ)*110));
-        return `<div class="fr-bar-col" title="${x.date}: ${x.qs} Qs">
-          <b>${x.qs||''}</b>
-          <div class="fr-bar" style="height:${h}px;background:linear-gradient(180deg,${colors[i]},${colors[i]}88);box-shadow:0 0 14px ${colors[i]}55"></div>
-          <small>${esc(x.label)}</small>
-        </div>`;
-      }).join('')}
-    </div>
-  </div>`;
+  const weekChart = practiceChartHTML();
 
   // progress rows
   const keys = new Set([...Object.keys(doneMap), ...Object.keys(targetMap)]);
@@ -6381,6 +6453,7 @@ function practiceLogView(){
   </div>
   ${subTabs}
   ${weekChart}
+  ${pcCardHTML()}
   ${remainHTML}
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
     <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
@@ -6414,6 +6487,54 @@ function calQuestionsOn(date){
   return q;
 }
 function calFmtMins(m){m=Math.round(m||0);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
+function igTsFor(dateKey,hhmm){
+  const hm=String(hhmm||'').split(':').map(Number),h=hm[0],m=hm[1]||0;if(isNaN(h))return 0;
+  const p=String(dateKey).split('-').map(Number);
+  const dt=new Date(p[0],p[1]-1,p[2],h,m,0,0);
+  if(h*60+m<igDayStartMin())dt.setDate(dt.getDate()+1);
+  return dt.getTime();
+}
+function calTimeStr(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase()}catch(_){return ''}}
+function calSessRange(x){const a=calTimeStr(x.startTs||x.startedAt),b=calTimeStr(x.endTs||x.endedAt);return (a&&b)?a+' → '+b:(a||b||'')}
+function calSessList(ss){
+  if(!ss||!ss.length)return '';
+  const key=x=>x.startTs||x.startedAt||x.endTs||x.endedAt||9e15;
+  const rows=ss.slice().sort((a,b)=>key(a)-key(b)).map(x=>{
+    const t=calSessRange(x);
+    return `<div class="cal-sess"><span class="cal-sess-t">${t?'🕐 '+esc(t):'🕐 time record nahi'}</span><span class="cal-sess-n">${esc(x.topic||x.subject||'Session')}</span><b>${calFmtMins(x.minutes)}</b></div>`;
+  });
+  return `<div class="cal-sess-list">${rows.join('')}</div>`;
+}
+function calDayWindow(iso){
+  const ss=(db.sessions||[]).filter(x=>x&&x.date===iso&&(+x.minutes||0)>0);
+  const starts=ss.map(x=>x.startTs||x.startedAt).filter(Boolean),ends=ss.map(x=>x.endTs||x.endedAt).filter(Boolean);
+  if(!starts.length&&!ends.length)return '';
+  const first=starts.length?Math.min(...starts):Math.min(...ends),last=ends.length?Math.max(...ends):Math.max(...starts);
+  return `<div class="cal-rep-line">🕐 Pehla session <b>${calTimeStr(first)}</b> · aakhri khatam <b>${calTimeStr(last)}</b></div>`;
+}
+function calDaySummary(iso){
+  const ev=calAllEventsFor(iso),c={};ev.forEach(e=>c[e.kind]=(c[e.kind]||0)+1);
+  const L=[['mission','⚔','mission'],['revision','↻','revision'],['test','🧪','test'],['personal','✦','event']];
+  const chips=L.filter(x=>c[x[0]]).map(x=>`<span><i class="dot-${x[0]}"></i> ${c[x[0]]} ${x[2]}${c[x[0]]>1?'s':''}</span>`);
+  const q=pcDayQs(iso);if(q)chips.push(`<span><i class="dot-study"></i> 🎯 ${q} Qs practiced</span>`);
+  return chips.length?`<div class="cal-day-summary">${chips.join('')}</div>`:'';
+}
+function calAlertsHTML(){
+  const t=today(),A=[];
+  try{dueRevisionsList().forEach(r=>{const q=r.pending;A.push({tone:q.state==='red'?'red':'gold',txt:(q.state==='red'?'🔴 Revision late: ':'🟡 Revision aaj: ')+(r.chapter||'Chapter')+' · '+q.label,small:q.state==='red'?q.late+'d late':'today',date:q.date,sort:q.state==='red'?0:2})})}catch(_){}
+  try{
+    const od=(db.tasks||[]).filter(x=>x&&!x.done&&isDaily(x)&&x.date&&x.date<t).sort((a,b)=>a.date.localeCompare(b.date));
+    if(od.length)A.push({tone:'red',txt:'⚔ '+od.length+' mission'+(od.length>1?'s':'')+' pichhle dino ke pending',small:'since '+shortDate(od[0].date),date:od[0].date,sort:1});
+    const td=(db.tasks||[]).filter(x=>x&&!x.done&&isDaily(x)&&x.date===t);
+    if(td.length)A.push({tone:'gold',txt:'⚔ Aaj ke '+td.length+' mission baaki',small:'today',date:t,sort:2});
+  }catch(_){}
+  try{(db.upcomingTests||[]).filter(x=>x&&x.date&&x.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x=>{const d=daysBetween(t,x.date);A.push({tone:d<=3?'gold':'blue',txt:'🧪 '+(x.name||'Test')+(x.time?' · '+x.time:''),small:d===0?'TODAY':d+'d left',date:x.date,sort:d<=3?2:3})})}catch(_){}
+  try{(db.revisions||[]).forEach(r=>{const q=revisionPending(r);if(q&&q.state==='upcoming'&&daysBetween(t,q.date)<=3)A.push({tone:'purple',txt:'↻ Revision aane wala: '+(r.chapter||'')+' · '+q.label,small:shortDate(q.date),date:q.date,sort:4})})}catch(_){}
+  if(!A.length)return '';
+  A.sort((a,b)=>a.sort-b.sort);
+  const show=A.slice(0,6);
+  return `<section class="card cal-alert-card"><div class="section-head" style="margin-top:0"><h3>⚠ Calendar Alerts</h3><small>${A.length} ITEM${A.length>1?'S':''} · TAP TO OPEN</small></div><div class="cal-alert-list">${show.map(a=>`<button type="button" class="cal-alert-item tone-${a.tone}" onclick="selectCalendarDate('${a.date}')"><span>${esc(a.txt)}</span><small>${esc(a.small)}</small></button>`).join('')}${A.length>show.length?`<div class="muted" style="font-size:10px">+${A.length-show.length} aur…</div>`:''}</div></section>`;
+}
 function calAllEventsFor(iso){
   const out=[];
   (db.tasks||[]).forEach(t=>{if(t&&t.date===iso&&(t.done||isDaily(t)))out.push({id:t.id,kind:'mission',label:t.text||'Mission',sub:[t.subject,t.missionType].filter(Boolean).join(' · ')||'Mission',done:!!t.done})});
@@ -6424,7 +6545,7 @@ function calAllEventsFor(iso){
   (db.upcomingTests||[]).forEach(t=>{if(t&&t.date===iso)out.push({id:t.id,kind:'test',label:t.name||'Test',sub:'Upcoming test'+(t.time?' · '+t.time:''),done:false})});
   (db.tests||[]).forEach(t=>{if(t&&t.date===iso)out.push({id:t.id,kind:'test',label:t.name||'Test',sub:'Score '+(t.score!=null?t.score:'—')+' / 720',done:true})});
   const ss=(db.sessions||[]).filter(x=>x&&x.date===iso&&(+x.minutes||0)>0);
-  if(ss.length){const subs=[...new Set(ss.map(x=>x.subject).filter(Boolean))];out.push({id:'study:'+iso,kind:'study',label:'Study · '+calFmtMins(ss.reduce((a,x)=>a+(+x.minutes||0),0)),sub:ss.length+' session'+(ss.length>1?'s':'')+(subs.length?' · '+subs.join(', '):''),done:true})}
+  if(ss.length){const subs=[...new Set(ss.map(x=>x.subject).filter(Boolean))];out.push({id:'study:'+iso,kind:'study',label:'Study · '+calFmtMins(ss.reduce((a,x)=>a+(+x.minutes||0),0)),sub:ss.length+' session'+(ss.length>1?'s':'')+(subs.length?' · '+subs.join(', '):''),done:true,sessions:ss})}
   (db.calendarEvents||[]).forEach(e=>{if(e&&e.date===iso)out.push({id:e.id,kind:'personal',label:e.title||'Event',sub:e.note||'Personal event',done:false})});
   return out;
 }
@@ -6451,7 +6572,7 @@ function calDayReport(iso){
     const d=s.mins-prev.mins;
     line=(d>0?'Pichhle din se +'+calFmtMins(d):d<0?'Pichhle din se −'+calFmtMins(-d):'Pichhle din jitna hi')+' study · '+s.sessions+' session'+(s.sessions===1?'':'s');
   }
-  return `<div class="cal-report"><div class="cal-rep-grid"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QUESTIONS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div><div class="cal-rep-line"><span class="cal-when">${when}</span> ${esc(line)}</div></div>`;
+  return `<div class="cal-report"><div class="cal-rep-grid"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QUESTIONS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div><div class="cal-rep-line"><span class="cal-when">${when}</span> ${esc(line)}</div>${calDayWindow(iso)}</div>`;
 }
 window.calCloseDayModal=()=>{const m=document.getElementById('calDayModal');if(m)m.remove()};
 window.calOpenDayModal=iso=>{
@@ -6460,42 +6581,39 @@ window.calOpenDayModal=iso=>{
   const sessions=(db.sessions||[]).filter(x=>x.date===iso&&(+x.minutes||0)>0);
   const evHTML=ev.length?ev.map(e=>`<div class="cal-modal-item ${e.done?'done':''}"><span>${esc(e.label)}</span><small>${esc(e.sub)}</small></div>`).join(''):'<div class="muted" style="font-size:11px">Koi scheduled item nahi.</div>';
   const fmtTs=ts=>{if(!ts)return '';try{const d=new Date(ts);return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
-  const sesHTML=sessions.length?sessions.map(x=>{const st=fmtTs(x.startTs||x.startedAt);const en=fmtTs(x.endTs||x.endedAt);const timeBit=(st&&en)?`${st} → ${en} · `:(st?`${st} · `:'');return `<div class="cal-modal-item"><span>${esc(x.topic||x.subject||'Session')}</span><small>${timeBit}${calFmtMins(x.minutes)}${x.subject?' · '+esc(x.subject):''}</small></div>`}).join(''):'<div class="muted" style="font-size:11px">Koi study session nahi.</div>';
+  const sesHTML=sessions.length?sessions.slice().sort((a,b)=>(a.startTs||a.endTs||9e15)-(b.startTs||b.endTs||9e15)).map(x=>{const rg=calSessRange(x);const timeBit=rg?`🕐 ${rg} · `:'';return `<div class="cal-modal-item"><span>${esc(x.topic||x.subject||'Session')}</span><small>${timeBit}${calFmtMins(x.minutes)}${x.subject?' · '+esc(x.subject):''}</small></div>`}).join(''):'<div class="muted" style="font-size:11px">Koi study session nahi.</div>';
   const d=document.createElement('div');d.id='calDayModal';d.className='ig-modal';
   d.onclick=e=>{if(e.target===d)calCloseDayModal()};
-  // Hourly study timeline (start→end)
-  const hours=Array.from({length:18},(_,i)=>i+5); // 5am–10pm
-  const hourMins=hours.map(h=>0);
+  // Hourly study timeline (start→end) — 24h, day-start se shuru, exact minutes per hour
+  const sH=Math.floor(igDayStartMin()/60);
+  const hours=Array.from({length:24},(_,i)=>(sH+i)%24);
+  const hourMins=hours.map(()=>0);let noTs=0;
   sessions.forEach(x=>{
-    const st=x.startTs||x.startedAt, en=x.endTs||x.endedAt;
-    if(st&&en){
-      const a=new Date(st), b=new Date(en);
-      let t=a.getTime();
-      while(t<b.getTime()){
-        const hh=new Date(t).getHours();
-        const idx=hours.indexOf(hh);
-        if(idx>=0) hourMins[idx]+=Math.min(60,(b.getTime()-t)/60000);
-        t=new Date(t); t.setMinutes(0,0,0); t=t.getTime()+3600000;
+    const st=x.startTs||x.startedAt,en=x.endTs||x.endedAt;
+    if(st&&en&&en>st){
+      let t=+st,g=0;const endT=+en;
+      while(t<endT&&g++<60){
+        const nh=new Date(t);nh.setMinutes(0,0,0);const next=nh.getTime()+3600000;
+        const idx=hours.indexOf(new Date(t).getHours());
+        if(idx>=0)hourMins[idx]+=(Math.min(endT,next)-t)/60000;
+        t=next;
       }
-    }else if(+x.minutes){
-      // no timestamps — dump into a midday bucket as fallback
-      const idx=hours.indexOf(12); if(idx>=0) hourMins[idx]+=+x.minutes;
-    }
+    }else noTs++;
   });
   const maxH=Math.max(1,...hourMins);
   const timeline=sessions.length?`<div class="cal-modal-sec"><h4>Day timeline (start → end)</h4>
-    <div style="display:flex;align-items:flex-end;gap:3px;height:90px;padding:6px 0 0">
+    <div style="display:flex;align-items:flex-end;gap:2px;height:96px;padding:6px 0 0">
       ${hours.map((h,i)=>`<div title="${h}:00 · ${Math.round(hourMins[i])}m" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%">
-        <div style="width:100%;max-width:14px;height:${Math.max(hourMins[i]?3:1,Math.round(hourMins[i]/maxH*70))}px;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#fb7185,#8b5cf6);opacity:${hourMins[i]?1:.2}"></div>
-        <small style="font-size:7px;color:var(--muted)">${h%2===0?h:''}</small>
+        <div style="width:100%;max-width:14px;height:${Math.max(hourMins[i]?3:1,Math.round(hourMins[i]/maxH*70))}px;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#fb7185,#8b5cf6);opacity:${hourMins[i]?1:.2};${hourMins[i]?'box-shadow:0 0 8px rgba(251,113,133,.5)':''}"></div>
+        <small style="font-size:7px;color:var(--muted)">${i%3===0?h:''}</small>
       </div>`).join('')}
-    </div>
+    </div>${noTs?`<div class="muted" style="font-size:10px;margin-top:4px">⚠ ${noTs} session me start/end time record nahi (manual log) — Focus Room ke Manual log me ab start/end time daal sakte ho.</div>`:''}
   </div>`:'';
 
   d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button></div>
   <div class="cal-modal-stats"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div>
   ${timeline}
-  <div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div></div>`;
+  <div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div>${pcDayQs(iso)?`<div class="actions" style="justify-content:center"><button type="button" class="btn secondary mini" onclick="calCloseDayModal();pcOpenDay('${iso}')">🎯 Practice detail (${pcDayQs(iso)} Qs)</button></div>`:''}</div>`;
   document.body.appendChild(d);
 };
 
@@ -6563,6 +6681,127 @@ window.hqRetestChapterMistakes=(sub,chapter)=>{
   focusMistakeRetest(om[0].id);
 };
 
+/* ===== Practice Calendar (glow cubes) + detailed practice graph =====
+   Source = Practice Log (db.practiceLogs). Timer sets, manual logs aur quick logs sab yahin judte hain.
+   Study Calendar aur Practice Log dono page me dikhta hai. */
+let pcCursor=null, pcSub='All', plRange=7;
+const PC_COL={Physics:'#60a5fa',Chemistry:'#fbbf24',Biology:'#34d399',Other:'#c084fc'};
+const PC_SUBS=['Physics','Chemistry','Biology'];
+function pcGoal(){return Math.max(1,(db.settings&&db.settings.dailyGoals&&db.settings.dailyGoals.qs)||40)}
+function pcCur(){if(!pcCursor){const n=igNow();pcCursor=new Date(n.getFullYear(),n.getMonth(),1)}return pcCursor}
+function pcDayQs(iso){return (db.practiceLogs||[]).reduce((a,l)=>l&&l.date===iso?a+(+l.questions||0):a,0)}
+function pcSubKey(x){return PC_SUBS.includes(x)?x:'Other'}
+/* one pass: date -> {total, by:{...}, logs:[...]} for the given date filter */
+function pcMap(dateOk,sub){
+  const map={};
+  (db.practiceLogs||[]).forEach(l=>{
+    if(!l||!l.date||!dateOk(l.date))return;
+    const n=+l.questions||0;if(n<=0)return;
+    const k=pcSubKey(l.subject);if(sub&&sub!=='All'&&k!==sub)return;
+    const d=map[l.date]||(map[l.date]={total:0,by:{Physics:0,Chemistry:0,Biology:0,Other:0},logs:[]});
+    d.total+=n;d.by[k]+=n;d.logs.push(l);
+  });
+  return map;
+}
+function pcAcc(dateOk){
+  let c=0,w=0;
+  (db.qtSessions||[]).forEach(r=>{if(!r||!r.date||!dateOk(r.date))return;(r.items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w')w++})});
+  return {c,w,acc:(c+w)?Math.round(c/(c+w)*100):null};
+}
+function pcLevel(total){const g=pcGoal();if(total<=0)return 0;const r=total/g;return r<.5?1:r<1?2:r<1.5?3:4}
+function pcSeries(n,offset){
+  const keys=[];
+  for(let i=n-1;i>=0;i--){const d=igNow();d.setDate(d.getDate()-(i+offset));keys.push(dateKeyFromDate(d))}
+  const set=new Set(keys),map=pcMap(k=>set.has(k),'All');
+  return keys.map(k=>{const m=map[k];return {date:k,wd:new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}),dn:+k.slice(8),total:m?m.total:0,by:m?m.by:{Physics:0,Chemistry:0,Biology:0,Other:0},logs:m?m.logs:[]}});
+}
+
+function pcCardHTML(){
+  const cur=pcCur(),y=cur.getFullYear(),m=cur.getMonth(),mk=calMonthKey(y,m),goal=pcGoal();
+  const map=pcMap(k=>k.slice(0,7)===mk,pcSub);
+  const days=new Date(y,m+1,0).getDate(),offset=new Date(y,m,1).getDay(),t=today();
+  let total=0,active=0,best=null;
+  Object.keys(map).forEach(k=>{const d=map[k];total+=d.total;active++;if(!best||d.total>best.total)best={date:k,total:d.total}});
+  const acc=pcAcc(k=>k.slice(0,7)===mk);
+  const cells=[];for(let i=0;i<offset;i++)cells.push('<div class="pc-empty"></div>');
+  for(let d=1;d<=days;d++){
+    const iso=calISO(y,m,d),r=map[iso],tot=r?r.total:0,lv=pcLevel(tot);
+    const sum=r?(r.by.Physics+r.by.Chemistry+r.by.Biology+r.by.Other):0;
+    const bar=r&&sum?`<span class="pc-bar">${['Physics','Chemistry','Biology','Other'].filter(k=>r.by[k]>0).map(k=>`<i style="flex:${r.by[k]};background:${PC_COL[k]}"></i>`).join('')}</span>`:'<span class="pc-bar off"></span>';
+    const dacc=pcAcc(k=>k===iso),mins=calMinsOn(iso);
+    const ex=dacc.acc!=null?`<span class="pc-x">✅ ${dacc.acc}%</span>`:(mins>0?`<span class="pc-x">⏱ ${calFmtMins(mins).replace(' 00m','h')}</span>`:'<span class="pc-x">&nbsp;</span>');
+    cells.push(`<button type="button" class="pc-cube lv${lv}${iso===t?' is-today':''}${iso>t?' is-future':''}" onclick="pcOpenDay('${iso}')" title="${iso}: ${tot} Qs"><span class="pc-d">${d}</span><span class="pc-q${tot?'':' zero'}">${tot?tot:'·'}${tot?'<small>Qs</small>':''}</span>${bar}${ex}</button>`);
+  }
+  const chip=(v,l)=>`<button type="button" class="pc-chip${pcSub===v?' on':''}" ${v!=='All'?`style="--c:${PC_COL[v]}"`:''} onclick="pcSetSub('${v}')">${l}</button>`;
+  return `<section class="card pc-card" id="pcCard">
+  <div class="cal-toolbar"><button class="icon-btn" onclick="pcNav(-1)" aria-label="Previous month">‹</button><div><h3>🎯 Practice Calendar · ${calMonthLabel(cur)}</h3><small>Roz kitne questions practice kiye — glow goal (${goal} Qs) ke hisaab se</small></div><button class="icon-btn" onclick="pcNav(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="pcToday()">Today</button></div>
+  <div class="pc-chips">${chip('All','All')}${PC_SUBS.map(x=>chip(x,x)).join('')}</div>
+  <div class="pc-stats"><div><small>MONTH Qs</small><b>${total}</b></div><div><small>ACTIVE DAYS</small><b>${active}/${days}</b></div><div><small>BEST DAY</small><b>${best?best.total:'—'}</b><em>${best?shortDate(best.date):''}</em></div><div><small>${acc.acc!=null?'ACCURACY':'AVG / DAY'}</small><b>${acc.acc!=null?acc.acc+'%':(active?Math.round(total/active):'—')}</b><em>${acc.acc!=null?(acc.c+'✅ '+acc.w+'❌'):'active day'}</em></div></div>
+  <div class="cal-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div>
+  <div class="pc-grid">${cells.join('')}</div>
+  <div class="pc-legend"><span>Kam</span><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>Goal+ 🔥</span><span style="margin-left:auto">Niche bar = subject split · tap day = detail</span></div>
+  </section>`;
+}
+function pcRefresh(){const el=document.getElementById('pcCard');if(el)el.outerHTML=pcCardHTML()}
+window.pcNav=d=>{const c=pcCur();pcCursor=new Date(c.getFullYear(),c.getMonth()+d,1);pcRefresh()};
+window.pcToday=()=>{const n=igNow();pcCursor=new Date(n.getFullYear(),n.getMonth(),1);pcRefresh()};
+window.pcSetSub=v=>{pcSub=v;pcRefresh()};
+window.pcCloseDay=()=>{const m=document.getElementById('pcDayModal');if(m)m.remove()};
+window.pcOpenDay=iso=>{
+  pcCloseDay();
+  const map=pcMap(k=>k===iso,'All'),r=map[iso]||{total:0,by:{Physics:0,Chemistry:0,Biology:0,Other:0},logs:[]};
+  const goal=pcGoal(),acc=pcAcc(k=>k===iso),sets=(db.qtSessions||[]).filter(x=>x&&x.date===iso);
+  const split=['Physics','Chemistry','Biology','Other'].filter(k=>r.by[k]>0).map(k=>`<div class="pcm-split"><span style="color:${PC_COL[k]}">● ${k}</span><div class="pcm-track"><i style="width:${Math.round(r.by[k]/r.total*100)}%;background:${PC_COL[k]};box-shadow:0 0 9px ${PC_COL[k]}88"></i></div><b>${r.by[k]}</b></div>`).join('');
+  const logs=r.logs.map(l=>{
+    const rec=l.qtId?sets.find(x=>x.id===l.qtId):null,st=rec?qtStats(rec.items):null;
+    return `<div class="cal-modal-item"><span><b>${esc(l.chapter||'Practice')}</b><br><small>${esc(pcSubKey(l.subject))} · ${esc(l.source||'')}${st?` · ⏱ Timer ✅${st.c} ❌${st.w} ⏭${st.s}`:''}${l.note&&!st?' · 📝 '+esc(l.note):''}</small></span><b>${l.questions||0} Qs</b></div>`;
+  }).join('');
+  const d=document.createElement('div');d.id='pcDayModal';d.className='ig-modal';
+  d.onclick=e=>{if(e.target===d)pcCloseDay()};
+  d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>🎯 ${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="pcCloseDay()">×</button></div>
+  <div class="cal-modal-stats"><div><small>QUESTIONS</small><b class="pcm-glow">${r.total}</b></div><div><small>GOAL</small><b>${Math.round(r.total/goal*100)}%</b></div><div><small>SETS</small><b>${sets.length}</b></div><div><small>ACCURACY</small><b>${acc.acc!=null?acc.acc+'%':'—'}</b></div></div>
+  ${split?`<div class="cal-modal-sec"><h4>Subject split</h4>${split}</div>`:''}
+  <div class="cal-modal-sec"><h4>Practice entries</h4>${logs||'<div class="muted" style="font-size:11px">Is din koi practice log nahi.</div>'}</div>
+  <div class="actions" style="justify-content:center"><button type="button" class="btn secondary mini" onclick="pcCloseDay();navigate('practicelog')">📋 Practice Log kholo</button></div></div>`;
+  document.body.appendChild(d);
+};
+
+/* ---- detailed Practice Log graph ---- */
+function practiceChartHTML(){
+  const n=plRange,goal=pcGoal(),cur=pcSeries(n,0),prev=pcSeries(n,n);
+  const tot=cur.reduce((a,x)=>a+x.total,0),ptot=prev.reduce((a,x)=>a+x.total,0),active=cur.filter(x=>x.total>0).length;
+  const best=cur.reduce((b,x)=>x.total>b.total?x:b,cur[0]);
+  const avg=Math.round(tot/n),avgA=active?Math.round(tot/active):0;
+  const by={Physics:0,Chemistry:0,Biology:0,Other:0},src={};
+  cur.forEach(x=>{Object.keys(by).forEach(k=>by[k]+=x.by[k]);x.logs.forEach(l=>{const k=(l.source||'—');src[k]=(src[k]||0)+(+l.questions||0)})});
+  const keySet=new Set(cur.map(x=>x.date)),acc=pcAcc(k=>keySet.has(k));
+  const H=132,max=Math.max(goal*1.15,...cur.map(x=>x.total),10),px=v=>Math.round(v/max*H);
+  const dense=n>14;
+  const t=today();
+  const cols=cur.map((x,i)=>{
+    const h=px(x.total),segs=['Biology','Chemistry','Physics','Other'].filter(k=>x.by[k]>0).map(k=>`<i style="height:${Math.max(2,Math.round(x.by[k]/x.total*h))}px;background:linear-gradient(180deg,${PC_COL[k]},${PC_COL[k]}99);box-shadow:0 0 10px ${PC_COL[k]}55"></i>`).join('');
+    return `<button type="button" class="plc-col${x.date===t?' is-today':''}" onclick="pcOpenDay('${x.date}')" title="${x.date}: ${x.total} Qs (P ${x.by.Physics} · C ${x.by.Chemistry} · B ${x.by.Biology})"><b class="plc-v">${x.total||''}</b><span class="plc-stack" style="height:${x.total?Math.max(3,h):2}px">${segs}</span></button>`;
+  }).join('');
+  const labs=cur.map((x,i)=>`<span class="plc-lab${x.date===t?' is-today':''}" onclick="pcOpenDay('${x.date}')">${dense?(i%3===0?x.dn:''):`${x.wd}<em>${x.dn}</em>`}</span>`).join('');
+  const dlt=tot-ptot,cls=dlt>0?'trend-up':dlt<0?'trend-down':'trend-steady';
+  const seg=v=>`<button type="button" class="${plRange===v?'on':''}" onclick="plSetRange(${v})">${v}d</button>`;
+  const tp=['Physics','Chemistry','Biology'].map(k=>`<span class="plc-pill" style="--c:${PC_COL[k]}"><i></i>${k} <b>${by[k]}</b><em>${tot?Math.round(by[k]/tot*100):0}%</em></span>`).join('');
+  const topSrc=Object.keys(src).sort((a,b)=>src[b]-src[a]).slice(0,3).map(k=>`<span class="cal-chip">${esc(k)} · ${src[k]}</span>`).join('');
+  return `<div class="card pl-week-card" id="plChart">
+    <div class="section-head" style="margin-top:0"><h3>Last ${n} days · questions</h3><small>${tot} Qs · STREAK ${practiceStreakDays()}🔥</small></div>
+    <div class="cal-seg">${seg(7)}${seg(14)}${seg(30)}</div>
+    <div class="cal-chips"><span class="cal-chip">Avg ${avg}/day</span><span class="cal-chip">${active}/${n} active days</span><span class="cal-chip">Best ${best.total} · ${shortDate(best.date)}</span>${acc.acc!=null?`<span class="cal-chip">🎯 Acc ${acc.acc}%</span>`:''}<span class="cal-chip ${cls}">vs prev ${n}d: ${dlt>0?'▲ '+dlt:dlt<0?'▼ '+(-dlt):'• same'}</span></div>
+    <div class="plc-wrap${dense?' dense':''}">
+      <div class="plc-plot" style="height:${H+22}px"><div class="plc-lines"><div class="plc-line goal" style="bottom:${px(goal)+0}px"><em>Goal ${goal}</em></div>${avg?`<div class="plc-line avg" style="bottom:${px(avg)}px"><em>Avg ${avg}</em></div>`:''}</div><div class="plc-cols">${cols}</div></div>
+      <div class="plc-labs">${labs}</div>
+    </div>
+    <div class="plc-pills">${tp}</div>
+    ${topSrc?`<div class="cal-chips" style="margin:8px 0 0"><span class="cal-chip" style="border:0;padding-left:0">Top sources</span>${topSrc}</div>`:''}
+    <div class="muted" style="font-size:9px;margin-top:6px">Bar = subject-wise stack (P · C · B) · tap bar = us din ka detail</div>
+  </div>`;
+}
+window.plSetRange=v=>{plRange=v;const el=document.getElementById('plChart');if(el)el.outerHTML=practiceChartHTML();else render()};
+
 function calendarView(){
   title('Study Calendar');
   const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth(),mk=calMonthKey(y,m);
@@ -6570,7 +6809,7 @@ function calendarView(){
   const cells=[];for(let i=0;i<offset;i++)cells.push('<div class="cal-empty"></div>');
   let monthCount=0;
   for(let d=1;d<=days;d++){
-    const iso=calISO(y,m,d),ev=calEventsFor(iso),counts={};ev.forEach(e=>counts[e.kind]=(counts[e.kind]||0)+1);monthCount+=ev.length;
+    const iso=calISO(y,m,d),ev=calEventsFor(iso),counts={};ev.forEach(e=>{const k=(e.kind==='test'&&e.done)?'testdone':e.kind;counts[k]=(counts[k]||0)+1});monthCount+=ev.length;
     cells.push(`<button type="button" class="cal-day cal-cube ${calDayClass(iso)}${iso===calendarSelected?' is-selected':''}${iso===today()?' is-today':''}" onclick="selectCalendarDate('${iso}');calOpenDayModal('${iso}')"><span class="cal-day-num">${d}</span><span class="cal-dots">${Object.keys(counts).slice(0,4).map(k=>`<i class="dot-${k}"></i>`).join('')}${chCalDot(iso)}</span>${ev.length?`<small>${ev.length}</small>`:''}</button>`);
   }
   const selectedEvents=calEventsFor(calendarSelected);
@@ -6580,20 +6819,22 @@ function calendarView(){
   const doneTasks=mTasks.filter(x=>x.done).length,totalTasks=mTasks.length;
   const activeDays=new Set(mSessions.filter(x=>x.minutes>0).map(x=>x.date)).size;
   const upcoming=(db.upcomingTests||[]).filter(t=>t.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  const timeline=selectedEvents.length?selectedEvents.map(e=>`<div class="cal-event${e.done?' is-done':''}"><span class="cal-event-mark dot-${e.kind}"></span><div class="cal-event-copy"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small></div>${e.kind==='mission'?`<label class="cal-check"><input type="checkbox" ${e.done?'checked':''} onchange="toggleTask('${e.id}',this.checked)"><span>${e.done?'Done':'Done?'}</span></label>`:''}${e.kind==='mission'&&!e.done?`<button class="icon-btn" type="button" title="Reschedule" onclick="openCalendarRescheduleForm('${e.id}')">↗</button>`:''}${e.kind==='personal'?`<button class="icon-btn" type="button" title="Remove" onclick="deleteCalendarEvent('${e.id}')">×</button>`:''}</div>`).join(''):'<div class="cal-empty-state">No events for this date. Keep it light, or plan something new ✦</div>';
+  const timeline=selectedEvents.length?selectedEvents.map(e=>`<div class="cal-event k-${e.kind}${e.done?' is-done':''}"><span class="cal-event-mark dot-${e.kind}"></span><div class="cal-event-copy"><b>${esc(e.label)}</b><small>${esc(e.sub)}</small>${e.kind==='study'?calSessList(e.sessions):''}</div>${e.kind==='mission'?`<label class="cal-check"><input type="checkbox" ${e.done?'checked':''} onchange="toggleTask('${e.id}',this.checked)"><span>${e.done?'Done':'Done?'}</span></label>`:''}${e.kind==='mission'&&!e.done?`<button class="icon-btn" type="button" title="Reschedule" onclick="openCalendarRescheduleForm('${e.id}')">↗</button>`:''}${e.kind==='personal'?`<button class="icon-btn" type="button" title="Remove" onclick="deleteCalendarEvent('${e.id}')">×</button>`:''}</div>`).join(''):'<div class="cal-empty-state">No events for this date. Keep it light, or plan something new ✦</div>';
   const filt=(v,l)=>`<option value="${v}" ${calendarFilter===v?'selected':''}>${l}</option>`;
   const sel=new Date(calendarSelected+'T12:00:00'),mon=new Date(sel);mon.setDate(sel.getDate()-((sel.getDay()+6)%7));
   const week=Array.from({length:7},(_,i)=>{const day=new Date(mon);day.setDate(mon.getDate()+i);const iso=calISO(day.getFullYear(),day.getMonth(),day.getDate());const ev=(db.tasks||[]).filter(t=>t.date===iso);return `<button type="button" class="cal-week-day ${iso===calendarSelected?'active':''}" onclick="selectCalendarDate('${iso}')"><small>${day.toLocaleDateString('en-IN',{weekday:'short'})}</small><b>${day.getDate()}</b><span>${ev.filter(t=>t.done).length}/${ev.length}</span></button>`}).join('');
   const hb=new Date(today()+'T12:00:00');
   const heat=Array.from({length:84},(_,i)=>{const dt=new Date(hb);dt.setDate(hb.getDate()-(83-i));const iso=calISO(dt.getFullYear(),dt.getMonth(),dt.getDate());const mins=(db.sessions||[]).filter(x=>x.date===iso).reduce((a,x)=>a+(+x.minutes||0),0);const level=mins===0?0:mins<30?1:mins<90?2:mins<180?3:4;return `<span class="heat-${level}" title="${iso}: ${mins} minutes" onclick="selectCalendarDate('${iso}')"></span>`}).join('');return `<div class="cal-hero"><div><div class="eyebrow">PLAN WITH PURPOSE</div><h2>Your Study Timeline</h2><p>One calendar for missions, revisions, tests and study progress.</p><button type="button" class="btn secondary mini" style="margin-top:10px" onclick="openDayStartSetting()">⏰ Day resets at ${igFmtClock(igDayStartMin())}</button></div><div class="cal-hero-glow">✦</div></div>
   <div class="cal-stats stats">${stat('STUDY TIME',Math.floor(studyMins/60)+'h '+studyMins%60+'m','Recorded this month')}${stat('MISSIONS',doneTasks+'/'+totalTasks,'Completed this month')}${stat('ACTIVE DAYS',activeDays,'Days with study sessions')}${stat('NEXT TEST',upcoming?`${Math.max(0,daysBetween(today(),upcoming.date))}d`:'—',upcoming?esc(upcoming.name):'No upcoming test')}</div>
-  <div class="cal-layout"><section class="card cal-month-card"><div class="cal-toolbar"><button class="icon-btn" onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><div><h3>${calMonthLabel(calendarCursor)}</h3><small>${monthCount} scheduled items</small></div><button class="icon-btn" onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="goCalendarToday()">Today</button></div>
+  ${calAlertsHTML()}<div class="cal-layout"><section class="card cal-month-card"><div class="cal-toolbar"><button class="icon-btn" onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><div><h3>${calMonthLabel(calendarCursor)}</h3><small>${monthCount} scheduled items</small></div><button class="icon-btn" onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button><button class="btn secondary mini" onclick="goCalendarToday()">Today</button></div>
   <div class="cal-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-grid">${cells.join('')}</div>
   <div class="cal-legend"><span><i class="dot-mission"></i>Missions</span><span><i class="dot-revision"></i>Revisions</span><span><i class="dot-test"></i>Tests</span><span><i class="dot-study"></i>Study</span><span><i class="dot-personal"></i>Personal</span></div></section>
   <section class="card cal-agenda"><div class="cal-agenda-head"><div><div class="eyebrow">DAILY TIMELINE</div><h3>${dateText(calendarSelected)}</h3></div><div class="actions" style="gap:6px"><button class="btn mini" onclick="openCalendarMissionForm()">＋ Mission</button><button class="btn secondary mini" onclick="openCalendarEventForm()">＋ Event</button></div></div>
   ${calDayReport(calendarSelected)}
+  ${calDaySummary(calendarSelected)}
   <div class="cal-filter"><select onchange="setCalendarFilter(this.value)">${filt('all','All events')}${filt('mission','Missions')}${filt('revision','Revisions')}${filt('test','Tests')}${filt('study','Study sessions')}${filt('personal','Personal')}</select></div>
   <div id="calEventFormMount"></div><div class="cal-event-list">${timeline}</div></section></div>
+  ${pcCardHTML()}
   <div class="cal-two">${calTrendCard()}${calWindowCard()}</div>
   <section class="card cal-insights"><div class="section-head"><h3>Consistency Heatmap</h3><small>STUDY MINUTES · LAST 12 WEEKS · TAP A DAY</small></div><div class="cal-heatmap">${heat}</div><div class="cal-heat-labels"><span>Less</span><span>More</span></div></section>
   <section class="card cal-weekly"><div class="section-head"><h3>Weekly Planner</h3><small>WEEK OF ${shortDate(calISO(mon.getFullYear(),mon.getMonth(),mon.getDate())).toUpperCase()} · MISSIONS</small></div><div class="cal-week-strip">${week}</div></section>`;
@@ -7269,11 +7510,23 @@ function bindForms(){
     toast(fMins>0?`Mission (${mType}) & ${fMins}m focus saved → ${where}.`:`Mission (${mType}) added → ${where}.`);
   });
   bind('sessionForm',f=>{
-    const mins=parseInt(f.minutes.value,10);
+    let mins=parseInt(f.minutes.value,10);
     const qs=parseInt(f.questions?.value,10)||0;
-    if(!mins||mins<1){toast('Enter valid minutes.');return}
-    db.sessions.push({id:crypto.randomUUID(),date:today(),subject:f.subject.value,minutes:mins,questions:qs,topic:f.topic.value.trim()});
-    save();render();toast('Study session saved.');
+    const dKey=/^\d{4}-\d{2}-\d{2}$/.test(f.date&&f.date.value||'')?f.date.value:today();
+    const stT=(f.startTime&&f.startTime.value)||'',enT=(f.endTime&&f.endTime.value)||'';
+    let startTs=0,endTs=0;
+    if(stT&&enT){
+      startTs=igTsFor(dKey,stT);endTs=igTsFor(dKey,enT);if(endTs<=startTs)endTs+=86400000;
+      const calc=Math.round((endTs-startTs)/60000);
+      if(!mins)mins=calc;
+      else endTs=startTs+mins*60000;
+    }else if(stT&&mins){startTs=igTsFor(dKey,stT);endTs=startTs+mins*60000}
+    else if(enT&&mins){endTs=igTsFor(dKey,enT);startTs=endTs-mins*60000}
+    if(!mins||mins<1||mins>1440){toast('Minutes daalo ya start + end time dono do.');return}
+    const rec={id:crypto.randomUUID(),date:dKey,subject:f.subject.value,minutes:mins,questions:qs,topic:f.topic.value.trim(),seconds:mins*60};
+    if(startTs&&endTs){rec.startTs=startTs;rec.endTs=endTs}
+    db.sessions.push(rec);
+    save();render();toast('Study session saved'+(rec.startTs?' · '+calTimeStr(rec.startTs)+' → '+calTimeStr(rec.endTs):'')+' ✅');
   });
   bind('mistakeForm',async f=>{
     let fileMeta={};

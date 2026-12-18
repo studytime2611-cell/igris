@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.18-3",
-  "notes": "Practice Sheets: Tapasya (63) + NCERT Word-to-Word (138) Body Fluids. Glowing cube cards, accuracy tracker, attempt graphs. Multi-line Statement/A-R gaps fixed. Calendar day modal shows session start→end times. Sheet attempts save sheetId."
+  "version": "2026.12.18-4",
+  "notes": "Question timer: set complete par +10/+20/custom Qs bina flow toote. Answer key auto-match (sahi option tap -> auto ✅/❌, galat me sahi answer side me, glow). Study Calendar: alerts, day summary, har session ka start→end time, 24h timeline restore. Practice Calendar (glow cubes) Study Calendar + Practice Log dono me. Practice graph detailed (7/14/30d, subject stack, goal/avg line). Manual log me start/end time."
 }
