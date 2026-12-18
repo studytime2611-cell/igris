@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.18-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.18-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -384,6 +384,14 @@ const PRACTICE_SHEET_CATALOG = [
     chapter: "KPP-03 Motion in a Plane",
     count: 84,
     dataKey: "phy_msl_kpp03"
+  },
+  {
+    id: "bio-tapasya-body-fluids",
+    subject: "Biology",
+    book: "Tapasya Practice Sheet",
+    chapter: "Body Fluids and Circulation",
+    count: 63,
+    dataKey: "bio_tapasya_body_fluids"
   }
 ];
 let practiceSheetSubject = 'Biology';
@@ -4092,7 +4100,7 @@ ${practiceTab==='skipdrill'&&!(activeQuiz&&skipDrill)?`
                 ${MARKS.map(mk=>`<button type="button" class="btn ${curMark===mk?'':'ghost'}" style="padding:4px 8px;font-size:10px;${curMark===mk?markBadgeStyle(mk):''}" onclick="setQuestionMark('${mk}')">${mk}</button>`).join('')}
               </div>
             </div>
-            <p style="font-size:13px;font-weight:700;line-height:1.6;margin:10px 0 12px">${esc(q.q)}</p>
+            <p style="font-size:13px;font-weight:700;line-height:1.65;margin:10px 0 12px;white-space:pre-wrap">${esc(q.q)}</p>
             ${q.img?`<div class="quiz-fig" style="margin:0 0 14px;text-align:center">
               <img src="${esc(resolveQuizImg(quizImgCandidates(q.img)[0]||q.img))}" alt="Figure"
                 data-cands="${esc(quizImgCandidates(q.img).join('|'))}" data-i="0"
@@ -4125,7 +4133,8 @@ ${practiceTab==='skipdrill'&&!(activeQuiz&&skipDrill)?`
               ${skipDrill&&!quizAnswered?`<span class="muted" style="font-size:11px">Net ${drillNet} • R${drillRight} W${drillWrong} S${drillSkip}</span>`:''}
             </div>
             ${isSkipped?`<div class="ai-reply-box" style="border-color:#64748b"><b>⏭ Skipped</b> — answer hidden. Previous pe wapas aake attempt kar sakte ho.</div>`:''}
-            ${didPick?`<div class="ai-reply-box" style="${quizPickedIdx!==q.ans?'border-color:#ef4444':''}"><b>True Answer: ${String.fromCharCode(65+q.ans)}. ${esc(q.opts[q.ans])}</b> • Your pick: <b>${String.fromCharCode(65+quizPickedIdx)}</b> • Tag: <b>${esc(curMark)}</b>\n${esc(q.exp||'Review this concept before moving on.')}</div>
+            ${didPick?`<div class="ai-reply-box" style="white-space:pre-wrap;${quizPickedIdx!==q.ans?'border-color:#ef4444':''}"><b>True Answer: ${String.fromCharCode(65+q.ans)}. ${esc(q.opts[q.ans])}</b> • Your pick: <b>${String.fromCharCode(65+quizPickedIdx)}</b> • Tag: <b>${esc(curMark)}</b>
+${esc(q.exp||'Review this concept before moving on.')}</div>
             ${whyForQuestionHTML(q)}`:''}
             <div class="actions" style="margin-top:12px;flex-wrap:wrap;justify-content:space-between">
               <button type="button" class="btn secondary" ${quizIdx<=0?'disabled style="opacity:.4"':''} onclick="prevQuizQuestion()">← Previous</button>

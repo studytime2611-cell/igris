@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.18-1",
-  "notes": "Fix: NCERT diagrams now embedded (always load). Fix: Practice Timer total questions no longer inflates practice count — log = attempted Qs, progress shows attempted / sheet total (e.g. 25 / 98)."
+  "version": "2026.12.18-2",
+  "notes": "Add: Body Fluids & Circulation — Tapasya Practice Sheet (63 Q) under Biology. Fix: multi-line Statement / Assertion-Reason questions now keep proper line gaps (exam-style). Figures embedded for cardiac cycle, liver labelling & portal system."
 }
