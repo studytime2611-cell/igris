@@ -6252,7 +6252,7 @@ function practiceLogView(){
       const qtRec=isQt?(db.qtSessions||[]).find(r=>r.id===p.qtId):null;
       const noteHTML=isQt
         ? (p.note?`<div class="muted" style="font-size:11px;margin-top:3px">📝 ${esc(p.note)}</div>`:'')
-        : `<input value="${esc(p.note||'')}" maxlength="200" placeholder="📝 Note likho (optional)" onchange="setPracticeLogNote('${esc(p.id)}',this.value)" style="width:100%;margin-top:5px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:11px">`;
+        : `<input value="${esc(p.note||'')}" maxlength="200" placeholder="📝 Note likho (optional)" onchange="setPracticeLogNote('${esc(p.id)}',this.value)" style="width:100%;margin-top:5px;padding:5px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:inherit;font-size:11px">`;
       const linkBtn=isQt?`<button type="button" class="btn ghost" style="padding:3px 8px;font-size:10px" onclick="plOpenQt('${esc(p.qtId)}')">${qtRec?'⏱ Open set':'⏱ Timer set'}</button>`:'';
       return `<div class="list-item" style="align-items:flex-start;gap:8px">
         <div style="flex:1;min-width:0"><div><b>${esc(p.chapter||'')}</b> · ${esc(p.source||'')} · ${p.questions||0} Qs${isQt?' <span class="tag">⏱ Timer</span>':''}</div>${noteHTML}</div>
@@ -7077,7 +7077,7 @@ setInterval(()=>{try{
 function render(){
   try{
     try{chReconcile()}catch(_){}
-    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,ncert:(window.renderNcertView||(()=>'<div class="card"><p class="muted">NCERT module load ho raha hai… refresh karo.</p></div>')),guide:(window.guideView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NEET Playbook load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
+    const views={dashboard,missions,calendar:calendarView,subjects,focus,camstudy:camStudy,practice:practiceView,analysis:analysisView,xp:xpView,challenges:challengesView,ncert:(window.ncertView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NCERT Lab load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),guide:(window.guideView||(()=>'<div class="card"><p class="muted" style="font-size:12px">NEET Playbook load ho raha hai… agar ye bana rahe to page refresh karo.</p></div>')),mistakes,revision,practicelog:practiceLogView,testcenter:testCenterView,testanalysis:testAnalysisView,tests:testCenterView,mocklab:testCenterView,vault,aitutor:aiTutorView,analytics};
     const fn=views[current]||dashboard;
     const html=fn();
     const viewEl=document.getElementById('view');

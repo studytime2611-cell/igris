@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17-7",
-  "notes": "Fix: Practice Log History now shows notes (editable), timer-set badge + 'Open set' link to Question Practice Timer, delete button, date-wise sorting. Fixed 'Add new source' in Practice Log form and form closing on invalid save."
+  "version": "2026.12.17-8",
+  "notes": "New: NCERT Lab (Biology Class 11 Ch 17 Breathing and Exchange of Gases) — step-by-step concepts, tables, NCERT diagrams, flow charts, NEET traps, PYQ analysis, rapid revision, quiz and NCERT answers."
 }

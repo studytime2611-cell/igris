@@ -1,173 +1,333 @@
-/* =====================================================================
-   IGRIS NCERT Biology Revision Section — Standalone View Module
-   Plug into app.js with ONE route case: case 'ncert': return renderNcertView();
-   ===================================================================== */
-(function(){
-  let ncertActiveChapterId = null;
-  let ncertActiveTab = 'all';
+/* IGRIS — NCERT Lab (engine)
+ * Content lives in ncert-chXX.js files that push into window.NCERT_CHAPTERS.
+ * Progress is stored in db.ncert[chapterId] = { steps:{}, quiz:{}, pyq:{}, rev:[] }  (saved with normal IGRIS save/backup)
+ */
+(function () {
+  'use strict';
 
-  function _esc(s){
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  var st = { subj: 'Biology', open: null, tab: 'learn', wrongOnly: { quiz: false, pyq: false } };
+
+  var TABS = [
+    ['learn', '🧠', 'Learn'],
+    ['tables', '📊', 'Tables'],
+    ['diagrams', '🖼️', 'Diagrams'],
+    ['traps', '🪤', 'NEET Traps'],
+    ['pyq', '🎯', 'PYQ'],
+    ['rapid', '⚡', 'Rapid'],
+    ['quiz', '❓', 'Quiz'],
+    ['qa', '📘', 'NCERT Qs']
+  ];
+
+  function chapters() { return window.NCERT_CHAPTERS || []; }
+  function chap(id) { return chapters().filter(function (c) { return c.id === id; })[0]; }
+  function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function F(s) { return E(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function persist() { try { save(); } catch (_) {} }
+  function rr(top) {
+    var els = [document.scrollingElement, document.querySelector('main'), (document.getElementById('view') || {}).parentElement].filter(Boolean);
+    var pos = els.map(function (e) { return e.scrollTop; });
+    render();
+    requestAnimationFrame(function () {
+      els.forEach(function (e, i) { try { e.scrollTop = top ? 0 : pos[i]; } catch (_) {} });
+      if (top) { try { window.scrollTo(0, 0); } catch (_) {} }
     });
   }
+  function store(id) {
+    if (typeof db === 'undefined') return { steps: {}, quiz: {}, pyq: {}, rev: [] };
+    if (!db.ncert || typeof db.ncert !== 'object') db.ncert = {};
+    var g = db.ncert[id];
+    if (!g || typeof g !== 'object') g = db.ncert[id] = {};
+    if (!g.steps) g.steps = {};
+    if (!g.quiz) g.quiz = {};
+    if (!g.pyq) g.pyq = {};
+    if (!Array.isArray(g.rev)) g.rev = [];
+    return g;
+  }
+  function stats(c) {
+    var g = store(c.id);
+    var done = c.steps.filter(function (s) { return g.steps[s.id]; }).length;
+    var qa = Object.keys(g.quiz).filter(function (k) { return c.quiz.some(function (q) { return q.id === k; }); });
+    var right = qa.filter(function (k) { var q = c.quiz.filter(function (x) { return x.id === k; })[0]; return q && g.quiz[k] === q.a; }).length;
+    var pa = Object.keys(g.pyq).filter(function (k) { return c.pyq.list.some(function (q) { return q.id === k; }); });
+    var pr = pa.filter(function (k) { var q = c.pyq.list.filter(function (x) { return x.id === k; })[0]; return q && g.pyq[k] === q.a; }).length;
+    return { done: done, total: c.steps.length, pct: c.steps.length ? Math.round(done * 100 / c.steps.length) : 0, qAns: qa.length, qRight: right, qTotal: c.quiz.length, pAns: pa.length, pRight: pr, pTotal: c.pyq.list.length, rev: g.rev.length, last: g.rev.length ? g.rev[g.rev.length - 1] : '' };
+  }
 
-  window.setNcertChapter = function(id){
-    ncertActiveChapterId = id;
-    if (typeof render === 'function') render();
-  };
+  /* ---------------------------------------------------------------- CSS */
+  function injectCSS() {
+    if (document.getElementById('ncStyle')) return;
+    var s = document.createElement('style');
+    s.id = 'ncStyle';
+    s.textContent = [
+      '.nc-wrap{max-width:980px;margin:0 auto}',
+      '.nc-hero{--c:56,189,248;position:relative;overflow:hidden;border-radius:20px;padding:18px 16px;margin-bottom:14px;border:1px solid rgba(var(--c),.5);background:radial-gradient(ellipse at 0 0,rgba(var(--c),.28),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(236,72,153,.22),transparent 55%),var(--panel,#12121a);box-shadow:0 0 34px rgba(var(--c),.22),inset 0 0 0 1px rgba(255,255,255,.04)}',
+      '.nc-hero h2{margin:0 0 4px;font-size:22px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(56,189,248,.35))}',
+      '.nc-hero p{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}',
+      '.nc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+      '.nc-chip{--c:56,189,248;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;color:rgb(var(--c));background:rgba(var(--c),.12);border:1px solid rgba(var(--c),.45);box-shadow:0 0 10px rgba(var(--c),.18)}',
+      '.nc-subj{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}',
+      '.nc-sbtn{--c:56,189,248;padding:7px 14px;border-radius:12px;border:1px solid rgba(var(--c),.4);background:rgba(var(--c),.08);color:inherit;font-weight:700;font-size:12px;cursor:pointer}',
+      '.nc-sbtn.on{background:rgba(var(--c),.22);box-shadow:0 0 16px rgba(var(--c),.4);color:rgb(var(--c))}',
+      '.nc-sbtn.soon{opacity:.45;cursor:default}',
+      '.nc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}',
+      '.nc-ch{--c:56,189,248;text-align:left;cursor:pointer;display:block;width:100%;color:inherit;font:inherit;border-radius:18px;padding:14px;border:1px solid rgba(var(--c),.55);background:linear-gradient(140deg,rgba(var(--c),.2),rgba(var(--c),.04) 60%,transparent),var(--panel,#12121a);box-shadow:0 0 0 1px rgba(var(--c),.1),0 8px 30px rgba(var(--c),.22);transition:transform .15s}',
+      '.nc-ch:hover{transform:translateY(-2px)}',
+      '.nc-ch .no{font-size:11px;font-weight:800;letter-spacing:.08em;color:rgb(var(--c))}',
+      '.nc-ch h3{margin:4px 0 6px;font-size:15px}',
+      '.nc-ch .em{font-size:28px;float:right;filter:drop-shadow(0 0 8px rgba(var(--c),.6))}',
+      '.nc-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 4px}',
+      '.nc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,rgb(var(--c)),#f472b6);box-shadow:0 0 10px rgba(var(--c),.7)}',
+      '.nc-add{border:1.5px dashed var(--line);border-radius:18px;padding:16px;color:var(--muted);font-size:12px;line-height:1.7;display:flex;align-items:center;justify-content:center;text-align:center;min-height:120px}',
+      '.nc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}',
+      '.nc-btn{--c:56,189,248;padding:7px 13px;border-radius:11px;border:1px solid rgba(var(--c),.5);background:rgba(var(--c),.12);color:inherit;font-weight:700;font-size:12px;cursor:pointer}',
+      '.nc-btn:hover{box-shadow:0 0 14px rgba(var(--c),.4)}',
+      '.nc-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px 6px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg,#07060c) 75%,transparent)}',
+      '.nc-tabs::-webkit-scrollbar{display:none}',
+      '.nc-tab{flex:0 0 auto;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel,#12121a);color:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}',
+      '.nc-tab.on{border-color:rgba(56,189,248,.8);background:rgba(56,189,248,.18);box-shadow:0 0 16px rgba(56,189,248,.4);color:#38bdf8}',
+      '.nc-card{--c:56,189,248;border-radius:18px;padding:14px;margin-bottom:14px;border:1px solid rgba(var(--c),.5);background:linear-gradient(135deg,rgba(var(--c),.13),rgba(var(--c),.03) 55%,transparent),var(--panel,#12121a);box-shadow:0 0 0 1px rgba(var(--c),.08),0 6px 26px rgba(var(--c),.2)}',
+      '.nc-card h4{margin:0 0 8px;font-size:15px;color:rgb(var(--c));text-shadow:0 0 12px rgba(var(--c),.5);display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '.nc-card ul{margin:0;padding-left:18px}',
+      '.nc-card li{font-size:13px;line-height:1.75;margin:3px 0}',
+      '.nc-card li::marker{color:rgb(var(--c))}',
+      '.nc-key{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}',
+      '.nc-trick,.nc-alert{border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.7;margin-top:8px}',
+      '.nc-trick{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);box-shadow:0 0 12px rgba(34,197,94,.15)}',
+      '.nc-alert{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.5);box-shadow:0 0 12px rgba(244,63,94,.18)}',
+      '.nc-done{margin-left:auto;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(var(--c),.55);background:transparent;color:inherit;cursor:pointer;font-weight:700}',
+      '.nc-done.on{background:rgba(34,197,94,.22);border-color:rgba(34,197,94,.7);color:#4ade80;box-shadow:0 0 12px rgba(34,197,94,.35)}',
+      '.nc-fig{margin:10px 0 4px;text-align:center}',
+      '.nc-fig img{max-width:100%;max-height:420px;border-radius:12px;background:#fff;border:2px solid rgba(var(--c),.6);box-shadow:0 0 22px rgba(var(--c),.35);cursor:zoom-in}',
+      '.nc-fig small{display:block;font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6}',
+      '.nc-tw{overflow-x:auto;margin-top:6px;border-radius:12px;border:1px solid rgba(var(--c),.4)}',
+      '.nc-tw table{width:100%;border-collapse:collapse;font-size:12px;min-width:320px}',
+      '.nc-tw th{background:rgba(var(--c),.22);color:rgb(var(--c));text-align:left;padding:8px 10px;font-size:11px;letter-spacing:.04em;white-space:nowrap}',
+      '.nc-tw td{padding:8px 10px;border-top:1px solid rgba(var(--c),.18);line-height:1.55;vertical-align:top}',
+      '.nc-tw tr:nth-child(even) td{background:rgba(var(--c),.05)}',
+      '.nc-tw td:first-child{font-weight:800}',
+      '.nc-note{font-size:11.5px;line-height:1.7;margin-top:8px;color:var(--muted)}',
+      '.nc-flow{display:flex;flex-direction:column;align-items:stretch;gap:0}',
+      '.nc-node{border-radius:12px;padding:9px 12px;border:1px solid rgba(var(--c),.6);background:rgba(var(--c),.14);box-shadow:0 0 14px rgba(var(--c),.22);font-size:13px;font-weight:700}',
+      '.nc-node small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}',
+      '.nc-arrow{text-align:center;color:rgb(var(--c));font-size:16px;line-height:1.1;text-shadow:0 0 8px rgba(var(--c),.8);padding:2px 0}',
+      '.nc-trap{--c:244,63,94}',
+      '.nc-trap .bad{background:rgba(244,63,94,.12);border:1px dashed rgba(244,63,94,.6);border-radius:10px;padding:7px 10px;font-size:12px;margin:6px 0;text-decoration:none}',
+      '.nc-trap .bad b{color:#fb7185}',
+      '.nc-trap .ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.55);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.7}',
+      '.nc-trap .ok b.l{color:#4ade80}',
+      '.nc-q{margin:10px 0 0}',
+      '.nc-q .qt{font-size:13px;line-height:1.7;font-weight:600}',
+      '.nc-o{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#181822);color:inherit;font:inherit;font-size:12.5px;line-height:1.55;cursor:pointer}',
+      '.nc-o:hover{border-color:rgba(var(--c),.7)}',
+      '.nc-o.ok{border-color:rgba(34,197,94,.9);background:rgba(34,197,94,.18);box-shadow:0 0 14px rgba(34,197,94,.35)}',
+      '.nc-o.no{border-color:rgba(244,63,94,.9);background:rgba(244,63,94,.16);box-shadow:0 0 14px rgba(244,63,94,.3)}',
+      '.nc-o.lock{cursor:default}',
+      '.nc-why{border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.7;margin-top:4px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.4)}',
+      '.nc-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(var(--c),.16);border:1px solid rgba(var(--c),.5);color:rgb(var(--c));margin-right:6px}',
+      '.nc-qa{padding:10px 0;border-top:1px solid rgba(var(--c),.2)}',
+      '.nc-qa:first-of-type{border-top:0}',
+      '.nc-qa b.q{display:block;font-size:13px;color:rgb(var(--c));margin-bottom:4px}',
+      '.nc-qa p{margin:0;font-size:12.5px;line-height:1.75}',
+      '.nc-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}',
+      '.nc-num div{border-radius:12px;padding:8px 10px;border:1px solid rgba(var(--c),.45);background:rgba(var(--c),.1);box-shadow:0 0 10px rgba(var(--c),.16);font-size:12px}',
+      '.nc-num div b{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:2px}',
+      '.nc-pill{display:inline-block;padding:4px 10px;margin:3px;border-radius:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid rgba(var(--c),.55);background:rgba(var(--c),.12)}',
+      '.nc-score{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}',
+      '.nc-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}',
+      '.nc-lb img{max-width:100%;max-height:100%;background:#fff;border-radius:12px}',
+      '.nc-bars .row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}',
+      '.nc-bars .lab{flex:0 0 38%;font-weight:700}',
+      '.nc-bars .tr{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}',
+      '.nc-bars .tr i{display:block;height:100%;border-radius:99px;background:rgb(var(--c));box-shadow:0 0 12px rgba(var(--c),.8)}',
+      'html.theme-light .nc-card h4,html.theme-light .nc-tab.on,html.theme-light .nc-sbtn.on,html.theme-light .nc-chip{filter:brightness(.72)}',
+      'html.theme-light .nc-tabs{background:linear-gradient(var(--bg,#f5f6f8) 75%,transparent)}',
+      'html.theme-light .nc-bar,html.theme-light .nc-bars .tr{background:rgba(0,0,0,.08)}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
 
-  window.setNcertTab = function(tab){
-    ncertActiveTab = tab;
-    if (typeof render === 'function') render();
-  };
+  /* ------------------------------------------------------------ pieces */
+  function chip(txt, c) { return '<span class="nc-chip" style="--c:' + (c || '56,189,248') + '">' + F(txt) + '</span>'; }
+  function figHTML(c, id) {
+    var f = (c.figs || []).filter(function (x) { return x.id === id; })[0];
+    if (!f) return '';
+    return '<div class="nc-fig" style="--c:' + f.c + '"><img src="' + E(f.src) + '" alt="' + E(f.t) + '" loading="lazy" onclick="ncZoom(this.src)"><small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
+  }
+  function tableHTML(t) {
+    var h = '<div class="nc-card" style="--c:' + t.c + '"><h4>' + E(t.t) + '</h4><div class="nc-tw"><table><thead><tr>' + t.head.map(function (x) { return '<th>' + E(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    t.rows.forEach(function (r) { h += '<tr>' + r.map(function (x) { return '<td>' + F(x) + '</td>'; }).join('') + '</tr>'; });
+    h += '</tbody></table></div>' + (t.note ? '<div class="nc-note">💡 ' + F(t.note) + '</div>' : '') + '</div>';
+    return h;
+  }
+  function flowHTML(w) {
+    var h = '<div class="nc-card" style="--c:' + w.c + '"><h4>' + E(w.t) + '</h4><div class="nc-flow">';
+    w.nodes.forEach(function (n, i) {
+      h += '<div class="nc-node">' + F(n[0]) + (n[1] ? '<small>' + F(n[1]) + '</small>' : '') + '</div>';
+      if (i < w.nodes.length - 1) h += '<div class="nc-arrow">▼</div>';
+    });
+    return h + '</div></div>';
+  }
+  function mcqHTML(kind, c, q, idx, g) {
+    var sel = g[kind][q.id];
+    var answered = typeof sel === 'number';
+    var h = '<div class="nc-card" style="--c:' + (q.c || '139,92,246') + '"><div class="nc-q"><div style="margin-bottom:6px"><span class="nc-tag">' + (kind === 'pyq' ? E(q.y) : 'Q' + (idx + 1)) + '</span><span class="nc-tag" style="--c:45,212,191">' + E(q.tag) + '</span></div><div class="qt">' + F(q.q) + '</div>';
+    q.o.forEach(function (o, i) {
+      var cls = 'nc-o';
+      if (answered) { cls += ' lock'; if (i === q.a) cls += ' ok'; else if (i === sel) cls += ' no'; }
+      h += '<button type="button" class="' + cls + '"' + (answered ? '' : ' onclick="ncAns(\'' + kind + '\',\'' + c.id + '\',\'' + q.id + '\',' + i + ')"') + '>' + String.fromCharCode(65 + i) + '. ' + F(o) + '</button>';
+    });
+    if (answered) h += '<div class="nc-why">' + (sel === q.a ? '✅ Sahi! ' : '❌ Galat — sahi answer <b>' + String.fromCharCode(65 + q.a) + '</b>. ') + F(q.why) + '</div>';
+    return h + '</div></div>';
+  }
 
-  window.renderNcertView = function(){
-    if (typeof title === 'function') title('NCERT Revision');
-    const list = Array.isArray(window.NCERT_DATA) ? window.NCERT_DATA : [];
-    if (!list.length){
-      return '<div class="card"><div class="empty">Abhi koi NCERT chapter add nahi hua hai. <code>ncert-data.js</code> me chapter add karo.</div></div>';
+  /* --------------------------------------------------------------- tabs */
+  function learnHTML(c) {
+    var g = store(c.id), h = '';
+    c.steps.forEach(function (s) {
+      var on = !!g.steps[s.id];
+      h += '<div class="nc-card" style="--c:' + s.c + '"><h4><span>' + s.emoji + '</span><span>' + E(s.t) + '</span><button type="button" class="nc-done' + (on ? ' on' : '') + '" onclick="ncStep(\'' + c.id + '\',\'' + s.id + '\')">' + (on ? '✓ Samajh gaya' : '○ Mark done') + '</button></h4>';
+      h += '<ul>' + s.body.map(function (b) { return '<li>' + F(b) + '</li>'; }).join('') + '</ul>';
+      if (s.fig) h += figHTML(c, s.fig);
+      if (s.fig2) h += figHTML(c, s.fig2);
+      if (s.key && s.key.length) h += '<div class="nc-key">' + s.key.map(function (k) { return chip(k, s.c); }).join('') + '</div>';
+      if (s.trick) h += '<div class="nc-trick">💡 <b>Yaad rakhne ka trick:</b> ' + F(s.trick) + '</div>';
+      if (s.alert) h += '<div class="nc-alert">🪤 <b>NEET alert:</b> ' + F(s.alert) + '</div>';
+      h += '</div>';
+    });
+    return h;
+  }
+  function tablesHTML(c) { return c.tables.map(tableHTML).join(''); }
+  function diagramsHTML(c) {
+    var h = '<div class="nc-note" style="margin:0 0 10px">Figures NCERT ke chapter se crop kiye hain — image tap karo to full-screen zoom.</div>';
+    h += c.figs.map(function (f) { return '<div class="nc-card" style="--c:' + f.c + '"><h4>' + E(f.t) + '</h4>' + figHTML(c, f.id) + '</div>'; }).join('');
+    h += '<div class="section-head" style="margin:6px 0 10px"><h3>🔀 Flow charts</h3><small>STEP BY STEP</small></div>';
+    h += c.flows.map(flowHTML).join('');
+    return h;
+  }
+  function trapsHTML(c) {
+    return '<div class="nc-note" style="margin:0 0 10px">NEET me marks yahin katte hain — har trap me ❌ galat soch aur ✅ sahi fact diya hai.</div>' +
+      c.traps.map(function (t, i) {
+        return '<div class="nc-card nc-trap" style="--c:' + t.c + '"><h4>🪤 ' + (i + 1) + '. ' + E(t.t) + '</h4><div class="bad">❌ <b>Trap:</b> ' + F(t.trap) + '</div><div class="ok">✅ <b class="l">Sach:</b> ' + F(t.right) + '</div></div>';
+      }).join('');
+  }
+  function pyqHTML(c) {
+    var g = store(c.id), p = c.pyq, h = '';
+    var max = Math.max.apply(null, p.analysis.map(function (a) { return a.n; }));
+    h += '<div class="nc-card" style="--c:244,63,94"><h4>🎯 PYQ analysis (verified set: ' + p.list.length + ' Qs)</h4><div class="nc-bars">' +
+      p.analysis.map(function (a) { return '<div class="row" style="--c:' + a.c + '"><span class="lab">' + E(a.tag) + '</span><span class="tr"><i style="width:' + Math.round(a.n * 100 / max) + '%"></i></span><b>' + a.n + '</b></div><div class="nc-note" style="margin:0 0 4px">' + F(a.note) + '</div>'; }).join('') +
+      '</div></div>';
+    h += '<div class="nc-card" style="--c:245,158,11"><h4>📈 Pattern</h4><ul>' + p.patterns.map(function (x) { return '<li>' + F(x) + '</li>'; }).join('') + '</ul><div class="nc-note">' + F(p.note) + '</div></div>';
+    h += '<div class="nc-note" style="margin:0 0 8px">' + F(p.source) + ' <i>(Options ko Hinglish me likha hai; meaning same.)</i></div>';
+    var s = stats(c);
+    h += '<div class="nc-score">' + chip('Attempted ' + s.pAns + '/' + s.pTotal, '56,189,248') + chip('Sahi ' + s.pRight, '34,197,94') + '<button type="button" class="nc-btn" onclick="ncWrongOnly(\'pyq\')">' + (st.wrongOnly.pyq ? 'Sab dikhao' : 'Sirf galat dikhao') + '</button><button type="button" class="nc-btn" style="--c:244,63,94" onclick="ncReset(\'pyq\',\'' + c.id + '\')">Reset</button></div>';
+    p.list.forEach(function (q, i) {
+      if (st.wrongOnly.pyq && !(typeof g.pyq[q.id] === 'number' && g.pyq[q.id] !== q.a)) return;
+      h += mcqHTML('pyq', c, q, i, g);
+    });
+    return h;
+  }
+  function rapidHTML(c) {
+    var r = c.rapid, h = '';
+    h += '<div class="nc-card" style="--c:56,189,248"><h4>🔢 Number wall</h4><div class="nc-num">' + r.numbers.map(function (n) { return '<div><b>' + E(n[0]) + '</b>' + F(n[1]) + '</div>'; }).join('') + '</div></div>';
+    h += '<div class="nc-card" style="--c:34,197,94"><h4>🧮 Formulas</h4>' + r.formulas.map(function (f) { return '<span class="nc-pill">' + E(f) + '</span>'; }).join('') + '</div>';
+    h += '<div class="nc-card" style="--c:236,72,153"><h4>🧠 Mnemonics</h4><ul>' + r.mnemonics.map(function (m) { return '<li>' + F(m) + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="nc-card" style="--c:245,158,11"><h4>⚡ One-liners (last-day revision)</h4><ul>' + r.oneliners.map(function (m) { return '<li>' + F(m) + '</li>'; }).join('') + '</ul></div>';
+    return h;
+  }
+  function quizHTML(c) {
+    var g = store(c.id), s = stats(c), h = '';
+    h += '<div class="nc-score">' + chip('Attempted ' + s.qAns + '/' + s.qTotal, '56,189,248') + chip('Sahi ' + s.qRight, '34,197,94') + chip('Galat ' + (s.qAns - s.qRight), '244,63,94') +
+      '<button type="button" class="nc-btn" onclick="ncWrongOnly(\'quiz\')">' + (st.wrongOnly.quiz ? 'Sab dikhao' : 'Sirf galat dikhao') + '</button><button type="button" class="nc-btn" style="--c:244,63,94" onclick="ncReset(\'quiz\',\'' + c.id + '\')">Reset</button></div>';
+    if (s.qAns === s.qTotal && s.qTotal) {
+      var pct = Math.round(s.qRight * 100 / s.qTotal);
+      h += '<div class="nc-card" style="--c:' + (pct >= 80 ? '34,197,94' : pct >= 60 ? '245,158,11' : '244,63,94') + '"><h4>🏁 Score: ' + s.qRight + '/' + s.qTotal + ' (' + pct + '%)</h4><div class="nc-note" style="margin:0">' + (pct >= 85 ? 'Solid! Ab PYQ aur NCERT Qs dobara karo.' : pct >= 60 ? 'Theek hai — galat wale "Sirf galat dikhao" se dobara padho.' : 'Chapter dobara padho (Learn + Traps), phir Reset karke retry.') + '</div></div>';
     }
-    const ch = list.find(x => x.id === ncertActiveChapterId) || list[0];
-    ncertActiveChapterId = ch.id;
+    c.quiz.forEach(function (q, i) {
+      if (st.wrongOnly.quiz && !(typeof g.quiz[q.id] === 'number' && g.quiz[q.id] !== q.a)) return;
+      h += mcqHTML('quiz', c, q, i, g);
+    });
+    return h;
+  }
+  function qaHTML(c) {
+    return '<div class="nc-card" style="--c:139,92,246"><h4>📘 NCERT exercise — answers</h4><div class="nc-note" style="margin:0 0 6px">Pehle khud likhne ki koshish karo, phir answer match karo. [Extra] wale parts NCERT text ke bahar ke hain.</div>' +
+      c.ncertQs.map(function (x) { return '<div class="nc-qa"><b class="q">' + F(x.q) + '</b><p>' + F(x.a) + '</p></div>'; }).join('') + '</div>';
+  }
 
-    const show = k => ncertActiveTab === 'all' || ncertActiveTab === k;
+  /* --------------------------------------------------------------- views */
+  function homeHTML() {
+    var list = chapters().filter(function (c) { return c.subject === st.subj; });
+    var total = 0, done = 0;
+    chapters().forEach(function (c) { var s = stats(c); total += s.total; done += s.done; });
+    var h = '<div class="nc-hero"><h2>📚 NCERT Lab</h2><p>Chapter-wise concept revision: step-by-step notes, tables, diagrams, flow charts, NEET traps, PYQ analysis aur practice questions — padhne ke baad turant test.</p><div class="nc-chips">' +
+      chip('📖 ' + chapters().length + ' chapter ready', '56,189,248') + chip('✅ ' + done + '/' + total + ' steps done', '34,197,94') + chip('🧬 Biology first', '236,72,153') + '</div></div>';
+    h += '<div class="nc-subj"><button type="button" class="nc-sbtn on" style="--c:34,197,94">🧬 Biology</button><button type="button" class="nc-sbtn soon" style="--c:245,158,11" disabled>⚛️ Physics · soon</button><button type="button" class="nc-sbtn soon" style="--c:236,72,153" disabled>🧪 Chemistry · soon</button></div>';
+    h += '<div class="nc-grid">';
+    list.forEach(function (c) {
+      var s = stats(c);
+      h += '<button type="button" class="nc-ch" style="--c:' + c.c + '" onclick="ncOpen(\'' + c.id + '\')"><span class="em">' + c.emoji + '</span><div class="no">CLASS ' + E(c.cls) + ' · CH ' + c.no + '</div><h3>' + E(c.title) + '</h3><div class="nc-note" style="margin:0">' + E(c.unit) + '</div><div class="nc-bar"><i style="width:' + s.pct + '%"></i></div><div class="nc-note" style="margin:0">' + s.done + '/' + s.total + ' steps · Quiz ' + s.qRight + '/' + s.qTotal + ' · Revised ' + s.rev + '×</div></button>';
+    });
+    h += '<div class="nc-add">➕ Agla chapter (PDF) bhejo — main isi format me yahan add kar dunga: concepts, tables, diagrams, PYQ, traps, quiz.</div></div>';
+    return h;
+  }
+  function chapterHTML(c) {
+    var s = stats(c);
+    var h = '<div class="nc-top"><button type="button" class="nc-btn" onclick="ncBack()">← NCERT Lab</button><button type="button" class="nc-btn" style="--c:34,197,94" onclick="ncRevise(\'' + c.id + '\')">✔ Revision done</button><button type="button" class="nc-btn" style="--c:245,158,11" onclick="ncMission(\'' + c.id + '\')">➕ Mission</button></div>';
+    h += '<div class="nc-hero" style="--c:' + c.c + '"><div class="nc-chips" style="margin:0 0 6px">' + chip('CLASS ' + c.cls + ' · CH ' + c.no, c.c) + chip(c.unit, '236,72,153') + '</div><h2>' + c.emoji + ' ' + E(c.title) + '</h2><p>' + F(c.lead) + '</p><div class="nc-bar" style="--c:' + c.c + '"><i style="width:' + s.pct + '%"></i></div><p>' + s.done + '/' + s.total + ' steps done · Quiz ' + s.qRight + '/' + s.qTotal + ' sahi · PYQ ' + s.pRight + '/' + s.pTotal + ' · Revised ' + s.rev + '×' + (s.last ? ' (last: ' + E(s.last) + ')' : '') + '</p><p style="margin-top:6px">🎯 ' + F(c.weight) + '</p></div>';
+    h += '<div class="nc-tabs">' + TABS.map(function (t) { return '<button type="button" class="nc-tab' + (st.tab === t[0] ? ' on' : '') + '" onclick="ncTab(\'' + t[0] + '\')">' + t[1] + ' ' + t[2] + '</button>'; }).join('') + '</div>';
+    var body = ({ learn: learnHTML, tables: tablesHTML, diagrams: diagramsHTML, traps: trapsHTML, pyq: pyqHTML, rapid: rapidHTML, quiz: quizHTML, qa: qaHTML }[st.tab] || learnHTML)(c);
+    return h + body;
+  }
 
-    const conceptsHTML = (show('concepts') && ch.concepts && ch.concepts.length)
-      ? ch.concepts.map(c => `
-          <div class="nc-card ${_esc(c.color || 'nc-cyan')}">
-            <div class="nc-head">
-              <h3>${_esc(c.title)}</h3>
-              <span class="nc-badge">${_esc(c.badge || 'CONCEPT')}</span>
-            </div>
-            <ol class="nc-steps">
-              ${(c.steps || []).map((st, idx) => `
-                <li class="nc-step">
-                  <div class="nc-step-num">${idx + 1}</div>
-                  <div><b>${_esc(st.h)}</b><span>${_esc(st.t)}</span></div>
-                </li>
-              `).join('')}
-            </ol>
-          </div>
-        `).join('')
-      : '';
+  window.ncertView = function () {
+    try { title('NCERT Lab'); } catch (_) {}
+    injectCSS();
+    var body;
+    try {
+      var c = st.open ? chap(st.open) : null;
+      body = c ? chapterHTML(c) : homeHTML();
+    } catch (e) {
+      console.error('NCERT Lab render error', e);
+      body = '<div class="card"><p class="muted">NCERT Lab load nahi hua: ' + E(String(e && e.message || e)) + '</p></div>';
+    }
+    if (!chapters().length) body = '<div class="card"><p class="muted" style="font-size:12px">NCERT content load nahi hua. Page refresh karo (ncert-ch17.js check karo).</p></div>';
+    return '<div class="nc-wrap">' + body + '</div>';
+  };
 
-    const flowHTML = (show('flow') && ch.flowcharts && ch.flowcharts.length)
-      ? ch.flowcharts.map(f => `
-          <div class="nc-card nc-emerald">
-            <div class="nc-head">
-              <h3>🔀 ${_esc(f.title)}</h3>
-              <span class="nc-badge">FLOWCHART</span>
-            </div>
-            <div class="nc-flow">
-              ${(f.nodes || []).map((n, i) => `
-                <div class="nc-flow-node">
-                  <b>${_esc(n.label)}</b>
-                  ${n.sub ? `<small>${_esc(n.sub)}</small>` : ''}
-                </div>
-                ${i < f.nodes.length - 1 ? '<div class="nc-flow-arrow">↓</div>' : ''}
-              `).join('')}
-            </div>
-          </div>
-        `).join('')
-      : '';
-
-    const tablesHTML = (show('tables') && ch.tables && ch.tables.length)
-      ? ch.tables.map(tb => `
-          <div class="nc-card nc-violet">
-            <div class="nc-head">
-              <h3>📊 ${_esc(tb.title)}</h3>
-              <span class="nc-badge">TABLE</span>
-            </div>
-            <div class="nc-table-wrap">
-              <table class="nc-table">
-                <thead><tr>${(tb.headers || []).map(h => `<th>${_esc(h)}</th>`).join('')}</tr></thead>
-                <tbody>
-                  ${(tb.rows || []).map(r => `<tr>${r.map(cell => `<td>${_esc(cell)}</td>`).join('')}</tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `).join('')
-      : '';
-
-    const trapsHTML = (show('traps') && ch.traps && ch.traps.length)
-      ? `
-          <div class="nc-card nc-amber">
-            <div class="nc-head">
-              <h3>🪤 NEET Traps & Exceptions</h3>
-              <span class="nc-badge">${ch.traps.length} TRAPS</span>
-            </div>
-            <div class="nc-trap-list">
-              ${ch.traps.map(tr => `
-                <div class="nc-trap">
-                  <div class="nc-trap-wrong">❌ <b>Trap:</b> ${_esc(tr.wrong)}</div>
-                  <div class="nc-trap-right">✅ ${_esc(tr.right)}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `
-      : '';
-
-    const pyqHTML = (show('pyq') && ch.pyqs && ch.pyqs.length)
-      ? `
-          <div class="nc-card nc-rose">
-            <div class="nc-head">
-              <h3>🔥 PYQ Analysis & Rapid Check</h3>
-              <span class="nc-badge">${ch.pyqs.length} PYQs</span>
-            </div>
-            <div class="nc-pyq-list">
-              ${ch.pyqs.map(p => `
-                <div class="nc-pyq">
-                  <div class="nc-pyq-top">
-                    <span class="nc-pyq-yr">${_esc(p.yr)}</span>
-                  </div>
-                  <p>${_esc(p.q)}</p>
-                  <small><b>Ans:</b> ${_esc(p.a)}</small>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `
-      : '';
-
-    return `
-      <div class="ncert-hero">
-        <div>
-          <div class="ncert-eyebrow">${_esc(ch.subject)} • ${_esc(ch.classLevel)} • ${_esc(ch.unit)}</div>
-          <h1>${_esc(ch.title)} <span>✦</span></h1>
-          <p>${_esc(ch.subtitle)}</p>
-        </div>
-        <div class="ncert-hero-stats">
-          <div class="ncert-stat"><small>WEIGHTAGE</small><b>${_esc(ch.pyqWeight)}</b></div>
-          <div class="ncert-stat"><small>READ TIME</small><b>${_esc(ch.readTime)}</b></div>
-          <div class="ncert-stat"><small>CHAPTERS</small><b>${list.length}</b></div>
-        </div>
-      </div>
-
-      <div class="ncert-ch-bar">
-        ${list.map(item => `
-          <button type="button" class="ncert-ch-pill ${item.id === ch.id ? 'active' : ''}" onclick="setNcertChapter('${_esc(item.id)}')">
-            ${_esc(item.title)}
-          </button>
-        `).join('')}
-      </div>
-
-      <div class="ncert-tabs">
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'all' ? 'active' : ''}" data-tab="all" onclick="setNcertTab('all')">✨ Full Chapter</button>
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'concepts' ? 'active' : ''}" data-tab="concepts" onclick="setNcertTab('concepts')">📘 Concepts</button>
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'flow' ? 'active' : ''}" data-tab="flow" onclick="setNcertTab('flow')">🔀 Flowchart</button>
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'tables' ? 'active' : ''}" data-tab="tables" onclick="setNcertTab('tables')">📊 Tables</button>
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'traps' ? 'active' : ''}" data-tab="traps" onclick="setNcertTab('traps')">🪤 NEET Traps</button>
-        <button type="button" class="ncert-tab ${ncertActiveTab === 'pyq' ? 'active' : ''}" data-tab="pyq" onclick="setNcertTab('pyq')">🔥 PYQ</button>
-      </div>
-
-      ${conceptsHTML}
-      ${flowHTML}
-      ${tablesHTML}
-      ${trapsHTML}
-      ${pyqHTML}
-    `;
+  /* ------------------------------------------------------------ actions */
+  window.ncOpen = function (id) { st.open = id; st.tab = 'learn'; rr(true); };
+  window.ncBack = function () { st.open = null; rr(true); };
+  window.ncTab = function (t) { st.tab = t; rr(true); };
+  window.ncStep = function (cid, sid) { var g = store(cid); if (g.steps[sid]) delete g.steps[sid]; else g.steps[sid] = 1; persist(); rr(false); };
+  window.ncAns = function (kind, cid, qid, i) {
+    var g = store(cid); if (typeof g[kind][qid] === 'number') return;
+    g[kind][qid] = i; persist(); rr(false);
+  };
+  window.ncReset = function (kind, cid) {
+    if (!confirm('Is section ke saare answers reset karne hain?')) return;
+    store(cid)[kind] = {}; st.wrongOnly[kind] = false; persist(); rr(true);
+  };
+  window.ncWrongOnly = function (kind) { st.wrongOnly[kind] = !st.wrongOnly[kind]; rr(true); };
+  window.ncRevise = function (cid) {
+    var g = store(cid); var d = (typeof today === 'function') ? today() : new Date().toISOString().slice(0, 10);
+    g.rev.push(d); persist();
+    try { toast('Revision #' + g.rev.length + ' logged ✅'); } catch (_) {}
+    rr(false);
+  };
+  window.ncMission = function (cid) {
+    var c = chap(cid); if (!c) return;
+    try {
+      var text = 'NCERT Revision: Class ' + c.cls + ' Ch ' + c.no + ' ' + c.title;
+      var d = today();
+      if ((db.tasks || []).some(function (t) { return t && t.date === d && t.text === text && !t.done; })) { toast('Ye mission aaj ke liye already hai'); return; }
+      db.tasks.push({ id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('nc' + Date.now()), date: d, text: text, subject: c.subject, stage: 'today', missionType: 'Revision', difficulty: 'medium', done: false, focusMins: 45, source: 'ncert-lab' });
+      save(); toast('Mission add ho gaya ✅');
+    } catch (e) { console.error(e); }
+  };
+  window.ncZoom = function (src) {
+    var d = document.createElement('div');
+    d.className = 'nc-lb';
+    d.innerHTML = '<img src="' + E(src) + '" alt="">';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
   };
 })();
