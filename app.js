@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.18-4'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.19-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -40,6 +40,7 @@ const seed=()=>({
   breakLogs:[],
   qtSessions:[],
   calendarEvents:[],
+  backlogs:[],
   customPracticeSources:{Physics:[],Chemistry:[],Biology:[]},
   xp:0,
   xpHistory:[],
@@ -634,6 +635,7 @@ function load(){
     merged.qtSessions = Array.isArray(merged.qtSessions) ? merged.qtSessions : [];
     qtFixTotals(merged);
     merged.calendarEvents = Array.isArray(merged.calendarEvents) ? merged.calendarEvents : [];
+    merged.backlogs = Array.isArray(merged.backlogs) ? merged.backlogs : [];
     merged.customPracticeSources = merged.customPracticeSources && typeof merged.customPracticeSources==='object'
       ? merged.customPracticeSources
       : {Physics:[],Chemistry:[],Biology:[]};
@@ -6546,7 +6548,16 @@ function calAllEventsFor(iso){
   (db.tests||[]).forEach(t=>{if(t&&t.date===iso)out.push({id:t.id,kind:'test',label:t.name||'Test',sub:'Score '+(t.score!=null?t.score:'—')+' / 720',done:true})});
   const ss=(db.sessions||[]).filter(x=>x&&x.date===iso&&(+x.minutes||0)>0);
   if(ss.length){const subs=[...new Set(ss.map(x=>x.subject).filter(Boolean))];out.push({id:'study:'+iso,kind:'study',label:'Study · '+calFmtMins(ss.reduce((a,x)=>a+(+x.minutes||0),0)),sub:ss.length+' session'+(ss.length>1?'s':'')+(subs.length?' · '+subs.join(', '):''),done:true,sessions:ss})}
-  (db.calendarEvents||[]).forEach(e=>{if(e&&e.date===iso)out.push({id:e.id,kind:'personal',label:e.title||'Event',sub:e.note||'Personal event',done:false})});
+  (db.calendarEvents||[]).forEach(e=>{if(e&&e.date===iso)out.push({id:e.id,kind:'personal',label:e.title||'Event',sub:e.note||'Personal event',done:!!e.done,backlogId:e.backlogId||null})});
+  // Auto-surface open backlogs due on this date (even if not manually pinned)
+  try{
+    const seen = new Set(out.filter(x=>x.backlogId).map(x=>x.backlogId));
+    (db.backlogs||[]).forEach(b=>{
+      if(!b || b.status==='Completed' || !b.dueDate || b.dueDate!==iso) return;
+      if(seen.has(b.id)) return;
+      out.push({id:'backlog:'+b.id, kind:'personal', label:'[Backlog] '+(b.taskType||'')+': '+(b.taskName||''), sub:(b.subject||'')+' · '+(b.chapter||'')+(b.estimatedMinutes?(' · '+b.estimatedMinutes+' min'):'')+(b.priority?(' · '+b.priority):''), done:false, backlogId:b.id});
+    });
+  }catch(_){ }
   return out;
 }
 function calEventsFor(iso){const all=calAllEventsFor(iso);return calendarFilter==='all'?all:all.filter(e=>e.kind===calendarFilter)}
@@ -7606,6 +7617,16 @@ window.toggleTask=(id,v)=>{
   if(t){
     const wasDone = !!t.done;
     t.done=v;t.doneAt=v?today():null;
+    // Sync linked backlog if present
+    if(t.backlogId && Array.isArray(db.backlogs)){
+      const b=db.backlogs.find(x=>x.id===t.backlogId);
+      if(b){
+        if(v){b.status='Completed';b.completedAt=(typeof blNowISO==='function'?blNowISO():new Date().toISOString());}
+        else if(b.status==='Completed'){b.status='In Progress';b.completedAt=null;}
+        b.updatedAt=(typeof blNowISO==='function'?blNowISO():new Date().toISOString());
+        try{localStorage.setItem('igris_backlog_data_v1',JSON.stringify(db.backlogs))}catch(_){}
+      }
+    }
     if(!t.stage)t.stage='today';
     if(v && !wasDone){
       playSfx('bell');
@@ -8321,3 +8342,584 @@ window.quickLogAdd=n=>{
   save();render();
   toast(`+${n} Qs logged • ${c.chapter} (${c.source})`);
 };
+
+/* =====================================================================
+   BACKLOG RECOVERY HQ — Complete Feature (v2026.12.19)
+   Master record of pending lectures, revision, DPPs, PYQs, etc.
+   ===================================================================== */
+const BACKLOG_KEY = 'igris_backlog_data_v1';
+const BACKLOG_TASK_TYPES = ['Lecture','Revision','DPP','KPP','PYQ','NCERT Reading','Module Practice','Mock Test Analysis','Error Revision','Other'];
+const BACKLOG_PRIORITIES = ['High','Medium','Low'];
+const BACKLOG_STATUSES = ['Pending','In Progress','Completed'];
+const BACKLOG_SUBJECTS = ['Physics','Chemistry','Biology'];
+
+let backlogFilter = 'All';
+let backlogSubjectFilter = 'All';
+let backlogSearch = '';
+let backlogSort = 'priority';
+let backlogShowForm = false;
+let backlogEditId = null;
+let backlogMissionSelect = new Set();
+let backlogTab = 'dashboard'; // dashboard | list | mission | analytics
+
+function ensureBacklogs(){
+  if(!Array.isArray(db.backlogs)) db.backlogs = [];
+  return db.backlogs;
+}
+
+function loadBacklogFromDedicated(){
+  try{
+    const raw = localStorage.getItem(BACKLOG_KEY);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(Array.isArray(parsed) && parsed.length && (!db.backlogs || !db.backlogs.length)){
+      db.backlogs = parsed;
+    }
+  }catch(e){ console.warn('backlog load', e); }
+}
+
+function persistBacklogs(){
+  ensureBacklogs();
+  try{ localStorage.setItem(BACKLOG_KEY, JSON.stringify(db.backlogs)); }catch(_){}
+  save();
+}
+
+function blNewId(){ return (crypto.randomUUID ? crypto.randomUUID() : ('bl'+Date.now()+Math.random().toString(36).slice(2,8))); }
+
+function blNowISO(){ return new Date().toISOString(); }
+
+function isOverdue(b){
+  if(!b.dueDate || b.status === 'Completed') return false;
+  return b.dueDate < today();
+}
+
+function blStats(){
+  const list = ensureBacklogs();
+  const total = list.length;
+  const pending = list.filter(b => b.status === 'Pending').length;
+  const inProg = list.filter(b => b.status === 'In Progress').length;
+  const completed = list.filter(b => b.status === 'Completed').length;
+  const pct = total ? Math.round(completed * 100 / total) : 0;
+  const overdue = list.filter(isOverdue).length;
+  const hoursPending = list.filter(b => b.status !== 'Completed').reduce((a,b)=>a+(Number(b.estimatedMinutes)||0),0)/60;
+  return { total, pending, inProg, completed, pct, overdue, hoursPending };
+}
+
+function blFiltered(){
+  let list = ensureBacklogs().slice();
+  if(backlogSubjectFilter !== 'All') list = list.filter(b => b.subject === backlogSubjectFilter);
+  if(backlogFilter === 'Pending') list = list.filter(b => b.status === 'Pending');
+  else if(backlogFilter === 'In Progress') list = list.filter(b => b.status === 'In Progress');
+  else if(backlogFilter === 'Completed') list = list.filter(b => b.status === 'Completed');
+  else if(backlogFilter === 'High Priority') list = list.filter(b => b.priority === 'High' && b.status !== 'Completed');
+  else if(backlogFilter === 'Overdue') list = list.filter(isOverdue);
+  if(backlogSearch.trim()){
+    const q = backlogSearch.trim().toLowerCase();
+    list = list.filter(b => (b.chapter||'').toLowerCase().includes(q) || (b.taskName||'').toLowerCase().includes(q) || (b.notes||'').toLowerCase().includes(q) || (b.taskType||'').toLowerCase().includes(q));
+  }
+  // sort
+  if(backlogSort === 'priority'){
+    const order = {High:0, Medium:1, Low:2};
+    list.sort((a,b)=>(order[a.priority]??3)-(order[b.priority]??3) || (a.createdAt||'').localeCompare(b.createdAt||''));
+  } else if(backlogSort === 'oldest') list.sort((a,b)=>(a.createdAt||'').localeCompare(b.createdAt||''));
+  else if(backlogSort === 'due') list.sort((a,b)=>{
+    if(!a.dueDate && !b.dueDate) return 0;
+    if(!a.dueDate) return 1;
+    if(!b.dueDate) return -1;
+    return a.dueDate.localeCompare(b.dueDate);
+  });
+  else if(backlogSort === 'shortest') list.sort((a,b)=>(Number(a.estimatedMinutes)||9999)-(Number(b.estimatedMinutes)||9999));
+  else if(backlogSort === 'recent') list.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  return list;
+}
+
+function blCategoryOf(b){
+  const t = (b.taskType||'').toLowerCase();
+  if(t.includes('lecture')) return 'Lecture';
+  if(t.includes('revision') || t.includes('ncert')) return 'Revision';
+  if(['dpp','kpp','pyq','module'].some(x=>t.includes(x))) return 'Practice';
+  if(t.includes('mock') || t.includes('error') || t.includes('test')) return 'Test';
+  return 'Other';
+}
+
+window.setBacklogFilter = f => { backlogFilter = f; keepScroll(render); };
+window.setBacklogSubject = s => { backlogSubjectFilter = s; keepScroll(render); };
+window.setBacklogSearch = q => { backlogSearch = q; keepScroll(render); };
+window.setBacklogSort = s => { backlogSort = s; keepScroll(render); };
+window.setBacklogTab = t => { backlogTab = t; keepScroll(render); };
+window.toggleBacklogForm = (id) => {
+  backlogEditId = id || null;
+  backlogShowForm = true;
+  keepScroll(render);
+};
+window.closeBacklogForm = () => { backlogShowForm = false; backlogEditId = null; keepScroll(render); };
+
+window.saveBacklogTask = (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const subject = f.subject.value;
+  const chapter = (f.chapter.value||'').trim();
+  const taskName = (f.taskName.value||'').trim();
+  const taskType = f.taskType.value;
+  if(!subject || !chapter || !taskName || !taskType){ toast('Subject, Chapter, Task Name aur Type required hain.'); return; }
+  const priority = f.priority.value || 'Medium';
+  const estimatedMinutes = parseInt(f.estimatedMinutes.value,10) || 0;
+  const dueDate = (f.dueDate.value||'').trim() || null;
+  const reason = (f.reason.value||'').trim();
+  const notes = (f.notes.value||'').trim();
+  ensureBacklogs();
+  if(backlogEditId){
+    const b = db.backlogs.find(x => x.id === backlogEditId);
+    if(b){
+      Object.assign(b, { subject, chapter, taskName, taskType, priority, estimatedMinutes, dueDate, reason, notes, updatedAt: blNowISO() });
+      toast('Backlog updated ✅');
+    }
+  } else {
+    db.backlogs.push({
+      id: blNewId(),
+      subject, chapter, taskName, taskType, priority,
+      estimatedMinutes, dueDate, reason, notes,
+      status: 'Pending',
+      createdAt: blNowISO(),
+      updatedAt: blNowISO(),
+      completedAt: null,
+      dailyMissionAssignments: []
+    });
+    toast('Backlog added ✅');
+  }
+  persistBacklogs();
+  backlogShowForm = false;
+  backlogEditId = null;
+  render();
+};
+
+window.blStart = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b || b.status === 'Completed') return;
+  b.status = 'In Progress';
+  b.updatedAt = blNowISO();
+  persistBacklogs();
+  keepScroll(render);
+  toast('Started: ' + b.taskName);
+};
+
+window.blComplete = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b) return;
+  b.status = 'Completed';
+  b.completedAt = blNowISO();
+  b.updatedAt = blNowISO();
+  // also mark linked daily mission if any for today
+  const assign = (b.dailyMissionAssignments||[]).find(a => a.date === today());
+  if(assign){
+    const t = (db.tasks||[]).find(x => x.id === assign.taskId);
+    if(t && !t.done){ t.done = true; }
+  }
+  persistBacklogs();
+  keepScroll(render);
+  toast('Completed 🎉 ' + b.taskName);
+};
+
+window.blDelete = id => {
+  if(!confirm('Delete this backlog permanently?')) return;
+  db.backlogs = ensureBacklogs().filter(x => x.id !== id);
+  persistBacklogs();
+  keepScroll(render);
+  toast('Deleted');
+};
+
+window.blReschedule = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b) return;
+  const d = prompt('New due date (YYYY-MM-DD) or leave empty to clear:', b.dueDate || '');
+  if(d === null) return;
+  b.dueDate = d.trim() || null;
+  b.updatedAt = blNowISO();
+  persistBacklogs();
+  keepScroll(render);
+  toast('Rescheduled');
+};
+window.blStartFocus = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b || b.status === 'Completed') return;
+  // Ensure a linked daily mission exists so timer can report progress
+  b.dailyMissionAssignments = b.dailyMissionAssignments || [];
+  let assign = b.dailyMissionAssignments.find(a => a.date === today());
+  let task = null;
+  if(assign){
+    task = (db.tasks||[]).find(x => x.id === assign.taskId);
+  }
+  if(!task){
+    const taskId = blNewId();
+    const text = `[Backlog] ${b.taskType}: ${b.chapter} — ${b.taskName}`;
+    db.tasks = db.tasks || [];
+    task = {
+      id: taskId,
+      date: today(),
+      text,
+      subject: b.subject,
+      stage: 'today',
+      missionType: b.taskType === 'Lecture' ? 'Lecture' : (b.taskType === 'Revision' || b.taskType === 'NCERT Reading' ? 'Revision' : 'Practice'),
+      done: false,
+      focusMins: b.estimatedMinutes || 45,
+      source: 'backlog',
+      backlogId: b.id
+    };
+    db.tasks.push(task);
+    b.dailyMissionAssignments.push({ date: today(), taskId });
+  }
+  if(b.status === 'Pending') b.status = 'In Progress';
+  b.updatedAt = blNowISO();
+  persistBacklogs();
+  // Launch focus timer with backlog duration
+  if(typeof startMissionFocus === 'function'){
+    startMissionFocus(task.id, false);
+  } else {
+    const mins = parseInt(task.focusMins,10) || 45;
+    timerSeconds = mins * 60;
+    timerInitial = mins * 60;
+    timerMissionId = task.id;
+    timerLabel = task.text;
+    updateTimerDOM();
+    navigate('focus');
+    toast(`Focus timer · ${mins}m · ${b.taskName}`);
+  }
+};
+
+window.blAddToCalendar = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b) return;
+  const due = b.dueDate || today();
+  db.calendarEvents = Array.isArray(db.calendarEvents) ? db.calendarEvents : [];
+  // avoid duplicate for same backlog + date
+  const exists = db.calendarEvents.some(e => e && e.backlogId === b.id && e.date === due);
+  if(exists){
+    toast('Already on calendar for ' + due);
+    try{ calendarSelected = due; navigate('calendar'); }catch(_){ }
+    return;
+  }
+  db.calendarEvents.push({
+    id: crypto.randomUUID ? crypto.randomUUID() : blNewId(),
+    title: `[Backlog] ${b.taskType}: ${b.taskName}`,
+    date: due,
+    note: `${b.subject} · ${b.chapter}${b.estimatedMinutes ? ' · ' + b.estimatedMinutes + ' min' : ''}${b.reason ? ' · ' + b.reason : ''}`,
+    backlogId: b.id,
+    source: 'backlog'
+  });
+  if(b.status === 'Pending') b.status = 'In Progress';
+  b.updatedAt = blNowISO();
+  persistBacklogs();
+  try{ calendarSelected = due; }catch(_){ }
+  toast('Added to calendar · ' + due);
+  try{ navigate('calendar'); }catch(_){ render(); }
+};
+
+
+window.blAddToMission = id => {
+  const b = ensureBacklogs().find(x => x.id === id);
+  if(!b || b.status === 'Completed') return;
+  // prevent duplicate assignment for today
+  b.dailyMissionAssignments = b.dailyMissionAssignments || [];
+  if(b.dailyMissionAssignments.some(a => a.date === today())){
+    toast('Already assigned to today\'s recovery mission');
+    return;
+  }
+  const taskId = blNewId();
+  const text = `[Backlog] ${b.taskType}: ${b.chapter} — ${b.taskName}`;
+  db.tasks = db.tasks || [];
+  db.tasks.push({
+    id: taskId,
+    date: today(),
+    text,
+    subject: b.subject,
+    stage: 'today',
+    missionType: b.taskType === 'Lecture' ? 'Lecture' : (b.taskType === 'Revision' || b.taskType === 'NCERT Reading' ? 'Revision' : 'Practice'),
+    done: false,
+    focusMins: b.estimatedMinutes || 45,
+    source: 'backlog',
+    backlogId: b.id
+  });
+  b.dailyMissionAssignments.push({ date: today(), taskId });
+  if(b.status === 'Pending') b.status = 'In Progress';
+  b.updatedAt = blNowISO();
+  persistBacklogs();
+  keepScroll(render);
+  toast('Added to today\'s Daily Mission ✅');
+};
+
+window.blToggleMissionSelect = id => {
+  if(backlogMissionSelect.has(id)) backlogMissionSelect.delete(id);
+  else backlogMissionSelect.add(id);
+  keepScroll(render);
+};
+
+window.blAssignSelectedToMission = () => {
+  let n = 0;
+  for(const id of [...backlogMissionSelect]){
+    const b = ensureBacklogs().find(x => x.id === id);
+    if(!b || b.status === 'Completed') continue;
+    b.dailyMissionAssignments = b.dailyMissionAssignments || [];
+    if(b.dailyMissionAssignments.some(a => a.date === today())) continue;
+    const taskId = blNewId();
+    db.tasks.push({
+      id: taskId,
+      date: today(),
+      text: `[Backlog] ${b.taskType}: ${b.chapter} — ${b.taskName}`,
+      subject: b.subject,
+      stage: 'today',
+      missionType: 'Practice',
+      done: false,
+      focusMins: b.estimatedMinutes || 45,
+      source: 'backlog',
+      backlogId: b.id
+    });
+    b.dailyMissionAssignments.push({ date: today(), taskId });
+    if(b.status === 'Pending') b.status = 'In Progress';
+    b.updatedAt = blNowISO();
+    n++;
+  }
+  backlogMissionSelect.clear();
+  persistBacklogs();
+  render();
+  toast(n ? `${n} task(s) assigned to today's recovery mission` : 'Nothing new to assign');
+};
+
+function backlogCardHTML(b){
+  const overdue = isOverdue(b);
+  const prioClass = b.priority === 'High' ? 'red' : b.priority === 'Medium' ? 'gold' : 'blue';
+  const statusClass = b.status === 'Completed' ? 'green' : b.status === 'In Progress' ? 'gold' : '';
+  const mins = b.estimatedMinutes ? `${b.estimatedMinutes} min` : '—';
+  const due = b.dueDate ? (overdue ? `<span class="tag red">Overdue ${esc(b.dueDate)}</span>` : `<span class="tag">${esc(b.dueDate)}</span>`) : '';
+  return `<div class="card" style="margin-bottom:10px;${overdue?'border-color:#7f1d2a':''}">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+          <span class="tag">${esc(b.subject)}</span>
+          <span class="tag ${prioClass}">${esc(b.priority)}</span>
+          <span class="tag ${statusClass}">${esc(b.status)}</span>
+          <span class="tag purple">${esc(b.taskType)}</span>
+          ${due}
+        </div>
+        <b style="font-size:13px">${esc(b.taskName)}</b>
+        <div class="muted" style="font-size:11px;margin-top:4px">${esc(b.chapter)} · ${mins} · Created ${esc((b.createdAt||'').slice(0,10))}</div>
+        ${b.reason ? `<div class="muted" style="font-size:11px;margin-top:4px">Reason: ${esc(b.reason)}</div>` : ''}
+      </div>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      ${b.status !== 'Completed' ? `<button type="button" class="btn" style="padding:6px 10px" onclick="blStart('${b.id}')">▶ Start</button>` : ''}
+      ${b.status !== 'Completed' ? `<button type="button" class="btn secondary" style="padding:6px 10px" onclick="blStartFocus('${b.id}')" title="Open Focus Room with this backlog duration">◷ Focus</button>` : ''}
+      ${b.status !== 'Completed' ? `<button type="button" class="btn" style="padding:6px 10px;background:#059669" onclick="blComplete('${b.id}')">✓ Complete</button>` : ''}
+      <button type="button" class="btn secondary" style="padding:6px 10px" onclick="toggleBacklogForm('${b.id}')">Edit</button>
+      ${b.status !== 'Completed' ? `<button type="button" class="btn secondary" style="padding:6px 10px" onclick="blAddToMission('${b.id}')">＋ Mission</button>` : ''}
+      <button type="button" class="btn secondary" style="padding:6px 10px" onclick="blAddToCalendar('${b.id}')" title="Pin this backlog on Study Calendar">📅 Calendar</button>
+      <button type="button" class="btn secondary" style="padding:6px 10px" onclick="blReschedule('${b.id}')">Reschedule</button>
+      <button type="button" class="btn danger" style="padding:6px 10px" onclick="blDelete('${b.id}')">Delete</button>
+    </div>
+  </div>`;
+}
+
+function backlogFormHTML(){
+  const edit = backlogEditId ? ensureBacklogs().find(x => x.id === backlogEditId) : null;
+  const v = (k, d='') => edit ? (edit[k] ?? d) : d;
+  return `<div class="card" style="margin-bottom:14px;border-color:rgba(227,59,75,.4)">
+    <div class="section-head" style="margin-top:0"><h3>${edit ? 'Edit Backlog' : 'Add Backlog'}</h3>
+      <button type="button" class="btn secondary" style="padding:4px 10px" onclick="closeBacklogForm()">Close</button>
+    </div>
+    <form id="backlogForm" onsubmit="saveBacklogTask(event)">
+      <div class="form-grid">
+        <div class="field"><label>Subject *</label>
+          <select name="subject" required>${BACKLOG_SUBJECTS.map(s=>`<option value="${s}" ${v('subject')===s?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Task Type *</label>
+          <select name="taskType" required>${BACKLOG_TASK_TYPES.map(t=>`<option value="${t}" ${v('taskType')===t?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Chapter Name *</label><input name="chapter" required value="${esc(v('chapter'))}" placeholder="e.g. Newton's Laws"></div>
+        <div class="field"><label>Task Name *</label><input name="taskName" required value="${esc(v('taskName'))}" placeholder="e.g. Complete KPP Sheet 3"></div>
+        <div class="field"><label>Priority</label>
+          <select name="priority">${BACKLOG_PRIORITIES.map(p=>`<option value="${p}" ${(v('priority')||'Medium')===p?'selected':''}>${p}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Estimated Duration (min)</label><input name="estimatedMinutes" type="number" min="0" max="600" value="${v('estimatedMinutes')||''}" placeholder="90"></div>
+        <div class="field"><label>Due Date (optional)</label><input name="dueDate" type="date" value="${v('dueDate')||''}"></div>
+        <div class="field"><label>Reason for Backlog</label><input name="reason" value="${esc(v('reason'))}" placeholder="Weak numericals..."></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes" rows="2">${esc(v('notes'))}</textarea></div>
+      <div class="actions"><button type="submit" class="btn">${edit ? 'Update' : 'Add Backlog'}</button>
+        <button type="button" class="btn secondary" onclick="closeBacklogForm()">Cancel</button></div>
+    </form>
+  </div>`;
+}
+
+function backlogMissionHTML(){
+  const list = ensureBacklogs().filter(b => b.status !== 'Completed');
+  const assigned = list.filter(b => (b.dailyMissionAssignments||[]).some(a => a.date === today()));
+  const totalMins = assigned.reduce((a,b)=>a+(Number(b.estimatedMinutes)||0),0);
+  const done = assigned.filter(b => b.status === 'Completed').length; // already filtered non-completed, but status may update
+  // recompute from tasks
+  let doneN = 0;
+  assigned.forEach(b => {
+    const a = (b.dailyMissionAssignments||[]).find(x => x.date === today());
+    if(a){ const t = (db.tasks||[]).find(x => x.id === a.taskId); if(t && t.done) doneN++; }
+  });
+  const pct = assigned.length ? Math.round(doneN * 100 / assigned.length) : 0;
+  return `<div class="card" style="margin-bottom:14px">
+    <div class="section-head" style="margin-top:0"><h3>📅 Daily Recovery Mission</h3><small>TODAY</small></div>
+    ${assigned.length ? `
+      <div class="progress-row">${progress('Mission progress', doneN, assigned.length)}</div>
+      <div class="muted" style="font-size:12px;margin-bottom:10px">Est. total: ${totalMins} min · ${doneN}/${assigned.length} done (${pct}%)</div>
+      ${assigned.map(b => backlogCardHTML(b)).join('')}
+    ` : `<div class="empty">No recovery mission assigned for today. Select pending backlogs below and assign.</div>`}
+    <div class="section-head"><h3>Select pending to assign</h3></div>
+    <div class="actions" style="margin-bottom:10px">
+      <button type="button" class="btn" onclick="blAssignSelectedToMission()">Assign selected to today</button>
+    </div>
+    ${list.filter(b => !(b.dailyMissionAssignments||[]).some(a=>a.date===today())).map(b => `
+      <label class="list-item" style="cursor:pointer">
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" ${backlogMissionSelect.has(b.id)?'checked':''} onchange="blToggleMissionSelect('${b.id}')">
+          <div><b>${esc(b.taskName)}</b><div class="muted">${esc(b.subject)} · ${esc(b.chapter)} · ${esc(b.taskType)}</div></div>
+        </div>
+        <span class="tag ${b.priority==='High'?'red':''}">${esc(b.priority)}</span>
+      </label>
+    `).join('') || '<div class="empty">All pending already assigned or none left.</div>'}
+  </div>`;
+}
+
+function backlogAnalyticsHTML(){
+  const list = ensureBacklogs();
+  const bySub = {};
+  BACKLOG_SUBJECTS.forEach(s => { bySub[s] = { pending:0, completed:0 }; });
+  list.forEach(b => {
+    if(!bySub[b.subject]) bySub[b.subject] = { pending:0, completed:0 };
+    if(b.status === 'Completed') bySub[b.subject].completed++;
+    else bySub[b.subject].pending++;
+  });
+  const weekStart = addDays(today(), -6);
+  const createdWeek = list.filter(b => (b.createdAt||'').slice(0,10) >= weekStart).length;
+  const completedWeek = list.filter(b => b.completedAt && b.completedAt.slice(0,10) >= weekStart).length;
+  const typeCount = {};
+  list.filter(b => b.status !== 'Completed').forEach(b => { typeCount[b.taskType] = (typeCount[b.taskType]||0)+1; });
+  const topType = Object.entries(typeCount).sort((a,b)=>b[1]-a[1])[0];
+  const s = blStats();
+  return `<div class="card">
+    <div class="section-head" style="margin-top:0"><h3>📊 Backlog Analytics</h3></div>
+    <div class="stats" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">
+      ${stat('Pending hrs', s.hoursPending.toFixed(1), 'est. remaining')}
+      ${stat('Overdue', s.overdue, 'need attention')}
+      ${stat('This week +', createdWeek, 'created')}
+      ${stat('This week ✓', completedWeek, 'completed')}
+    </div>
+    <div class="section-head"><h3>Subject-wise</h3></div>
+    ${BACKLOG_SUBJECTS.map(sub => {
+      const x = bySub[sub] || {pending:0,completed:0};
+      const tot = x.pending + x.completed;
+      return `<div class="progress-row">${progress(sub + ` (${x.completed}/${tot})`, x.completed, tot || 1)}</div>`;
+    }).join('')}
+    <div class="section-head"><h3>Weekly Recovery Report</h3></div>
+    <div class="list-item"><div>Tasks completed this week</div><b>${completedWeek}</b></div>
+    <div class="list-item"><div>Tasks added this week</div><b>${createdWeek}</b></div>
+    <div class="list-item"><div>Most frequent pending type</div><b>${topType ? topType[0]+' ('+topType[1]+')' : '—'}</b></div>
+    <div class="list-item"><div>Overall recovery rate</div><b>${s.pct}%</b></div>
+  </div>`;
+}
+
+function backlogView(){
+  title('Backlog Recovery HQ');
+  loadBacklogFromDedicated();
+  ensureBacklogs();
+  const s = blStats();
+  const list = blFiltered();
+  let body = `
+  <div class="hero" style="margin-bottom:14px">
+    <div class="eyebrow">SYSTEMATIC RECOVERY</div>
+    <h1>📦 Backlog Recovery HQ</h1>
+    <p>Track pending lectures, revisions, DPPs, PYQs and clear them without guilt — one mission at a time.</p>
+  </div>
+  <div class="stats">
+    ${stat('Total', s.total, 'all backlogs')}
+    ${stat('Pending', s.pending, 'waiting')}
+    ${stat('In Progress', s.inProg, 'active')}
+    ${stat('Completed', s.completed, s.pct + '% recovered')}
+  </div>
+  <div class="progress-row" style="margin:14px 0">${progress('Overall Recovery', s.completed, s.total || 1)}</div>
+  <div class="tabs three" style="margin-bottom:14px">
+    <button type="button" class="tab ${backlogTab==='dashboard'||backlogTab==='list'?'active':''}" onclick="setBacklogTab('list')">📋 List</button>
+    <button type="button" class="tab ${backlogTab==='mission'?'active':''}" onclick="setBacklogTab('mission')">📅 Daily Mission</button>
+    <button type="button" class="tab ${backlogTab==='analytics'?'active':''}" onclick="setBacklogTab('analytics')">📊 Analytics</button>
+  </div>`;
+
+  if(backlogTab === 'mission'){
+    body += backlogMissionHTML();
+  } else if(backlogTab === 'analytics'){
+    body += backlogAnalyticsHTML();
+  } else {
+    body += `<div class="actions" style="margin-bottom:12px;flex-wrap:wrap">
+      <button type="button" class="btn" onclick="toggleBacklogForm()">＋ Add Backlog</button>
+      <select onchange="setBacklogFilter(this.value)" style="width:auto;min-width:120px">
+        ${['All','Pending','In Progress','Completed','High Priority','Overdue'].map(f=>`<option value="${f}" ${backlogFilter===f?'selected':''}>${f}</option>`).join('')}
+      </select>
+      <select onchange="setBacklogSubject(this.value)" style="width:auto;min-width:110px">
+        <option value="All" ${backlogSubjectFilter==='All'?'selected':''}>All Subjects</option>
+        ${BACKLOG_SUBJECTS.map(s=>`<option value="${s}" ${backlogSubjectFilter===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <select onchange="setBacklogSort(this.value)" style="width:auto;min-width:140px">
+        <option value="priority" ${backlogSort==='priority'?'selected':''}>Highest Priority</option>
+        <option value="oldest" ${backlogSort==='oldest'?'selected':''}>Oldest First</option>
+        <option value="due" ${backlogSort==='due'?'selected':''}>Nearest Due</option>
+        <option value="shortest" ${backlogSort==='shortest'?'selected':''}>Shortest Duration</option>
+        <option value="recent" ${backlogSort==='recent'?'selected':''}>Recently Added</option>
+      </select>
+      <input type="search" placeholder="Search chapter / task..." value="${esc(backlogSearch)}" oninput="setBacklogSearch(this.value)" style="max-width:200px">
+    </div>
+    ${backlogShowForm ? backlogFormHTML() : ''}
+    ${list.length ? list.map(backlogCardHTML).join('') : (s.total === 0
+      ? `<div class="empty" style="text-align:center;padding:40px 20px"><div style="font-size:32px;margin-bottom:10px">📦</div><b>No Backlogs Yet</b><div class="muted" style="margin-top:8px">Your recovery journey starts with one mission.</div><div class="actions" style="justify-content:center;margin-top:16px"><button type="button" class="btn" onclick="toggleBacklogForm()">＋ Add first backlog</button></div></div>`
+      : `<div class="empty" style="text-align:center;padding:30px"><b>All Backlogs Completed</b><div class="muted" style="margin-top:6px">Outstanding! Your recovery queue is clear.</div></div>`)}
+    `;
+  }
+  return body;
+}
+
+// Hook into views map — patch at runtime
+(function patchBacklogView(){
+  const origRender = render;
+  // We already added to seed; ensure load merges
+  const origLoad = typeof load === 'function' ? load : null;
+})();
+
+// Ensure views includes backlog when render runs — monkey-patch the views object construction is hard,
+// so we override by re-assigning after definition. Safest: patch inside a redefinition if needed.
+// Instead, add a global and intercept navigate/render lightly.
+const _origRender = render;
+render = function(){
+  // inject into the views object by temporarily wrapping
+  try{
+    const _orig = Function.prototype; // noop
+  }catch(_){}
+  // Force current view resolution
+  if(current === 'backlog'){
+    try{
+      try{chReconcile()}catch(_){}
+      const html = backlogView();
+      const viewEl = document.getElementById('view');
+      if(viewEl) viewEl.innerHTML = html;
+      bindForms();
+      try{igSectionAccents()}catch(_){}
+      updateTopFocusUI();
+      try{updateStreakBadge()}catch(_){}
+      return;
+    }catch(err){
+      console.error('backlog render', err);
+    }
+  }
+  return _origRender.apply(this, arguments);
+};
+
+// On load, ensure backlogs array exists
+(function(){
+  try{
+    if(typeof db !== 'undefined' && db){
+      if(!Array.isArray(db.backlogs)) db.backlogs = [];
+      loadBacklogFromDedicated();
+    }
+  }catch(_){}
+})();

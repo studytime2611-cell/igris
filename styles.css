@@ -9,7 +9,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-
 .reminder-alert-bar{position:fixed;top:14px;right:18px;z-index:55;max-width:380px;background:#1a1319;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px #000a;display:flex;flex-direction:column;gap:10px}
 .reminder-chip{font:9px 'DM Mono';padding:4px 7px;border-radius:5px;background:#261f12;color:var(--gold);border:1px solid #69501c;white-space:nowrap}
 .app-shell{min-height:100vh;display:flex}
-.sidebar{width:245px;background:#0d0d12;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar{width:245px;background:#0d0d12;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(127,127,127,.35);border-radius:99px}
 body.zen-mode .sidebar{display:none}
 .brand{display:flex;align-items:center;gap:12px;padding:0 9px 28px}
 .brand-mark{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(145deg,#f04b5a,#781b29);font-weight:800;font-size:18px;line-height:1;clip-path:polygon(50% 0,100% 22%,87% 83%,50% 100%,13% 83%,0 22%)}
@@ -239,7 +241,7 @@ footer span{color:var(--red)}
   .type-blocks-grid{grid-template-columns:1fr}
 }
 @media(max-width:680px){
-  .sidebar{position:fixed;z-index:10;left:-260px;top:0;bottom:0;width:245px;transition:left .2s;box-shadow:15px 0 40px #0008}
+  .sidebar{position:fixed;z-index:10;left:-260px;top:0;bottom:0;width:245px;height:100%;max-height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transition:left .2s;box-shadow:15px 0 40px #0008}
   .sidebar.open{left:0}
   .mobile-menu{display:block;margin-right:10px}
   .topbar{height:77px}
