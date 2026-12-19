@@ -9,9 +9,9 @@
 <script>
 /* IGRIS update loader: after an in-app update, files load with &b=<version> so no stale cache can serve old code */
 window.__igBust=function(){var b='';try{b=localStorage.getItem('igris-boot-v')||''}catch(e){}return b?'&b='+encodeURIComponent(b):''};
-document.write('<link rel="stylesheet" href="styles.css?v=20261218d'+window.__igBust()+'">');
+document.write('<link rel="stylesheet" href="styles.css?v=20261219c'+window.__igBust()+'">');
 </script>
-<noscript><link rel="stylesheet" href="styles.css?v=20261218d"></noscript>
+<noscript><link rel="stylesheet" href="styles.css?v=20261219c"></noscript>
   <link rel="stylesheet" href="camstudy.css?v=20261213c">
 </head>
 <body>
@@ -94,7 +94,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261218d'+window.__ig
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 <script>
-['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','app.js?v=20261218d','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert.js?v=20261218b'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
+['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','app.js?v=20261219c','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-img-10.js?v=20261219a','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert-ch10.js?v=20261219a','ncert.js?v=20261218b'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
 </script>
   <script>
 if ('serviceWorker' in navigator) {
