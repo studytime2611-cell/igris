@@ -5,24 +5,26 @@
 (function () {
   'use strict';
 
-  var st = { subj: 'Biology', open: null, tab: 'learn', wrongOnly: { quiz: false, pyq: false } };
+  var st = { subj: 'Biology', open: null, tab: 'learn', wrongOnly: { quiz: false, pyq: false }, show: {} };
 
   var TABS = [
     ['learn', '🧠', 'Learn'],
+    ['formulas', '📐', 'Formulas'],
     ['tables', '📊', 'Tables'],
     ['diagrams', '🖼️', 'Diagrams'],
     ['traps', '🪤', 'NEET Traps'],
     ['pyq', '🎯', 'PYQ'],
     ['rapid', '⚡', 'Rapid'],
+    ['links', '🔗', 'Links'],
     ['quiz', '❓', 'Quiz'],
-    ['qa', '📘', 'NCERT Qs'],
-    ['links', '🔗', 'Links & Wow']   /* optional: shown only when chapter has c.links */
+    ['qa', '📘', 'NCERT Qs']
   ];
+  function tabsFor(c) { return TABS.filter(function (t) { return (t[0] !== 'formulas' || (c.formulas && c.formulas.length)) && (t[0] !== 'links' || (c.links && c.links.length)); }); }
 
   function chapters() { return window.NCERT_CHAPTERS || []; }
   function chap(id) { return chapters().filter(function (c) { return c.id === id; })[0]; }
   function E(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
-  function F(s) { return E(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function F(s) { return E(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>'); }
   function persist() { try { save(); } catch (_) {} }
   function rr(top) {
     var els = [document.scrollingElement, document.querySelector('main'), (document.getElementById('view') || {}).parentElement].filter(Boolean);
@@ -41,6 +43,7 @@
     if (!g.steps) g.steps = {};
     if (!g.quiz) g.quiz = {};
     if (!g.pyq) g.pyq = {};
+    if (!g.cyu) g.cyu = {};
     if (!Array.isArray(g.rev)) g.rev = [];
     return g;
   }
@@ -51,7 +54,9 @@
     var right = qa.filter(function (k) { var q = c.quiz.filter(function (x) { return x.id === k; })[0]; return q && g.quiz[k] === q.a; }).length;
     var pa = Object.keys(g.pyq).filter(function (k) { return c.pyq.list.some(function (q) { return q.id === k; }); });
     var pr = pa.filter(function (k) { var q = c.pyq.list.filter(function (x) { return x.id === k; })[0]; return q && g.pyq[k] === q.a; }).length;
-    return { done: done, total: c.steps.length, pct: c.steps.length ? Math.round(done * 100 / c.steps.length) : 0, qAns: qa.length, qRight: right, qTotal: c.quiz.length, pAns: pa.length, pRight: pr, pTotal: c.pyq.list.length, rev: g.rev.length, last: g.rev.length ? g.rev[g.rev.length - 1] : '' };
+    var cyuTotal = 0, cyuYes = 0;
+    c.steps.forEach(function (s) { (s.cyu || []).forEach(function (x, i) { cyuTotal++; if (g.cyu[s.id + '.' + i] === 'y') cyuYes++; }); });
+    return { cyuTotal: cyuTotal, cyuYes: cyuYes, done: done, total: c.steps.length, pct: c.steps.length ? Math.round(done * 100 / c.steps.length) : 0, qAns: qa.length, qRight: right, qTotal: c.quiz.length, pAns: pa.length, pRight: pr, pTotal: c.pyq.list.length, rev: g.rev.length, last: g.rev.length ? g.rev[g.rev.length - 1] : '' };
   }
 
   /* ---------------------------------------------------------------- CSS */
@@ -140,15 +145,32 @@
       '.nc-bars .lab{flex:0 0 38%;font-weight:700}',
       '.nc-bars .tr{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}',
       '.nc-bars .tr i{display:block;height:100%;border-radius:99px;background:rgb(var(--c));box-shadow:0 0 12px rgba(var(--c),.8)}',
-      '.nc-wow{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}',
-      '.nc-wow>div{--c:56,189,248;border-radius:14px;padding:10px 12px;border:1px solid rgba(var(--c),.55);background:linear-gradient(140deg,rgba(var(--c),.16),rgba(var(--c),.03) 70%);box-shadow:0 0 14px rgba(var(--c),.2)}',
-      '.nc-wow b{display:block;font-size:13px;margin-bottom:4px;color:rgb(var(--c))}',
-      '.nc-wow p{margin:0;font-size:12px;line-height:1.7}',
-      '.nc-det{border-top:1px solid rgba(var(--c),.2);padding:8px 0}',
-      '.nc-det:first-of-type{border-top:0}',
-      '.nc-det summary{cursor:pointer;font-size:13px;font-weight:700;color:rgb(var(--c));line-height:1.6}',
-      '.nc-det p{margin:6px 0 0;font-size:12.5px;line-height:1.75}',
-      '.nc-neet{border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.7;margin-top:8px;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.45)}',
+      '.nc-skc{position:relative;margin:12px 0 6px;border-radius:14px;padding:16px 12px 10px;border:1px solid rgba(96,165,250,.7);background:linear-gradient(160deg,rgba(37,99,235,.28),rgba(14,165,233,.1));box-shadow:0 0 16px rgba(56,189,248,.25)}',
+      '.nc-skc:before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:10px;background:radial-gradient(circle,#e5e7eb 0 3px,transparent 3.5px) 0 0/16px 10px repeat-x;opacity:.9}',
+      '.nc-skc .h{font-weight:900;letter-spacing:.18em;font-size:13px;color:#fff;margin-bottom:6px;text-shadow:0 0 10px rgba(56,189,248,.8)}',
+      '.nc-skc ul{margin:0;padding-left:18px}.nc-skc li{font-size:12.5px;line-height:1.75;margin:3px 0}',
+      '.nc-ex{margin:10px 0 4px;border-radius:14px;padding:10px 12px;border:1px solid rgba(245,158,11,.6);background:rgba(245,158,11,.08);box-shadow:0 0 14px rgba(245,158,11,.14)}',
+      '.nc-ex .h{font-size:12px;font-weight:800;color:#fbbf24;margin-bottom:4px}',
+      '.nc-ex .q{font-size:12.5px;line-height:1.7;font-weight:600}',
+      '.nc-ex ol{margin:6px 0 4px;padding-left:20px}.nc-ex li{font-size:12.5px;line-height:1.7;margin:2px 0}',
+      '.nc-ex .a{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.5);font-size:12.5px;font-weight:700}',
+      '.nc-rec{margin-top:8px;border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.7;background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.5)}',
+      '.nc-link{margin-top:8px;border-radius:12px;padding:8px 11px;font-size:12px;line-height:1.7;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.55)}',
+      '.nc-link ul{margin:4px 0 0;padding-left:18px}.nc-link li{font-size:12px;line-height:1.65;margin:2px 0}',
+      '.nc-cyu{margin-top:10px;border-radius:14px;padding:9px 11px;border:1px dashed rgba(45,212,191,.7);background:rgba(45,212,191,.07)}',
+      '.nc-cyu h5{margin:0 0 6px;font-size:12px;color:#2dd4bf}',
+      '.nc-cyu .cq{font-size:12.5px;line-height:1.7;font-weight:600;margin:6px 0 4px}',
+      '.nc-cyu .ca{margin-top:6px;padding:7px 10px;border-radius:10px;font-size:12.5px;line-height:1.7;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.5)}',
+      '.nc-cyu .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}',
+      '.nc-cyu .row button.on{box-shadow:0 0 12px rgba(var(--c),.55)}',
+      '.nc-fm{padding:9px 0;border-top:1px solid rgba(var(--c),.2)}.nc-fm:first-of-type{border-top:0}',
+      '.nc-fm .f{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:800;color:rgb(var(--c));text-shadow:0 0 10px rgba(var(--c),.45);overflow-wrap:anywhere}',
+      '.nc-fm .n{font-size:11px;color:var(--muted);margin:1px 0 3px}',
+      '.nc-fm .u{font-size:12.5px;line-height:1.7}',
+      '.nc-fm .w{font-size:12px;line-height:1.65;margin-top:3px;color:#fb7185}',
+      '.nc-svg svg{max-width:100%;height:auto;border-radius:12px;border:2px solid rgba(var(--c),.55);box-shadow:0 0 18px rgba(var(--c),.3);background:rgba(15,23,42,.55);color:#e2e8f0}',
+      'html.theme-light .nc-svg svg{background:#fff;color:#0f172a}',
+      'html.theme-light .nc-skc .h{color:#0f172a;text-shadow:none}',
       'html.theme-light .nc-card h4,html.theme-light .nc-tab.on,html.theme-light .nc-sbtn.on,html.theme-light .nc-chip{filter:brightness(.72)}',
       'html.theme-light .nc-tabs{background:linear-gradient(var(--bg,#f5f6f8) 75%,transparent)}',
       'html.theme-light .nc-bar,html.theme-light .nc-bars .tr{background:rgba(0,0,0,.08)}'
@@ -161,9 +183,10 @@
   function figHTML(c, id) {
     var f = (c.figs || []).filter(function (x) { return x.id === id; })[0];
     if (!f) return '';
+    if (f.svg) return '<div class="nc-fig nc-svg" style="--c:' + f.c + '">' + f.svg + '<small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
     var key = String(f.src || '').split('/').pop().replace(/\.[a-z]+$/i, '');
     var src = (window.NCERT_IMG && window.NCERT_IMG[key]) || f.src;
-    return '<div class="nc-fig" style="--c:' + f.c + '"><img src="' + E(src) + '" alt="' + E(f.t) + '" onerror="this.style.display=\'none\';this.nextElementSibling.insertAdjacentHTML(\'afterbegin\',\'<b>⚠️ Image load nahi hui — ncert-img-' + E(c.no) + '.js file check karo.</b><br>\')" onclick="ncZoom(this.src)"><small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
+    return '<div class="nc-fig" style="--c:' + f.c + '"><img src="' + E(src) + '" alt="' + E(f.t) + '" onerror="this.style.display=\'none\';this.nextElementSibling.insertAdjacentHTML(\'afterbegin\',\'<b>⚠️ Image load nahi hui — ncert-img-XX.js file check karo.</b><br>\')" onclick="ncZoom(this.src)"><small><b>' + E(f.t) + '</b><br>' + F(f.cap) + '</small></div>';
   }
   function tableHTML(t) {
     var h = '<div class="nc-card" style="--c:' + t.c + '"><h4>' + E(t.t) + '</h4><div class="nc-tw"><table><thead><tr>' + t.head.map(function (x) { return '<th>' + E(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
@@ -216,16 +239,59 @@
       h += '<ul>' + s.body.map(function (b) { return '<li>' + F(b) + '</li>'; }).join('') + '</ul>';
       if (s.fig) h += figHTML(c, s.fig);
       if (s.fig2) h += figHTML(c, s.fig2);
+      (s.figs || []).forEach(function (fid) { h += figHTML(c, fid); });
+      if (s.skc && s.skc.length) h += '<div class="nc-skc"><div class="h">SKC</div><ul>' + s.skc.map(function (b) { return '<li>' + F(b) + '</li>'; }).join('') + '</ul></div>';
+      (s.ex || []).forEach(function (x) {
+        h += '<div class="nc-ex"><div class="h">✏️ ' + F(x.t || 'Solved example') + '</div><div class="q">' + F(x.q) + '</div>' + (x.steps && x.steps.length ? '<ol>' + x.steps.map(function (t) { return '<li>' + F(t) + '</li>'; }).join('') + '</ol>' : '') + (x.ans ? '<div class="a">✅ ' + F(x.ans) + '</div>' : '') + '</div>';
+      });
       if (s.key && s.key.length) h += '<div class="nc-key">' + s.key.map(function (k) { return chip(k, s.c); }).join('') + '</div>';
       if (s.trick) h += '<div class="nc-trick">💡 <b>Yaad rakhne ka trick:</b> ' + F(s.trick) + '</div>';
       if (s.alert) h += '<div class="nc-alert">🪤 <b>NEET alert:</b> ' + F(s.alert) + '</div>';
+      if (s.neet) h += '<div class="nc-rec" style="background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.45)">🎯 <b>NEET me kaise aata hai:</b> ' + F(s.neet) + '</div>';
+      if (s.rapid) h += '<div class="nc-rec">⚡ <b>Rapid recap:</b> ' + F(s.rapid) + '</div>';
+      if (s.link && s.link.length) h += '<div class="nc-link">🔗 <b>Dusre chapters se link:</b><ul>' + s.link.map(function (l) { return '<li>' + F(l) + '</li>'; }).join('') + '</ul></div>';
+      if (s.cyu && s.cyu.length) h += cyuHTML(c, s, g);
       h += '</div>';
     });
     return h;
   }
+  function cyuHTML(c, s, g) {
+    var h = '<div class="nc-cyu" style="--c:45,212,191"><h5>🧪 Check your understanding</h5>';
+    s.cyu.forEach(function (x, i) {
+      var k = s.id + '.' + i, mark = g.cyu[k], open = st.show[k] || mark;
+      h += '<div class="cq">Q' + (i + 1) + '. ' + F(x.q) + '</div>';
+      if (!open) h += '<button type="button" class="nc-btn" style="--c:45,212,191" onclick="ncShow(\'' + k + '\')">👀 Pehle khud socho — phir answer dekho</button>';
+      else {
+        h += '<div class="ca">' + F(x.a) + '</div><div class="row"><button type="button" class="nc-btn' + (mark === 'y' ? ' on' : '') + '" style="--c:34,197,94" onclick="ncCyu(\'' + c.id + '\',\'' + k + '\',\'y\')">✅ Khud sahi kiya</button><button type="button" class="nc-btn' + (mark === 'n' ? ' on' : '') + '" style="--c:244,63,94" onclick="ncCyu(\'' + c.id + '\',\'' + k + '\',\'n\')">❌ Dobara padhunga</button></div>';
+      }
+    });
+    return h + '</div>';
+  }
+  function formulasHTML(c) {
+    var h = '<div class="nc-note" style="margin:0 0 10px">Har formula ke niche likha hai ki <b>kab</b> aur <b>kaise</b> use karna hai. Sabse neeche tumhari apni PW formula sheet attach hai (tap = zoom).</div>';
+    c.formulas.forEach(function (gp) {
+      h += '<div class="nc-card" style="--c:' + gp.c + '"><h4>' + E(gp.t) + '</h4>';
+      gp.items.forEach(function (it) {
+        h += '<div class="nc-fm" style="--c:' + gp.c + '"><div class="f">' + F(it.f) + '</div>' + (it.n ? '<div class="n">' + F(it.n) + '</div>' : '') + '<div class="u">🛠️ <b>Kaise use karein:</b> ' + F(it.use) + '</div>' + (it.w ? '<div class="w">⚠️ ' + F(it.w) + '</div>' : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    if (c.mySheet) {
+      h += '<div class="nc-card" style="--c:56,189,248"><h4>📎 ' + E(c.mySheet.t) + '</h4><div class="nc-note" style="margin:0 0 6px">' + F(c.mySheet.note || '') + '</div>';
+      c.mySheet.imgs.forEach(function (im) {
+        var src = (window.NCERT_IMG && window.NCERT_IMG[im.key]) || '';
+        h += '<div class="nc-fig" style="--c:56,189,248">' + (src ? '<img src="' + E(src) + '" alt="' + E(im.cap) + '" onclick="ncZoom(this.src)">' : '<b>⚠️ ' + E(im.key) + ' load nahi hui — ncert-img file check karo.</b>') + '<small><b>' + E(im.cap) + '</b></small></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+  function linksHTML(c) {
+    return '<div class="nc-note" style="margin:0 0 10px">Ye chapter akela nahi hai — neeche dekho kis chapter me kaise wapas aata hai. Yehi cheez tumhe numericals me speed degi.</div>' + c.links.map(tableHTML).join('');
+  }
   function tablesHTML(c) { return c.tables.map(tableHTML).join(''); }
   function diagramsHTML(c) {
-    var h = '<div class="nc-note" style="margin:0 0 10px">Figures NCERT ke chapter se crop kiye hain — image tap karo to full-screen zoom.</div>';
+    var h = '<div class="nc-note" style="margin:0 0 10px">' + (c.figNote || 'Figures NCERT ke chapter se crop kiye hain — image tap karo to full-screen zoom.') + '</div>';
     h += c.figs.map(function (f) { return '<div class="nc-card" style="--c:' + f.c + '"><h4>' + E(f.t) + '</h4>' + figHTML(c, f.id) + '</div>'; }).join('');
     h += '<div class="section-head" style="margin:6px 0 10px"><h3>🔀 Flow charts</h3><small>STEP BY STEP</small></div>';
     h += c.flows.map(flowHTML).join('');
@@ -240,13 +306,14 @@
   function pyqHTML(c) {
     var g = store(c.id), p = c.pyq, h = '';
     var max = Math.max.apply(null, p.analysis.map(function (a) { return a.n; }));
-    h += '<div class="nc-card" style="--c:244,63,94"><h4>🎯 PYQ analysis (verified set: ' + p.list.length + ' Qs)</h4><div class="nc-bars">' +
+    h += '<div class="nc-card" style="--c:244,63,94"><h4>🎯 PYQ analysis (' + (p.listLabel || 'verified set') + ': ' + p.list.length + ' Qs)</h4><div class="nc-bars">' +
       p.analysis.map(function (a) { return '<div class="row" style="--c:' + a.c + '"><span class="lab">' + E(a.tag) + '</span><span class="tr"><i style="width:' + Math.round(a.n * 100 / max) + '%"></i></span><b>' + a.n + '</b></div><div class="nc-note" style="margin:0 0 4px">' + F(a.note) + '</div>'; }).join('') +
       '</div></div>';
     if (p.marked && p.marked.length) {
-      h += '<div class="nc-card" style="--c:34,197,94"><h4>' + (p.markedTitle ? E(p.markedTitle) : '📌 Tumhare PDF ke NEET-marked lines') + ' (' + p.marked.length + ')</h4><div class="nc-note" style="margin:0 0 6px">' + (p.markedNote ? F(p.markedNote) : 'Ye tumne apni annotated NCERT PDF me NEET year ke saath mark kiye the — in lines ko sabse pehle pakka karo.') + '</div>' +
+      h += '<div class="nc-card" style="--c:34,197,94"><h4>📌 Tumhare PDF ke NEET-marked lines (' + p.marked.length + ')</h4><div class="nc-note" style="margin:0 0 6px">Ye tumne apni annotated NCERT PDF me NEET year ke saath mark kiye the — in lines ko sabse pehle pakka karo.</div>' +
         p.marked.map(function (m) { return '<div class="nc-qa"><b class="q"><span class="nc-tag">' + E(m.y) + '</span>' + E(m.where || '') + '</b><p>' + F(m.line) + '</p></div>'; }).join('') + '</div>';
     }
+    (p.tables || []).forEach(function (t) { h += tableHTML(t); });
     h += '<div class="nc-card" style="--c:245,158,11"><h4>📈 Pattern</h4><ul>' + p.patterns.map(function (x) { return '<li>' + F(x) + '</li>'; }).join('') + '</ul><div class="nc-note">' + F(p.note) + '</div></div>';
     h += '<div class="nc-note" style="margin:0 0 8px">' + F(p.source) + ' <i>(Options ko Hinglish me likha hai; meaning same.)</i></div>';
     var s = stats(c);
@@ -260,7 +327,7 @@
   function rapidHTML(c) {
     var r = c.rapid, h = '';
     h += '<div class="nc-card" style="--c:56,189,248"><h4>🔢 Number wall</h4><div class="nc-num">' + r.numbers.map(function (n) { return '<div><b>' + E(n[0]) + '</b>' + F(n[1]) + '</div>'; }).join('') + '</div></div>';
-    h += '<div class="nc-card" style="--c:34,197,94"><h4>🧮 Formulas</h4>' + r.formulas.map(function (f) { return '<span class="nc-pill">' + E(f) + '</span>'; }).join('') + '</div>';
+    h += '<div class="nc-card" style="--c:34,197,94"><h4>🧮 Formulas</h4>' + r.formulas.map(function (f) { return '<span class="nc-pill">' + F(f) + '</span>'; }).join('') + '</div>';
     h += '<div class="nc-card" style="--c:236,72,153"><h4>🧠 Mnemonics</h4><ul>' + r.mnemonics.map(function (m) { return '<li>' + F(m) + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="nc-card" style="--c:245,158,11"><h4>⚡ One-liners (last-day revision)</h4><ul>' + r.oneliners.map(function (m) { return '<li>' + F(m) + '</li>'; }).join('') + '</ul></div>';
     return h;
@@ -284,48 +351,29 @@
       c.ncertQs.map(function (x) { return '<div class="nc-qa"><b class="q">' + F(x.q) + '</b><p>' + F(x.a) + '</p></div>'; }).join('') + '</div>';
   }
 
-  function linksHTML(c) {
-    var L = c.links, h = '';
-    if (!L) return '<div class="nc-note">Is chapter me abhi Links &amp; Wow nahi hai.</div>';
-    h += '<div class="nc-card" style="--c:56,189,248"><h4>🔗 Links &amp; Wow</h4><div class="nc-note" style="margin:0">' + F(L.intro || '') + '</div></div>';
-    if (L.map) h += tableHTML(L.map);
-    h += '<div class="section-head" style="margin:6px 0 10px"><h3>🧩 Dusre chapters se connection</h3><small>CONNECT THE DOTS</small></div>';
-    (L.connections || []).forEach(function (x) {
-      h += '<div class="nc-card" style="--c:' + x.c + '"><h4><span>' + x.emoji + '</span><span>' + E(x.ch) + '</span></h4><ul>' + x.points.map(function (p) { return '<li>' + F(p) + '</li>'; }).join('') + '</ul>' + (x.neet ? '<div class="nc-neet">🎯 <b>NEET link:</b> ' + F(x.neet) + '</div>' : '') + '</div>';
-    });
-    if (L.wow && L.wow.length) {
-      h += '<div class="section-head" style="margin:6px 0 10px"><h3>🤯 Ye to pata hi nahi tha!</h3><small>WOW FACTS</small></div><div class="nc-card" style="--c:236,72,153"><div class="nc-wow">' +
-        L.wow.map(function (w) { return '<div style="--c:' + w.c + '"><b>' + w.emoji + ' ' + E(w.t) + '</b><p>' + F(w.body) + '</p></div>'; }).join('') + '</div></div>';
-    }
-    if (L.think && L.think.length) {
-      h += '<div class="nc-card" style="--c:139,92,246"><h4>🧠 Soch ke dekho</h4><div class="nc-note" style="margin:0 0 6px">Pehle khud socho, phir question tap karke answer kholo.</div>' +
-        L.think.map(function (t) { return '<details class="nc-det"><summary>' + F(t.q) + '</summary><p>' + F(t.a) + '</p></details>'; }).join('') + '</div>';
-    }
-    return h;
-  }
-
   /* --------------------------------------------------------------- views */
   function homeHTML() {
     var list = chapters().filter(function (c) { return c.subject === st.subj; }).sort(function (a, b) { return a.no - b.no; });
+    var nB = chapters().filter(function (c) { return c.subject === 'Biology'; }).length, nP = chapters().filter(function (c) { return c.subject === 'Physics'; }).length;
     var total = 0, done = 0;
     chapters().forEach(function (c) { var s = stats(c); total += s.total; done += s.done; });
     var h = '<div class="nc-hero"><h2>📚 NCERT Lab</h2><p>Chapter-wise concept revision: step-by-step notes, tables, diagrams, flow charts, NEET traps, PYQ analysis aur practice questions — padhne ke baad turant test.</p><div class="nc-chips">' +
-      chip('📖 ' + chapters().length + ' chapter ready', '56,189,248') + chip('✅ ' + done + '/' + total + ' steps done', '34,197,94') + chip('🧬 Biology first', '236,72,153') + '</div></div>';
-    h += '<div class="nc-subj"><button type="button" class="nc-sbtn on" style="--c:34,197,94">🧬 Biology</button><button type="button" class="nc-sbtn soon" style="--c:245,158,11" disabled>⚛️ Physics · soon</button><button type="button" class="nc-sbtn soon" style="--c:236,72,153" disabled>🧪 Chemistry · soon</button></div>';
+      chip('📖 ' + chapters().length + ' chapter ready', '56,189,248') + chip('✅ ' + done + '/' + total + ' steps done', '34,197,94') + chip(nP ? '⚛️ Physics live' : '🧬 Biology first', '236,72,153') + '</div></div>';
+    h += '<div class="nc-subj"><button type="button" class="nc-sbtn' + (st.subj === 'Biology' ? ' on' : '') + '" style="--c:34,197,94" onclick="ncSubj(\'Biology\')">🧬 Biology · ' + nB + '</button>' + (nP ? '<button type="button" class="nc-sbtn' + (st.subj === 'Physics' ? ' on' : '') + '" style="--c:245,158,11" onclick="ncSubj(\'Physics\')">⚛️ Physics · ' + nP + '</button>' : '<button type="button" class="nc-sbtn soon" style="--c:245,158,11" disabled>⚛️ Physics · soon</button>') + '<button type="button" class="nc-sbtn soon" style="--c:236,72,153" disabled>🧪 Chemistry · soon</button></div>';
     h += '<div class="nc-grid">';
     list.forEach(function (c) {
       var s = stats(c);
       h += '<button type="button" class="nc-ch" style="--c:' + c.c + '" onclick="ncOpen(\'' + c.id + '\')"><span class="em">' + c.emoji + '</span><div class="no">CLASS ' + E(c.cls) + ' · CH ' + c.no + '</div><h3>' + E(c.title) + '</h3><div class="nc-note" style="margin:0">' + E(c.unit) + '</div><div class="nc-bar"><i style="width:' + s.pct + '%"></i></div><div class="nc-note" style="margin:0">' + s.done + '/' + s.total + ' steps · Quiz ' + s.qRight + '/' + s.qTotal + ' · Revised ' + s.rev + '×</div></button>';
     });
-    h += '<div class="nc-add">➕ Agla chapter (PDF) bhejo — main isi format me yahan add kar dunga: concepts, tables, diagrams, PYQ, traps, quiz.</div></div>';
+    h += '<div class="nc-add">➕ Agla ' + st.subj + ' chapter (NCERT PDF + PYQ blueprint + apni formula sheet) bhejo — main isi format me add kar dunga.</div></div>';
     return h;
   }
   function chapterHTML(c) {
     var s = stats(c);
     var h = '<div class="nc-top"><button type="button" class="nc-btn" onclick="ncBack()">← NCERT Lab</button><button type="button" class="nc-btn" style="--c:34,197,94" onclick="ncRevise(\'' + c.id + '\')">✔ Revision done</button><button type="button" class="nc-btn" style="--c:245,158,11" onclick="ncMission(\'' + c.id + '\')">➕ Mission</button></div>';
-    h += '<div class="nc-hero" style="--c:' + c.c + '"><div class="nc-chips" style="margin:0 0 6px">' + chip('CLASS ' + c.cls + ' · CH ' + c.no, c.c) + chip(c.unit, '236,72,153') + '</div><h2>' + c.emoji + ' ' + E(c.title) + '</h2><p>' + F(c.lead) + '</p><div class="nc-bar" style="--c:' + c.c + '"><i style="width:' + s.pct + '%"></i></div><p>' + s.done + '/' + s.total + ' steps done · Quiz ' + s.qRight + '/' + s.qTotal + ' sahi · PYQ ' + s.pRight + '/' + s.pTotal + ' · Revised ' + s.rev + '×' + (s.last ? ' (last: ' + E(s.last) + ')' : '') + '</p><p style="margin-top:6px">🎯 ' + F(c.weight) + '</p></div>';
-    h += '<div class="nc-tabs">' + TABS.filter(function (t) { return t[0] !== 'links' || c.links; }).map(function (t) { return '<button type="button" class="nc-tab' + (st.tab === t[0] ? ' on' : '') + '" onclick="ncTab(\'' + t[0] + '\')">' + t[1] + ' ' + t[2] + '</button>'; }).join('') + '</div>';
-    var body = ({ learn: learnHTML, tables: tablesHTML, diagrams: diagramsHTML, traps: trapsHTML, pyq: pyqHTML, rapid: rapidHTML, quiz: quizHTML, qa: qaHTML, links: linksHTML }[st.tab] || learnHTML)(c);
+    h += '<div class="nc-hero" style="--c:' + c.c + '"><div class="nc-chips" style="margin:0 0 6px">' + chip('CLASS ' + c.cls + ' · CH ' + c.no, c.c) + chip(c.unit, '236,72,153') + '</div><h2>' + c.emoji + ' ' + E(c.title) + '</h2><p>' + F(c.lead) + '</p><div class="nc-bar" style="--c:' + c.c + '"><i style="width:' + s.pct + '%"></i></div><p>' + s.done + '/' + s.total + ' steps done · Quiz ' + s.qRight + '/' + s.qTotal + ' sahi · PYQ ' + s.pRight + '/' + s.pTotal + (s.cyuTotal ? ' · Self-check ' + s.cyuYes + '/' + s.cyuTotal : '') + ' · Revised ' + s.rev + '×' + (s.last ? ' (last: ' + E(s.last) + ')' : '') + '</p><p style="margin-top:6px">🎯 ' + F(c.weight) + '</p></div>';
+    h += '<div class="nc-tabs">' + tabsFor(c).map(function (t) { return '<button type="button" class="nc-tab' + (st.tab === t[0] ? ' on' : '') + '" onclick="ncTab(\'' + t[0] + '\')">' + t[1] + ' ' + t[2] + '</button>'; }).join('') + '</div>';
+    var body = ({ learn: learnHTML, formulas: formulasHTML, links: linksHTML, tables: tablesHTML, diagrams: diagramsHTML, traps: trapsHTML, pyq: pyqHTML, rapid: rapidHTML, quiz: quizHTML, qa: qaHTML }[st.tab] || learnHTML)(c);
     return h + body;
   }
 
@@ -340,12 +388,15 @@
       console.error('NCERT Lab render error', e);
       body = '<div class="card"><p class="muted">NCERT Lab load nahi hua: ' + E(String(e && e.message || e)) + '</p></div>';
     }
-    if (!chapters().length) body = '<div class="card"><p class="muted" style="font-size:12px">NCERT content load nahi hua. Page refresh karo (ncert-chXX.js files check karo).</p></div>';
+    if (!chapters().length) body = '<div class="card"><p class="muted" style="font-size:12px">NCERT content load nahi hua. Page refresh karo (ncert-ch17.js check karo).</p></div>';
     return '<div class="nc-wrap">' + body + '</div>';
   };
 
   /* ------------------------------------------------------------ actions */
-  window.ncOpen = function (id) { st.open = id; st.tab = 'learn'; rr(true); };
+  window.ncOpen = function (id) { var c = chap(id); if (c) st.subj = c.subject; st.open = id; st.tab = 'learn'; rr(true); };
+  window.ncSubj = function (sj) { st.subj = sj; rr(true); };
+  window.ncShow = function (k) { st.show[k] = 1; rr(false); };
+  window.ncCyu = function (cid, k, v) { var g = store(cid); g.cyu[k] = v; persist(); rr(false); };
   window.ncBack = function () { st.open = null; rr(true); };
   window.ncTab = function (t) { st.tab = t; rr(true); };
   window.ncStep = function (cid, sid) { var g = store(cid); if (g.steps[sid]) delete g.steps[sid]; else g.steps[sid] = 1; persist(); rr(false); };
