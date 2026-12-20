@@ -6984,6 +6984,8 @@ function chDates(ch){const a=[];for(let d=ch.start,g=0;d<=ch.end&&g<400;d=chAdd(
 function chQtOn(date){let c=0,w=0,wt=0,sets=0;(db.qtSessions||[]).filter(r=>r.date===date).forEach(r=>{sets++;(r.items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w'){w++;if(i.mt)wt++}})});return{c,w,wt,sets}}
 function chRuleEval(ch,ru,date){
   const m=ru.metric,tg=Number(ru.target)||0,lg=(((ch.log||{})[date]||{}).v)||{};
+  // Tick mode: every rule is manually marked, regardless of its usual auto/manual metric.
+  if(ch.mode==='tick'){const val=!!lg[ru.id],pass=val;return{rule:ru,val,pass,text:pass?'Done ✓':'Tick karo',short:pass?'✓':'–',pct:pass?1:0,has:true}}
   let val=0,pass=false,text='',short='',pct=0,has=true;
   if(m==='focus_hours'){const mins=Math.round(calHoursOn(date)*60);val=mins/60;pass=mins>=Math.round(tg*60);text=`${(mins/60).toFixed(1)}h / ${tg}h`;short=(mins/60).toFixed(1)+'h';pct=tg?mins/(tg*60):0}
   else if(m==='deep_blocks'){const bm=Number(ru.blockMin)||50;val=(db.sessions||[]).filter(x=>x.date===date&&(+x.minutes||0)>=bm).length;pass=val>=tg;text=`${val} / ${tg} blocks (${bm}+ min)`;short=String(val);pct=tg?val/tg:0}
@@ -7184,7 +7186,7 @@ function chRuleRow(ch,d,row){
   const ru=row.rule,m=CH_M[ru.metric]||{emoji:'•'},c=chColor(ch);
   const mark=row.pass?'<span class="chx-ok">✓</span>':'<span class="chx-no">○</span>';
   let ctl='';
-  if(ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.5)':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
+  if(ch.mode==='tick'||ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.5)':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
   else if(ru.metric==='number')ctl=`<input type="number" step="any" inputmode="decimal" class="chx-num" value="${row.has?esc(String(row.val)):''}" placeholder="${esc(ru.unit||'')}" onchange="chSetNum('${ch.id}','${d}','${ru.id}',this.value)">`;
   else ctl='<span class="muted" style="font-size:10px">AUTO</span>';
   let proof='';
@@ -7275,6 +7277,7 @@ function chFormHTML(){
   <div class="chx-row"><span class="muted" style="font-size:11px">Colour:</span>${CH_COLORS.map(x=>`<button type="button" class="chx-dot${d.color===x?' on':''}" style="background:${x};box-shadow:0 0 10px ${x}99" onclick="chDraft.color='${x}';render()"></button>`).join('')}</div>
   <div style="margin-top:10px"><label class="muted" style="font-size:10px">DURATION</label><div class="chx-row" style="margin-top:4px">${days}<input type="number" class="chx-num" style="width:70px" min="3" max="120" value="${d.days}" onchange="chSetDays(this.value)"><span class="muted" style="font-size:11px">din</span></div></div>
   <div class="chx-warn" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)">💡 ${esc(chDaysHint(d.days))}</div>
+  <div style="margin-top:12px"><b style="font-size:12px">Tracking Mode — ek hi select karo</b><div class="chx-row" style="margin-top:5px"><button type="button" class="chx-chip ${d.mode!=='tick'?'on':''}" onclick="chDraft.mode='auto';render()">⚙️ Auto Mode</button><button type="button" class="chx-chip ${d.mode==='tick'?'on':''}" onclick="chDraft.mode='tick';render()">☑️ Tick Mode</button></div><div class="muted" style="font-size:10px;margin-top:4px">${d.mode==='tick'?'Har rule ko Yes / Tick se manually mark karna hoga.':'Auto rules app se track honge; Yes/No habit rules manually tick honge.'}</div></div>
   <div class="chx-row"><span class="muted" style="font-size:11px">Start:</span><button type="button" class="chx-chip ${d.start==='today'?'on':''}" onclick="chDraft.start='today';render()">Aaj</button><button type="button" class="chx-chip ${d.start==='tomorrow'?'on':''}" onclick="chDraft.start='tomorrow';render()">Kal</button><span class="muted" style="font-size:11px;margin-left:8px">Allowed miss:</span><input type="number" class="chx-num" style="width:64px" min="0" max="30" value="${d.allowed}" onchange="chDraft.allowed=Math.max(0,parseInt(this.value)||0)"></div>
   <div style="margin-top:14px"><b style="font-size:12px">Rules — din complete tab jab saare rules pass ho</b></div>
   <div style="margin-top:6px">${d.rules.map((r,i)=>chRuleEditHTML(r,i)).join('')||'<div class="empty">Koi rule nahi — niche se add karo.</div>'}</div>
@@ -7374,7 +7377,7 @@ window.chToggle=(id,d,rid)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>toda
 window.chSetNum=(id,d,rid,val)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);if(val===''||isNaN(Number(val)))delete l.v[rid];else l.v[rid]=Number(val);save();chMemo.clear();chReconcile(true);render()};
 window.chSetNote=(id,d,val)=>{const ch=chList().find(c=>c.id===id);if(!ch)return;chLogFor(ch,d).note=String(val||'').slice(0,200);save()};
 window.chNew=key=>{chDraft=chTplDraft(key||'custom');chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
-function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.length-1];return{tpl:t.key,emoji:t.emoji,name:t.name,days:t.days,allowed:t.allowed,start:'today',color:CH_TPL_COLOR[t.key]||'#8b5cf6',rules:t.rules()}}
+function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.length-1];return{tpl:t.key,emoji:t.emoji,name:t.name,days:t.days,allowed:t.allowed,start:'today',mode:'auto',color:CH_TPL_COLOR[t.key]||'#8b5cf6',rules:t.rules()}}
 window.chPickTpl=key=>{const keep=chDraft&&chDraft.start;chDraft=chTplDraft(key);if(keep)chDraft.start=keep;render()};
 window.chSetDays=n=>{n=Math.max(3,Math.min(120,parseInt(n)||15));chDraft.days=n;chDraft.allowed=n<=7?0:n<=15?1:n<=21?2:n<=30?3:4;render()};
 window.chRuleSet=(i,f,v)=>{const r=chDraft.rules[i];if(!r)return;if(f==='target'||f==='blockMin')r[f]=parseFloat(v);else r[f]=v};
@@ -7392,7 +7395,7 @@ window.chCreate=()=>{
     if(r.metric!=='check'&&r.metric!=='number'&&!(Number(r.target)>0)){toast('Rule "'+r.label+'" ka target 0 se zyada rakho');return}
   }
   const t=today(),start=d.start==='tomorrow'?chAdd(t,1):t,days=Math.max(3,Math.min(120,parseInt(d.days)||15));
-  const ch={id:crypto.randomUUID(),color:d.color||CH_TPL_COLOR[d.tpl]||'#8b5cf6',name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
+  const ch={id:crypto.randomUUID(),color:d.color||CH_TPL_COLOR[d.tpl]||'#8b5cf6',name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),mode:d.mode==='tick'?'tick':'auto',rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
   chList().push(ch);chDraft=null;chTab='home';chDate=null;chOpen=ch.id;save();chMemo.clear();chReconcile(true);
   toast('🚀 Challenge shuru: '+name);render();
 };
@@ -7403,7 +7406,7 @@ window.chResume=id=>{
   ch.end=chAdd(ch.end,n);delete ch.pauseFrom;ch.status=ch.start>t?'upcoming':'active';save();chMemo.clear();toast('▶ Resume — end date '+n+' din aage');render();
 };
 window.chRename=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const v=prompt('Naya naam:',ch.name);if(v&&v.trim()){ch.name=v.trim().slice(0,60);save();render()}};
-window.chRestart=id=>{const o=chList().find(c=>c.id===id);if(!o)return;chDraft={tpl:o.tpl||'custom',color:chColor(o),emoji:o.emoji||'🏆',name:o.name,days:o.days,allowed:o.allowed||0,start:'today',rules:(o.rules||[]).map(r=>({...r,id:chUid()}))};chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
+window.chRestart=id=>{const o=chList().find(c=>c.id===id);if(!o)return;chDraft={tpl:o.tpl||'custom',color:chColor(o),emoji:o.emoji||'🏆',name:o.name,days:o.days,allowed:o.allowed||0,start:'today',mode:o.mode==='tick'?'tick':'auto',rules:(o.rules||[]).map(r=>({...r,id:chUid()}))};chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
 window.chColorNext=id=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const i=CH_COLORS.indexOf(chColor(ch));ch.color=CH_COLORS[(i+1)%CH_COLORS.length];save();render()};
 window.chProofToggleRule=(id,rid)=>{const ch=chList().find(c=>c.id===id);const r=ch&&ch.rules.find(x=>x.id===rid);if(!r)return;r.proof=!r.proof;save();render()};
 window.chProofPick=(id,d,rid)=>{
