@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.19-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.20-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6984,8 +6984,10 @@ function chDates(ch){const a=[];for(let d=ch.start,g=0;d<=ch.end&&g<400;d=chAdd(
 function chQtOn(date){let c=0,w=0,wt=0,sets=0;(db.qtSessions||[]).filter(r=>r.date===date).forEach(r=>{sets++;(r.items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w'){w++;if(i.mt)wt++}})});return{c,w,wt,sets}}
 function chRuleEval(ch,ru,date){
   const m=ru.metric,tg=Number(ru.target)||0,lg=(((ch.log||{})[date]||{}).v)||{};
-  // Tick mode: every rule is manually marked, regardless of its usual auto/manual metric.
-  if(ch.mode==='tick'){const val=!!lg[ru.id],pass=val;return{rule:ru,val,pass,text:pass?'Done ✓':'Tick karo',short:pass?'✓':'–',pct:pass?1:0,has:true}}
+  // Per-rule tracking mode. Older challenges with a global tick mode remain compatible,
+  // unless a rule has explicitly been switched to auto.
+  const isTick=ru.metric==='check'||ru.mode==='tick'||(ru.mode!=='auto'&&ch.mode==='tick');
+  if(isTick){const val=!!lg[ru.id],pass=val;return{rule:ru,val,pass,text:pass?'Done ✓':'Tick karo',short:pass?'✓':'–',pct:pass?1:0,has:true}}
   let val=0,pass=false,text='',short='',pct=0,has=true;
   if(m==='focus_hours'){const mins=Math.round(calHoursOn(date)*60);val=mins/60;pass=mins>=Math.round(tg*60);text=`${(mins/60).toFixed(1)}h / ${tg}h`;short=(mins/60).toFixed(1)+'h';pct=tg?mins/(tg*60):0}
   else if(m==='deep_blocks'){const bm=Number(ru.blockMin)||50;val=(db.sessions||[]).filter(x=>x.date===date&&(+x.minutes||0)>=bm).length;pass=val>=tg;text=`${val} / ${tg} blocks (${bm}+ min)`;short=String(val);pct=tg?val/tg:0}
@@ -7186,16 +7188,18 @@ function chRuleRow(ch,d,row){
   const ru=row.rule,m=CH_M[ru.metric]||{emoji:'•'},c=chColor(ch);
   const mark=row.pass?'<span class="chx-ok">✓</span>':'<span class="chx-no">○</span>';
   let ctl='';
-  if(ch.mode==='tick'||ru.metric==='check')ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.5)':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
+  const isTick=ru.metric==='check'||ru.mode==='tick'||(ru.mode!=='auto'&&ch.mode==='tick');
+  if(isTick)ctl=`<button type="button" class="btn ${row.pass?'':'ghost'}" style="padding:5px 12px;font-size:12px;${row.pass?'background:#22c55e;border-color:#22c55e;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.5)':''}" onclick="chToggle('${ch.id}','${d}','${ru.id}')">${row.pass?'✓ Done':'Tick'}</button>`;
   else if(ru.metric==='number')ctl=`<input type="number" step="any" inputmode="decimal" class="chx-num" value="${row.has?esc(String(row.val)):''}" placeholder="${esc(ru.unit||'')}" onchange="chSetNum('${ch.id}','${d}','${ru.id}',this.value)">`;
   else ctl='<span class="muted" style="font-size:10px">AUTO</span>';
+  const modeSwitch=ru.metric==='check'?'':`<button type="button" class="chx-chip ${isTick?'on':''}" style="margin-top:5px;font-size:10px;padding:3px 6px" title="Sirf is rule ka tracking mode badlo" onclick="chRuleModeToggle('${ch.id}','${ru.id}')">${isTick?'☑️ Tick':'⚙️ Auto'}</button>`;
   let proof='';
   if(ru.proof){
     const p=chProofOf(ch,d,ru.id);
     proof=p?`<div class="chx-proof"><img data-chproof="${p.id}" alt="screenshot" onclick="chProofView('${ch.id}','${d}','${ru.id}')"><span class="muted" style="font-size:10px;flex:1">📷 Screenshot saved · tap = bada dekho</span><button type="button" class="chx-chip" onclick="chProofRemove('${ch.id}','${d}','${ru.id}')">✕ Remove</button></div>`
       :`<button type="button" class="chx-chip" style="margin-top:8px" onclick="chProofPick('${ch.id}','${d}','${ru.id}')">📷 Screenshot add karo</button>`;
   }
-  return `<div class="chx-rule"><div style="flex:1;min-width:0"><div class="chx-rl">${mark} ${m.emoji} ${esc(ru.label)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(row.text)}</div>${chBar(row.pct*100,row.pass,c)}${proof}</div><div>${ctl}</div></div>`;
+  return `<div class="chx-rule"><div style="flex:1;min-width:0"><div class="chx-rl">${mark} ${m.emoji} ${esc(ru.label)}</div><div class="muted" style="font-size:11px;margin-top:2px">${esc(row.text)}</div>${chBar(row.pct*100,row.pass,c)}${proof}</div><div style="display:flex;flex-direction:column;align-items:center">${ctl}${modeSwitch}</div></div>`;
 }
 function chTodayCard(ch,d){
   const r=chDay(ch,d),s=chStats(ch),dayNo=daysBetween(ch.start,d)+1,note=((ch.log||{})[d]||{}).note||'',c=chColor(ch);
@@ -7229,7 +7233,7 @@ function chDetailHTML(ch){
   const grid=chDates(ch).map((d,i)=>{const st=chDayStatus(ch,d,t);return `<button type="button" class="chx-d ${st}" title="${d}" onclick="chGoDate('${d}')">${i+1}</button>`}).join('');
   const xp=Object.values(ch.xpDays||{}).reduce((a,b)=>a+b,0)+Object.values(ch.xpBonus||{}).reduce((a,b)=>a+b,0);
   const pill=(a,b)=>`<span class="chx-pill"><span class="muted">${a}</span> <b>${b}</b></span>`;
-  const rules=(ch.rules||[]).map(r=>{const m=CH_M[r.metric]||{};const tg=r.metric==='check'?'roz':((r.op==='<='?'≤ ':'≥ ')+r.target+' '+(r.unit||m.unit||''));return `<div class="list-item" style="padding:6px 0;gap:6px"><span style="flex:1">${m.emoji||''} ${esc(r.label)}<br><span class="muted" style="font-size:11px">${esc(tg)}${m.auto?' · auto':''}</span></span><button type="button" class="chx-chip ${r.proof?'on':''}" title="Screenshot option on/off" onclick="chProofToggleRule('${ch.id}','${r.id}')">📷 ${r.proof?'ON':'OFF'}</button></div>`}).join('');
+  const rules=(ch.rules||[]).map(r=>{const m=CH_M[r.metric]||{};const tg=r.metric==='check'?'roz':((r.op==='<='?'≤ ':'≥ ')+r.target+' '+(r.unit||m.unit||''));const mode=(r.metric==='check'||r.mode==='tick'||(r.mode!=='auto'&&ch.mode==='tick'))?'tick':'auto';return `<div class="list-item" style="padding:6px 0;gap:6px"><span style="flex:1">${m.emoji||''} ${esc(r.label)}<br><span class="muted" style="font-size:11px">${esc(tg)} · ${mode==='tick'?'☑️ Tick mode':'⚙️ Auto mode'}</span></span>${r.metric!=='check'?`<button type="button" class="chx-chip ${mode==='tick'?'on':''}" title="Is rule ka Auto/Tick mode switch" onclick="chRuleModeToggle('${ch.id}','${r.id}')">${mode==='tick'?'☑️ Tick':'⚙️ Auto'}</button>`:''}<button type="button" class="chx-chip ${r.proof?'on':''}" title="Screenshot option on/off" onclick="chProofToggleRule('${ch.id}','${r.id}')">📷 ${r.proof?'ON':'OFF'}</button></div>`}).join('');
   const btns=[];
   if(ch.status==='active'||ch.status==='upcoming')btns.push(`<button type="button" class="btn ghost" onclick="chPause('${ch.id}')">⏸ Pause</button>`);
   if(ch.status==='paused')btns.push(`<button type="button" class="btn" onclick="chResume('${ch.id}')">▶ Resume</button>`);
@@ -7262,7 +7266,11 @@ function chRuleEditHTML(ru,i){
   if(ru.metric==='number')extra=`<select class="chx-num" style="width:auto" onchange="chRuleSet(${i},'op',this.value)"><option value=">=" ${ru.op==='>='?'selected':''}>≥ kam se kam</option><option value="<=" ${ru.op==='<='?'selected':''}>≤ zyada se zyada</option></select><input class="chx-num" style="width:70px" placeholder="unit" value="${esc(ru.unit||'')}" maxlength="10" oninput="chRuleSet(${i},'unit',this.value)">`;
   if(ru.metric==='deep_blocks')extra=`<input type="number" class="chx-num" style="width:70px" value="${ru.blockMin||50}" min="10" oninput="chRuleSet(${i},'blockMin',this.value)"><span class="muted" style="font-size:11px">min / block</span>`;
   const tgt=ru.metric==='check'?'':`<input type="number" step="any" class="chx-num" value="${ru.target}" oninput="chRuleSet(${i},'target',this.value)"><span class="muted" style="font-size:11px">${esc(ru.metric==='number'?'':(m.unit||''))}</span>`;
-  return `<div class="chx-edit"><div class="chx-row" style="margin-top:0"><input class="chx-in" style="flex:1;min-width:140px" value="${esc(ru.label)}" maxlength="50" oninput="chRuleSet(${i},'label',this.value)"><button type="button" class="chx-chip" onclick="chRuleDel(${i})">✕</button></div><div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleMetric(${i},this.value)">${opts}</select>${tgt}${extra}</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;cursor:pointer"><input type="checkbox" ${ru.proof?'checked':''} onchange="chRuleSet(${i},'proof',this.checked)"> 📷 Screenshot add karne ka option <span class="muted" style="font-size:10px">(zarurat ho tabhi)</span></label><div class="muted" style="font-size:10px;margin-top:4px">${esc(m.note||'')}</div></div>`;
+  const ruleMode=ru.metric==='check'?'tick':(ru.mode==='tick'?'tick':'auto');
+  const modeUI=ru.metric==='check'
+    ? `<div class="muted" style="font-size:10px;margin-top:7px">☑️ Yes / No rule — manual tick</div>`
+    : `<div class="chx-row" style="margin-top:7px"><span class="muted" style="font-size:11px">Tracking:</span><button type="button" class="chx-chip ${ruleMode==='auto'?'on':''}" onclick="chRuleSet(${i},'mode','auto');render()">⚙️ Auto</button><button type="button" class="chx-chip ${ruleMode==='tick'?'on':''}" onclick="chRuleSet(${i},'mode','tick');render()">☑️ Tick</button><span class="muted" style="font-size:10px">${ruleMode==='tick'?'Is rule ko manually tick karoge':'Is rule ko app auto-track karega'}</span></div>`;
+  return `<div class="chx-edit"><div class="chx-row" style="margin-top:0"><input class="chx-in" style="flex:1;min-width:140px" value="${esc(ru.label)}" maxlength="50" oninput="chRuleSet(${i},'label',this.value)"><button type="button" class="chx-chip" onclick="chRuleDel(${i})">✕</button></div><div class="chx-row"><select class="chx-num" style="width:auto;max-width:100%" onchange="chRuleMetric(${i},this.value)">${opts}</select>${tgt}${extra}</div>${modeUI}<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;cursor:pointer"><input type="checkbox" ${ru.proof?'checked':''} onchange="chRuleSet(${i},'proof',this.checked)"> 📷 Screenshot add karne ka option <span class="muted" style="font-size:10px">(zarurat ho tabhi)</span></label><div class="muted" style="font-size:10px;margin-top:4px">${esc(m.note||'')}</div></div>`;
 }
 function chFormHTML(){
   const d=chDraft;
@@ -7277,7 +7285,7 @@ function chFormHTML(){
   <div class="chx-row"><span class="muted" style="font-size:11px">Colour:</span>${CH_COLORS.map(x=>`<button type="button" class="chx-dot${d.color===x?' on':''}" style="background:${x};box-shadow:0 0 10px ${x}99" onclick="chDraft.color='${x}';render()"></button>`).join('')}</div>
   <div style="margin-top:10px"><label class="muted" style="font-size:10px">DURATION</label><div class="chx-row" style="margin-top:4px">${days}<input type="number" class="chx-num" style="width:70px" min="3" max="120" value="${d.days}" onchange="chSetDays(this.value)"><span class="muted" style="font-size:11px">din</span></div></div>
   <div class="chx-warn" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.35)">💡 ${esc(chDaysHint(d.days))}</div>
-  <div style="margin-top:12px"><b style="font-size:12px">Tracking Mode — ek hi select karo</b><div class="chx-row" style="margin-top:5px"><button type="button" class="chx-chip ${d.mode!=='tick'?'on':''}" onclick="chDraft.mode='auto';render()">⚙️ Auto Mode</button><button type="button" class="chx-chip ${d.mode==='tick'?'on':''}" onclick="chDraft.mode='tick';render()">☑️ Tick Mode</button></div><div class="muted" style="font-size:10px;margin-top:4px">${d.mode==='tick'?'Har rule ko Yes / Tick se manually mark karna hoga.':'Auto rules app se track honge; Yes/No habit rules manually tick honge.'}</div></div>
+  <div style="margin-top:12px"><b style="font-size:12px">Tracking Mode — har rule ke liye alag choose karo</b><div class="muted" style="font-size:10px;margin-top:4px">Har rule ke neeche Auto ya Tick select karo. Isse sirf wahi section manual hoga; baaki rules auto track honge.</div></div>
   <div class="chx-row"><span class="muted" style="font-size:11px">Start:</span><button type="button" class="chx-chip ${d.start==='today'?'on':''}" onclick="chDraft.start='today';render()">Aaj</button><button type="button" class="chx-chip ${d.start==='tomorrow'?'on':''}" onclick="chDraft.start='tomorrow';render()">Kal</button><span class="muted" style="font-size:11px;margin-left:8px">Allowed miss:</span><input type="number" class="chx-num" style="width:64px" min="0" max="30" value="${d.allowed}" onchange="chDraft.allowed=Math.max(0,parseInt(this.value)||0)"></div>
   <div style="margin-top:14px"><b style="font-size:12px">Rules — din complete tab jab saare rules pass ho</b></div>
   <div style="margin-top:6px">${d.rules.map((r,i)=>chRuleEditHTML(r,i)).join('')||'<div class="empty">Koi rule nahi — niche se add karo.</div>'}</div>
@@ -7374,6 +7382,7 @@ window.chToggleOpen=id=>{chOpen=chOpen===id?null:id;render()};
 window.chMonthShift=n=>{const [y,m]=(chMonth||today().slice(0,7)).split('-').map(Number),d=new Date(y,m-1+n,1);chMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()};
 function chLogFor(ch,d){ch.log=ch.log||{};ch.log[d]=ch.log[d]||{v:{},note:''};ch.log[d].v=ch.log[d].v||{};return ch.log[d]}
 window.chToggle=(id,d,rid)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);l.v[rid]=!l.v[rid];save();chMemo.clear();chReconcile(true);render()};
+window.chRuleModeToggle=(id,rid)=>{const ch=chList().find(c=>c.id===id);if(!ch)return;const ru=(ch.rules||[]).find(r=>r.id===rid);if(!ru||ru.metric==='check')return;const cur=(ru.mode==='tick'||(ru.mode!=='auto'&&ch.mode==='tick'))?'tick':'auto';ru.mode=cur==='tick'?'auto':'tick';save();chMemo.clear();chReconcile(true);render();toast(ru.mode==='tick'?'☑️ Is section ka Tick Mode ON':'⚙️ Is section ka Auto Mode ON')};
 window.chSetNum=(id,d,rid,val)=>{const ch=chList().find(c=>c.id===id);if(!ch||d>today())return;const l=chLogFor(ch,d);if(val===''||isNaN(Number(val)))delete l.v[rid];else l.v[rid]=Number(val);save();chMemo.clear();chReconcile(true);render()};
 window.chSetNote=(id,d,val)=>{const ch=chList().find(c=>c.id===id);if(!ch)return;chLogFor(ch,d).note=String(val||'').slice(0,200);save()};
 window.chNew=key=>{chDraft=chTplDraft(key||'custom');chTab='list';render();try{window.scrollTo(0,0)}catch(_){}};
@@ -7381,7 +7390,7 @@ function chTplDraft(key){const t=CH_TPL.find(x=>x.key===key)||CH_TPL[CH_TPL.leng
 window.chPickTpl=key=>{const keep=chDraft&&chDraft.start;chDraft=chTplDraft(key);if(keep)chDraft.start=keep;render()};
 window.chSetDays=n=>{n=Math.max(3,Math.min(120,parseInt(n)||15));chDraft.days=n;chDraft.allowed=n<=7?0:n<=15?1:n<=21?2:n<=30?3:4;render()};
 window.chRuleSet=(i,f,v)=>{const r=chDraft.rules[i];if(!r)return;if(f==='target'||f==='blockMin')r[f]=parseFloat(v);else r[f]=v};
-window.chRuleMetric=(i,metric)=>{const old=chDraft.rules[i],nr=chNewRule(metric);nr.id=old.id;if(old.label&&old.label!==CH_M[old.metric].label)nr.label=old.label;chDraft.rules[i]=nr;render()};
+window.chRuleMetric=(i,metric)=>{const old=chDraft.rules[i],nr=chNewRule(metric);nr.id=old.id;nr.mode=metric==='check'?'tick':'auto';if(old.label&&old.label!==CH_M[old.metric].label)nr.label=old.label;chDraft.rules[i]=nr;render()};
 window.chRuleAdd=metric=>{if(!metric)return;chDraft.rules.push(chNewRule(metric));render()};
 window.chRuleDel=i=>{chDraft.rules.splice(i,1);render()};
 window.chCreate=()=>{
@@ -7395,7 +7404,7 @@ window.chCreate=()=>{
     if(r.metric!=='check'&&r.metric!=='number'&&!(Number(r.target)>0)){toast('Rule "'+r.label+'" ka target 0 se zyada rakho');return}
   }
   const t=today(),start=d.start==='tomorrow'?chAdd(t,1):t,days=Math.max(3,Math.min(120,parseInt(d.days)||15));
-  const ch={id:crypto.randomUUID(),color:d.color||CH_TPL_COLOR[d.tpl]||'#8b5cf6',name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),mode:d.mode==='tick'?'tick':'auto',rules:d.rules.map(r=>({...r,target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
+  const ch={id:crypto.randomUUID(),color:d.color||CH_TPL_COLOR[d.tpl]||'#8b5cf6',name,emoji:(d.emoji||'🏆').trim()||'🏆',tpl:d.tpl,days,allowed:Math.max(0,parseInt(d.allowed)||0),start,end:chAdd(start,days-1),status:start>t?'upcoming':'active',createdAt:Date.now(),mode:'auto',rules:d.rules.map(r=>({...r,mode:r.metric==='check'?'tick':(r.mode==='tick'?'tick':'auto'),target:r.metric==='check'?1:Number(r.target)||0,label:r.label.trim()})),log:{},xpDays:{},xpBonus:{},pauseDays:{}};
   chList().push(ch);chDraft=null;chTab='home';chDate=null;chOpen=ch.id;save();chMemo.clear();chReconcile(true);
   toast('🚀 Challenge shuru: '+name);render();
 };
