@@ -47,7 +47,7 @@
   let jStarSel = null;
   let jConnMode = false;
   let jConnFrom = null;
-  let gal = { camX: 0, camY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0, anim: 0, raf: 0, needsDraw: true };
+  let gal = { camX: 0, camY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0, anim: 0, raf: 0, needsDraw: true, pointers: new Map(), pinchDist: 0, bound: false, lastTap: 0 };
   let galCanvas = null;
   let galCtx = null;
   let reducedMotion = false;
@@ -339,17 +339,30 @@
   function stopGalaxy() {
     if (gal.raf) cancelAnimationFrame(gal.raf);
     gal.raf = 0;
-    galCanvas = null;
-    galCtx = null;
+    // keep canvas ref if still in DOM; only clear ctx loop
+    if (!document.getElementById('jgGalaxy')) {
+      galCanvas = null;
+      galCtx = null;
+      gal.bound = false;
+    }
   }
 
   function initGalaxy(canvas) {
-    stopGalaxy();
-    galCanvas = canvas;
     if (!canvas) return;
-    galCtx = canvas.getContext('2d');
+    // Reuse existing loop if same canvas already running
+    if (galCanvas === canvas && gal.raf && gal.bound) {
+      resizeGalaxy();
+      gal.needsDraw = true;
+      return;
+    }
+    if (gal.raf) cancelAnimationFrame(gal.raf);
+    galCanvas = canvas;
+    galCtx = canvas.getContext('2d', { alpha: true });
     resizeGalaxy();
-    bindGalaxyInput(canvas);
+    if (!gal.bound) {
+      bindGalaxyInput(canvas);
+      gal.bound = true;
+    }
     gal.needsDraw = true;
     loopGalaxy();
   }
@@ -358,13 +371,18 @@
     if (!galCanvas) return;
     const r = galCanvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    galCanvas.width = Math.max(1, Math.floor(r.width * dpr));
-    galCanvas.height = Math.max(1, Math.floor(r.height * dpr));
-    galCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = Math.max(1, Math.floor(r.width * dpr));
+    const h = Math.max(1, Math.floor(r.height * dpr));
+    if (galCanvas.width !== w || galCanvas.height !== h) {
+      galCanvas.width = w;
+      galCanvas.height = h;
+    }
+    if (galCtx) galCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gal.needsDraw = true;
   }
 
   function worldToScreen(wx, wy) {
+    if (!galCanvas) return { x: 0, y: 0 };
     const w = galCanvas.clientWidth, h = galCanvas.clientHeight;
     return {
       x: w / 2 + (wx - gal.camX) * gal.zoom,
@@ -373,6 +391,7 @@
   }
 
   function screenToWorld(sx, sy) {
+    if (!galCanvas) return { x: 0, y: 0 };
     const w = galCanvas.clientWidth, h = galCanvas.clientHeight;
     return {
       x: gal.camX + (sx - w / 2) / gal.zoom,
@@ -382,12 +401,12 @@
 
   function hitStar(sx, sy) {
     const stars = ensureDb().stars;
-    let best = null, bestD = 18;
+    let best = null, bestD = 22;
     for (const st of stars) {
       const p = worldToScreen(st.x, st.y);
       const d = Math.hypot(p.x - sx, p.y - sy);
-      const r = 6 + (st.size || 1) * 5 * gal.zoom;
-      if (d < Math.max(bestD, r + 4)) {
+      const r = 8 + (st.size || 1) * 6 * Math.min(gal.zoom, 2.5);
+      if (d < Math.max(bestD, r + 6)) {
         best = st;
         bestD = d;
       }
@@ -398,38 +417,39 @@
   function drawGalaxy(t) {
     if (!galCtx || !galCanvas) return;
     const w = galCanvas.clientWidth, h = galCanvas.clientHeight;
+    if (w < 2 || h < 2) return;
     const ctx = galCtx;
     ctx.clearRect(0, 0, w, h);
 
-    // nebula
-    const g1 = ctx.createRadialGradient(w * 0.3, h * 0.25, 0, w * 0.3, h * 0.25, w * 0.55);
-    g1.addColorStop(0, 'rgba(76,29,149,0.22)');
+    // deep space base
+    ctx.fillStyle = '#06040f';
+    ctx.fillRect(0, 0, w, h);
+
+    // nebula blobs (cheap)
+    const g1 = ctx.createRadialGradient(w * 0.28, h * 0.22, 0, w * 0.28, h * 0.22, w * 0.5);
+    g1.addColorStop(0, 'rgba(76,29,149,0.28)');
     g1.addColorStop(1, 'transparent');
     ctx.fillStyle = g1;
     ctx.fillRect(0, 0, w, h);
-    const g2 = ctx.createRadialGradient(w * 0.75, h * 0.7, 0, w * 0.75, h * 0.7, w * 0.45);
-    g2.addColorStop(0, 'rgba(49,46,129,0.2)');
+    const g2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 0, w * 0.78, h * 0.72, w * 0.42);
+    g2.addColorStop(0, 'rgba(49,46,129,0.22)');
     g2.addColorStop(1, 'transparent');
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
-    const g3 = ctx.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, w * 0.7);
-    g3.addColorStop(0, 'rgba(30,27,75,0.15)');
-    g3.addColorStop(1, 'transparent');
-    ctx.fillStyle = g3;
-    ctx.fillRect(0, 0, w, h);
 
-    // background stars (parallax)
-    const seed = 42;
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let i = 0; i < 120; i++) {
-      const sx = ((i * 97 + seed) % 1000) / 1000;
-      const sy = ((i * 53 + seed * 3) % 1000) / 1000;
-      const tw = reducedMotion ? 0.5 : 0.35 + 0.65 * Math.abs(Math.sin(t * 0.001 + i));
-      const px = (sx * w + gal.camX * 0.02 * gal.zoom) % w;
-      const py = (sy * h + gal.camY * 0.015 * gal.zoom) % h;
-      ctx.globalAlpha = tw * 0.5;
+    // background stars
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 90; i++) {
+      const sx = ((i * 97 + 42) % 1000) / 1000;
+      const sy = ((i * 53 + 126) % 1000) / 1000;
+      const tw = reducedMotion ? 0.45 : 0.3 + 0.55 * Math.abs(Math.sin((t || 0) * 0.0012 + i));
+      let px = (sx * w + gal.camX * 0.015 * gal.zoom) % w;
+      let py = (sy * h + gal.camY * 0.012 * gal.zoom) % h;
+      if (px < 0) px += w;
+      if (py < 0) py += h;
+      ctx.globalAlpha = tw * 0.55;
       ctx.beginPath();
-      ctx.arc(px < 0 ? px + w : px, py < 0 ? py + h : py, (i % 3 === 0 ? 1.2 : 0.7), 0, Math.PI * 2);
+      ctx.arc(px, py, (i % 4 === 0 ? 1.15 : 0.65), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -437,14 +457,14 @@
     const db = ensureDb();
 
     // connections
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = 'rgba(196,181,253,0.4)';
     for (const c of db.connections) {
       const a = db.stars.find(s => s.id === c.a);
       const b = db.stars.find(s => s.id === c.b);
       if (!a || !b) continue;
       const pa = worldToScreen(a.x, a.y);
       const pb = worldToScreen(b.x, b.y);
-      ctx.strokeStyle = 'rgba(196,181,253,0.35)';
       ctx.beginPath();
       ctx.moveTo(pa.x, pa.y);
       ctx.lineTo(pb.x, pb.y);
@@ -454,19 +474,18 @@
     // stars
     for (const st of db.stars) {
       const p = worldToScreen(st.x, st.y);
-      if (p.x < -40 || p.y < -40 || p.x > w + 40 || p.y > h + 40) continue;
-      const r = (5 + (st.size || 1) * 5) * Math.min(gal.zoom, 2.2);
-      const tw = reducedMotion ? 1 : 0.75 + 0.25 * Math.sin(t * 0.002 + st.x * 0.01);
+      if (p.x < -50 || p.y < -50 || p.x > w + 50 || p.y > h + 50) continue;
+      const r = (6 + (st.size || 1) * 5) * Math.min(gal.zoom, 2.4);
+      const tw = reducedMotion ? 1 : 0.78 + 0.22 * Math.sin((t || 0) * 0.002 + st.x * 0.01);
       const selected = jStarSel === st.id;
 
-      // glow
-      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.5);
-      glow.addColorStop(0, (st.color || '#c4b5fd') + '99');
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
+      glow.addColorStop(0, (st.color || '#c4b5fd') + 'aa');
       glow.addColorStop(1, 'transparent');
       ctx.fillStyle = glow;
-      ctx.globalAlpha = 0.55 * tw;
+      ctx.globalAlpha = 0.6 * tw;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 3.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.globalAlpha = 1;
@@ -477,119 +496,174 @@
 
       if (selected) {
         ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      if (gal.zoom > 0.85 && st.title) {
-        ctx.globalAlpha = Math.min(1, (gal.zoom - 0.7) * 2);
-        ctx.fillStyle = 'rgba(230,228,245,0.9)';
-        ctx.font = '10px Manrope, system-ui, sans-serif';
+      if (gal.zoom > 0.9 && st.title) {
+        ctx.globalAlpha = Math.min(1, (gal.zoom - 0.75) * 2);
+        ctx.fillStyle = 'rgba(230,228,245,0.92)';
+        ctx.font = '11px Manrope, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(st.title.slice(0, 28), p.x, p.y + r + 12);
+        ctx.fillText(String(st.title).slice(0, 26), p.x, p.y + r + 14);
         ctx.globalAlpha = 1;
       }
     }
   }
 
   function loopGalaxy(ts) {
-    if (!galCanvas) return;
-    gal.anim = ts || 0;
-    if (gal.needsDraw || !reducedMotion) {
-      drawGalaxy(gal.anim);
-      gal.needsDraw = false;
+    if (!galCanvas || !document.getElementById('jgGalaxy')) {
+      gal.raf = 0;
+      return;
     }
+    gal.anim = ts || 0;
+    // always draw lightly so pan feels live; cheap enough at 90 bg stars
+    drawGalaxy(gal.anim);
+    gal.needsDraw = false;
     gal.raf = requestAnimationFrame(loopGalaxy);
   }
 
+  function pointerPos(e, canvas) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function pinchDistance() {
+    const pts = [...gal.pointers.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
+  function pinchCenter() {
+    const pts = [...gal.pointers.values()];
+    if (pts.length < 2) return null;
+    return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  }
+
+  function updateStarPanelDOM() {
+    const host = document.getElementById('jgStarPanelHost');
+    if (!host) return;
+    host.innerHTML = starPanelHTML();
+  }
+
+  function selectStar(id, fullRender) {
+    jStarSel = id || null;
+    gal.needsDraw = true;
+    if (fullRender) keepJournalRender();
+    else updateStarPanelDOM();
+  }
+
   function bindGalaxyInput(canvas) {
-    const getPos = (e) => {
-      const r = canvas.getBoundingClientRect();
-      if (e.touches && e.touches[0]) return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
-    };
+    // Avoid double-binding
+    if (canvas.dataset.jgBound === '1') return;
+    canvas.dataset.jgBound = '1';
 
-    let moved = false;
-
-    const onDown = (e) => {
-      const p = getPos(e);
-      gal.dragging = true;
-      gal.lastX = p.x;
-      gal.lastY = p.y;
-      moved = false;
-      canvas.parentElement && canvas.parentElement.classList.add('panning');
-      e.preventDefault();
-    };
-    const onMove = (e) => {
-      if (!gal.dragging) return;
-      const p = getPos(e);
-      const dx = p.x - gal.lastX;
-      const dy = p.y - gal.lastY;
-      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-      gal.camX -= dx / gal.zoom;
-      gal.camY -= dy / gal.zoom;
-      gal.lastX = p.x;
-      gal.lastY = p.y;
-      gal.needsDraw = true;
-      e.preventDefault();
-    };
-    const onUp = (e) => {
-      canvas.parentElement && canvas.parentElement.classList.remove('panning');
-      if (gal.dragging && !moved) {
-        const p = getPos(e.changedTouches ? e.changedTouches[0] ? { clientX: e.changedTouches[0].clientX, clientY: e.changedTouches[0].clientY, touches: null } : e : e);
-        // fix for touch end
-        let sx, sy;
-        if (e.changedTouches && e.changedTouches[0]) {
-          const r = canvas.getBoundingClientRect();
-          sx = e.changedTouches[0].clientX - r.left;
-          sy = e.changedTouches[0].clientY - r.top;
-        } else {
-          const pp = getPos(e);
-          sx = pp.x; sy = pp.y;
-        }
-        const hit = hitStar(sx, sy);
-        if (jConnMode && hit) {
-          if (!jConnFrom) {
-            jConnFrom = hit.id;
-            jStarSel = hit.id;
-            notify('Select another star to connect');
-          } else {
-            toggleConnection(jConnFrom, hit.id);
-            jConnFrom = null;
-            jConnMode = false;
-          }
-          keepJournalRender();
-        } else if (hit) {
-          jStarSel = hit.id;
-          keepJournalRender();
-        } else {
-          jStarSel = null;
-          keepJournalRender();
-        }
+    const onPointerDown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      const p = pointerPos(e, canvas);
+      gal.pointers.set(e.pointerId, p);
+      if (gal.pointers.size === 1) {
+        gal.dragging = true;
+        gal.lastX = p.x;
+        gal.lastY = p.y;
+        gal._moved = false;
+        canvas.parentElement && canvas.parentElement.classList.add('panning');
+      } else if (gal.pointers.size === 2) {
+        gal.dragging = false;
+        gal.pinchDist = pinchDistance();
       }
-      gal.dragging = false;
+      e.preventDefault();
     };
 
-    canvas.addEventListener('mousedown', onDown);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    canvas.addEventListener('touchstart', onDown, { passive: false });
-    canvas.addEventListener('touchmove', onMove, { passive: false });
-    canvas.addEventListener('touchend', onUp);
+    const onPointerMove = (e) => {
+      if (!gal.pointers.has(e.pointerId)) return;
+      const p = pointerPos(e, canvas);
+      gal.pointers.set(e.pointerId, p);
+
+      if (gal.pointers.size === 2) {
+        const dist = pinchDistance();
+        const center = pinchCenter();
+        if (gal.pinchDist > 0 && center) {
+          const before = screenToWorld(center.x, center.y);
+          const factor = dist / gal.pinchDist;
+          gal.zoom = Math.max(0.35, Math.min(4, gal.zoom * factor));
+          const after = screenToWorld(center.x, center.y);
+          gal.camX += before.x - after.x;
+          gal.camY += before.y - after.y;
+          gal.pinchDist = dist;
+          gal.needsDraw = true;
+        }
+      } else if (gal.dragging && gal.pointers.size === 1) {
+        const dx = p.x - gal.lastX;
+        const dy = p.y - gal.lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 4) gal._moved = true;
+        gal.camX -= dx / gal.zoom;
+        gal.camY -= dy / gal.zoom;
+        gal.lastX = p.x;
+        gal.lastY = p.y;
+        gal.needsDraw = true;
+      }
+      e.preventDefault();
+    };
+
+    const onPointerUp = (e) => {
+      const p = pointerPos(e, canvas);
+      const wasPinch = gal.pointers.size >= 2;
+      gal.pointers.delete(e.pointerId);
+      if (gal.pointers.size < 2) gal.pinchDist = 0;
+      if (gal.pointers.size === 0) {
+        canvas.parentElement && canvas.parentElement.classList.remove('panning');
+        if (gal.dragging && !gal._moved && !wasPinch) {
+          const hit = hitStar(p.x, p.y);
+          if (jConnMode && hit) {
+            if (!jConnFrom) {
+              jConnFrom = hit.id;
+              selectStar(hit.id, false);
+              notify('Tap another star to connect');
+            } else {
+              toggleConnection(jConnFrom, hit.id);
+              jConnFrom = null;
+              jConnMode = false;
+              selectStar(hit.id, true);
+            }
+          } else if (hit) {
+            selectStar(hit.id, false);
+          } else {
+            selectStar(null, false);
+          }
+        }
+        gal.dragging = false;
+      } else if (gal.pointers.size === 1) {
+        const only = [...gal.pointers.values()][0];
+        gal.dragging = true;
+        gal.lastX = only.x;
+        gal.lastY = only.y;
+        gal._moved = true;
+      }
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
+    canvas.addEventListener('pointermove', onPointerMove, { passive: false });
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('lostpointercapture', onPointerUp);
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const p = getPos(e);
+      const p = pointerPos(e, canvas);
       const before = screenToWorld(p.x, p.y);
-      const factor = e.deltaY > 0 ? 0.9 : 1.1;
-      gal.zoom = Math.max(0.35, Math.min(3.5, gal.zoom * factor));
+      const factor = e.deltaY > 0 ? 0.88 : 1.12;
+      gal.zoom = Math.max(0.35, Math.min(4, gal.zoom * factor));
       const after = screenToWorld(p.x, p.y);
       gal.camX += before.x - after.x;
       gal.camY += before.y - after.y;
       gal.needsDraw = true;
     }, { passive: false });
+
+    // prevent browser gestures stealing the canvas
+    canvas.style.touchAction = 'none';
   }
 
   function focusStar(id) {
@@ -597,7 +671,7 @@
     if (!st) return;
     gal.camX = st.x;
     gal.camY = st.y;
-    gal.zoom = Math.max(gal.zoom, 1.4);
+    gal.zoom = Math.max(gal.zoom, 1.5);
     jStarSel = id;
     gal.needsDraw = true;
     jTab = 'universe';
@@ -915,28 +989,32 @@
     const st = universeStats();
     const db = ensureDb();
     return `
-      <div class="jg-gal-top">
-        <div class="jg-gal-tools">
-          <button type="button" class="btn" onclick="window.jgWriteStar()">✦ Write a Star</button>
-          <button type="button" class="btn secondary" onclick="window.jgToggleConn()">${jConnMode ? 'Connecting…' : 'Link stars'}</button>
-          <button type="button" class="btn secondary" onclick="window.jgDiscoverStar()">Discover</button>
-          <button type="button" class="icon-btn" onclick="window.jgResetGal()" title="Reset view">⌂</button>
-          <button type="button" class="icon-btn" onclick="window.jgZoom(1.2)" title="Zoom in">+</button>
-          <button type="button" class="icon-btn" onclick="window.jgZoom(0.8)" title="Zoom out">−</button>
-        </div>
-        <input class="jg-gal-search" type="search" placeholder="Search stars…" oninput="window.jgStarSearch(this.value)" style="padding:8px 10px;border-radius:8px;border:1px solid;color:inherit;max-width:180px">
-      </div>
       <div class="jg-galaxy-wrap" id="jgGalaxyWrap">
-        ${db.stars.length === 0 ? `<div class="jg-empty-gal"><b>Your universe is waiting</b><span>Write a thought — it becomes a star.</span></div>` : ''}
+        ${db.stars.length === 0 ? `<div class="jg-empty-gal"><b>Your universe is waiting</b><span>Write a thought — it becomes a star.</span>
+          <button type="button" class="btn jg-empty-cta" onclick="window.jgWriteStar()">✦ Write a Star</button>
+        </div>` : ''}
         <canvas id="jgGalaxy"></canvas>
-        <div class="jg-galaxy-ui">${starPanelHTML()}</div>
-        <div class="jg-gal-hint">Drag to pan · Scroll / pinch to zoom · Tap a star to open</div>
+        <div class="jg-galaxy-ui">
+          <div id="jgStarPanelHost">${starPanelHTML()}</div>
+        </div>
+        <div class="jg-gal-dock">
+          <button type="button" class="btn jg-write-btn" onclick="window.jgWriteStar()">✦ Write a Star</button>
+          <button type="button" class="btn secondary jg-dock-btn" onclick="window.jgToggleConn()">${jConnMode ? 'Connecting…' : 'Link'}</button>
+          <button type="button" class="btn secondary jg-dock-btn" onclick="window.jgDiscoverStar()">Discover</button>
+          <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgZoom(1.25)" title="Zoom in">+</button>
+          <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgZoom(0.8)" title="Zoom out">−</button>
+          <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgResetGal()" title="Reset">⌂</button>
+        </div>
+        <div class="jg-gal-hint">Drag to pan · Pinch to zoom · Tap a star</div>
       </div>
       <div class="jg-stats" style="margin-top:12px">
         <div class="jg-stat"><span>STARS</span><b>${st.stars}</b></div>
         <div class="jg-stat"><span>LINKS</span><b>${st.connections}</b></div>
         <div class="jg-stat"><span>ENTRIES</span><b>${st.entries}</b></div>
         <div class="jg-stat"><span>TOP</span><b style="font-size:13px">${esc(st.topCategory)}</b></div>
+      </div>
+      <div class="jg-search-bar" style="margin-top:10px">
+        <input type="search" placeholder="Search stars by title…" oninput="window.jgStarSearch(this.value)">
       </div>
     `;
   }
@@ -1275,11 +1353,16 @@
     if (jTab === 'universe') {
       const c = document.getElementById('jgGalaxy');
       if (c) {
+        // new canvas element after each full render → allow bind once per element
+        if (c.dataset.jgBound !== '1') gal.bound = false;
         initGalaxy(c);
         window.addEventListener('resize', resizeGalaxy);
       }
     } else {
       stopGalaxy();
+      gal.bound = false;
+      galCanvas = null;
+      galCtx = null;
     }
   }
 
@@ -1341,7 +1424,7 @@
     deleteStar(id);
     keepJournalRender();
   };
-  window.jgCloseStarPanel = () => { jStarSel = null; keepJournalRender(); };
+  window.jgCloseStarPanel = () => { jStarSel = null; updateStarPanelDOM(); gal.needsDraw = true; };
   window.jgStartConn = (id) => {
     jConnMode = true;
     jConnFrom = id;

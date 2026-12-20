@@ -19,23 +19,31 @@
 .jg-stat span{font:9px 'DM Mono';letter-spacing:1px;color:var(--muted)}
 
 /* ----- Universe / Galaxy ----- */
-.jg-galaxy-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(139,92,246,.3);background:#06040f;height:min(68vh,620px);min-height:360px;touch-action:none;user-select:none}
-.jg-galaxy-wrap canvas{display:block;width:100%;height:100%;cursor:grab}
+.jg-galaxy-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(139,92,246,.35);background:#06040f;height:min(62vh,560px);min-height:320px;touch-action:none;user-select:none;-webkit-user-select:none}
+.jg-galaxy-wrap canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 .jg-galaxy-wrap.panning canvas{cursor:grabbing}
-.jg-galaxy-ui{position:absolute;inset:0;pointer-events:none;z-index:2}
-.jg-galaxy-ui > *{pointer-events:auto}
-.jg-gal-top{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.jg-gal-tools{display:flex;gap:6px;flex-wrap:wrap}
-.jg-gal-tools .btn,.jg-gal-tools .icon-btn{backdrop-filter:blur(10px);background:rgba(12,10,22,.72);border-color:rgba(167,139,250,.35)}
-.jg-gal-search{max-width:200px;background:rgba(12,10,22,.8)!important;border-color:rgba(167,139,250,.3)!important}
-.jg-gal-hint{position:absolute;bottom:12px;left:12px;right:12px;font:10px 'DM Mono';color:#9b97b0;opacity:.85;text-align:center;pointer-events:none}
-.jg-star-panel{position:absolute;top:56px;right:12px;width:min(320px,92%);max-height:calc(100% - 80px);overflow:auto;background:rgba(14,12,24,.94);border:1px solid rgba(167,139,250,.4);border-radius:14px;padding:14px;box-shadow:0 20px 50px #000a;backdrop-filter:blur(14px)}
-.jg-star-panel h3{margin:0 0 8px;font-size:14px}
-.jg-star-panel .muted{font-size:11px;line-height:1.5}
+.jg-galaxy-ui{position:absolute;inset:0;pointer-events:none;z-index:3}
+.jg-galaxy-ui > *{pointer-events:none}
+.jg-galaxy-ui .jg-star-panel{pointer-events:auto}
+.jg-gal-dock{position:absolute;left:10px;right:10px;bottom:36px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px;border-radius:14px;background:rgba(10,8,20,.78);border:1px solid rgba(167,139,250,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}
+.jg-write-btn{flex:1 1 auto;min-width:140px;max-width:220px;padding:11px 14px!important;font-size:12px!important;box-shadow:0 0 20px rgba(167,139,250,.35)}
+.jg-dock-btn{flex:0 0 auto}
+.jg-gal-hint{position:absolute;bottom:8px;left:10px;right:10px;font:9px 'DM Mono';color:#9b97b0;opacity:.8;text-align:center;pointer-events:none;z-index:4}
+.jg-star-panel{position:absolute;top:12px;right:12px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 110px);overflow:auto;background:rgba(14,12,24,.95);border:1px solid rgba(167,139,250,.45);border-radius:14px;padding:14px;box-shadow:0 20px 50px #000a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.jg-star-panel h3{margin:0 0 8px;font-size:14px;color:#f3e8ff}
+.jg-star-panel .muted{font-size:11px;line-height:1.5;color:#b8b4c8}
 .jg-star-panel .actions{margin-top:12px}
-.jg-conn-line{stroke:rgba(196,181,253,.45);stroke-width:1.2;fill:none}
-.jg-empty-gal{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#b8b4c8;z-index:1;pointer-events:none}
-.jg-empty-gal b{display:block;font-size:16px;margin-bottom:6px;color:#e9e4f8}
+.jg-empty-gal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 20px 90px;color:#b8b4c8;z-index:2;pointer-events:none;gap:8px}
+.jg-empty-gal b{display:block;font-size:17px;margin-bottom:2px;color:#e9e4f8}
+.jg-empty-gal span{font-size:12px;max-width:260px;line-height:1.5}
+.jg-empty-cta{pointer-events:auto;margin-top:12px;padding:12px 18px!important}
+
+@media (max-width:720px){
+  .jg-galaxy-wrap{height:min(55vh,480px);min-height:280px}
+  .jg-star-panel{left:10px;right:10px;width:auto;top:auto;bottom:96px;max-height:40%}
+  .jg-gal-dock{bottom:32px;padding:8px 6px}
+  .jg-write-btn{min-width:120px;font-size:11px!important}
+}
 
 /* ----- Cards & lists ----- */
 .jg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
