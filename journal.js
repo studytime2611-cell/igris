@@ -405,13 +405,27 @@
     for (const st of stars) {
       const p = worldToScreen(st.x, st.y);
       const d = Math.hypot(p.x - sx, p.y - sy);
-      const r = 8 + (st.size || 1) * 6 * Math.min(gal.zoom, 2.5);
+      const r = 10 + (st.size || 1) * 7 * Math.min(gal.zoom, 2.5);
       if (d < Math.max(bestD, r + 6)) {
         best = st;
         bestD = d;
       }
     }
     return best;
+  }
+
+  function drawStarShape(ctx, cx, cy, spikes, outerR, innerR) {
+    let rot = -Math.PI / 2;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
   }
 
   function drawGalaxy(t) {
@@ -471,43 +485,53 @@
       ctx.stroke();
     }
 
-    // stars
+    // stars (5-point star shape ⭐)
     for (const st of db.stars) {
       const p = worldToScreen(st.x, st.y);
       if (p.x < -50 || p.y < -50 || p.x > w + 50 || p.y > h + 50) continue;
-      const r = (6 + (st.size || 1) * 5) * Math.min(gal.zoom, 2.4);
+      const r = (7 + (st.size || 1) * 6) * Math.min(gal.zoom, 2.4);
       const tw = reducedMotion ? 1 : 0.78 + 0.22 * Math.sin((t || 0) * 0.002 + st.x * 0.01);
       const selected = jStarSel === st.id;
+      const col = st.color || '#e9d5ff';
 
-      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
-      glow.addColorStop(0, (st.color || '#c4b5fd') + 'aa');
+      // soft glow disc behind star
+      const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.4);
+      glow.addColorStop(0, col + 'bb');
+      glow.addColorStop(0.45, col + '33');
       glow.addColorStop(1, 'transparent');
       ctx.fillStyle = glow;
-      ctx.globalAlpha = 0.6 * tw;
+      ctx.globalAlpha = 0.7 * tw;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2);
       ctx.fill();
 
+      // star polygon
       ctx.globalAlpha = 1;
-      ctx.fillStyle = st.color || '#e9d5ff';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      drawStarShape(ctx, p.x, p.y, 5, r, r * 0.42);
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = selected ? 18 : 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // bright core
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      drawStarShape(ctx, p.x, p.y, 5, r * 0.38, r * 0.16);
       ctx.fill();
 
       if (selected) {
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.8;
+        drawStarShape(ctx, p.x, p.y, 5, r + 5, (r + 5) * 0.42);
         ctx.stroke();
       }
 
-      if (gal.zoom > 0.9 && st.title) {
-        ctx.globalAlpha = Math.min(1, (gal.zoom - 0.75) * 2);
-        ctx.fillStyle = 'rgba(230,228,245,0.92)';
+      if (gal.zoom > 0.85 && st.title) {
+        ctx.globalAlpha = Math.min(1, (gal.zoom - 0.7) * 2);
+        ctx.fillStyle = 'rgba(230,228,245,0.95)';
         ctx.font = '11px Manrope, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(String(st.title).slice(0, 26), p.x, p.y + r + 14);
+        ctx.fillText(String(st.title).slice(0, 26), p.x, p.y + r + 16);
         ctx.globalAlpha = 1;
       }
     }
@@ -1004,6 +1028,7 @@
           <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgZoom(1.25)" title="Zoom in">+</button>
           <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgZoom(0.8)" title="Zoom out">−</button>
           <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgResetGal()" title="Reset">⌂</button>
+          <button type="button" class="icon-btn jg-dock-btn" onclick="window.jgToggleFullscreen()" title="Full screen">⛶</button>
         </div>
         <div class="jg-gal-hint">Drag to pan · Pinch to zoom · Tap a star</div>
       </div>
@@ -1073,16 +1098,24 @@
         <button type="button" class="btn secondary" onclick="window.jgNewNote()">＋ Quick note</button>
       </div>
       <div class="jg-grid">
+        <div class="jg-folder-grid">
         ${folders.map(f => {
           const n = db.notes.filter(x => x.folderId === f.id).length;
-          return `<div class="jg-card jg-folder-card" onclick="window.jgOpenFolder('${f.id}')">
-            <div class="jg-folder-ico" style="border-color:${esc(f.color)}40;background:${esc(f.color)}22">${f.icon || '📁'}</div>
-            <div class="info">
-              <b>${esc(f.name)} ${f.pinned ? '📌' : ''}</b>
-              <small>${n} note${n === 1 ? '' : 's'}</small>
+          const updated = f.updatedAt ? new Date(f.updatedAt).toLocaleDateString() : '';
+          return `<div class="jg-folder-cube" onclick="window.jgOpenFolder('${f.id}')" style="--fc:${esc(f.color || '#a78bfa')}">
+            <div class="jg-folder-cube-top"></div>
+            <div class="jg-folder-cube-face">
+              <div class="jg-folder-emoji">${f.icon || '📁'}</div>
+              <b class="jg-folder-name">${esc(f.name)}</b>
+              <div class="jg-folder-meta">
+                <span>${n} note${n === 1 ? '' : 's'}</span>
+                ${f.pinned ? '<span class="jg-pin">📌</span>' : ''}
+              </div>
+              ${updated ? `<div class="jg-folder-date">${esc(updated)}</div>` : ''}
             </div>
           </div>`;
         }).join('')}
+        </div>
       </div>
       <div class="section-head"><h3 style="font-size:13px;margin:0">Unfiled notes</h3></div>
       <div class="jg-grid">
@@ -1437,6 +1470,29 @@
     keepJournalRender();
   };
   window.jgResetGal = () => { resetGalaxyView(); };
+  window.jgToggleFullscreen = () => {
+    const el = document.getElementById('jgGalaxyWrap');
+    if (!el) return;
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (req) req.call(el);
+        else {
+          el.classList.toggle('jg-fs-pseudo');
+          document.body.classList.toggle('jg-fs-active', el.classList.contains('jg-fs-pseudo'));
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document);
+      }
+    } catch (_) {
+      el.classList.toggle('jg-fs-pseudo');
+      document.body.classList.toggle('jg-fs-active', el.classList.contains('jg-fs-pseudo'));
+    }
+    setTimeout(() => { try { resizeGalaxy(); gal.needsDraw = true; } catch(e){} }, 120);
+  };
+  document.addEventListener('fullscreenchange', () => { setTimeout(() => { try { resizeGalaxy(); gal.needsDraw = true; } catch(e){} }, 80); });
+  document.addEventListener('webkitfullscreenchange', () => { setTimeout(() => { try { resizeGalaxy(); gal.needsDraw = true; } catch(e){} }, 80); });
   window.jgZoom = (f) => {
     gal.zoom = Math.max(0.35, Math.min(3.5, gal.zoom * f));
     gal.needsDraw = true;
