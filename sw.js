@@ -1,4 +1,4 @@
-const CACHE_NAME = 'igris-neet-v12';
+const CACHE_NAME = 'igris-neet-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,9 @@ const CORE_ASSETS = [
   './ncert-img-15.js',
   './ncert-ch15.js',
   './camstudy.css',
-  './manifest.json'
+  './manifest.json',
+  './journal.js',
+  './journal.css'
 ];
 
 self.addEventListener('install', e => {
