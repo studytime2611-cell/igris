@@ -47,7 +47,7 @@
   let jStarSel = null;
   let jConnMode = false;
   let jConnFrom = null;
-  let gal = { camX: 0, camY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0, anim: 0, raf: 0, needsDraw: true, pointers: new Map(), pinchDist: 0, bound: false, lastTap: 0 };
+  let gal = { camX: 0, camY: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0, anim: 0, raf: 0, needsDraw: true, pointers: new Map(), pinchDist: 0, bound: false, lastTap: 0, meteors: [], nextMeteorAt: 0 };
   let galCanvas = null;
   let galCtx = null;
   let reducedMotion = false;
@@ -467,6 +467,52 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // occasional falling stars 🌠 (not a rain)
+    if (!reducedMotion) {
+      const now = t || performance.now();
+      if (!gal.nextMeteorAt) gal.nextMeteorAt = now + 4000 + Math.random() * 6000;
+      if (now >= gal.nextMeteorAt && gal.meteors.length < 2) {
+        const x = Math.random() * w * 0.85;
+        const y = Math.random() * h * 0.35;
+        gal.meteors.push({
+          x, y,
+          vx: 2.2 + Math.random() * 2.8,
+          vy: 1.4 + Math.random() * 1.8,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.01,
+          len: 40 + Math.random() * 50
+        });
+        gal.nextMeteorAt = now + 5000 + Math.random() * 10000; // sparse
+      }
+      for (let i = gal.meteors.length - 1; i >= 0; i--) {
+        const m = gal.meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= m.decay;
+        if (m.life <= 0 || m.x > w + 40 || m.y > h + 40) {
+          gal.meteors.splice(i, 1);
+          continue;
+        }
+        const tx = m.x - m.vx * (m.len / 4);
+        const ty = m.y - m.vy * (m.len / 4);
+        const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.6, 'rgba(196,181,253,' + (0.55 * m.life) + ')');
+        grad.addColorStop(1, 'rgba(255,255,255,' + (0.95 * m.life) + ')');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(m.x, m.y);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * m.life) + ')';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     const db = ensureDb();
 
@@ -1303,13 +1349,18 @@
     const st = universeStats();
     const otd = onThisDay();
     return `
-      <div class="jg-hero">
-        <div class="eyebrow">LIVING MEMORY UNIVERSE</div>
-        <h1>Your personal cosmos</h1>
-        <p>Every thought can become a star. Every connection a constellation. Write, remember, and explore the sky you build.</p>
-        <div class="actions" style="margin-top:14px">
-          <button type="button" class="btn" onclick="window.jgSetTab('universe')">Open Universe</button>
-          <button type="button" class="btn secondary" onclick="window.jgNewEntry()">Write entry</button>
+      <div class="jg-hero jg-hero-cosmos">
+        <div class="jg-hero-overlay"></div>
+        <div class="jg-hero-content">
+          <div class="eyebrow">LIVING MEMORY UNIVERSE</div>
+          <div class="jg-hero-tag">✦ A little universe of your own ✦</div>
+          <h1>Your personal cosmos</h1>
+          <p class="jg-hero-quote">“Within these pages, even the quietest thoughts become stars.”</p>
+          <p>Every thought can become a star. Every connection a constellation. Write, remember, and explore the sky you build.</p>
+          <div class="actions" style="margin-top:14px">
+            <button type="button" class="btn" onclick="window.jgSetTab('universe')">Open Universe</button>
+            <button type="button" class="btn secondary" onclick="window.jgNewEntry()">Write entry</button>
+          </div>
         </div>
       </div>
       ${otd.length ? `
@@ -1330,13 +1381,37 @@
         <div class="jg-stat"><span>NOTES</span><b>${st.notes}</b></div>
         <div class="jg-stat"><span>LINKS</span><b>${st.connections}</b></div>
       </div>
-      <div class="jg-grid">
-        <div class="jg-card" onclick="window.jgSetTab('universe')"><h4>🌌 Universe</h4><div class="prev">Interactive galaxy of your thoughts</div></div>
-        <div class="jg-card" onclick="window.jgSetTab('diary')"><h4>📖 Diary</h4><div class="prev">Daily pages & reflections</div></div>
-        <div class="jg-card" onclick="window.jgSetTab('notes')"><h4>📁 Notes</h4><div class="prev">Folders & organized ideas</div></div>
-        <div class="jg-card" onclick="window.jgSetTab('calendar')"><h4>📅 Calendar</h4><div class="prev">Time map of your writing</div></div>
-        <div class="jg-card" onclick="window.jgSetTab('mind')"><h4>🧠 Mind Space</h4><div class="prev">Dumps, prompts, lessons</div></div>
-        <div class="jg-card" onclick="window.jgSetTab('mood')"><h4>😊 Mood</h4><div class="prev">Gentle daily check-in</div></div>
+      <div class="jg-home-grid">
+        <div class="jg-home-cube" onclick="window.jgSetTab('universe')" style="--hc:#818cf8">
+          <div class="jg-home-ico">🌌</div>
+          <b>Universe</b>
+          <span>Interactive galaxy of your thoughts</span>
+        </div>
+        <div class="jg-home-cube" onclick="window.jgSetTab('diary')" style="--hc:#c4b5fd">
+          <div class="jg-home-ico">📖</div>
+          <b>Diary</b>
+          <span>Daily pages & reflections</span>
+        </div>
+        <div class="jg-home-cube" onclick="window.jgSetTab('notes')" style="--hc:#fcd34d">
+          <div class="jg-home-ico">📁</div>
+          <b>Notes</b>
+          <span>Folders & organized ideas</span>
+        </div>
+        <div class="jg-home-cube" onclick="window.jgSetTab('calendar')" style="--hc:#67e8f9">
+          <div class="jg-home-ico">📅</div>
+          <b>Calendar</b>
+          <span>Time map of your writing</span>
+        </div>
+        <div class="jg-home-cube" onclick="window.jgSetTab('mind')" style="--hc:#f9a8d4">
+          <div class="jg-home-ico">🧠</div>
+          <b>Mind Space</b>
+          <span>Dumps, prompts, lessons</span>
+        </div>
+        <div class="jg-home-cube" onclick="window.jgSetTab('mood')" style="--hc:#6ee7b7">
+          <div class="jg-home-ico">😊</div>
+          <b>Mood</b>
+          <span>Gentle daily check-in</span>
+        </div>
       </div>
       <div class="actions" style="margin-top:16px">
         <button type="button" class="btn secondary" onclick="window.jgExport()">Export JSON</button>
