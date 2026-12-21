@@ -792,6 +792,10 @@
         };
       }
     }
+    if (opts.id && opts.mode === 'note') {
+      const n = ensureDb().notes.find(x => x.id === opts.id);
+      if (n) jEditor.draft = Object.assign(jEditor.draft, { title: n.title, body: n.body, folderId: n.folderId, favorite: !!n.favorite, tags: n.tags || [] });
+    }
     keepJournalRender();
     setTimeout(() => {
       const el = document.getElementById('jgEditBody');
@@ -840,6 +844,7 @@
           n.title = title;
           n.body = body;
           n.folderId = d.folderId;
+          n.favorite = !!d.favorite;
           n.updatedAt = Date.now();
         }
       } else {
@@ -984,13 +989,14 @@
           <button type="button" onclick="window.jgFmt('bold')" title="Bold"><b>B</b></button>
           <button type="button" onclick="window.jgFmt('italic')" title="Italic"><i>I</i></button>
           <button type="button" onclick="window.jgFmt('underline')" title="Underline"><u>U</u></button>
+          ${isStar ? '' : `<button type="button" onclick="window.jgMark();document.getElementById('jgFile').click()">📎 File</button><button type="button" onmousedown="event.preventDefault()" onclick="window.jgLink()">🔗 Link</button><input type="file" id="jgFile" multiple hidden onchange="window.jgAttach(this)">`}
           <button type="button" onclick="window.jgFmt('insertUnorderedList')">• List</button>
           <button type="button" onclick="window.jgFmt('insertOrderedList')">1. List</button>
           <button type="button" onclick="window.jgFmt('formatBlock','H3')">H</button>
         </div>
         <div class="jg-editor-body">
-          <input name="title" id="jgEditTitle" value="${esc(d.title)}" placeholder="Title…">
-          <div id="jgEditBody" contenteditable="true" data-placeholder="Write freely…">${d.body || ''}</div>
+          <input name="title" id="jgEditTitle" oninput="window.jgKeep('title',this.value)" value="${esc(d.title)}" placeholder="Title…">
+          <div id="jgEditBody" oninput="window.jgKeep('body',this.innerHTML)" contenteditable="true" data-placeholder="Write freely…">${d.body || ''}</div>
           <div style="margin-top:14px">
             ${!isStar && jEditor.mode !== 'note' ? `
               <div class="field"><label>Type</label>
@@ -1079,7 +1085,7 @@
         <div class="jg-gal-hint">Drag to pan · Pinch to zoom · Tap a star</div>
       </div>
       <div class="jg-stats" style="margin-top:12px">
-        <div class="jg-stat"><span>STARS</span><b>${st.stars}</b></div>
+        <button type="button" class="jg-stat jg-stat-btn" onclick="window.jgStars()"><span>STARS ▾</span><b>${st.stars}</b></button>
         <div class="jg-stat"><span>LINKS</span><b>${st.connections}</b></div>
         <div class="jg-stat"><span>ENTRIES</span><b>${st.entries}</b></div>
         <div class="jg-stat"><span>TOP</span><b style="font-size:13px">${esc(st.topCategory)}</b></div>
@@ -1090,32 +1096,92 @@
     `;
   }
 
+  // ── Reading views, all-writing cards, attachments ──
+  let jView = null, jNoteId = null, jShowStars = false, jRange = null;
+  const jUrls = {};
+  const isoOf = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const asItem = (k, x) => ({ k, id: x.id, title: x.title || 'Untitled', body: k === 'star' ? esc(x.body || x.preview || '').replace(/\n/g, '<br>') : x.body || '', date: x.date || isoOf(x.createdAt), mood: x.mood || '', at: x.updatedAt || 0 });
+  function allItems() {
+    const db = ensureDb(), linked = new Set(db.entries.map(e => e.starId));
+    return [].concat(db.entries.map(e => asItem('entry', e)), db.notes.map(n => asItem('note', n)), db.stars.filter(s => !linked.has(s.id)).map(s => asItem('star', s)))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+  }
+  const findItem = (k, id) => { const x = ensureDb()[k === 'entry' ? 'entries' : k + 's'].find(v => v.id === id); return x && asItem(k, x); };
+  const cards = (list, fn) => `<div class="jg-grid jg-cubes">${list.map(i => `<div class="jg-card" onclick="window.${fn || 'jgPeek'}('${i.k}','${i.id}')"><div class="jg-date">${esc(fmtDate(i.date))} · ${i.k === 'entry' ? 'Diary' : i.k === 'note' ? 'Note' : 'Star'} ${i.mood ? moodEmoji(i.mood) : ''}</div><h4>${esc(i.title)}</h4><div class="prev">${esc(preview(i.body, 90))}</div></div>`).join('') || '<div class="empty">Nothing written yet</div>'}</div>`;
+  const reader = (i) => `<div class="jg-date">${esc(fmtDate(i.date))} ${i.mood ? moodEmoji(i.mood) : ''}</div><h3>${esc(i.title)}</h3><div class="jg-read">${i.body}</div>`;
+  const editBtn = (i) => `<button type="button" class="btn" onclick="window.jgEdit('${i.k}','${i.id}')">Edit</button>`;
+  function viewHTML() {
+    if (!jView) return '';
+    const i = !jView.day && findItem(jView.k, jView.id);
+    if (!jView.day && !i) return '';
+    return `<div class="jg-editor-overlay" onclick="if(event.target===this)window.jgCloseView()"><div class="jg-editor" role="dialog">
+      <div class="jg-editor-head"><b>${jView.day ? esc(fmtDate(jView.day)) : 'Reading'}</b><button type="button" class="icon-btn" aria-label="Close" onclick="window.jgCloseView()">×</button></div>
+      <div class="jg-editor-body">${jView.day ? cards(allItems().filter(x => x.date === jView.day), 'jgGo') : reader(i)}</div>
+      ${i ? `<div class="jg-editor-foot"><span></span>${editBtn(i)}</div>` : ''}</div></div>`;
+  }
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    const o = indexedDB.open('igris-journal-files', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('f');
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('f', mode), r = fn(t.objectStore('f'));
+      t.oncomplete = () => { o.result.close(); res(r.result); };
+      t.onabort = () => rej(t.error);
+    };
+  });
+  function hydrate() {
+    document.querySelectorAll('[data-jf]').forEach(async el => {
+      const id = el.dataset.jf;
+      try {
+        if (!jUrls[id]) { const b = await idb('readonly', s => s.get(id)); if (!b) return; jUrls[id] = URL.createObjectURL(b); }
+        if (el.tagName === 'IMG') el.src = jUrls[id]; else { el.href = jUrls[id]; el.download = el.dataset.name || 'file'; }
+      } catch (e) { console.warn(e); }
+    });
+  }
+  function insertHTML(html) {
+    const body = document.getElementById('jgEditBody');
+    if (!body) return;
+    const t = document.createElement('template');
+    t.innerHTML = html + '<br>';
+    if (jRange && body.contains(jRange.commonAncestorContainer)) { jRange.collapse(false); jRange.insertNode(t.content); jRange.collapse(false); }
+    else body.appendChild(t.content);
+    if (jEditor) jEditor.draft.body = body.innerHTML;
+    hydrate();
+  }
+  window.jgMark = () => { const s = getSelection(); jRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
+  window.jgAttach = async (input) => {
+    for (const f of Array.from(input.files || [])) {
+      const id = uid(), name = esc(f.name);
+      try { await idb('readwrite', s => s.put(f, id)); } catch (e) { notify('File save failed'); continue; }
+      insertHTML(f.type.startsWith('image/') ? `<img data-jf="${id}" alt="${name}">` : `<a data-jf="${id}" data-name="${name}" contenteditable="false">📎 ${name}</a>`);
+    }
+    input.value = '';
+  };
+  window.jgLink = () => {
+    window.jgMark();
+    let u = (prompt('Paste link') || '').trim();
+    if (!u) return;
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    insertHTML(`<a href="${esc(u)}" target="_blank" rel="noopener" contenteditable="false">🔗 ${esc(u)}</a>`);
+  };
+  window.jgPeek = (k, id) => { jView = { k, id }; keepJournalRender(); };
+  window.jgCloseView = () => { jView = null; keepJournalRender(); };
+  window.jgEdit = (k, id) => { jView = null; if (k === 'star') window.jgEditStar(id); else openEditor({ mode: k, id }); };
+  window.jgGo = (k, id) => {
+    if (k !== 'note') { jTab = 'diary'; return window.jgPeek(k, id); }
+    const n = ensureDb().notes.find(x => x.id === id);
+    jTab = 'notes'; jView = null; jNoteId = id; jFolderId = n && n.folderId || null; keepJournalRender();
+  };
+  window.jgStars = () => { jShowStars = !jShowStars; keepJournalRender(); const el = document.getElementById('jgStarList'); if (el) el.scrollIntoView({ behavior: 'smooth' }); };
+
   function diaryHTML() {
-    const list = ensureDb().entries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt - a.updatedAt));
-    return `
-      <div class="actions" style="margin-bottom:12px">
-        <button type="button" class="btn" onclick="window.jgNewEntry()">＋ New entry</button>
-      </div>
-      <div class="jg-grid">
-        ${list.length ? list.map(e => `
-          <div class="jg-card" onclick="window.jgOpenEntry('${e.id}')">
-            ${e.favorite ? '<span class="jg-fav">★</span>' : ''}
-            <div class="jg-date">${esc(fmtDate(e.date))} · ${esc(e.type)}</div>
-            <h4>${esc(e.title)}</h4>
-            <div class="prev">${esc(preview(e.body, 120))}</div>
-            <div class="jg-meta">
-              ${e.mood ? `<span class="jg-mood">${moodEmoji(e.mood)}</span>` : ''}
-              ${e.starId ? '<span class="tag purple">⭐ Universe</span>' : ''}
-              ${(e.tags || []).slice(0, 2).map(t => `<span class="tag">${esc(t)}</span>`).join('')}
-            </div>
-          </div>
-        `).join('') : `<div class="empty" style="grid-column:1/-1;text-align:center;padding:40px"><b>No entries yet</b><div class="muted" style="margin-top:6px">Your first page is a blank sky.</div></div>`}
-      </div>
-    `;
+    return `<div class="actions" style="margin-bottom:12px"><button type="button" class="btn" onclick="window.jgNewEntry()">＋ New entry</button></div>${cards(allItems())}`;
   }
 
   function notesHTML() {
     const db = ensureDb();
+    const open = jNoteId && findItem('note', jNoteId);
+    if (open) return `<div class="actions" style="margin-bottom:12px"><button type="button" class="btn secondary" onclick="window.jgCloseNote()">← Back</button></div><div class="card">${reader(open)}<div class="actions" style="margin-top:16px">${editBtn(open)}</div></div>`;
     const folders = db.folders.slice().sort((a, b) => (b.pinned - a.pinned) || a.name.localeCompare(b.name));
     if (jFolderId) {
       const f = folders.find(x => x.id === jFolderId);
@@ -1183,10 +1249,11 @@
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const db = ensureDb();
     const byDate = {};
-    db.entries.forEach(e => {
-      if (!e.date) return;
+    const items = allItems();
+    items.forEach(e => {
       byDate[e.date] = byDate[e.date] || { n: 0, mood: false, mem: false };
       byDate[e.date].n++;
+      (byDate[e.date].t = byDate[e.date].t || []).push(e.title);
     });
     Object.keys(db.moods).forEach(d => {
       byDate[d] = byDate[d] || { n: 0, mood: false, mem: false };
@@ -1194,7 +1261,7 @@
     });
     const t = todayISO();
     const sel = jCalSel || t;
-    const dayEntries = db.entries.filter(e => e.date === sel);
+    const dayItems = items.filter(e => e.date === sel);
 
     let cells = '';
     for (let i = 0; i < startPad; i++) cells += `<div class="jg-cal-day out"></div>`;
@@ -1203,6 +1270,7 @@
       const info = byDate[iso];
       cells += `<div class="jg-cal-day ${iso === t ? 'today' : ''} ${iso === sel ? 'sel' : ''}" onclick="window.jgCalPick('${iso}')">
         <span>${d}</span>
+        ${info && info.t ? info.t.slice(0, 2).map(x => `<em>${esc(x)}</em>`).join('') + (info.t.length > 2 ? `<em>+${info.t.length - 2}</em>` : '') : ''}
         ${info ? `<div class="jg-cal-dots">${info.n ? '<i></i>' : ''}${info.mood ? '<i class="mood"></i>' : ''}</div>` : ''}
       </div>`;
     }
@@ -1234,114 +1302,7 @@
         <h3 style="font-size:13px;margin:0">${esc(fmtDate(sel))}</h3>
         <button type="button" class="btn" style="padding:6px 10px" onclick="window.jgNewEntryOn('${sel}')">＋ Entry</button>
       </div>
-      ${dayEntries.map(e => `
-        <div class="list-item" style="cursor:pointer" onclick="window.jgOpenEntry('${e.id}')">
-          <div><b>${esc(e.title)}</b><div class="muted">${esc(preview(e.body, 60))}</div></div>
-          ${e.mood ? `<span>${moodEmoji(e.mood)}</span>` : ''}
-        </div>
-      `).join('') || '<div class="empty">No entries this day</div>'}
-    `;
-  }
-
-  function mindHTML() {
-    return `
-      <div class="jg-grid">
-        <div class="jg-card" onclick="window.jgNewEntry({type:'Personal Journal',title:'Thought dump'})">
-          <h4>🌊 Thought Dump</h4>
-          <div class="prev">Write freely — no structure required.</div>
-        </div>
-        <div class="jg-card" onclick="window.jgNewEntry({type:'Ideas',title:'Idea'})">
-          <h4>💡 Idea Vault</h4>
-          <div class="prev">Capture concepts for later.</div>
-        </div>
-        <div class="jg-card" onclick="window.jgNewEntry({type:'Psychology Notes'})">
-          <h4>🧠 Psychology Notes</h4>
-          <div class="prev">Patterns, behavior, insights.</div>
-        </div>
-        <div class="jg-card" onclick="window.jgNewEntry({type:'Life Reflections',title:'Life lesson'})">
-          <h4>🌱 Life Lessons</h4>
-          <div class="prev">What experience taught you.</div>
-        </div>
-      </div>
-      <div class="section-head"><h3 style="font-size:13px;margin:0">Reflection prompts</h3></div>
-      ${REFLECT_TPL.map(p => `
-        <div class="jg-tpl" onclick="window.jgNewEntry({type:'Life Reflections',title:'${esc(p)}'})">${esc(p)}</div>
-      `).join('')}
-    `;
-  }
-
-  function memoriesHTML() {
-    const db = ensureDb();
-    const favs = db.entries.filter(e => e.favorite);
-    const withStar = db.entries.filter(e => e.starId);
-    return `
-      <p class="muted" style="font-size:12px;margin:0 0 12px">Favorites and Universe-linked memories. Photo scrapbook can store image URLs in entries.</p>
-      <div class="section-head"><h3 style="font-size:13px;margin:0">★ Favorites</h3></div>
-      <div class="jg-grid">
-        ${favs.map(e => `
-          <div class="jg-card" onclick="window.jgOpenEntry('${e.id}')">
-            <div class="jg-date">${esc(fmtDate(e.date))}</div>
-            <h4>${esc(e.title)}</h4>
-            <div class="prev">${esc(preview(e.body, 90))}</div>
-          </div>
-        `).join('') || '<div class="empty">Star an entry as favorite to see it here</div>'}
-      </div>
-      <div class="section-head"><h3 style="font-size:13px;margin:0">Universe memories</h3></div>
-      <div class="jg-grid">
-        ${withStar.map(e => `
-          <div class="jg-card" onclick="window.jgOpenEntry('${e.id}')">
-            <div class="jg-date">⭐ ${esc(fmtDate(e.date))}</div>
-            <h4>${esc(e.title)}</h4>
-          </div>
-        `).join('') || '<div class="empty">Add entries to the Universe from the editor</div>'}
-      </div>
-    `;
-  }
-
-  function moodHTML() {
-    const t = todayISO();
-    const cur = ensureDb().moods[t];
-    return `
-      <div class="card" style="margin-bottom:14px">
-        <h3 style="margin-top:0">Today · ${esc(fmtDate(t))}</h3>
-        <div class="jg-mood-grid">
-          ${MOODS.map(m => `
-            <button type="button" class="jg-mood-btn ${cur && cur.mood === m.id ? 'on' : ''}" onclick="window.jgSetMood('${m.id}')">
-              <span>${m.emoji}</span>${m.label}
-            </button>
-          `).join('')}
-        </div>
-        <div class="field" style="margin-top:12px">
-          <label>Optional note</label>
-          <input id="jgMoodNote" value="${esc(cur && cur.note || '')}" placeholder="A few words…" onchange="window.jgMoodNote(this.value)">
-        </div>
-      </div>
-      <div class="section-head"><h3 style="font-size:13px;margin:0">Recent</h3></div>
-      ${Object.entries(ensureDb().moods).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14).map(([d, v]) => `
-        <div class="list-item">
-          <div><b>${esc(fmtDate(d))}</b><div class="muted">${esc(v.note || '')}</div></div>
-          <span style="font-size:18px">${moodEmoji(v.mood)}</span>
-        </div>
-      `).join('') || '<div class="empty">No mood logs yet</div>'}
-    `;
-  }
-
-  function searchHTML() {
-    const results = jSearchQ ? searchAll(jSearchQ) : [];
-    return `
-      <div class="jg-search-bar">
-        <input type="search" placeholder="Search diary, notes, stars…" value="${esc(jSearchQ)}" oninput="window.jgSearch(this.value)">
-      </div>
-      ${results.map(r => `
-        <div class="list-item" style="cursor:pointer" onclick="window.jgSearchOpen('${r.kind}','${r.id}')">
-          <div>
-            <span class="tag">${esc(r.kind)}</span>
-            <b style="margin-left:6px">${esc(r.title)}</b>
-            <div class="muted">${esc(r.preview)}</div>
-          </div>
-          <span class="muted">${esc(r.date || '')}</span>
-        </div>
-      `).join('') || (jSearchQ ? '<div class="empty">No matches</div>' : '<div class="empty">Type to search your personal universe</div>')}
+      ${cards(dayItems, 'jgGo')}
     `;
   }
 
@@ -1408,7 +1369,7 @@
           <span>Dumps, prompts, lessons</span>
         </div>
         <div class="jg-home-cube" onclick="window.jgSetTab('mood')" style="--hc:#6ee7b7">
-          <div class="jg-home-ico">😊</div>
+          <div class="jg-home-ico">${moodEmoji((ensureDb().moods[todayISO()] || {}).mood) || '😊'}</div>
           <b>Mood</b>
           <span>Gentle daily check-in</span>
         </div>
@@ -1441,7 +1402,7 @@
           ${tabs.map(([id, label]) => `<button type="button" class="jg-tab ${jTab === id ? 'on' : ''}" onclick="window.jgSetTab('${id}')">${label}</button>`).join('')}
         </div>
         <div id="jgBody">
-          ${jTab === 'universe' ? universeHTML() :
+          ${jTab === 'universe' ? universeHTML() + (jShowStars ? `<div id="jgStarList" style="margin-top:14px">${cards(ensureDb().stars.map(x => asItem('star', x)))}</div>` : '') :
             jTab === 'diary' ? diaryHTML() :
             jTab === 'notes' ? notesHTML() :
             jTab === 'calendar' ? calendarHTML() :
@@ -1452,12 +1413,14 @@
             homeHTML()}
         </div>
       </div>
+      ${viewHTML()}
       ${editorHTML()}
     `;
     return body;
   }
 
   function afterJournalRender() {
+    hydrate();
     if (jTab === 'universe') {
       const c = document.getElementById('jgGalaxy');
       if (c) {
@@ -1477,6 +1440,7 @@
   // ── Public API (window) ────────────────────────────────
   window.jgSetTab = (t) => {
     jTab = t;
+    jView = null; jNoteId = null; jShowStars = false;
     jStarSel = null;
     jConnMode = false;
     jConnFrom = null;
@@ -1489,10 +1453,11 @@
     openEditor({ mode: 'entry', draft: { date } });
   };
   window.jgOpenEntry = (id) => {
-    openEditor({ mode: 'entry', id });
+    window.jgPeek('entry', id);
   };
   window.jgNewNote = () => openEditor({ mode: 'note', draft: { folderId: jFolderId } });
-  window.jgOpenNote = (id) => openEditor({ mode: 'note', id });
+  window.jgOpenNote = (id) => window.jgGo('note', id);
+  window.jgCloseNote = () => { jNoteId = null; keepJournalRender(); };
   window.jgWriteStar = () => openEditor({ mode: 'star' });
   window.jgEditStar = (id) => {
     const st = ensureDb().stars.find(s => s.id === id);
@@ -1521,10 +1486,12 @@
     saveEditor();
   };
   window.jgFmt = execFmt;
+  window.jgKeep = (k, v) => { if (jEditor) jEditor.draft[k] = v; };
   window.jgToggleFav = () => {
     if (jEditor) {
       jEditor.draft.favorite = !jEditor.draft.favorite;
-      keepJournalRender();
+      const b = document.querySelector('.jg-editor-foot .jg-chip');
+      if (b) b.classList.toggle('on', jEditor.draft.favorite);
     }
   };
   window.jgDeleteStar = (id) => {
@@ -1585,7 +1552,7 @@
     const st = ensureDb().stars.find(s => (s.title || '').toLowerCase().includes(q));
     if (st) focusStar(st.id);
   };
-  window.jgOpenFolder = (id) => { jFolderId = id; keepJournalRender(); };
+  window.jgOpenFolder = (id) => { jNoteId = null; jFolderId = id; keepJournalRender(); };
   window.jgNewFolder = () => {
     const name = prompt('Folder name');
     if (!name) return;
@@ -1606,7 +1573,7 @@
     jCalCursor = new Date(jCalCursor.getFullYear(), jCalCursor.getMonth() + dir, 1);
     keepJournalRender();
   };
-  window.jgCalPick = (iso) => { jCalSel = iso; keepJournalRender(); };
+  window.jgCalPick = (iso) => { jCalSel = iso; jView = allItems().some(x => x.date === iso) ? { day: iso } : null; keepJournalRender(); };
   window.jgSetMood = (id) => {
     const noteEl = document.getElementById('jgMoodNote');
     setMood(todayISO(), id, noteEl ? noteEl.value : '');
@@ -1624,8 +1591,15 @@
     else if (kind === 'note') window.jgOpenNote(id);
     else if (kind === 'star') { jTab = 'universe'; focusStar(id); }
   };
-  window.jgExport = () => {
-    const data = JSON.stringify(ensureDb(), null, 2);
+  window.jgExport = async () => {
+    const files = {};
+    const ids = JSON.stringify(ensureDb()).match(/data-jf=\\"[^\\"]+/g) || [];
+    for (const m of ids) {
+      const id = m.split('"')[1];
+      const b = await idb('readonly', s => s.get(id)).catch(() => null);
+      if (b) files[id] = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+    }
+    const data = JSON.stringify(Object.assign({}, ensureDb(), { files }), null, 2);
     const blob = new Blob([data], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1637,11 +1611,16 @@
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const p = JSON.parse(reader.result);
         if (!p || !Array.isArray(p.entries)) throw new Error('Invalid journal file');
         if (!confirm('Replace current journal data with import?')) return;
+        for (const [id, url] of Object.entries(p.files || {})) {
+          const b = await (await fetch(url)).blob();
+          await idb('readwrite', s => s.put(b, id));
+        }
+        delete p.files;
         jdb = Object.assign(jSeed(), p, { v: JVER });
         jSave();
         notify('Journal imported');

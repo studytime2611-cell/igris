@@ -196,3 +196,11 @@ body.jg-fs-active{overflow:hidden}
 
 html:not(.theme-dark) .jg-folder-cube-face{box-shadow:0 14px 28px -18px rgba(70,50,24,.35),inset 0 1px 0 rgba(255,255,255,.85)}
 html:not(.theme-dark) .jg-folder-cube:hover .jg-folder-cube-face{box-shadow:0 18px 34px -16px color-mix(in srgb,var(--fc) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* cards, reading view, attachments, calendar titles */
+.jg-cubes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.jg-read,#jgEditBody{overflow-wrap:anywhere;line-height:1.6}
+.jg-read img,#jgEditBody img{display:block;max-width:100%;height:auto;border-radius:10px;margin:8px 0}
+.jg-cal-day{min-width:0;overflow:hidden}
+.jg-cal-day em{font-style:normal;font-size:9px;line-height:1.2;max-width:92%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jg-stat-btn{font:inherit;color:inherit;cursor:pointer;border:1px solid #a78bfa}
