@@ -1,0 +1,29 @@
+/* IGRIS Squad Leaderboard add-on; theme-aware via existing CSS variables */
+.igris-board-wrap{display:grid;gap:14px}
+.igris-board-hero{padding:22px;overflow:hidden;position:relative}
+.igris-board-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--red,#e34b60)}
+.igris-board-hero h2{margin:8px 0;font-size:clamp(22px,4vw,32px)}
+.igris-board-hero p{margin:0;color:var(--muted,#8b8b98);font-size:13px}
+.igris-board-hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.igris-board-hero-stats>div{min-width:110px;flex:1;padding:12px;border:1px solid var(--line,#333);border-radius:12px;background:var(--surface2,rgba(120,120,120,.06))}
+.igris-board-hero-stats small,.igris-board-score small{display:block;font-size:10px;letter-spacing:1px;color:var(--muted,#8b8b98)}
+.igris-board-hero-stats b{display:block;font-size:22px;margin-top:5px}
+.igris-board-card{padding:16px}
+.igris-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.igris-board-head h3{margin:0 0 4px}
+.igris-board-head small{color:var(--muted,#8b8b98);font-size:11px}
+.igris-board-row{display:flex;align-items:center;gap:12px;padding:12px 9px;border-bottom:1px solid var(--line,#333);border-radius:8px}
+.igris-board-row:last-of-type{border-bottom:0}
+.igris-board-row.is-self{background:linear-gradient(90deg,rgba(215,45,65,.12),transparent);outline:1px solid rgba(215,45,65,.22)}
+.igris-board-place{width:38px;text-align:center;font-weight:800;color:var(--muted,#8b8b98)}
+.igris-board-person{flex:1;min-width:0}
+.igris-board-person b{display:block;overflow-wrap:anywhere}
+.igris-board-person small{display:block;margin-top:3px;font-size:10px;color:var(--muted,#8b8b98)}
+.igris-board-score{text-align:right;min-width:58px}
+.igris-board-score strong{font-size:16px}
+.igris-board-tools{display:flex;gap:5px}
+.igris-board-tools .btn{padding:5px 8px;font-size:11px}
+.igris-board-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.igris-board-note{padding:12px 15px;border:1px dashed var(--line,#444);border-radius:12px;font-size:12px;color:var(--muted,#8b8b98)}
+.igris-board-note p{margin:5px 0 0}
+@media(max-width:480px){.igris-board-row{gap:7px;padding:10px 5px}.igris-board-place{width:28px}.igris-board-person small{font-size:9px}.igris-board-tools .btn{padding:4px 6px}}

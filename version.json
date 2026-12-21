@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.18-4",
-  "notes": "Question timer: set complete par +10/+20/custom Qs bina flow toote. Answer key auto-match (sahi option tap -> auto ✅/❌, galat me sahi answer side me, glow). Study Calendar: alerts, day summary, har session ka start→end time, 24h timeline restore. Practice Calendar (glow cubes) Study Calendar + Practice Log dono me. Practice graph detailed (7/14/30d, subject stack, goal/avg line). Manual log me start/end time."
+  "version": "2026.12.21-1",
+  "notes": "Added Squad Leaderboard local-only module: live personal XP position + manually entered squad member XP, editable/removable local entries. Existing core data and modules preserved. Global online leaderboard and Android overlay/app blocking require backend/native Android work."
 }

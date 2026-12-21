@@ -14,6 +14,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261221a'+window.__ig
 <noscript><link rel="stylesheet" href="styles.css?v=20261221a"></noscript>
   <link rel="stylesheet" href="camstudy.css?v=20261213c">
   <link rel="stylesheet" href="journal.css?v=20261220j">
+  <link rel="stylesheet" href="leaderboard.css?v=20261221a">
 </head>
 <body>
 <div class="top-live-banner" id="topFocusBanner" hidden>
@@ -52,6 +53,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261221a'+window.__ig
     <button class="nav" data-view="practicelog">📋 <span>Practice Log</span></button>
     <button class="nav" data-view="xp">🎖️ <span>XP & Ranks</span></button>
     <button class="nav" data-view="challenges">🏆 <span>Challenges</span></button>
+    <button class="nav" data-view="leaderboard">🌐 <span>Squad Leaderboard</span></button>
     <button class="nav" data-view="mistakes">✧ <span>Mistake Hunter</span></button>
     <button class="nav" data-view="revision">↻ <span>Revision Log</span></button>
     <button class="nav" data-view="backlog">📦 <span>Backlog HQ</span></button>
@@ -98,12 +100,12 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261221a'+window.__ig
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 <script>
-['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','app.js?v=20261220a','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-img-10.js?v=20261219a','ncert-img-4.js?v=20261221a','ncert-img-5.js?v=20261221a','ncert-img-8.js?v=20261221a','ncert-img-5-phy.js?v=20261221b','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert-ch10.js?v=20261219a','ncert-ch4.js?v=20261221a','ncert-ch5.js?v=20261221a','ncert-ch8.js?v=20261221a','ncert-ch5-phy.js?v=20261221b','ncert.js?v=20261221a','journal.js?v=20261220j'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
+['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','app.js?v=20261221a','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-img-10.js?v=20261219a','ncert-img-4.js?v=20261221a','ncert-img-5.js?v=20261221a','ncert-img-8.js?v=20261221a','ncert-img-5-phy.js?v=20261221b','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert-ch10.js?v=20261219a','ncert-ch4.js?v=20261221a','ncert-ch5.js?v=20261221a','ncert-ch8.js?v=20261221a','ncert-ch5-phy.js?v=20261221b','ncert.js?v=20261221a','journal.js?v=20261220j','leaderboard.js?v=20261221a'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
 </script>
   <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=20261213c').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=20261221a').catch(() => {});
   });
 }
   </script>
