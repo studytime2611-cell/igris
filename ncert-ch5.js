@@ -1,2 +1,1874 @@
-/* NCERT Lab — Physics XI Ch 5: Work, Energy and Power (generated) */
-(function(){var C={"id":"phy-11-5","subject":"Physics","cls":"XI","no":5,"unit":"Mechanics","title":"Work, Energy and Power","emoji":"⚡","c":"245,158,11","lead":"Force → kaam → energy → power → collisions: ek hi kahani. Dot product se shuru, phir work, WET, variable force, PE, conservation, spring, power aur collisions (NCERT 2026-27 me 5.11 yahin). Har step me SKC-style samjhaana, solved example, NEET trap aur check-your-understanding hai.","weight":"PW blueprint (NEET 2020–2026 + Re-NEET 2026): is chapter se ~13 Qs (Work-Energy-Power 8 + Collisions 5), 4 Easy + 9 Medium, 0 Hard. Power sabse bada topic (5/13).","figNote":"Ye diagrams is chapter ke concepts ke liye alag se bane hain (NCERT figure numbers caption me diye hain).","steps":[{"id":"s1","c":"56,189,248","emoji":"🗺️","t":"Step 1 · Roadmap — ye chapter ek kahani hai","body":["Kahani: **Force kaam karta hai (Work) → kaam se body ki energy badalti hai (KE / PE) → ye badlaav kitni tezi se hua (Power) → aur do bodies takrayein to energy aur momentum ka kya hota hai (Collisions).**","Chapter ke sirf **4 tools** hain: (1) **W = F·d** (2) **Work–Energy Theorem: W_{net} = ΔK** (3) **Conservation of energy: K + U = constant** (jab sirf conservative forces kaam karein) (4) **Momentum conservation** (collision me).","Har numerical me pehle ye socho: **kaunsa tool?** — (Diagrams tab me flow chart \"Konsa method lagau?\" hai).","NCERT ke 2026-27 reprint me **Collisions (5.11)** isi chapter me hain. Pehle ye \"System of Particles\" me padhaye jaate the.","Order of study yahi rakho: Dot product → Work → KE + WET → Variable force → PE → Conservation → Spring → Power → Collisions."],"skc":["Pehle ek line pakki karo: **kaam = force × displacement (dono ki direction ke saath)**. Baaki poora chapter isi ek line ke bachche hain.","NEET me is chapter ke zyada questions: **dot-product wala work, spring, power, collision**. Formula yaad + sign ka dhyan = seedhe marks."],"key":["W = F·d","W_{net} = ΔK","K + U = const","P = F·v","p conserved in collision"],"trick":"WET ko aise yaad rakho: **\"Kaam ka Total = K ka Badlaav\"** (Final − Initial).","alert":"PW blueprint (2020–2026 + Re-NEET 2026) me is chapter se ~13 Qs aaye aur **ek bhi Hard nahi** — matlab marks concept se nahi, **sign / unit / speed** se kat-te hain.","neet":"7 papers me ~13 Qs: Power sabse zyada (5), Collisions (5), Work (2), Spring PE (1). PYQ tab me poora table hai.","rapid":"4 tools: W=F·d | W_{net}=ΔK | K+U=const | momentum conserved.","link":["**Kinematics:** v²=u²+2as hi multiply hokar WET bana hai.","**Laws of Motion:** WET = Newton ke 2nd law ka \"integral form\"."],"cyu":[{"q":"Is chapter ke 4 main tools likho.","a":"W = F·d, W_{net} = ΔK, K+U = const (conservative forces), aur collisions ke liye momentum conservation."}]},{"id":"s2","c":"139,92,246","emoji":"✖️","t":"Step 2 · Dot (Scalar) product — maths ka pehla tool","body":["**Scalar** = sirf magnitude (mass, work, energy). **Vector** = magnitude + direction (force, displacement, velocity).","Do vectors ko multiply karne ke 2 tareeke: **dot product** (answer scalar) aur cross product (answer vector, Ch 6 me).","**Definition: A·B = A B cosθ**, jahan θ = dono vectors ke beech ka angle (tail-to-tail rakh kar naapo).","Matlab kya? B ko A par \"shadow\" (projection) giraao: shadow = B cosθ. Isliye **A·B = A × (B ki shadow A par)**. Ulta bhi sach hai.","Angle ke hisaab se: θ = 0° → AB (maximum) | 0–90° → +ve | **90° → 0** | 90–180° → −ve | 180° → −AB.","Properties: **A·B = B·A** (commutative), **A·(B+C) = A·B + A·C** (distributive), A·(λB) = λ(A·B).","Unit vectors: **î·î = ĵ·ĵ = k̂·k̂ = 1** aur **î·ĵ = ĵ·k̂ = k̂·î = 0**.","Component form (NEET numericals me yahi chalta hai): **A·B = A_{x}B_{x} + A_{y}B_{y} + A_{z}B_{z}**.","Special: **A·A = A² = A_{x}² + A_{y}² + A_{z}²** aur angle: **cosθ = A·B / (AB)**."],"figs":["f1"],"ex":[{"t":"NCERT Example 5.1","q":"F = (3î + 4ĵ − 5k̂) unit, d = (5î + 4ĵ + 3k̂) unit. Dono ke beech angle aur F ka d par projection nikalo.","steps":["F·d = 3×5 + 4×4 + (−5)×3 = 15 + 16 − 15 = **16**","F² = 9+16+25 = 50, d² = 25+16+9 = 50 → F = d = √50","cosθ = 16 / (√50 × √50) = 16/50 = **0.32** → θ = cos⁻¹(0.32) ≈ 71.3°","F ka d par projection = F·d / d = 16/√50 ≈ **2.26 unit**"],"ans":"θ = cos⁻¹(0.32), projection ≈ 2.26"}],"skc":["Dot product = **\"kitna saath-saath\"**. Jitna hissa ek vector ka doosre ki direction me hai, bas wahi count hota hai. 90° par koi saath nahi → answer 0.","Component form me **i ke saath i, j ke saath j, k ke saath k** multiply karo aur jod do. Cross-terms (i·j wagairah) seedha 0 — time bachao."],"key":["A·B = AB cosθ","î·î = 1, î·ĵ = 0","A·B = ΣA_{x}B_{x}"],"trick":"cosθ ka sign = dot product ka sign. 0–90° **+**, 90–180° **−**, theek 90° **0**.","alert":"Dot me **cos** aata hai, cross me **sin** — mix mat karna. Aur dot product ka answer **scalar** hai (koi direction nahi).","neet":"2025 me \"constant force se work\" aaya — force aur displacement vectors di jaati hain, dot product se solve.","rapid":"A·B = AB cosθ = A_{x}B_{x}+A_{y}B_{y}+A_{z}B_{z}; scalar; 90° ⇒ 0.","link":["**Ch 3 Vectors:** dot product wahi hai jo Ch 3 me aaya tha.","**Electrostatics:** flux φ = E·A, dipole energy U = −p·E.","**Magnetism:** U = −μ·B. **Rotation:** power P = τ·ω."],"cyu":[{"q":"A = 2î + 3ĵ aur B = 3î − 2ĵ. A·B kitna? Dono ke beech angle?","a":"A·B = 6 − 6 = 0 → dono perpendicular (θ = 90°)."},{"q":"Agar A·B = −AB ho to θ kitna?","a":"cosθ = −1 → θ = 180° (bilkul ulti direction)."}]},{"id":"s3","c":"34,197,94","emoji":"🏋️","t":"Step 3 · Work (Kaam) — bilkul basic se","body":["Roz ki zindagi me \"kaam\" = mehnat. **Physics me kaam tab hota hai jab force lage AUR displacement ho** (force ki direction me thoda bhi).","Constant force F aur displacement d ke liye: **W = F·d = F d cosθ** (θ = F aur d ke beech ka angle).","Do tareeke se sochna: **(F cosθ) × d** — force ka displacement wala hissa × displacement; ya **F × (d cosθ)**.","**Work kab zero?** (i) displacement zero (deewar dhakelna, weightlifter 150 kg ko 30 s kandhe par rakhe), (ii) force zero (smooth table par sliding block), (iii) force ⟂ displacement (circular motion me centripetal force; table par block par gravity & normal).","**Sign:** θ < 90° → W **+ve** (force madad kar rahi); θ > 90° → W **−ve** (force rok rahi: friction, air drag); θ = 180° → W = −Fd.","\"Work done\" likhte waqt teen cheezen clear honi chahiye: **kaunsa force, kis body par, kitne displacement ke liye** (Points to Ponder 1).","**Unit:** joule (J) = N·m. **Dimension:** [ML²T⁻²] (energy wala). Other: 1 erg = 10⁻⁷ J; 1 eV = 1.6×10⁻¹⁹ J; 1 cal = 4.186 J; 1 kWh = 3.6×10⁶ J.","Work **scalar** hai, par +/− ho sakta hai (jaise charge scalar hai par ±)."],"figs":["f2"],"ex":[{"t":"Example — bucket lifting","q":"Aadmi 10 kg ka bucket kuen se 5 m upar constant speed se kheenchta hai. (g = 9.8). Sab ka work?","steps":["Man ka force (rope) upar, displacement upar → θ = 0° → W_{man} = +mgh = +490 J","Gravity neeche, displacement upar → θ = 180° → W_{g} = −490 J","Net work = 0 → ΔK = 0 (speed constant) ✔ WET se match"],"ans":"W_{man} = +490 J, W_{g} = −490 J, W_{net} = 0"},{"t":"NCERT Example 5.3 — cyclist","q":"Cyclist 10 m me skid karke ruka; road ka force 200 N, motion ke opposite. (a) road ne cycle par kitna work kiya? (b) cycle ne road par?","steps":["(a) W = Fd cos180° = 200 × 10 × (−1) = **−2000 J** (isi negative work se cycle ruki — WET)","(b) Newton 3rd law se road par bhi 200 N lagta hai, par **road ka displacement 0** → W = **0**"],"ans":"−2000 J aur 0 — action–reaction forces ka work equal & opposite hona zaroori nahi."}],"skc":["Work = **\"force ka kitna hissa raste ke saath chala\"**. Deewar dhakelte raho — physics me kaam 0, par tum thak jaoge (muscles andar contract-relax hoti hain, internal energy kharch hoti hai).","Rule: jis force ka work pooch rahe ho, **sirf usi force aur uske angle par focus** karo. Baaki forces ko dekhna hi nahi.","**Gravity ka work = ±mgh**: neeche aao → +mgh, upar jao → −mgh. **Path kuch bhi ho**, sirf vertical height difference count hota hai."],"key":["W = F d cosθ","1 J = 1 N·m","[ML²T⁻²]"],"trick":"θ 90° se kam → **+**, zyada → **−**, theek 90° → **0**. Bas \"cosθ ka mood\" dekho.","alert":"**Friction hamesha −ve work nahi karta**: accelerating truck par rakhe crate par static friction +ve work karta hai. Aur \"force bada hai\" ka matlab \"work bada\" nahi — displacement bhi chahiye.","neet":"\"Work done by constant force\" (2025): F aur d ka dot product ya F d cosθ — aksar sign trap hota hai.","rapid":"W = Fd cosθ | 0° max + | 90° zero | 180° max − | unit J.","link":["**Laws of Motion:** friction ka work = −μN × path; inextensible string ki tension ka net work system par 0.","**Circular motion:** centripetal force ⟂ velocity → work 0 → speed constant.","**Gravitation:** circular orbit me gravity ka work 0."],"cyu":[{"q":"Chand ki circular orbit me earth ke gravity ka work kitna?","a":"0 — force radially andar, displacement tangential (θ = 90°)."},{"q":"10 kg ko kandhe par 1 minute rakhne se physics me work?","a":"0 — displacement zero."}]},{"id":"s4","c":"245,158,11","emoji":"🧰","t":"Step 4 · Alag-alag forces ka work + Net work","body":["**Gravity:** W_{g} = ±mgh. Neeche +, upar −. Incline par length l par: mg·l·sinθ = mgh (same). Closed loop → 0.","**Normal force** (fixed surface): displacement ke ⟂ → **0**.","**Kinetic friction** f = μN: W = **−μN × (path length)** — path par depend karta hai, relative sliding ko rokta hai.","**Static friction:** + / − / 0 kuch bhi; do bodies ke pair ka net work 0 (agar slip nahi).","**Tension** (inextensible string): ek body par ± ho sakta hai, par **system par net 0**.","**Net work:** W_{net} = ΣW (alag-alag) = F_{net}·d (constant force me). **Dono tareeke se same answer** aana chahiye — khud check karo.","Kabhi-kabhi force ka magnitude constant aur direction hamesha path ke saath (tangent) ho: **W = F × (path length)**. Garam table par circle me chalte block par friction: W = −μmg × 2πR."],"ex":[{"t":"SKC-type example","q":"10 kg block rough floor (μ = 0.6) par F = 100 N se 20 m kheencha gaya. Har force ka work? (g = 10)","steps":["W_{F} = 100 × 20 = +2000 J","W_{g} = 0, W_{N} = 0 (⟂)","f = μmg = 0.6×10×10 = 60 N → W_{f} = −60 × 20 = −1200 J","W_{net} = 2000 − 1200 = **+800 J**; check: (F − f)·d = 40 × 20 = 800 ✔"],"ans":"W_{net} = 800 J"},{"t":"Pulley example","q":"10 kg aur 5 kg ek light pulley par. 10 kg block 2 m neeche aata hai. Tension ka work dono par? (g = 10)","steps":["T = 2m₁m₂g/(m₁+m₂) = 2×10×5×10/15 = 200/3 N","W_{T} (10 kg) = −(200/3)×2 = −400/3 J","W_{T} (5 kg) = +(200/3)×2 = +400/3 J","Jod: **0** — internal force (string length fixed) ka net work system par zero."],"ans":"−400/3 J aur +400/3 J; net 0"}],"skc":["Dekho bhai: jab kisi force ka work likh rahe ho to **sirf us force par focus** — baaki sab ko ignore. Jab **net work** poochha ho tab sab ka sum.","**WD by gravity \"kaam ka dabba\"**: neeche aaya → +mgh; upar gaya → −mgh. Slope, curve, kuch bhi ho."],"trick":"Friction: **−μN × distance** (distance, displacement nahi — kyunki friction rukta nahi). Gravity: **±mg × height**.","alert":"Kinetic friction ka work **hamesha −ve**; **static** friction ka **kuch bhi**. System me internal pairs (normal, tension, static friction) ka net work 0.","rapid":"Gravity ±mgh | Normal 0 | Kinetic friction −μN s | Tension: system par 0.","link":["**Laws of Motion:** free-body diagram bana kar har force ka angle dekho, phir cosθ lagao."],"cyu":[{"q":"Block incline par neeche fisalta hai (length l, height h, μ). Gravity ka work?","a":"+mgh — length l ya angle se koi fark nahi."}]},{"id":"s5","c":"236,72,153","emoji":"🚀","t":"Step 5 · Kinetic Energy + Work–Energy Theorem (WET)","body":["Kinematics se: **v² − u² = 2as**. Dono taraf **m/2** se multiply karo.","**½mv² − ½mu² = m a s = F s** (Newton ke 2nd law se F = ma). Left = \"½mv²\" ka change, right = **work**.","Isliye \"½mv²\" ko naam diya: **Kinetic Energy K = ½mv²**. Aur **K_{f} − K_{i} = W** (NCERT 5.3).","3D me same: ½mv² − ½mu² = m a·d = F·d.","**WET: net force ka work = K ka change → W_{net} = K_{f} − K_{i} = ΔK.** Force kaisa bhi ho (variable bhi) — chalta hai.","**KE ke gun:** scalar, **hamesha ≥ 0**, frame of reference par depend, K = ½mv² = **p²/2m**.","**Recipe:** (1) start & end point chuno (2) saare forces likho (3) har ka work nikalo (4) **ΣW = ½mv_{f}² − ½mv_{i}²** (5) unknown nikalo.","WET Newton se alag nahi — ye uska **scalar integral form** hai: time ki info aur direction ki info \"integrate\" ho kar gayab."],"ex":[{"t":"NCERT Example 5.2 — raindrop","q":"1.00 g ki boond 1.00 km se girkar 50.0 m/s se zameen par pahunchi. (a) Gravity ka work? (b) Resistive force ka work? (g = 10)","steps":["ΔK = ½ × 10⁻³ × 50² = **1.25 J** (rest se start)","W_{g} = mgh = 10⁻³ × 10 × 10³ = **+10 J**","WET: ΔK = W_{g} + W_{r} → W_{r} = 1.25 − 10 = **−8.75 J**"],"ans":"W_{g} = 10 J, W_{r} = −8.75 J"},{"t":"NCERT Example 5.4 — bullet","q":"50 g ki bullet 200 m/s se plywood me ghusi aur sirf 10% KE ke saath nikli. Nikalne ki speed?","steps":["K_{i} = ½×0.05×200² = 1000 J → K_{f} = 100 J","v_{f} = √(2×100/0.05) = **63.2 m/s**","Speed sirf ~68% kam hui (90% nahi!) kyunki K ∝ v²."],"ans":"63.2 m/s"},{"t":"Stopping distance","q":"10 kg block 10 m/s par μ = 0.2 ki rough surface par chala. Kitni door rukega? (g = 10)","steps":["Sirf friction work karta hai: −μmg x = 0 − ½mv²","0.2×10×x = ½×100 → 2x = 50 → **x = 25 m**"],"ans":"25 m"}],"skc":["WET = **\"sab forces ka work jodo = K ka change\"**. Hamesha **Final − Initial**; order ulta to answer ulta.","WET ki sabse badi khoobi: **path ya force ki nature jaanne ki zaroorat nahi** — bas shuru aur end ki speed chahiye. Isliye ye \"ek crore baar use hone wala theorem\" hai."],"key":["K = ½mv² = p²/2m","W_{net} = ΔK","K ≥ 0"],"trick":"**K_{f} − K_{i} = W** ko \"Final minus Initial = Work\" bolkar yaad karo.","alert":"KE negative nahi hoti, **work negative** ho sakta hai. Aur \"10% KE bachi\" ≠ \"10% speed bachi\" — speed **√0.1 ≈ 31.6%** bachi.","neet":"WET aksar chhupa hota hai: stopping distance, rough patch ke baad speed, bullet–wood, rain-drop type.","rapid":"K=½mv²=p²/2m | W_{net}=ΔK | scalar, ≥0.","link":["**Kinematics:** WET hi v²=u²+2as ka energy version hai.","**Electrostatics:** charge ko V se accelerate karo: ½mv² = qV (eV unit).","**Modern Physics:** photoelectric K_{max} = hν − φ; de Broglie λ = h/√(2mK).","**Gravitation:** escape speed ΔK + ΔU se."],"cyu":[{"q":"KE 4 guna ho gayi — speed kitni guna?","a":"2 guna (K ∝ v²)."},{"q":"KE 21% badhi. Momentum kitne % badha?","a":"p = √(2mK) → √1.21 = 1.1 → **10%**."}]},{"id":"s6","c":"20,184,166","emoji":"📈","t":"Step 6 · K, p, m, v — NEET ke favourite relations","body":["**K = p²/(2m)** aur **p = √(2mK)** — sabse useful link (momentum ↔ energy).","**Same K, alag mass:** p ∝ √m → **bhari body ka momentum zyada**; v ∝ 1/√m → halki body tez.","**Same momentum, alag mass:** K ∝ 1/m → **halki body ki KE zyada**.","**Same speed:** K ∝ m. **Same mass:** K ∝ v² ∝ p².","Graphs: K–v parabola (upar khulti), K–p parabola, K–m (p constant) **hyperbola**, K–m (v constant) **seedhi line**.","Percentage trick: K ∈ x% se badhe to p ∈ (√(1+x/100) − 1)×100 %. KE 100% badhi → p ~41% badha."],"skc":["Electron aur proton same K par: dono ka momentum nahi barabar (p ∝ √m). Same momentum par **electron ki KE zyada**. Ye ek line NEET me kaafi baar kaam aati hai."],"trick":"**\"p hai root-2mK\"**: K aur p dono ek dusre se judte hain — jo diya ho wahi se doosra nikalo.","alert":"\"Same KE\" ko \"same momentum\" mat samajhna. Aur KE 4 guna → p 2 guna, v 2 guna (mass fixed).","rapid":"p=√(2mK) | same K → p∝√m | same p → K∝1/m.","link":["**Modern Physics:** λ = h/p = h/√(2mK) — KE se wavelength.","**Collisions:** momentum aur KE ka antar yahin se saaf hota hai."],"cyu":[{"q":"Electron aur proton ka momentum same hai. Kiski KE zyada?","a":"Electron ki (K = p²/2m, m chhota ⇒ K bada)."}]},{"id":"s7","c":"56,189,248","emoji":"📉","t":"Step 7 · Variable force ka work — \"area\" wali baat","body":["Constant force kam hi milta hai. Zyada tar force **position ke saath badalta hai**: F(x).","Chhota Δx lo: us par F **lagbhag constant** hai → **ΔW = F(x) Δx** (ek patli rectangle ka area).","Saari rectangles jodo: **W ≈ Σ F(x) Δx** (5.6). Δx → 0 karo to sum **integral** ban jaata hai:","**W = ∫ F dx** (x_{i} se x_{f}) (5.7) = **F–x graph ke neeche ka area.**","Area axis ke **upar → +ve**, **neeche → −ve**.","**Seedhi line wale graph** me integral ki zaroorat nahi: rectangle, triangle, trapezium ka area nikalo (fast).","Calculus ke 3 formula jo kaafi hain: **∫xⁿ dx = xⁿ⁺¹/(n+1)**, **∫dx/x = ln x**, **∫c dx = cx**.","3D me: **W = ∫F·dr = ∫F_{x}dx + ∫F_{y}dy + ∫F_{z}dz** — har component ko apne variable se integrate karo."],"figs":["f3"],"ex":[{"t":"NCERT Example 5.5 — trunk push","q":"Aurat trunk par 100 N force 10 m tak lagati hai, phir thakne se force linearly 50 N tak ghat jata hai (total 20 m). Friction 50 N. Dono forces ka work?","steps":["W_{F} = rectangle + trapezium = 100×10 + ½(100+50)×10 = 1000 + 750 = **1750 J**","W_{f} = (−50) × 20 = **−1000 J**","W_{net} = 750 J"],"ans":"1750 J aur −1000 J"},{"t":"Integral example","q":"F = 3x² N, particle x = 0 se x = 2 m. Work?","steps":["W = ∫₀² 3x² dx = [x³]₀² = 8 − 0"],"ans":"8 J"},{"t":"Linear force","q":"10 kg block par F = 5x N lagta hai. x = 2 m se 4 m tak work?","steps":["W = ∫₂⁴ 5x dx = 5 × [x²/2]₂⁴ = 5 × (8 − 2) = **30 J**"],"ans":"30 J"}],"skc":["Is section me do hi type ke question aate hain: **(1) graph ka area** (2) **integration**. Maths ka dimaag on karo, EX ko yaad karne ko nahi bol raha — integration ko!","**Quick rule:** F(x) = kx type ho to W = ½k(x_{f}² − x_{i}²). Spring isi ka special case hai."],"key":["W = ∫F dx","W = area (F–x)","neeche ka area −ve"],"trick":"**\"Work = Area\"**: rectangle (b×h), triangle (½bh), trapezium (½(a+b)h). Axis ke neeche gaya to minus.","alert":"Average force × displacement tabhi sahi jab F **linear** badle. Curved ho to integral hi lagao. Aur total area = (upar ka) − (neeche ka), dono ko jodna nahi.","neet":"Re-NEET 2026: \"work by variable force (spring-type)\" — F ∝ x ya graph se area.","rapid":"W=∫F dx = area under F–x; below axis negative; F=kx ⇒ W=½k(x_{f}²−x_{i}²).","link":["**Thermodynamics:** W = ∫P dV = area under P–V graph — bilkul yahi idea.","**Electrostatics:** W = ∫q E dx. **Gravitation:** W = ∫GMm/r² dr."],"cyu":[{"q":"F–x graph me x-axis ke neeche triangle ka area 6 J aur upar rectangle ka area 20 J. Net work?","a":"20 − 6 = **14 J** (neeche ka area −ve)."}]},{"id":"s8","c":"168,85,247","emoji":"🧮","t":"Step 8 · WET for variable force + time-dependent motion","body":["Proof (1D): dK/dt = d/dt(½mv²) = m v (dv/dt) = **v F** (Newton) = F (dx/dt). Isliye **dK = F dx**.","Integrate karo: ∫dK = ∫F dx → **K_{f} − K_{i} = ∫F dx = W** (5.8). To WET **variable force** ke liye bhi sahi hai.","**Jab F ki jagah x(t) ya v(t) di ho:** force nikalne ya integrate karne ki jagah **seedha WET** lagao: W = ½mv_{f}² − ½mv_{i}² (v ko diff karke nikalo).","**Jab F(x) di ho aur speed chahiye:** K_{f} = K_{i} + ∫F dx.","WET me **time information nahi** hoti — time poochha ho to Newton / kinematics lagao.","WET **scalar** hai — direction ki info nahi; Newton ka vector form zyada detail deta hai."],"ex":[{"t":"NCERT Example 5.6","q":"1 kg block 2 m/s se x = 0.10 m se 2.01 m tak rough patch me jaata hai jahan F_{r} = −k/x, k = 0.5 J. Final KE aur speed?","steps":["K_{f} = K_{i} + ∫(−k/x) dx = ½mv_{i}² − k ln(2.01/0.1)","= 2 − 0.5 ln(20.1) = 2 − 1.5 = **0.5 J**","v_{f} = √(2K/m) = **1 m/s**"],"ans":"K_{f} = 0.5 J, v_{f} = 1 m/s"},{"t":"Time-dependent (SKC type)","q":"2 kg particle ki position x = t⁴. t = 0 se 2 s tak saare forces ka work?","steps":["v = dx/dt = 4t³ → t = 0: v = 0; t = 2: v = 32 m/s","W = ΔK = ½×2×32² − 0 = **1024 J**","(Force 24t² nikal ke integrate karna bhi kar sakte ho — par WET sidha aur safe hai.)"],"ans":"1024 J"}],"skc":["Jab bhi motion ka equation (x = t⁴ jaisa) diya ho — **\"seedha WET lagao\"**. Force nikalke integrate karna lamba raasta hai."],"trick":"Question dekhte hi tay karo: F(x) diya? → ∫F dx. x(t)/v(t) diya? → seedha WET.","alert":"ln natural log hai (base e), log₁₀ nahi: ln X = 2.303 log₁₀X.","rapid":"dK = F dx ⇒ W_{net} = ΔK for any force. x(t) given → WET.","link":["**Kinematics:** v = dx/dt (differentiation), x ya t se v nikalna.","**Gravitation:** variable force GMm/r² par WET ⇒ escape speed."],"cyu":[{"q":"x = t² (m = 1 kg). t = 0 se 3 s me net work?","a":"v = 2t = 6 m/s → W = ½×1×36 = **18 J**."}]},{"id":"s9","c":"34,197,94","emoji":"🏔️","t":"Step 9 · Potential Energy + Conservative forces","body":["**Conservative force:** uska work **sirf start & end point** par depend karta hai (path se nahi). Equivalent: **closed loop me work = 0**. Gravity, spring force, electrostatic force.","**Non-conservative:** work path par depend karta hai — friction, air resistance, viscous force.","**Potential Energy (U)** = \"stored energy\" (position / configuration ki wajah se). **Sirf conservative force ke liye define hoti hai.**","Definition: **ΔU = −W_{cons}** → ΔU = −∫F dx. Isliye **W_{cons} = U_{i} − U_{f}** (5.9).","Gravity ke paas (g constant): **U(h) = mgh** (zero level = ground). Aur **F = −dU/dh = −mg** (neeche).","U ka **zero kahin bhi chun sakte ho**, par ek baar chun liya to poore question me wahi rakho (\"change horses in midstream\" mat karo). **ΔU hamesha same** rehta hai.","Ball chhodo: PE KE me badalti hai → **v² = 2gh**. Smooth incline par bottom speed **√(2gh)** — angle ya shape se fark nahi (path-independence).","U ke dimension aur unit KE jaise (J)."],"ex":[{"t":"U se force (SKC type)","q":"U = x²y² (J). Point (2, 3) par force?","steps":["F_{x} = −∂U/∂x = −2xy² = −2×2×9 = −36","F_{y} = −∂U/∂y = −2x²y = −2×4×3 = −24"],"ans":"F = −36î − 24ĵ N"},{"t":"Force se U","q":"Conservative force F = (−4î + 10ĵ + 20k̂) N. Origin par U = 20 J. Point (1, 2, 3) par U?","steps":["U_{f} − U_{i} = −∫F·dr = −[(−4)(1) + (10)(2) + (20)(3)] = −(−4 + 20 + 60) = −76","U_{f} = 20 − 76 = **−56 J**"],"ans":"−56 J"}],"skc":["**Partial differentiation** (∂U/∂x): U ko x se differentiate karo, y aur z ko **constant** maan kar. Bas itna.","Jab **U de kar F** poochhe → **minus ke saath −dU/dx**. Jab **F de kar U** poochhe → −∫F dx. **Minus bhoolna = pitai** 😄","h par PE = mgh tabhi jab zameen par PE = 0 maano. Spring x dabi ya khichi → ½kx²."],"key":["ΔU = −W_{cons}","F = −dU/dx","U = mgh","closed loop W = 0"],"trick":"\"Force hamesha **U ghatne ki direction** me\" — pahaad se patthar neeche (U kam) ki taraf girta hai.","alert":"**Friction ki PE nahi hoti** (non-conservative). Aur \"ΔU same, U zero-level par depend\" — NEET kabhi-kabhi yahi poochhta hai.","neet":"2023 me \"PE of spring\" aaya — conservative force + U = ½kx² ka seedha sawal.","rapid":"W_{cons}=−ΔU | F=−dU/dx | friction: no PE | ΔU frame/zero-level independent.","link":["**Electrostatics:** U = qV; dipole energy −p·E; potential ka gradient = −E.","**Gravitation:** U = −GMm/r (mgh uska chhota-sa approximation).","**Magnetism:** U = −μ·B."],"cyu":[{"q":"U = 3x² − 4x (J). x = 1 m par force?","a":"F = −dU/dx = −(6x − 4) = −2 N (−x direction)."},{"q":"Closed loop me friction ka work?","a":"Non-zero (negative) — isliye friction non-conservative."}]},{"id":"s10","c":"245,158,11","emoji":"🎢","t":"Step 10 · U–x graph — force, equilibrium aur forbidden regions","body":["**F = −dU/dx = −(U–x graph ki slope).** Slope +ve → force −x direction me; slope −ve → force +x me; slope 0 → force 0 (**equilibrium**).","**Stable equilibrium:** U **minimum**, dU/dx = 0, **d²U/dx² > 0**. Thoda hatao to force wapas la deta hai.","**Unstable equilibrium:** U **maximum**, d²U/dx² < 0. Thoda hatao to aur door chala jaata hai.","**Neutral:** U flat, d²U/dx² = 0 (table par rakhi gend).","Total energy **E = K + U**, aur **K ≥ 0** ⇒ particle wahi mil sakta hai jahan **U ≤ E**. Jahan **U > E** wo **forbidden region**.","**Turning point:** jahan U = E (K = 0). **Minimum possible total energy** = U ki sabse chhoti value."],"figs":["f6"],"ex":[{"t":"Equilibrium finder","q":"U = x² − 8x. Equilibrium position aur uska type?","steps":["dU/dx = 2x − 8 = 0 → **x = 4**","d²U/dx² = 2 > 0 → **stable**"],"ans":"x = 4, stable"},{"t":"Do equilibrium","q":"U = x³/3 − 9x. Equilibrium points aur type?","steps":["dU/dx = x² − 9 = 0 → x = +3, −3","d²U/dx² = 2x: x = 3 → +6 > 0 → **stable**; x = −3 → −6 < 0 → **unstable**","(SKC pages me x = 3 ko galti se \"unstable\" likh diya gaya hai — +6 > 0 ka matlab stable hi hota hai.)"],"ans":"x = 3 stable, x = −3 unstable"},{"t":"NCERT Ex 5.4","q":"V = ½kx², k = 0.5 N/m, E = 1 J. Turning points?","steps":["E = V at turning point: 1 = ½×0.5×x² → x² = 4"],"ans":"x = ±2 m (|x| > 2 par V > E ⇒ K < 0 ⇒ impossible)"}],"skc":["Equilibrium position se thoda displace karke chhodo: **wapas aaya = stable (happy 😀)**, **door gaya = unstable (sad 😢)**.","Maths ke liye: dU/dx = 0 karo → x nikalo → d²U/dx² dekho. **>0 stable, <0 unstable, =0 neutral.**"],"key":["F = −slope","stable: U min","unstable: U max","forbidden: U > E"],"trick":"Katori (bowl) = stable (U min), ulti katori (hill top) = unstable (U max), samtal = neutral.","alert":"d²U/dx² ka sign sahi padho: **+ve ⇒ stable** (minimum). Aur minimum total energy = U_{min}, shayad negative bhi ho (NCERT 5.3 me −V₁).","rapid":"F=−dU/dx | stable: U'=0,U''>0 | unstable: U''<0 | K=E−U≥0.","link":["**Oscillations:** U = ½kx² (SHM) — stable equilibrium ke paas har U ~ parabola.","**Gravitation / Electrostatics:** U–r graph se bound/unbound state."],"cyu":[{"q":"U–x graph me kisi point par slope negative hai. Force kis direction me?","a":"F = −slope = positive ⇒ +x direction me."}]},{"id":"s11","c":"236,72,153","emoji":"♻️","t":"Step 11 · Conservation of Mechanical Energy","body":["WET: W_{net} = ΔK. Agar sirf conservative forces kaam karein: W = −ΔU. Dono milao: **ΔK + ΔU = 0** ⇒ **K + U = constant = E**.","**Statement:** kisi system ki total mechanical energy **constant** rehti hai agar uspar kaam karne wale saare forces **conservative** hon (baaki forces kaam na karein).","**Falling ball (H se):** top: E_{H} = mgH. Beech me h par: mgh + ½mv_{h}². Neeche: ½mv_{f}². Barabar karo → **v_{f} = √(2gH)**, **v_{h}² = 2g(H − h)**.","**Tension aur normal** (displacement ke ⟂) kaam nahi karte → pendulum, smooth bowl, smooth loop me ME conserved.","**Jab non-conservative force bhi ho:** E_{f} − E_{i} = **W_{nc}** (non-conservative forces ka work). Friction se **ME ghatti hai** (heat banti hai) par universe ki total energy nahi.","**Kab use karein?** Sirf gravity / smooth spring kaam kar rahe hon aur **speed vs position** poochha ho — ye sabse tez method hai (time ya path ki zaroorat nahi).","Rough surface ya \"energy lost\" ho → **WET lagao** (ya ΔE = W_{nc}), conservation naive nahi."],"figs":["f4"],"ex":[{"t":"Ball drop","q":"0.5 kg ki gend 20 m se girti hai. 5 m ki unchaai par KE? (g = 10)","steps":["Ab tak utri: Δh = 20 − 5 = 15 m","K = mgΔh = 0.5 × 10 × 15 = **75 J** (PE ghati, KE badhi)"],"ans":"75 J"},{"t":"Incline with friction","q":"Block rest se h ki incline (angle θ, μ) se phisalta hai. Neeche KE?","steps":["WET: mgh − μ mg cosθ × (h/sinθ) = ½mv²","ya ΔE = W_{nc}: E_{f} − E_{i} = −μ mg cosθ · l"],"ans":"½mv² = mgh − μ mg cosθ · l (smooth ho to μ = 0 ⇒ v = √(2gh))"}],"skc":["**Sirf conservative force ⇒ K + U = const.** Ye line dimaag me gaad do. \"Friction hai?\" → pehle ΔE = W_{nc} ya WET.","Energy conservation me **kaun sa point initial aur kaun sa final** — dono jagah ka K + U likho, dono ko barabar rakho. Bas."],"key":["K + U = const","ΔE = W_{nc}","v = √(2gh)"],"trick":"\"Gira hua PE = mila hua KE\" — **mg(Δh) = ½mv²** (jab sirf gravity).","alert":"Rough surface / air resistance ho to **ME conserved nahi**. Aur \"total energy\" aur \"mechanical energy\" alag hain — friction me total conserved, mechanical nahi.","neet":"Conservation + circular motion = NEET ka favourite combo (agle step me).","rapid":"K+U = const (conservative only) | ΔE = W_{nc} | v=√(2gh) from height h.","link":["**Circular motion:** vertical circle me energy + centripetal force ka combo.","**Oscillations:** SHM me K aur U ek dusre me badalte hain, E = ½kA² constant.","**Fluids:** Bernoulli = energy conservation per unit volume."],"cyu":[{"q":"Smooth incline par h ki unchaai se chhode gaye block ki bottom speed angle par depend karti hai?","a":"Nahi — v = √(2gh), angle ya shape se independent (gravity conservative)."}]},{"id":"s12","c":"14,165,233","emoji":"🎡","t":"Step 12 · Vertical circle & pendulum (NCERT Example 5.7)","body":["Bob (mass m) light string (length L) par, lowest point A par horizontal speed **v₀**. Energy conserved (tension ⟂ motion).","**Top point C par minimum condition:** string bas dheeli ho, **T_{C} = 0** → gravity hi centripetal force: **mg = mv_{C}²/L** → **v_{C} = √(gL)**.","A → C energy: ½mv₀² = ½mv_{C}² + mg(2L) → **v₀ = √(5gL)**.","Side point B (horizontal level): ½mv_{B}² + mgL = ½mv₀² → **v_{B} = √(3gL)**. Aur **K_{B} / K_{C} = 3 : 1**.","**Tension:** A par T − mg = mv₀²/L → **T_{A} = 6mg**; B par **T_{B} = 3mg**; C par **T_{C} = 0** (minimum condition).","Ye speeds ek pattern hain: **√5gL → √3gL → √gL** (A, B, C).","**Different v at A (string wala case):** v < √(2gL) → B se pehle ruk kar wapas (oscillate); = √(2gL) → B par rukta; √(2gL) < v < √(5gL) → B aur C ke beech string slack, phir projectile; ≥ √(5gL) → poora circle.","Agar track (string nahi): same, bas **tension ki jagah normal force**. Poora loop pura karne ke liye ramp se **h_{min} = 5R/2**."],"figs":["f7"],"ex":[{"t":"NCERT Example 5.7","q":"Bob A se v₀ ke saath chale aur C par string slack ho. v₀, v_{B}, v_{C}, K_{B}/K_{C}?","steps":["v_{C} = √(gL)","v₀ = √(5gL)","v_{B} = √(3gL)","K_{B}/K_{C} = (3gL)/(gL) = **3**"],"ans":"v₀ = √5gL, v_{B} = √3gL, v_{C} = √gL, ratio 3 : 1"},{"t":"Loop on ramp","q":"Smooth loop (radius R) pura karne ke liye ramp ki minimum height h?","steps":["Bottom speed chahiye √(5gR)","mgh = ½m(5gR) → **h = 5R/2**"],"ans":"h_{min} = 2.5 R"}],"skc":["**Ye bahut important part hai:** poora vertical circle karne ke liye bottom par **√(5gR)**. Isko hamesha ke liye yaad kar lo.","Har point par **V, T, a_{t}, a_{c}** nikalna aana chahiye: speed energy se, tension centripetal force equation se. Do hi equations: **(1) WET/energy (2) centripetal force.**"],"key":["v_{A} = √(5gL)","v_{B} = √(3gL)","v_{C} = √(gL)","T_{A} = 6mg"],"trick":"Under-root ke andar 5 → 3 → 1 (A → B → C). Tension: 6mg → 3mg → 0.","alert":"\"Top par speed zero\" nahi hoti poora circle karne ke liye — **minimum √(gL)** hoti hai (string) — aur C par tension zero ≠ gravity zero.","neet":"NEET ke energy-conservation questions aksar circular motion ke saath milke aate hain.","rapid":"Bottom √5gR, side √3gR, top √gR | T: 6mg, 3mg, 0.","link":["**Circular Motion:** centripetal force = mv²/R — isi step me combine.","**Laws of Motion:** tension / normal ko free-body diagram se likho."],"cyu":[{"q":"Vertical circle me bob ko top par minimum kitni speed chahiye (string, length L)?","a":"v = √(gL) (tab T = 0). Isi se bottom par √(5gL)."}]},{"id":"s13","c":"45,212,191","emoji":"🌀","t":"Step 13 · Spring ki Potential Energy (Hooke ka law)","body":["**Hooke's law:** spring force **F_{s} = −kx**. x = equilibrium (natural length) se displacement. k = spring constant (unit N/m). k bada = stiff spring.","Spring x_{m} tak khinchi: spring force ka work **W_{s} = ∫(−kx)dx = −½kx_{m}²** (negative — force displacement ke ulta). Bahari force ka work **+½kx_{m}²**.","Same area triangle se bhi aata hai (F–x graph me triangle: ½ × x_{m} × kx_{m}).","Compressed spring (x < 0) ke liye bhi same: spring force ka W = −½kx_{c}².","x_{i} se x_{f} tak: **W_{s} = ½k(x_{i}² − x_{f}²)** (5.17) — sirf end points par depend ⇒ **conservative**.","**PE of spring: U(x) = ½kx²** (natural length par zero). Check: −dU/dx = −kx ✔.","**Total ME (block + spring):** ½kx_{m}² = ½kx² + ½mv² → **max speed x = 0 par**: ½mv_{m}² = ½kx_{m}² ⇒ **v_{m} = x_{m}√(k/m)**.","K aur U ke graph **parabola** hain jo ek dusre ke complementary hain (ek ghatta to doosra badhta), E = K + U constant (Fig 5.8)."],"figs":["f5"],"ex":[{"t":"NCERT Example 5.8","q":"1000 kg car 18 km/h par smooth road par horizontal spring se takrati hai (spring constant 5.25×10³ N/m, NCERT answer 2.00 m). Max compression?","steps":["18 km/h = 5 m/s → K = ½×1000×25 = **1.25×10⁴ J**","Max compression par KE poori spring PE: ½kx_{m}² = K","NCERT answer x_{m} = **2.00 m** (ye tab aata hai jab **k = 6.25×10³ N/m** lo)","⚠️ Textbook me k = 5.25×10³ likha hai jisse calculation 2.18 m aati hai — NCERT ki numeric slip. Exam me answer 2.00 m hi likha jata hai."],"ans":"x_{m} = 2.00 m (k = 6.25×10³ N/m ke saath)"},{"t":"NCERT Example 5.9 — with friction","q":"Wahi car, μ = 0.5. Max compression?","steps":["WET: ½mv² = ½kx_{m}² + μmg x_{m}","k x_{m}² + 2μmg x_{m} − mv² = 0 (quadratic, positive root lo)","NCERT answer **x_{m} = 1.35 m** (< 2.00 m ✔ — friction energy kha leti hai; yahan bhi k = 6.25×10³ se match)"],"ans":"1.35 m"},{"t":"Spring work","q":"k = 200 N/m wali spring 5 cm se 10 cm tak khinchi. Bahari force ka work?","steps":["W = ½k(x_{f}² − x_{i}²) = 100 × (0.01 − 0.0025) = **0.75 J**"],"ans":"0.75 J"}],"skc":["**Bahut important result:** W_{spring force} = −½k(x_{f}² − x_{i}²). Spring compress ho ya elongate — calculation me koi fark nahi, bas x **natural length se** naapna.","**\"Max compression\" ka matlab speed 0** (block ek pal ke liye ruka). Ye line crores baar use hogi: **v_{f} = 0** likho, equation bana lo.","Vertical spring: mass ko natural length se chhodo → **max elongation = 2mg/k**; **equilibrium position mg/k par** hai aur wahi par **velocity maximum**."],"key":["F = −kx","U = ½kx²","W_{s} = ½k(x_{i}² − x_{f}²)","v_{m} = x_{m}√(k/m)"],"trick":"Spring ki sab cheez me **x ka square** aata hai (U, W, K) — isliye x double → energy **4 guna**.","alert":"x_{i} aur x_{f} **natural length se** hote hain (elongation/compression), spring ki total length nahi. Aur **x₁ → x₂ ka work = ½k(x₂² − x₁²)**, ½k(x₂ − x₁)² **nahi**.","neet":"2023: PE of spring. Re-NEET 2026: variable force / spring work. Spring ek sure-shot topic hai.","rapid":"F=−kx | U=½kx² | W_{s}=½k(x_{i}²−x_{f}²) | max compression ⇒ v=0 | v_{m}=x_{m}√(k/m).","link":["**Oscillations:** spring–mass SHM me T = 2π√(m/k), E = ½kA².","**Laws of Motion:** spring force & equilibrium (mg = kx).","**Mechanical Properties of Solids:** Hooke's law, stored elastic energy."],"cyu":[{"q":"Spring ko 2 cm khinchne me W J kaam laga. 2 cm se 4 cm khinchne me kitna?","a":"W₁ = ½k(2)² = 2k; extra = ½k(16 − 4) = 6k = **3W**."},{"q":"Spring me stored energy 4 guna karni ho to extension kitna guna?","a":"2 guna (U ∝ x²)."}]},{"id":"s14","c":"251,191,36","emoji":"⚡","t":"Step 14 · Power — kaam ki speed","body":["Sirf kaam nahi, **kitni jaldi** hua — wahi power hai. Chaar manzil 1 min me chadhne wala zyada fit maana jaata hai.","**Average power: P_{av} = W / t.**","**Instantaneous power: P = dW/dt.** Kyunki dW = F·dr, **P = F·dr/dt = F·v** (5.21).","Power **scalar** hai. Dimension **[ML²T⁻³]**. Unit **watt (W) = 1 J/s**.","**1 hp = 746 W**; 1 kW = 10³ W; 1 MW = 10⁶ W. **1 kWh = 3.6×10⁶ J — ye ENERGY ki unit hai, power ki nahi.**","**Efficiency η = P_{out} / P_{in}** (ya W_{out}/W_{in}).","**Constant power (P) par rest se:** ½mv² = Pt ⇒ **v = √(2Pt/m) ∝ t^{1/2}**; x = ∫v dt ⇒ **x ∝ t^{3/2}**.","**Constant acceleration se rest se:** v = at, F = ma ⇒ **P = Fv = ma²t ∝ t**.","**Lift / elevator** (constant speed): P = (M + m)g v (+ friction wala force bhi add karo). **Pump:** P_{out} = (dm/dt)[gh + v²/2]; sirf paani uthana ho to P = (dm/dt) g h.","P–t graph ke neeche ka **area = work**; W–t graph ki **slope = instantaneous power**."],"figs":["f9"],"ex":[{"t":"NCERT Example 5.10 — elevator","q":"1800 kg (lift + log) 2 m/s constant speed se upar; friction 4000 N. Motor ki minimum power?","steps":["F = mg + F_{f} = 1800×10 + 4000 = **22000 N**","P = F·v = 22000 × 2 = **44000 W**","hp me: 44000/746 ≈ **59 hp**"],"ans":"44 kW ≈ 59 hp"},{"t":"NCERT Ex 5.15 — pump","q":"Pump ground floor se 30 m³ paani 15 min me 40 m ooncha tank me bharta hai; efficiency 30%. Electric power? (g = 9.8)","steps":["m = 30 000 kg, W = mgh = 30000×9.8×40 = 1.176×10⁷ J","P_{out} = W/t = 1.176×10⁷ / 900 = 13.07 kW","P_{in} = P_{out}/η = 13.07/0.3 = **43.6 kW**"],"ans":"≈ 43.6 kW"},{"t":"Instantaneous power","q":"1 kg body rest se F = 2t N ke under. t = 2 s par power?","steps":["a = F/m = 2t → v = ∫2t dt = t² (rest se)","t = 2: F = 4 N, v = 4 m/s → P = Fv = **16 W**"],"ans":"16 W"}],"skc":["**Power = F·v** — NEET me iski wajah se hi aksar speed ya force nikalna padta hai. Dot product yaad rakhna: P = Fv cosθ.","Unit trick: **\"unit of power × time = work\"** — isliye kWh energy hai, power nahi.","Agar dono bodies ka work same ho to **power ∝ 1/time**."],"key":["P = W/t","P = F·v","1 hp = 746 W","1 kWh = 3.6×10⁶ J"],"trick":"Constant power: **v ∝ √t, x ∝ t^{3/2}**. Constant acceleration: **P ∝ t**.","alert":"**kWh = energy**, kW = power. Aur pump me \"efficiency 30%\" ka matlab **input = output / 0.30** (zyada), output nahi.","neet":"**Power 7 paper me 5 baar aaya (2021 efficiency, 2022 definition ×2, 2024 instantaneous, 2026 average)** — chapter ka sabse bada topic.","rapid":"P=W/t=F·v | W | 1hp=746W | η=out/in | const P: v∝√t, x∝t^{3/2}.","link":["**Current Electricity:** P = VI = I²R = V²/R; bill kWh me (energy).","**Rotation:** P = τω.","**Fluids:** pump/turbine problems me P = ρgh × (volume/time)."],"cyu":[{"q":"Do log same load same ooncha tak uthate hain; A 10 s me, B 20 s me. P_A : P_B?","a":"Work same ⇒ P ∝ 1/t ⇒ **2 : 1**."},{"q":"2 kW input, 75% efficiency, 150 kg load constant speed se upar. Speed? (g = 10)","a":"P_{out} = 1500 W = mgv = 1500v ⇒ **v = 1 m/s**."}]},{"id":"s15","c":"244,63,94","emoji":"💥","t":"Step 15 · Collisions I — momentum vs energy","body":["**Collision** = do (ya zyada) bodies ka chhote time ke liye interact karke ek-dusre par bade impulsive force lagana.","**Linear momentum HAMESHA conserved** hota hai (agar bahari impulsive force nahi): Newton 3rd law se Δp₁ + Δp₂ = 0. Ye **collision ke har instant** par sach hai.","**Kinetic energy conserved ho bhi sakti hai, nahi bhi.** Takkar me deformation hota hai — \"compressed spring\" ki tarah: KE thodi der ke liye PE ban jaati hai.","**Elastic collision:** deformation poori wapas → KE **pehle aur baad me** barabar (collision ke beech me nahi!). Momentum bhi conserved.","**Inelastic:** deformation aanshik wapas → KE ghatti hai (heat, sound).","**Completely (perfectly) inelastic:** dono **chipak kar saath** chalte hain; **maximum KE loss** (par momentum conserved).","**Coefficient of restitution e = (separation ki relative speed) / (approach ki relative speed)** (line of impact ke along). Elastic: e = 1; inelastic: 0 < e < 1; perfectly inelastic: e = 0.","Hamesha: **total energy** (sab forms) conserved; sirf **kinetic** energy conserved hona zaroori nahi."],"figs":["f8"],"skc":["**3 line me poora chapter-ka-collision:** (1) momentum hamesha conserved (2) elastic ⇒ KE bhi conserved (3) chipak gaye ⇒ maximum KE loss.","Collision me **system ka** momentum/energy conserved hota hai — **har body ka alag nahi**. NCERT Ex 5.7(a) ka answer: \"False\"."],"key":["p conserved always","elastic: K conserved","e = v_{sep}/v_{app}","perfectly inelastic: e = 0"],"trick":"**\"Momentum maalik, KE mehmaan\"** — momentum hamesha rehta hai, KE kabhi-kabhi.","alert":"Elastic collision me KE **collision ke beech me conserved nahi hoti** (compress hone par KE→PE) — sirf pehle aur baad me barabar. Aur total energy conservation hamesha sach — \"KE lost\" ≠ \"energy lost\".","neet":"Collision ke questions: 2021 (1D), 2022 (momentum), 2024 (inelastic), 2025 (1D), Re-NEET 2026 (elastic) — har ek ka concept yahi hai.","rapid":"p always conserved | elastic: K too | perfectly inelastic: stick, max loss | e=1,<1,0.","link":["**System of Particles / COM:** collision me v_{COM} nahi badalta.","**Laws of Motion:** impulse J = FΔt = Δp.","**Gravitation, Nuclei:** nuclear scattering / alpha scattering — collision ka hi extension."],"cyu":[{"q":"Elastic collision me \"momentum aur energy har body ki conserved\" — sahi ya galat?","a":"Galat. Poore **system** ki conserved hoti hain, har body ki nahi (NCERT 5.7a)."},{"q":"Collision ke dauran (jab dono touch me ho) kya KE conserved hoti hai?","a":"Nahi — deformation me KE PE ban jaati hai. Elastic me bhi KE sirf pehle/baad barabar (NCERT 5.8a)."}]},{"id":"s16","c":"168,85,247","emoji":"🎱","t":"Step 16 · Collisions II — 1D (head-on) formulas","body":["**Setup:** m₁ speed u₁ se m₂ (rest me) se takrata hai. Dono ek hi line me (θ₁ = θ₂ = 0).","**Completely inelastic (chipak gaye):** m₁u₁ = (m₁ + m₂)v ⇒ **v = m₁u₁/(m₁ + m₂)**. KE loss **ΔK = ½·(m₁m₂/(m₁+m₂))·u₁²** (hamesha +ve).","**Elastic:** momentum: m₁u₁ = m₁v₁ + m₂v₂ aur KE: ½m₁u₁² = ½m₁v₁² + ½m₂v₂². Solve karne par **v₂ = u₁ + v₁** (matlab e = 1) milta hai.","**Final speeds:** **v₁ = [(m₁ − m₂)/(m₁ + m₂)] u₁**, **v₂ = [2m₁/(m₁ + m₂)] u₁** (5.26, 5.27).","**Case I — equal masses:** v₁ = 0, v₂ = u₁ → **velocities exchange** (pehli ruk gayi, doosri uski speed se chali).","**Case II — m₂ ≫ m₁ (heavy target):** v₁ ≈ −u₁, v₂ ≈ 0 → halki wapas ulti direction me.","**Case III — m₁ ≫ m₂:** v₁ ≈ u₁, v₂ ≈ 2u₁ (halki body double speed se).","Dono moving ho to general: v₁ = [(m₁−m₂)u₁ + 2m₂u₂]/(m₁+m₂), v₂ = [(m₂−m₁)u₂ + 2m₁u₁]/(m₁+m₂).","**Fractional KE loss of projectile (target rest, elastic):** f₁ = [(m₁−m₂)/(m₁+m₂)]²; target ko mila: f₂ = 4m₁m₂/(m₁+m₂)². Max transfer jab **m₁ = m₂**.","**Ball bounce:** e = √(h₁/h₀); pehle bounce ke baad height h₁ = e²h₀; ground ke saath e = (v_{up}/v_{down})."],"ex":[{"t":"Elastic, unequal mass","q":"2 kg ball 6 m/s se rest wali 4 kg se head-on elastic takrati hai. Dono ke velocities?","steps":["v₁ = (2−4)/(2+4) × 6 = **−2 m/s** (wapas)","v₂ = 2×2/(6) × 6 = **+4 m/s**","Check momentum: 12 = 2(−2) + 4(4) = 12 ✔"],"ans":"v₁ = −2 m/s, v₂ = +4 m/s"},{"t":"Perfectly inelastic","q":"1 kg, 4 m/s wali body 3 kg (rest) se chipak jaati hai. KE ka kitna % gaya?","steps":["v = 1×4/(1+3) = 1 m/s","K_{i} = ½×1×16 = 8 J, K_{f} = ½×4×1 = 2 J","Lost = 6 J → **75%**"],"ans":"75%"},{"t":"Bullet in block","q":"20 g bullet 300 m/s se 1.98 kg block (frictionless table, rest) me dhans jaati hai. Block+bullet ki speed?","steps":["p: 0.02×300 = 6 = (0.02+1.98)v = 2v → **v = 3 m/s**"],"ans":"3 m/s"}],"skc":["Elastic me formula yaad karne ka tareeka: **v₁ = \"minus over plus\" × u₁** aur **v₂ = \"2m₁ over plus\" × u₁**. Equal mass ⇒ exchange — ye NEET me bahut baar poochha gaya.","Dono objects moving hon aur elastic ho to **relative velocity ulti** ho jaati hai (v₂ − v₁ = u₁ − u₂)."],"key":["v = m₁u₁/(m₁+m₂)","v₁ = (m₁−m₂)u₁/(m₁+m₂)","v₂ = 2m₁u₁/(m₁+m₂)","equal m ⇒ exchange"],"trick":"**Equal mass elastic = \"velocity exchange\"**. Heavy par takrao to wapas (−u), heavy ko hilana mushkil.","alert":"m₂ moving ho to **signs** likho (ek direction +ve maan lo). Aur inelastic me KE ghata hua hota hai **par total energy nahi**.","neet":"**1D collision 2021, 2025** | **inelastic 2024** | **elastic Re-NEET 2026** — in formulas ko ratt lo, marks pakke.","rapid":"v=m₁u₁/(m₁+m₂) | v₁=(m₁−m₂)/(m₁+m₂)·u₁ | v₂=2m₁u₁/(m₁+m₂) | equal ⇒ swap | ΔK=½μu².","link":["**Nuclear reactor:** moderator (heavy water/graphite) me neutron collision — Example 5.11.","**Gravitation:** slingshot (gravitational \"collision\")."],"cyu":[{"q":"Equal masses 5 m/s (→) aur 3 m/s (←) elastic head-on. Baad me?","a":"Velocities exchange: pehli 3 m/s (←), doosri 5 m/s (→)."}]},{"id":"s17","c":"56,189,248","emoji":"🎯","t":"Step 17 · Collisions III — 2D + moderator (Ex 5.11, 5.12)","body":["**2D me** m₁ takrake θ₁ par, m₂ θ₂ par jaati hai (dono x–y plane me; z-momentum 0 ⇒ plane me hi).","**Momentum x:** m₁u₁ = m₁v₁cosθ₁ + m₂v₂cosθ₂ (5.28). **Momentum y:** 0 = m₁v₁sinθ₁ − m₂v₂sinθ₂ (5.29).","Elastic ho to ek aur equation: **½m₁u₁² = ½m₁v₁² + ½m₂v₂²** (5.30).","Unknown 4 (v₁, v₂, θ₁, θ₂) aur equations 3 ⇒ **ek angle diya hona chahiye** (detector se naapte hain).","**Equal masses, elastic glancing collision (target rest):** dono **90° par** nikalte hain: θ₁ + θ₂ = 90°. Proof: u² = v₁² + v₂² + 2v₁·v₂ aur KE ⇒ v₁·v₂ = 0.","**Moderator (Ex 5.11):** reactor me tez neutron ko dheema karte hain light nuclei se elastic collision se: **f₁ = [(m₁−m₂)/(m₁+m₂)]²**. Deuterium (m₂ = 2m₁): f₁ = 1/9, f₂ = 8/9 (~90% energy transfer). Carbon (m₂ = 12m₁): f₁ ≈ 71.6%, f₂ ≈ 28.4%.","Real life me head-on kam hote hain isliye transfer thoda kam."],"figs":["f10"],"ex":[{"t":"NCERT Example 5.12 — billiards","q":"Equal-mass cue ball elastic takrati hai; target ball pocket ki taraf θ₂ = 37° par jaati hai. θ₁?","steps":["Equal mass elastic ⇒ θ₁ + θ₂ = 90°","θ₁ = 90° − 37° = **53°**"],"ans":"θ₁ = 53°"}],"skc":["**Equal mass + elastic + target at rest ⇒ 90° ka rule.** 2D collision me ye shortcut time bacha deta hai."],"key":["equal m, elastic: θ₁+θ₂=90°","f₁ = ((m₁−m₂)/(m₁+m₂))²"],"trick":"**\"Billiards ka 90°\"** — equal mass wali gend takraye to dono ke raste ke beech 90°.","alert":"2D me **x aur y dono** me momentum alag likho — ek hi equation mat likhna.","rapid":"2D: p_{x}, p_{y} dono | equal m elastic: 90° | moderator f₁=((m₁−m₂)/(m₁+m₂))².","link":["**Nuclear Physics:** moderator, neutron scattering, Rutherford scattering.","**COM chapter:** COM ki velocity collision se nahi badalti."],"cyu":[{"q":"Neutron (m) carbon (12m) se elastic head-on takraya. Neutron ki KE ka kitna fraction bacha?","a":"f₁ = (11/13)² ≈ 0.72 → ~72% bachi, ~28% carbon ko gayi."}]},{"id":"s18","c":"34,197,94","emoji":"🧭","t":"Step 18 · Exam game plan — kaunsa tool, kaise attack","body":["**Q padhte hi tay karo:** kya time chahiye? → kinematics/Newton. Kya speed vs position/height? → **energy ya WET**. Kya takraav? → **momentum**.","**Force constant** → W = F·d (dot). **Force variable** → ∫F dx ya area. **x(t)/v(t)** diya → seedha WET.","**Sirf gravity / spring (smooth)** → K + U = const. **Friction ya \"energy lost\"** → WET ya ΔE = W_{nc}.","**Spring + \"maximum\" word** → v = 0 maan lo. **Power** → F·v ya W/t; **efficiency** → output/input.","**Collision** → pehle momentum; phir dekho elastic (KE bhi) ya inelastic (e ya chipka). Signs ka dhyan.","**Units check:** J, W, kWh (energy), eV, hp. **Sign check:** W ka sign, ΔK = final − initial.","**Timing:** is chapter ke 80% questions 40–60 second ke hain — formula seedha lagao, derivation me mat padho."],"skc":["Kisi bhi question me pehle **\"Initial kya? Final kya? Kaun-kaun force kaam kar raha?\"** — ye teen sawal likh do. 90% answer waheen se aa jaata hai."],"trick":"**\"WET sabka baap\"** — kuch samajh na aaye to WET lagao: ΣW = ½mv_{f}² − ½mv_{i}².","rapid":"Time? Newton | Speed vs height? Energy | Takkar? Momentum | Variable F? Area/∫.","link":["Isi tarah Rotation, Gravitation, Oscillations, Electrostatics me energy-conservation ka same approach lagta hai."],"cyu":[{"q":"Rough incline par block neeche aaya; speed poochhi hai. Kaunsa tool?","a":"WET (ya ΔE = W_{nc}) — friction hai to simple K + U = const nahi."}]}],"figs":[{"id":"f1","c":"139,92,246","t":"Dot product — projection (shadow) wali picture","cap":"B ko A par girao: shadow = B cosθ. Isliye A·B = A × (B cosθ). 90° par shadow 0 → A·B = 0.","svg":"<svg viewBox=\"0 0 360 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a1\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#38bdf8\"/></marker><marker id=\"a1k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"30\" y1=\"150\" x2=\"300\" y2=\"150\" stroke=\"#38bdf8\" stroke-width=\"2.5\"  marker-end=\"url(#a1)\"/><text x=\"304\" y=\"154\" font-size=\"11\"  fill=\"#38bdf8\" font-weight=\"700\" >A</text><line x1=\"30\" y1=\"150\" x2=\"200\" y2=\"40\" stroke=\"#f472b6\" stroke-width=\"2.5\"  marker-end=\"url(#a1)\"/><text x=\"205\" y=\"38\" font-size=\"11\"  fill=\"#f472b6\" font-weight=\"700\" >B</text><line x1=\"200\" y1=\"40\" x2=\"200\" y2=\"150\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" /><line x1=\"30\" y1=\"160\" x2=\"200\" y2=\"160\" stroke=\"#fbbf24\" stroke-width=\"3\"  /><text x=\"115\" y=\"178\" font-size=\"11\" text-anchor=\"middle\" fill=\"#fbbf24\"  >B cosθ (shadow)</text><path d=\"M70 150 A40 40 0 0 0 62 126\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"1.6\"   /><text x=\"76\" y=\"138\" font-size=\"11\"  fill=\"#fbbf24\" font-weight=\"700\" >θ</text><text x=\"250\" y=\"70\" font-size=\"12\"  fill=\"currentColor\" font-weight=\"700\" >A·B = A B cosθ</text><text x=\"250\" y=\"88\" font-size=\"11\"  fill=\"currentColor\"  >= A × (B cosθ)</text><text x=\"250\" y=\"106\" font-size=\"11\"  fill=\"#fb7185\"  >θ = 90° ⇒ 0</text><text x=\"250\" y=\"122\" font-size=\"11\"  fill=\"#fb7185\"  >θ = 180° ⇒ −AB</text></svg>"},{"id":"f2","c":"34,197,94","t":"Work ka sign — F aur displacement ke beech angle","cap":"Block displacement → (neeche wala tir). Force F lal/hara/peela tir. θ < 90° → W +ve; θ = 90° → 0; θ > 90° → −ve.","svg":"<svg viewBox=\"0 0 360 185\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#22c55e\"/></marker><marker id=\"a2k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"5\" y1=\"128\" x2=\"355\" y2=\"128\" stroke=\"#64748b\" stroke-width=\"1.5\"  /><rect x=\"10\" y=\"100\" width=\"60\" height=\"28\" rx=\"4\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"1.2\" fill-opacity=\"0.25\"/><line x1=\"40\" y1=\"114\" x2=\"91.96152422706632\" y2=\"88\" stroke=\"#22c55e\" stroke-width=\"2.5\"  marker-end=\"url(#a2)\"/><line x1=\"70\" y1=\"128\" x2=\"130\" y2=\"128\" stroke=\"currentColor\" stroke-width=\"1\"  marker-end=\"url(#a2k)\"/><text x=\"20\" y=\"150\" font-size=\"10.5\"  fill=\"currentColor\"  >θ = 30°</text><text x=\"40\" y=\"168\" font-size=\"12\" text-anchor=\"middle\" fill=\"#22c55e\" font-weight=\"700\" >W > 0 (+ve)</text><rect x=\"125\" y=\"100\" width=\"60\" height=\"28\" rx=\"4\" fill=\"#fbbf24\" stroke=\"#fbbf24\" stroke-width=\"1.2\" fill-opacity=\"0.25\"/><line x1=\"155\" y1=\"114\" x2=\"155\" y2=\"58\" stroke=\"#fbbf24\" stroke-width=\"2.5\"  marker-end=\"url(#a2)\"/><line x1=\"185\" y1=\"128\" x2=\"245\" y2=\"128\" stroke=\"currentColor\" stroke-width=\"1\"  marker-end=\"url(#a2k)\"/><text x=\"135\" y=\"150\" font-size=\"10.5\"  fill=\"currentColor\"  >θ = 90°</text><text x=\"155\" y=\"168\" font-size=\"12\" text-anchor=\"middle\" fill=\"#fbbf24\" font-weight=\"700\" >W = 0</text><rect x=\"240\" y=\"100\" width=\"60\" height=\"28\" rx=\"4\" fill=\"#ef4444\" stroke=\"#ef4444\" stroke-width=\"1.2\" fill-opacity=\"0.25\"/><line x1=\"270\" y1=\"114\" x2=\"218.03847577293368\" y2=\"88\" stroke=\"#ef4444\" stroke-width=\"2.5\"  marker-end=\"url(#a2)\"/><line x1=\"300\" y1=\"128\" x2=\"360\" y2=\"128\" stroke=\"currentColor\" stroke-width=\"1\"  marker-end=\"url(#a2k)\"/><text x=\"250\" y=\"150\" font-size=\"10.5\"  fill=\"currentColor\"  >θ = 150°</text><text x=\"270\" y=\"168\" font-size=\"12\" text-anchor=\"middle\" fill=\"#ef4444\" font-weight=\"700\" >W < 0 (−ve)</text></svg>"},{"id":"f3","c":"56,189,248","t":"F–x graph = area = work (NCERT Example 5.5)","cap":"Aurat ka force: 0–10 m me 100 N (rectangle) phir 20 m tak 50 N (trapezium). Friction −50 N. W_F = 1000 + 750 = 1750 J; W_f = −1000 J.","svg":"<svg viewBox=\"0 0 360 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a3\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#38bdf8\"/></marker><marker id=\"a3k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"40\" y1=\"150\" x2=\"340\" y2=\"150\" stroke=\"currentColor\" stroke-width=\"1.3\"  marker-end=\"url(#a3k)\"/><line x1=\"40\" y1=\"190\" x2=\"40\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"1.3\"  marker-end=\"url(#a3k)\"/><text x=\"322\" y=\"170\" font-size=\"11\"  fill=\"currentColor\"  >x (m)</text><text x=\"12\" y=\"22\" font-size=\"11\"  fill=\"currentColor\"  >F (N)</text><path d=\"M40 50 L160 50 L280 98 L280 150 L40 150 Z\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\"  fill-opacity=\"0.28\" /><path d=\"M40 190 L280 190 L280 150 L40 150Z\" fill=\"#ef4444\" stroke=\"#ef4444\" stroke-width=\"1.5\"  fill-opacity=\"0.2\" /><line x1=\"160\" y1=\"50\" x2=\"160\" y2=\"150\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" /><text x=\"160\" y=\"166\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\"  >10</text><text x=\"280\" y=\"166\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\"  >20</text><text x=\"28\" y=\"54\" font-size=\"11\" text-anchor=\"end\" fill=\"currentColor\"  >100</text><text x=\"28\" y=\"102\" font-size=\"11\" text-anchor=\"end\" fill=\"currentColor\"  >50</text><text x=\"28\" y=\"194\" font-size=\"11\" text-anchor=\"end\" fill=\"currentColor\"  >−50</text><text x=\"100\" y=\"100\" font-size=\"11\" text-anchor=\"middle\" fill=\"#38bdf8\" font-weight=\"700\" >1000 J</text><text x=\"205\" y=\"128\" font-size=\"11\" text-anchor=\"middle\" fill=\"#38bdf8\" font-weight=\"700\" >750 J</text><text x=\"160\" y=\"176\" font-size=\"11\"  fill=\"currentColor\"  ></text><text x=\"160\" y=\"208\" font-size=\"11\" text-anchor=\"middle\" fill=\"#ef4444\"  >friction: −50 × 20 = −1000 J</text></svg>"},{"id":"f4","c":"236,72,153","t":"Conservation of energy — PE → KE (ball dropped from H)","cap":"Har position par PE + KE = mgH (constant). Hara = PE, gulabi = KE. Upar sab PE; neeche sab KE; beech me aadha-aadha.","svg":"<svg viewBox=\"0 0 360 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a4\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#38bdf8\"/></marker><marker id=\"a4k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"10\" y1=\"170\" x2=\"350\" y2=\"170\" stroke=\"#64748b\" stroke-width=\"1.5\"  /><rect x=\"25\" y=\"60\" width=\"34\" height=\"110\" rx=\"0\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><rect x=\"63\" y=\"170\" width=\"34\" height=\"0\" rx=\"0\" fill=\"#f472b6\" stroke=\"#f472b6\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><text x=\"61\" y=\"186\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"currentColor\"  >H (top)</text><rect x=\"145\" y=\"115\" width=\"34\" height=\"55\" rx=\"0\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><rect x=\"183\" y=\"115\" width=\"34\" height=\"55\" rx=\"0\" fill=\"#f472b6\" stroke=\"#f472b6\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><text x=\"181\" y=\"186\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"currentColor\"  >beech (h)</text><rect x=\"265\" y=\"170\" width=\"34\" height=\"0\" rx=\"0\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><rect x=\"303\" y=\"60\" width=\"34\" height=\"110\" rx=\"0\" fill=\"#f472b6\" stroke=\"#f472b6\" stroke-width=\"1.2\" fill-opacity=\"0.75\"/><text x=\"301\" y=\"186\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"currentColor\"  >ground</text><text x=\"32\" y=\"48\" font-size=\"12\"  fill=\"currentColor\" font-weight=\"700\" >E = mgH</text><line x1=\"20\" y1=\"60\" x2=\"345\" y2=\"60\" stroke=\"#fbbf24\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" /><text x=\"345\" y=\"54\" font-size=\"10\" text-anchor=\"end\" fill=\"#fbbf24\"  >total E</text><text x=\"25\" y=\"20\" font-size=\"11\"  fill=\"#22c55e\" font-weight=\"700\" >PE</text><text x=\"55\" y=\"20\" font-size=\"11\"  fill=\"#f472b6\" font-weight=\"700\" >KE</text><text x=\"100\" y=\"20\" font-size=\"11\"  fill=\"currentColor\"  >v² = 2g(H − h)</text></svg>"},{"id":"f5","c":"45,212,191","t":"Spring: F–x triangle aur U, K ke parabolas (NCERT Fig 5.7d, 5.8)","cap":"Left: spring force F = −kx, triangle ka area = ½kx². Right: U = ½kx² (upar khulti parabola) aur K (ulti parabola) — dono ka jod E = constant.","svg":"<svg viewBox=\"0 0 360 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a5\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#f472b6\"/></marker><marker id=\"a5k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"30\" y1=\"100\" x2=\"160\" y2=\"100\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a5k)\"/><line x1=\"95\" y1=\"20\" x2=\"95\" y2=\"180\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a5k)\"/><text x=\"164\" y=\"104\" font-size=\"11\"  fill=\"currentColor\"  >x</text><text x=\"100\" y=\"24\" font-size=\"11\"  fill=\"currentColor\"  >F</text><line x1=\"35\" y1=\"30\" x2=\"155\" y2=\"170\" stroke=\"#f472b6\" stroke-width=\"2.2\"  /><text x=\"40\" y=\"26\" font-size=\"10.5\"  fill=\"#f472b6\"  >F = −kx</text><path d=\"M95 100 L140 100 L140 152 Z\" fill=\"#f472b6\" stroke=\"none\" stroke-width=\"1.6\"  fill-opacity=\"0.3\" /><text x=\"125\" y=\"125\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#f472b6\"  >½kx²</text><line x1=\"195\" y1=\"170\" x2=\"345\" y2=\"170\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a5k)\"/><line x1=\"270\" y1=\"180\" x2=\"270\" y2=\"22\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a5k)\"/><text x=\"348\" y=\"174\" font-size=\"11\"  fill=\"currentColor\"  >x</text><text x=\"276\" y=\"24\" font-size=\"11\"  fill=\"currentColor\"  >E</text><path d=\"M200 40 Q270 220 340 40\" fill=\"none\" stroke=\"#22c55e\" stroke-width=\"2\"   /><path d=\"M200 160 Q270 -60 340 160\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\" stroke-dasharray=\"0\"  /><line x1=\"200\" y1=\"100\" x2=\"340\" y2=\"100\" stroke=\"#fbbf24\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" /><text x=\"205\" y=\"94\" font-size=\"10\"  fill=\"#fbbf24\"  >E = K + U</text><text x=\"207\" y=\"52\" font-size=\"11\"  fill=\"#22c55e\" font-weight=\"700\" >U</text><text x=\"207\" y=\"150\" font-size=\"11\"  fill=\"#38bdf8\" font-weight=\"700\" >K</text><text x=\"270\" y=\"192\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\"  >0</text></svg>"},{"id":"f6","c":"245,158,11","t":"U–x graph: stable / unstable / neutral + forbidden region","cap":"Minimum (A) = stable, maximum (B) = unstable, flat (C) = neutral. E line se upar wali U wale region me particle nahi mil sakta (K < 0).","svg":"<svg viewBox=\"0 0 360 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a6\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#fbbf24\"/></marker><marker id=\"a6k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"30\" y1=\"175\" x2=\"345\" y2=\"175\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a6k)\"/><line x1=\"30\" y1=\"185\" x2=\"30\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a6k)\"/><text x=\"348\" y=\"179\" font-size=\"11\"  fill=\"currentColor\"  >x</text><text x=\"36\" y=\"22\" font-size=\"11\"  fill=\"currentColor\"  >U</text><path d=\"M35 70 Q75 190 115 140 Q150 55 190 70 Q225 90 250 130 L340 130\" fill=\"none\" stroke=\"#fbbf24\" stroke-width=\"2.4\"   /><circle cx=\"88\" cy=\"160\" r=\"5\" fill=\"#22c55e\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"88\" y=\"182\" font-size=\"10\" text-anchor=\"middle\" fill=\"#22c55e\"  >A stable</text><circle cx=\"165\" cy=\"68\" r=\"5\" fill=\"#ef4444\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"176\" y=\"86\" font-size=\"10\"  fill=\"#ef4444\"  >B unstable</text><text x=\"300\" y=\"122\" font-size=\"10\" text-anchor=\"middle\" fill=\"#38bdf8\"  >C neutral</text><line x1=\"30\" y1=\"100\" x2=\"345\" y2=\"100\" stroke=\"#f472b6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" /><text x=\"340\" y=\"94\" font-size=\"11\" text-anchor=\"end\" fill=\"#f472b6\" font-weight=\"700\" >E</text><rect x=\"128\" y=\"30\" width=\"60\" height=\"70\" rx=\"0\" fill=\"#ef4444\" stroke=\"none\" stroke-width=\"1.2\" fill-opacity=\"0.14\"/><text x=\"158\" y=\"44\" font-size=\"10\" text-anchor=\"middle\" fill=\"#ef4444\"  >U > E</text><text x=\"158\" y=\"56\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"#ef4444\"  >forbidden</text><text x=\"60\" y=\"40\" font-size=\"10.5\"  fill=\"currentColor\" font-weight=\"700\" >F = −slope</text></svg>"},{"id":"f7","c":"14,165,233","t":"Vertical circle — speed aur tension (string)","cap":"Poora circle ke liye bottom par √(5gL). Side par √(3gL), top par √(gL). Tension: A = 6mg, B = 3mg, C = 0.","svg":"<svg viewBox=\"0 0 360 230\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a7\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#f472b6\"/></marker><marker id=\"a7k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><circle cx=\"180\" cy=\"115\" r=\"75\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2\" /><circle cx=\"180\" cy=\"115\" r=\"3\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.5\" /><circle cx=\"180\" cy=\"190\" r=\"6\" fill=\"#f472b6\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"194\" y=\"208\" font-size=\"10.5\"  fill=\"#f472b6\" font-weight=\"700\" >A  v = √(5gL)</text><text x=\"194\" y=\"222\" font-size=\"10.5\"  fill=\"#f472b6\"  >T = 6mg</text><circle cx=\"255\" cy=\"115\" r=\"6\" fill=\"#fbbf24\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"264\" y=\"110\" font-size=\"10.5\"  fill=\"#fbbf24\" font-weight=\"700\" >B  √(3gL)</text><text x=\"264\" y=\"124\" font-size=\"10.5\"  fill=\"#fbbf24\"  >T = 3mg</text><circle cx=\"180\" cy=\"40\" r=\"6\" fill=\"#22c55e\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"194\" y=\"34\" font-size=\"10.5\"  fill=\"#22c55e\" font-weight=\"700\" >C  √(gL)</text><text x=\"194\" y=\"48\" font-size=\"10.5\"  fill=\"#22c55e\"  >T = 0</text><circle cx=\"105\" cy=\"115\" r=\"6\" fill=\"#fbbf24\" stroke=\"none\" stroke-width=\"1.5\" /><text x=\"20\" y=\"110\" font-size=\"10.5\"  fill=\"#fbbf24\" font-weight=\"700\" >D  √(3gL)</text><text x=\"20\" y=\"124\" font-size=\"10.5\"  fill=\"#fbbf24\"  >T = 3mg</text><line x1=\"180\" y1=\"115\" x2=\"180\" y2=\"184\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" /><text x=\"172\" y=\"160\" font-size=\"10.5\"  fill=\"currentColor\"  >L</text><line x1=\"180\" y1=\"184\" x2=\"228\" y2=\"184\" stroke=\"#f472b6\" stroke-width=\"2\"  marker-end=\"url(#a7)\"/></svg>"},{"id":"f8","c":"244,63,94","t":"Collision ke teen type — before / after","cap":"Teeno me momentum conserved. Elastic: KE bhi (equal mass ⇒ exchange). Inelastic: KE ghatti. Perfectly inelastic: chipak kar saath, maximum loss.","svg":"<svg viewBox=\"0 0 360 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a8\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#22c55e\"/></marker><marker id=\"a8k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><text x=\"8\" y=\"16\" font-size=\"10.5\"  fill=\"#22c55e\" font-weight=\"700\" >Elastic (m₁ = m₂, 2nd rest)</text><circle cx=\"50\" cy=\"40\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"50\" y=\"44\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><line x1=\"66\" y1=\"40\" x2=\"104\" y2=\"40\" stroke=\"#22c55e\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><circle cx=\"135\" cy=\"40\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"135\" y=\"44\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><text x=\"160\" y=\"44\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\"  >⇒</text><circle cx=\"200\" cy=\"40\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"200\" y=\"44\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><text x=\"200\" y=\"64\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"currentColor\"  >v = 0</text><circle cx=\"262\" cy=\"40\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"262\" y=\"44\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><line x1=\"278\" y1=\"40\" x2=\"322\" y2=\"40\" stroke=\"#38bdf8\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><text x=\"300\" y=\"62\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"currentColor\"  >v = u</text><text x=\"8\" y=\"100\" font-size=\"10.5\"  fill=\"#fbbf24\" font-weight=\"700\" >Inelastic (KE kuch gaya)</text><circle cx=\"50\" cy=\"124\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"50\" y=\"128\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><line x1=\"66\" y1=\"124\" x2=\"104\" y2=\"124\" stroke=\"#22c55e\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><circle cx=\"135\" cy=\"124\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"135\" y=\"128\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><text x=\"160\" y=\"128\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\"  >⇒</text><circle cx=\"210\" cy=\"124\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"210\" y=\"128\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><line x1=\"226\" y1=\"124\" x2=\"250\" y2=\"124\" stroke=\"#22c55e\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><circle cx=\"278\" cy=\"124\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"278\" y=\"128\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><line x1=\"294\" y1=\"124\" x2=\"332\" y2=\"124\" stroke=\"#38bdf8\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><text x=\"250\" y=\"148\" font-size=\"9.5\" text-anchor=\"middle\" fill=\"currentColor\"  >e < 1</text><text x=\"8\" y=\"184\" font-size=\"10.5\"  fill=\"#ef4444\" font-weight=\"700\" >Perfectly inelastic (chipak gaye, e = 0)</text><circle cx=\"50\" cy=\"208\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"50\" y=\"212\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><line x1=\"66\" y1=\"208\" x2=\"104\" y2=\"208\" stroke=\"#22c55e\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><circle cx=\"135\" cy=\"208\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"135\" y=\"212\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><text x=\"160\" y=\"212\" font-size=\"11\" text-anchor=\"middle\" fill=\"currentColor\"  >⇒</text><circle cx=\"214\" cy=\"208\" r=\"14\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"214\" y=\"212\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" ></text><circle cx=\"242\" cy=\"208\" r=\"14\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"242\" y=\"212\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" ></text><line x1=\"260\" y1=\"208\" x2=\"300\" y2=\"208\" stroke=\"#ef4444\" stroke-width=\"1.5\"  marker-end=\"url(#a8)\"/><text x=\"300\" y=\"232\" font-size=\"9.5\" text-anchor=\"end\" fill=\"currentColor\"  >v = m₁u₁/(m₁+m₂)</text></svg>"},{"id":"f9","c":"251,191,36","t":"Power — P–t area = work; constant power ke curves","cap":"Left: P–t graph ke neeche ka area = work. Right: constant power par v ∝ √t (curve) aur x ∝ t^{3/2}; constant acceleration par P ∝ t (seedhi line).","svg":"<svg viewBox=\"0 0 360 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a9\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#fbbf24\"/></marker><marker id=\"a9k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"25\" y1=\"160\" x2=\"165\" y2=\"160\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a9k)\"/><line x1=\"25\" y1=\"170\" x2=\"25\" y2=\"22\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a9k)\"/><text x=\"169\" y=\"164\" font-size=\"11\"  fill=\"currentColor\"  >t</text><text x=\"32\" y=\"26\" font-size=\"11\"  fill=\"currentColor\"  >P</text><path d=\"M45 120 Q90 40 140 90 L140 160 L45 160Z\" fill=\"#fbbf24\" stroke=\"#fbbf24\" stroke-width=\"2\"  fill-opacity=\"0.28\" /><text x=\"92\" y=\"135\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >area = W</text><line x1=\"195\" y1=\"160\" x2=\"340\" y2=\"160\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a9k)\"/><line x1=\"195\" y1=\"170\" x2=\"195\" y2=\"22\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a9k)\"/><text x=\"344\" y=\"164\" font-size=\"11\"  fill=\"currentColor\"  >t</text><text x=\"200\" y=\"26\" font-size=\"11\"  fill=\"currentColor\"  >v, x</text><path d=\"M195 160 Q215 85 335 55\" fill=\"none\" stroke=\"#22c55e\" stroke-width=\"2.2\"   /><text x=\"300\" y=\"48\" font-size=\"10.5\"  fill=\"#22c55e\" font-weight=\"700\" >v ∝ √t</text><path d=\"M195 160 Q270 150 335 28\" fill=\"none\" stroke=\"#f472b6\" stroke-width=\"2.2\"   /><text x=\"290\" y=\"98\" font-size=\"10.5\"  fill=\"#f472b6\" font-weight=\"700\" >x ∝ t^1.5</text></svg>"},{"id":"f10","c":"56,189,248","t":"2D collision (NCERT Fig 5.10)","cap":"m₁ x-axis par aati hai, m₂ rest par. Baad me m₁ θ₁ upar, m₂ θ₂ neeche. Equal mass + elastic ⇒ θ₁ + θ₂ = 90°.","svg":"<svg viewBox=\"0 0 360 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\"><defs><marker id=\"a10\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#22c55e\"/></marker><marker id=\"a10k\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"currentColor\"/></marker></defs><line x1=\"20\" y1=\"100\" x2=\"340\" y2=\"100\" stroke=\"currentColor\" stroke-width=\"1.2\"  marker-end=\"url(#a10k)\"/><text x=\"344\" y=\"104\" font-size=\"11\"  fill=\"currentColor\"  >x</text><circle cx=\"50\" cy=\"100\" r=\"10\" fill=\"#22c55e\" stroke=\"#22c55e\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"50\" y=\"104\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₁</text><line x1=\"64\" y1=\"100\" x2=\"138\" y2=\"100\" stroke=\"#22c55e\" stroke-width=\"2.2\"  marker-end=\"url(#a10)\"/><text x=\"100\" y=\"92\" font-size=\"10.5\" text-anchor=\"middle\" fill=\"#22c55e\"  >v₁ᵢ</text><circle cx=\"160\" cy=\"100\" r=\"12\" fill=\"#38bdf8\" stroke=\"#38bdf8\" stroke-width=\"2\" fill-opacity=\"0.35\"/><text x=\"160\" y=\"104\" font-size=\"10\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"700\" >m₂</text><line x1=\"176\" y1=\"92\" x2=\"290\" y2=\"32\" stroke=\"#22c55e\" stroke-width=\"2.2\"  marker-end=\"url(#a10)\"/><text x=\"285\" y=\"26\" font-size=\"10.5\"  fill=\"#22c55e\"  >v₁f</text><line x1=\"176\" y1=\"108\" x2=\"290\" y2=\"168\" stroke=\"#38bdf8\" stroke-width=\"2.2\"  marker-end=\"url(#a10)\"/><text x=\"285\" y=\"184\" font-size=\"10.5\"  fill=\"#38bdf8\"  >v₂f</text><path d=\"M215 100 A40 40 0 0 0 208 80\" fill=\"none\" stroke=\"#22c55e\" stroke-width=\"1.4\"   /><text x=\"222\" y=\"88\" font-size=\"10.5\"  fill=\"#22c55e\"  >θ₁</text><path d=\"M215 100 A40 40 0 0 1 208 120\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"1.4\"   /><text x=\"222\" y=\"118\" font-size=\"10.5\"  fill=\"#38bdf8\"  >θ₂</text></svg>"}],"flows":[{"id":"w1","t":"Konsa method lagau? (decision flow)","c":"56,189,248","nodes":[["Question padho: Initial, Final, kaun-kaun force?","Ye teen cheezen likho"],["Time ya acceleration poochha?","Haan → Newton / kinematics"],["Speed vs position/height?","Energy ya WET"],["Sirf gravity/smooth spring kaam kar raha?","Haan → K + U = const"],["Friction ya energy lost?","Haan → WET ya ΔE = W_{nc}"],["Takraav?","Momentum conservation (+ elastic ho to KE)"]]},{"id":"w2","t":"Variable force ka work","c":"245,158,11","nodes":[["F(x) form me diya?","Haan → W = ∫F dx"],["Graph diya?","Area nikalo (rectangle/triangle/trapezium)"],["x(t) ya v(t) diya?","Seedha WET: ½mv_{f}² − ½mv_{i}²"],["Sign check","Axis ke neeche area −ve"]]},{"id":"w3","t":"Spring + block (max compression / elongation)","c":"45,212,191","nodes":[["Initial state likho","Speed? spring natural ya compressed?"],["\"Maximum\" word?","Final speed = 0"],["Saare forces ka work likho","Gravity mg·Δh, friction −μN s, spring −½k(x_{f}² − x_{i}²)"],["WET lagao","ΣW = 0 − ½mv_{i}²"],["x ke liye solve (quadratic ho to +ve root)","x natural length se naapa jata hai"]]},{"id":"w4","t":"Collision problem","c":"244,63,94","nodes":[["Direction positive chuno","Signs sambhal ke"],["Momentum conservation likho","Σm u = Σm v"],["Type dekho","Elastic / inelastic / chipka"],["Elastic → KE ya e = 1 equation","v₂ − v₁ = u₁ − u₂"],["Chipka → ek hi v","v = Σm u / Σm"],["2D?","x aur y alag-alag momentum"]]},{"id":"w5","t":"Vertical circle numerical","c":"14,165,233","nodes":[["Bottom A se top C ki energy","½mv_{A}² = ½mv_{C}² + 2mgL"],["Top par minimum condition","T_{C} = 0 ⇒ mg = mv_{C}²/L"],["v_{C} = √(gL) ⇒ v_{A} = √(5gL)",""],["Kisi bhi point par tension","T − mg cosθ = mv²/L (centripetal)"]]},{"id":"w6","t":"U–x graph se force aur equilibrium","c":"139,92,246","nodes":[["F = −slope","dU/dx = 0 ⇒ equilibrium"],["d²U/dx² > 0","Stable (minimum)"],["d²U/dx² < 0","Unstable (maximum)"],["K = E − U ≥ 0","Forbidden region: U > E"]]}],"tables":[{"id":"t1","t":"Work ka sign — angle ke hisaab se","c":"34,197,94","head":["θ (F aur d ke beech)","cosθ","Work","Matlab","Example"],"rows":[["0°","+1","+Fd (max)","force displacement ke saath","Aadmi bucket upar kheenche (rope force)"],["0° < θ < 90°","+","+ve","force madad karta","Ground par dhakka lagana angle se"],["90°","0","0","⟂","Normal, centripetal, tension (circular), table par gravity"],["90° < θ < 180°","−","−ve","force rokta","Friction, air drag"],["180°","−1","−Fd","bilkul ulta","Bucket upar jaye aur gravity ka work (−mgh)"]],"note":"Work ka sign = cosθ ka sign. Scalar hai par ± ho sakta hai."},{"id":"t2","t":"Different forces ka work — cheat sheet","c":"245,158,11","head":["Force","Work kaise","Sign","Notes"],"rows":[["Gravity","±mgh","neeche +, upar −","Path independent; closed loop = 0"],["Normal (fixed surface)","0","0","⟂ displacement"],["Kinetic friction","−μN × (path length)","hamesha −","Path dependent"],["Static friction","+, −, 0","kuch bhi","Pair ka net = 0 (no slip)"],["Tension (string)","T d cosθ","±","System par net 0 (inextensible)"],["Spring force","½k(x_{i}² − x_{f}²)","±","x natural length se"],["Variable force","∫F dx = area","±","neeche ka area −"]]},{"id":"t3","t":"Conservative vs Non-conservative force","c":"139,92,246","head":["Point","Conservative","Non-conservative"],"rows":[["Work","Sirf end points par depend","Path par depend"],["Closed loop me W","0","≠ 0"],["PE","Define hoti hai (F = −dU/dx)","Define nahi"],["Examples","Gravity, spring, electrostatic","Friction, air drag, viscous"],["ME conserved?","Haan (sirf ye kaam karein to)","Nahi — ΔE = W_{nc}"]]},{"id":"t4","t":"KE, momentum, mass, speed — relations","c":"236,72,153","head":["Condition","Relation","Matlab"],"rows":[["K, p","K = p²/2m, p = √(2mK)","K ∝ p² (m fixed)"],["Same K","p ∝ √m, v ∝ 1/√m","Bhari ka p zyada"],["Same p","K ∝ 1/m","Halki ki K zyada"],["Same v","K ∝ m",""],["Graph K–p","parabola",""],["Graph K–m (p const)","hyperbola",""],["KE %↑ x","p % = (√(1+x/100) − 1)×100","21% ⇒ 10%"]]},{"id":"t5","t":"Collision types — comparison","c":"244,63,94","head":["Type","Momentum","KE","e","After collision"],"rows":[["Elastic","Conserved","Conserved","1","Alag-alag; v₂ − v₁ = u₁ − u₂"],["Inelastic","Conserved","Kuch gayi","0 < e < 1","Alag-alag"],["Perfectly inelastic","Conserved","Maximum loss","0","Chipak kar ek saath"]],"note":"Total energy hamesha conserved; \"lost\" KE heat/sound/deformation me jaati hai."},{"id":"t6","t":"1D elastic collision — special cases","c":"56,189,248","head":["Case","v₁","v₂","Matlab"],"rows":[["m₁ = m₂","0","u₁","Velocities exchange"],["m₂ ≫ m₁ (heavy target)","≈ −u₁","≈ 0","Halki wapas aati hai"],["m₁ ≫ m₂","≈ u₁","≈ 2u₁","Halki double speed se aage"],["General","(m₁−m₂)u₁/(m₁+m₂)","2m₁u₁/(m₁+m₂)","Target rest me"]]},{"id":"t7","t":"Gravity PE vs Spring PE","c":"45,212,191","head":["Point","Gravity (near earth)","Spring"],"rows":[["Force","−mg (constant)","−kx (variable)"],["PE","mgh","½kx²"],["Zero level","Ground (choice)","Natural length"],["Graph","Straight line in h","Parabola in x"],["Equilibrium","—","x = 0 (stable)"],["Work","−ΔU = −mg Δh","½k(x_{i}² − x_{f}²)"]]},{"id":"t8","t":"Units & conversions","c":"251,191,36","head":["Quantity","SI unit","Other","Conversion"],"rows":[["Work / Energy","J = N·m","erg, eV, cal, kWh","1 J = 10⁷ erg; 1 eV = 1.6×10⁻¹⁹ J; 1 cal = 4.186 J; 1 kWh = 3.6×10⁶ J"],["Power","W = J/s","hp, kW, MW","1 hp = 746 W; 1 kW = 10³ W; 1 MW = 10⁶ W"],["Dimension","[ML²T⁻²] (work, energy)","[ML²T⁻³] (power)","Energy = Power × time"]]},{"id":"t9","t":"Vertical circle (string) — sab ek jagah","c":"14,165,233","head":["Point","Speed","Tension","a_{c}","PE (from A)"],"rows":[["A (bottom)","√(5gL)","6mg","5g","0"],["B, D (side)","√(3gL)","3mg","3g","mgL"],["C (top)","√(gL)","0","g","2mgL"],["General θ (from bottom)","√(gL(3 + 2cosθ))","3mg(1 + cosθ)","g(3 + 2cosθ)","mgL(1 − cosθ)"]],"note":"PW sheet ka table — θ bottom se naapa gaya hai."}],"traps":[{"t":"Work ka sign","trap":"Friction hamesha negative work karta hai.","right":"**Kinetic** friction −ve hota hai; **static** friction + / − / 0 ho sakta hai (accelerating truck par crate: +ve).","c":"244,63,94"},{"t":"Kuch na hilne par bhi work?","trap":"Deewar ko zor se dhakelne par work hota hai.","right":"Displacement 0 ⇒ **W = 0**. Weightlifter 150 kg ko 30 s kandhe par rakhe to bhi 0 (NCERT).","c":"244,63,94"},{"t":"kWh kya hai?","trap":"kWh power ki unit hai.","right":"**kWh = energy** (3.6×10⁶ J). kW = power. \"Unit of power × time = work\".","c":"251,191,36"},{"t":"Action–reaction ka work","trap":"Newton 3rd law ⇒ work bhi equal & opposite.","right":"Force equal & opposite, **par work nahi** — cyclist example: road ne −2000 J kiya, cycle ne road par **0** (road ka displacement 0).","c":"244,63,94"},{"t":"\"Calculate work done\" adhoora","trap":"Work sirf body ka hota hai.","right":"Hamesha batao **kaunsa force, kis body par, kitne displacement ke liye** (Points to Ponder 1).","c":"244,63,94"},{"t":"10% KE bachi","trap":"Speed 10% bachi.","right":"K ∝ v² ⇒ speed √0.1 ≈ **31.6%** bachi (68% kam) — NCERT Ex 5.4.","c":"244,63,94"},{"t":"Spring ka work","trap":"x₁ → x₂ ka work = ½k(x₂ − x₁)².","right":"Sahi: **½k(x₂² − x₁²)**. x natural length se naapa hota hai, x ka square.","c":"45,212,191"},{"t":"Spring energy double karni","trap":"Extension double kare to energy double.","right":"U ∝ x² ⇒ extension double karne par energy **4 guna**; U double karni ho to x ko √2 guna.","c":"45,212,191"},{"t":"Same KE vs same momentum","trap":"Same KE ⇒ same momentum.","right":"p = √(2mK): same K par **bhari ka p zyada**. Same p par **halki ki K zyada**.","c":"244,63,94"},{"t":"Elastic collision","trap":"Har body ki momentum aur KE conserved.","right":"**System ki** conserved hoti hain, har body ki nahi (NCERT 5.7a). Equal mass ⇒ velocities exchange.","c":"56,189,248"},{"t":"KE collision ke beech me","trap":"Elastic me KE har instant par conserved.","right":"Sirf **pehle aur baad** barabar. Contact ke dauran KE → PE (compressed spring) (NCERT 5.8a). Momentum har instant par conserved.","c":"56,189,248"},{"t":"\"KE lost\" ka matlab","trap":"Energy gayab ho gayi.","right":"**Total energy hamesha conserved**; KE heat/sound/deformation me badal gayi.","c":"244,63,94"},{"t":"Friction + energy conservation","trap":"Rough incline par seedha K + U = const.","right":"Friction non-conservative ⇒ **ΔE = W_{nc}** ya seedha **WET** lagao.","c":"244,63,94"},{"t":"Total work ya gravity ka work?","trap":"Question ne \"work by gravity\" poochha to sab forces jod do.","right":"\"Work by X\" = **sirf X ka**. \"Net work\" = sab ka. **WD by gravity = ±mgh** (path nahi).","c":"34,197,94"},{"t":"Vertical circle: top par speed","trap":"Top par speed zero hona chahiye / tension zero ⇒ gravity zero.","right":"Minimum **v_{C} = √(gL)**, tension 0 par gravity hi centripetal force deti hai; bottom par **√(5gL)**.","c":"14,165,233"},{"t":"PE ka zero","trap":"Zameen par hi PE zero hoti hai.","right":"Zero level **choice** hai. **ΔU** hi physical hai, aur ek baar zero fix kiya to poore question me wahi.","c":"139,92,246"},{"t":"Equilibrium ka type","trap":"d²U/dx² > 0 ⇒ unstable.","right":"**d²U/dx² > 0 ⇒ stable** (U minimum); < 0 ⇒ unstable (U maximum).","c":"139,92,246"},{"t":"Power & efficiency","trap":"Efficiency 30% ⇒ input = 0.3 × output.","right":"**η = output / input** ⇒ input = output / η (zyada). NCERT 5.15: 13.07 kW output ⇒ 43.6 kW input.","c":"251,191,36"},{"t":"Gravity ka work path par?","trap":"Lambe raste par gravity ka work zyada.","right":"Gravity conservative ⇒ work sirf **height difference** par; incline ho ya seedha, W = mgh.","c":"34,197,94"},{"t":"Dot vs cross","trap":"Work = F × d sinθ.","right":"Work = **F d cosθ** (dot product). Sin cross product (torque) me aata hai.","c":"139,92,246"}],"pyq":{"listLabel":"pattern-based practice (original)","source":"⚠️ PW blueprint me sirf **topic + year + difficulty** diya hai (question text nahi). Isliye neeche ke questions **us topic ke asked pattern par bane original practice questions** hain — actual NTA paper ke questions nahi. Jab tum asli PYQ bhejoge to \"Verified\" tag ke saath add kar dunga.","analysis":[{"tag":"Power (efficiency, definition, average, instantaneous)","n":5,"c":"251,191,36","note":"2021 efficiency · 2022 definition ×2 · 2024 instantaneous · 2026 average power. Sabse bada topic (5/13)."},{"tag":"Collisions (1D, elastic, inelastic, momentum)","n":5,"c":"244,63,94","note":"2021 1D · 2022 momentum conservation · 2024 inelastic · 2025 1D · Re-NEET 2026 elastic. (PW inhe \"Centre of Mass\" chapter me ginta hai; NCERT 2026-27 me ab 5.11 yahin hai.)"},{"tag":"Work by force (constant / variable-spring)","n":2,"c":"34,197,94","note":"2025 constant force se work · Re-NEET 2026 variable force (spring type)."},{"tag":"PE of spring","n":1,"c":"45,212,191","note":"2023."}],"tables":[{"id":"pt1","t":"PW blueprint — topic × year (is chapter ke rows)","c":"56,189,248","head":["Topic","2020","2021","2022","2023","2024","2025","2026","Re-NEET 26","Total","E/M/H"],"rows":[["Power (Efficiency)","0","1","0","0","0","0","0","0","1","0/1/0"],["Power (Definition)","0","0","2","0","0","0","0","0","2","1/1/0"],["PE in case of spring","0","0","0","1","0","0","0","0","1","1/0/0"],["Power (Instantaneous)","0","0","0","0","1","0","0","0","1","0/1/0"],["Work by constant force","0","0","0","0","0","1","0","0","1","0/1/0"],["Power (Average)","0","0","0","0","0","0","1","0","1","1/0/0"],["Work by variable force (spring)","0","0","0","0","0","0","0","1","1","0/1/0"],["Collision in 1D","0","1","0","0","0","1","0","0","2","0/2/0"],["Conservation of momentum (app.)","0","0","1","0","0","0","0","0","1","0/1/0"],["Inelastic collision","0","0","0","0","1","0","0","0","1","0/1/0"],["Elastic collision","0","0","0","0","0","0","0","1","1","1/0/0"],["TOTAL","0","2","3","1","2","2","1","2","13","4/9/0"]],"note":"Source: tumhari PW \"Physics – Chapterwise Blueprint\" (chapters 28, 31 + collision rows of 26, 32). Collision rows PW \"Centre of Mass\" me ginta hai."}],"patterns":["**13 Qs in 7 papers** (~2/paper) — par **ek bhi Hard nahi**; 4 Easy + 9 Medium. Ye \"scoring but speed-wali\" chapter hai.","**Power sabse bada: 5/13.** Definition (2022 ×2) direct concept; efficiency, instantaneous (P = F·v), average — formula + unit + sign.","**Collisions 5/13** — har paper me nahi, par 2021, 2022, 2024, 2025, Re-NEET 2026. Elastic/inelastic ke final speeds aur KE loss.","**2025–26 shift:** work by constant force (dot product), variable force (spring) — numeric/calculation type badh raha hai.","2020 me is chapter ke 0 Qs (PW ke hisaab se) aur 2023 me sirf spring PE — matlab cycle: kabhi zyada, kabhi kam. Chapter ko pura tayyar rakho.","Is blueprint me \"Work-Energy theorem\" ya \"Conservation of energy\" alag row nahi hai — par wo har numerical ke andar tool ki tarah chalta hai."],"note":"Preparation plan: (1) Power ke saare formulas + units (2) Collision ke 3 formulas (3) Work by constant/variable force + spring ke numericals (4) PE graph & WET ke 5-6 numericals.","list":[{"id":"p1","y":"2021-type","q":"2 kW input power wali motor ki efficiency 75% hai. Ye 150 kg ke load ko constant speed se seedhe upar uthati hai (g = 10 m/s²). Load ki speed?","o":["0.5 m/s","1 m/s","1.5 m/s","2 m/s"],"a":1,"why":"P_{out} = 0.75 × 2000 = 1500 W = mgv = 1500 v ⇒ **v = 1 m/s**.","tag":"Power · efficiency"},{"id":"p2","y":"2022-type","q":"Niche me se kaun power ki unit **nahi** hai?","o":["watt","J s⁻¹","horse-power","kWh"],"a":3,"why":"kWh **energy** ki unit hai (3.6×10⁶ J). Power ki units: W, J/s, hp.","tag":"Power · definition"},{"id":"p3","y":"2022-type","q":"A aur B ek hi load ko ek hi ooncha tak uthate hain; A 10 s me, B 20 s me. Power ratio P_A : P_B?","o":["1 : 2","2 : 1","4 : 1","1 : 1"],"a":1,"why":"Work same ⇒ P = W/t ∝ 1/t ⇒ P_A : P_B = 20 : 10 = **2 : 1**.","tag":"Power · definition"},{"id":"p4","y":"2023-type","q":"Spring ko natural length se 2 cm khinchne me W kaam lagta hai. 2 cm se 4 cm khinchne me kitna kaam lagega?","o":["W","2W","3W","4W"],"a":2,"why":"W = ½k(2)² = 2k. 2 → 4 cm: ½k(16 − 4) = 6k = **3W**.","tag":"PE of spring"},{"id":"p5","y":"2024-type","q":"1 kg ki body rest se F = 2t N (t seconds me) ke under chalti hai. t = 2 s par instantaneous power?","o":["4 W","8 W","16 W","32 W"],"a":2,"why":"a = 2t ⇒ v = t². t = 2: F = 4 N, v = 4 m/s ⇒ P = Fv = **16 W**.","tag":"Power · instantaneous"},{"id":"p6","y":"2025-type","q":"Constant force F = (2î + 3ĵ − k̂) N particle ko (1, 0, 2) se (3, 2, 1) tak le jaata hai (metre me). Work?","o":["7 J","9 J","11 J","13 J"],"a":2,"why":"d = (2, 2, −1). W = F·d = 4 + 6 + 1 = **11 J**.","tag":"Work · constant force"},{"id":"p7","y":"2026-type","q":"2 kg ki body rest se 3 s tak freely girti hai (g = 10). Un 3 s me gravity ki average power?","o":["100 W","200 W","300 W","600 W"],"a":2,"why":"v = 30 m/s, h = 45 m, W = mgh = 900 J ⇒ P_{av} = 900/3 = **300 W** (ya mg × v_{avg} = 20 × 15).","tag":"Power · average"},{"id":"p8","y":"Re-NEET 2026-type","q":"k = 200 N/m wali spring ko 5 cm se 10 cm tak khincha jaata hai. Bahari force ka work?","o":["0.5 J","0.75 J","1.0 J","1.5 J"],"a":1,"why":"W = ½k(x_{f}² − x_{i}²) = 100 (0.01 − 0.0025) = **0.75 J**.","tag":"Variable force · spring"},{"id":"p9","y":"2021-type","q":"2 kg ki ball 6 m/s se rest wali 4 kg ball se head-on elastic takrati hai. 2 kg ball ka velocity takkar ke baad?","o":["+2 m/s","−2 m/s","0","−4 m/s"],"a":1,"why":"v₁ = (2 − 4)/(2 + 4) × 6 = **−2 m/s** (wapas); v₂ = 4 m/s.","tag":"Collision · 1D elastic"},{"id":"p10","y":"2024-type","q":"1 kg ki body 4 m/s se 3 kg (rest) se takrakar chipak jaati hai. Initial KE ka kitna fraction lost?","o":["25%","50%","75%","100%"],"a":2,"why":"v = 1 m/s; K_i = 8 J, K_f = 2 J ⇒ loss 6 J = **75%**.","tag":"Collision · inelastic"},{"id":"p11","y":"2025-type","q":"Barabar mass ki do balls head-on elastic takrati hain: A 5 m/s se daayen, B 3 m/s se bayen. Takkar ke baad A?","o":["3 m/s bayen","5 m/s bayen","rest","8 m/s bayen"],"a":0,"why":"Equal mass elastic ⇒ velocities exchange ⇒ A: **3 m/s bayen**, B: 5 m/s daayen.","tag":"Collision · 1D"},{"id":"p12","y":"Re-NEET 2026-type","q":"Elastic collision me kya conserve hota hai (system ke liye)?","o":["Sirf momentum","Sirf KE","Momentum aur KE dono","Koi nahi"],"a":2,"why":"Elastic ⇒ **momentum aur KE dono** (pehle vs baad). Inelastic me sirf momentum.","tag":"Collision · elastic"},{"id":"p13","y":"2022-type","q":"20 g ki bullet 300 m/s se 1.98 kg ke block (frictionless table, rest) me dhans jaati hai. Block+bullet ki speed?","o":["1.5 m/s","3 m/s","6 m/s","30 m/s"],"a":1,"why":"p: 0.02 × 300 = 2 v ⇒ **v = 3 m/s**.","tag":"Momentum conservation"},{"id":"p14","y":"WET-type","q":"4 kg block 10 m/s par μ = 0.25 wali rough surface par chalta hai (g = 10). Rukne se pehle distance?","o":["10 m","20 m","25 m","40 m"],"a":1,"why":"μmg x = ½mv² ⇒ x = v²/(2μg) = 100/5 = **20 m**.","tag":"Work–energy theorem"},{"id":"p15","y":"Energy conservation","q":"0.5 kg ki ball 20 m se girti hai. 5 m ki unchaai par KE? (g = 10)","o":["25 J","50 J","75 J","100 J"],"a":2,"why":"K = mgΔh = 0.5 × 10 × 15 = **75 J**.","tag":"Conservation of ME"},{"id":"p16","y":"PE graph type","q":"U(x) = 3x² − 4x (J). x = 1 m par force?","o":["−2 N","+2 N","−10 N","+10 N"],"a":0,"why":"F = −dU/dx = −(6x − 4) = **−2 N**.","tag":"F = −dU/dx"},{"id":"p17","y":"KE–momentum type","q":"Body ki KE 21% badhi. Momentum kitne % badha?","o":["10%","11%","21%","42%"],"a":0,"why":"p = √(2mK) ⇒ √1.21 = 1.1 ⇒ **10%**.","tag":"K, p relation"}]},"rapid":{"numbers":[["1 J","10⁷ erg"],["1 eV","1.6×10⁻¹⁹ J"],["1 cal","4.186 J"],["1 kWh","3.6×10⁶ J (energy!)"],["1 hp","746 W"],["1 kW / 1 MW","10³ W / 10⁶ W"],["g (calc)","10 (ya 9.8 jab NCERT ne bola)"],["Dimension work","[ML²T⁻²]"],["Dimension power","[ML²T⁻³]"],["36 km/h","10 m/s"],["Vertical circle","√5gL, √3gL, √gL; T: 6mg, 3mg, 0"],["Min h for loop","5R/2"],["Elastic (equal m)","velocities exchange"],["Perfectly inelastic e","0"],["Neutron–deuterium","f₁ = 1/9"],["Neutron–carbon","f₁ ≈ 71.6%"],["Max spring elongation (hanging)","2mg/k"],["Equilibrium (hanging)","mg/k"]],"formulas":["W = F·d = F d cosθ","W_{net} = ΔK = ½mv_{f}² − ½mv_{i}²","K = p²/2m","W = ∫F dx (area under F–x)","ΔU = −W_{cons}; F = −dU/dx","K + U = const (conservative)","ΔE = W_{nc}","U_{spring} = ½kx²","W_{spring} = ½k(x_{i}² − x_{f}²)","P = W/t = F·v","η = P_{out}/P_{in}","const P: v ∝ t^{1/2}, x ∝ t^{3/2}","m₁u₁+m₂u₂ = m₁v₁+m₂v₂","v₁ = (m₁−m₂)u₁/(m₁+m₂), v₂ = 2m₁u₁/(m₁+m₂)","perfectly inelastic: v = m₁u₁/(m₁+m₂)","e = (v₂−v₁)/(u₁−u₂)","equal m elastic 2D: θ₁+θ₂ = 90°"],"mnemonics":["**Work ka sign:** cosθ ka mood — 0–90 khush (+), 90 neutral (0), 90–180 naraaz (−).","**WET:** \"Final minus Initial = Work\" (K_{f} − K_{i} = W).","**Vertical circle:** 5 → 3 → 1 (√5gL, √3gL, √gL) aur tension 6mg → 3mg → 0.","**Elastic formulas:** v₁ = \"minus over plus\", v₂ = \"2m₁ over plus\".","**Momentum maalik, KE mehmaan** — collision me momentum hamesha conserved, KE nahi.","**Constant power:** \"root-t speed, t-to-1.5 distance\". Constant a: P ∝ t.","**Spring:** sab kuch x² me — x double, energy 4 guna.","**kWh = Kaam (work/energy) wala**, kW = power."],"oneliners":["Work = force ka displacement wala component × displacement; scalar hai par ± ho sakta hai.","Work zero: displacement 0, force 0, ya force ⟂ displacement.","Gravity ka work path-independent: ±mgh.","Kinetic friction ka work hamesha −ve; static friction ka kuch bhi.","KE hamesha ≥ 0; W aur PE ± ho sakte hain.","K = p²/2m: same K par bhari ka p zyada; same p par halki ki K zyada.","WET kisi bhi force (variable bhi) ke liye sahi — time ki info nahi.","Conservative force: W sirf end points par; closed loop me 0; U define hoti hai.","Friction, air drag, viscous: non-conservative.","Spring force conservative hai; U = ½kx², natural length par zero.","Max compression/elongation par block ki speed 0.","Equilibrium: dU/dx = 0; d²U/dx² > 0 stable, < 0 unstable.","Particle wahi mil sakta jahan U ≤ E (K ≥ 0).","Power = F·v; P–t ke neeche area = work.","Efficiency: input = output/η.","Collision me momentum har instant par conserved; elastic me KE pehle=baad.","Equal mass elastic head-on: velocities exchange.","Perfectly inelastic: chipak jaate hain, maximum KE loss.","Equal mass elastic glancing, target rest: dono 90° par.","NCERT Ex 5.8/5.9: answers 2.00 m / 1.35 m k = 6.25×10³ N/m se aate hain (textbook ka 5.25×10³ slip hai)."]},"quiz":[{"id":"q1","q":"A = 3î + 4ĵ aur B = 4î − 3ĵ. A·B?","o":["0","12","24","25"],"a":0,"why":"12 − 12 = 0 ⇒ perpendicular.","tag":"Dot product"},{"id":"q2","q":"Dot product ka answer hota hai:","o":["Vector","Scalar","Dono","Tensor"],"a":1,"why":"A·B = AB cosθ — scalar.","tag":"Dot product"},{"id":"q3","q":"Moon ki circular orbit me earth ke gravity ka work:","o":["Positive","Negative","Zero","Depends on radius"],"a":2,"why":"Force radial, displacement tangential ⇒ W = 0.","tag":"Work"},{"id":"q4","q":"Weightlifter 150 kg ko 30 s kandhe par rakhta hai. Uska physics me work:","o":["mgh","150 × 30 J","Zero","Negative"],"a":2,"why":"Displacement zero ⇒ W = 0.","tag":"Work"},{"id":"q5","q":"Force 10 N aur displacement 5 m ke beech 60° ka angle hai. Work?","o":["50 J","25 J","43.3 J","0"],"a":1,"why":"W = 10 × 5 × cos60° = **25 J**.","tag":"Work"},{"id":"q6","q":"10 kg ko h = 2 m upar constant speed se uthane me man ka work (g = 10):","o":["−200 J","0","+200 J","+100 J"],"a":2,"why":"W = mgh = 200 J; gravity ka −200 J; net 0.","tag":"Work"},{"id":"q7","q":"Kinetic friction ka work hamesha:","o":["Positive","Zero","Negative","Kuch bhi"],"a":2,"why":"Relative sliding ko rokta hai ⇒ −ve.","tag":"Work"},{"id":"q8","q":"Kaun si unit energy ki nahi hai?","o":["kWh","eV","hp","erg"],"a":2,"why":"hp power ki unit hai.","tag":"Units"},{"id":"q9","q":"Speed double karne par KE:","o":["2 guna","4 guna","√2 guna","Half"],"a":1,"why":"K ∝ v².","tag":"KE / WET"},{"id":"q10","q":"m = 2 kg ki body 3 m/s se 5 m/s hui. Net work?","o":["16 J","8 J","4 J","34 J"],"a":0,"why":"ΔK = ½×2×(25 − 9) = **16 J**.","tag":"KE / WET"},{"id":"q11","q":"Same momentum wali do bodies: halki ki KE:","o":["Kam","Barabar","Zyada","Zero"],"a":2,"why":"K = p²/2m ⇒ m chhota ⇒ K bada.","tag":"KE / WET"},{"id":"q12","q":"KE 44% badhi. Momentum kitna % badha?","o":["20%","22%","44%","10%"],"a":0,"why":"√1.44 = 1.2 ⇒ 20%.","tag":"KE / WET"},{"id":"q13","q":"F = 3x² (N). x = 0 se 2 m tak work?","o":["6 J","8 J","12 J","4 J"],"a":1,"why":"∫3x² dx = x³ = 8 J.","tag":"Variable force"},{"id":"q14","q":"F–x graph: x-axis ke upar 20 J area, neeche 6 J area. Net work?","o":["26 J","14 J","−14 J","120 J"],"a":1,"why":"20 − 6 = 14 J.","tag":"Variable force"},{"id":"q15","q":"Conservative force ke liye closed loop me work:","o":["Positive","Negative","Zero","Depends on path"],"a":2,"why":"Closed loop me 0 hota hai.","tag":"PE"},{"id":"q16","q":"Kaun non-conservative hai?","o":["Gravity","Spring force","Friction","Electrostatic"],"a":2,"why":"Friction path-dependent.","tag":"PE"},{"id":"q17","q":"U = 5xy. (2, 3) par F_x?","o":["−15","+15","−10","+10"],"a":0,"why":"F_x = −∂U/∂x = −5y = −15.","tag":"PE"},{"id":"q18","q":"U = x² − 8x. Equilibrium par type?","o":["Stable at x = 4","Unstable at x = 4","Neutral","Stable at x = 8"],"a":0,"why":"U' = 2x − 8 = 0 ⇒ x = 4; U'' = 2 > 0 ⇒ stable.","tag":"Equilibrium"},{"id":"q19","q":"Smooth incline (height h) se block ki bottom speed:","o":["Angle par depend","√(2gh)","√(gh)","2gh"],"a":1,"why":"Conservation ⇒ √(2gh), angle se independent.","tag":"Conservation"},{"id":"q20","q":"Rough incline par block neeche aaya. Speed nikalne ke liye:","o":["K + U = const","WET / ΔE = W_{nc}","Momentum","Kuch nahi"],"a":1,"why":"Friction ⇒ non-conservative ⇒ WET.","tag":"Conservation"},{"id":"q21","q":"String (length L) se vertical circle poora karne ke liye bottom par min speed:","o":["√(gL)","√(3gL)","√(5gL)","√(2gL)"],"a":2,"why":"√5gL.","tag":"Vertical circle"},{"id":"q22","q":"Vertical circle me bottom par tension (v = √5gL):","o":["mg","3mg","5mg","6mg"],"a":3,"why":"T − mg = m·5g ⇒ 6mg.","tag":"Vertical circle"},{"id":"q23","q":"Spring me PE U hai. Extension 3 guna karne par PE:","o":["3U","6U","9U","U/3"],"a":2,"why":"U ∝ x².","tag":"Spring"},{"id":"q24","q":"m = 1 kg, v₀ = 2 m/s, k = 100 N/m. Max compression (smooth)?","o":["0.2 m","0.1 m","0.4 m","0.02 m"],"a":0,"why":"x = v₀ √(m/k) = 2 × 0.1 = 0.2 m.","tag":"Spring"},{"id":"q25","q":"Hanging mass natural length se chhodi. Max elongation:","o":["mg/k","2mg/k","mg/2k","4mg/k"],"a":1,"why":"mgh = ½kh² ⇒ h = 2mg/k.","tag":"Spring"},{"id":"q26","q":"Elevator 1000 kg 2 m/s se constant upar (friction ignore, g = 10). Power:","o":["10 kW","20 kW","2 kW","1 kW"],"a":1,"why":"P = mgv = 10000 × 2 = 20 kW.","tag":"Power"},{"id":"q27","q":"Constant power se rest se chalti body ki speed:","o":["∝ t","∝ √t","∝ t²","constant"],"a":1,"why":"½mv² = Pt ⇒ v ∝ √t.","tag":"Power"},{"id":"q28","q":"Constant acceleration se rest se chalti body me instantaneous power:","o":["∝ t","∝ √t","∝ t²","constant"],"a":0,"why":"P = Fv = ma·at ∝ t.","tag":"Power"},{"id":"q29","q":"1 kWh =","o":["3.6×10³ J","3.6×10⁶ J","746 W","10³ W"],"a":1,"why":"1000 W × 3600 s = 3.6×10⁶ J.","tag":"Power"},{"id":"q30","q":"Perfectly inelastic collision me:","o":["KE conserved","Momentum conserved, max KE loss","Momentum not conserved","e = 1"],"a":1,"why":"e = 0, chipak jaate hain.","tag":"Collision"},{"id":"q31","q":"m₁ = m₂, elastic head-on, target rest. Takkar ke baad:","o":["Pehli ruk gayi, doosri u se","Dono u/2","Dono rest","Pehli u/2 wapas"],"a":0,"why":"Velocities exchange.","tag":"Collision"},{"id":"q32","q":"Bhari target (m₂ ≫ m₁) se halki elastic takrati hai. v₁?","o":["≈ +u₁","≈ −u₁","0","2u₁"],"a":1,"why":"(m₁−m₂)/(m₁+m₂) ≈ −1.","tag":"Collision"},{"id":"q33","q":"e = 0.5 se ball 8 m se girti hai. Pehle bounce ke baad height?","o":["4 m","2 m","1 m","6 m"],"a":1,"why":"h₁ = e²h₀ = 0.25 × 8 = 2 m.","tag":"Collision"},{"id":"q34","q":"Neutron elastic head-on deuterium (m₂ = 2m₁) se. Neutron KE ka fraction jo bacha:","o":["1/9","8/9","1/3","2/3"],"a":0,"why":"f₁ = ((1−2)/(1+2))² = 1/9.","tag":"Collision"},{"id":"q35","q":"Equal mass elastic glancing collision (target rest). θ₁ + θ₂ =","o":["45°","60°","90°","180°"],"a":2,"why":"90° rule.","tag":"Collision"}],"ncertQs":[{"q":"Example 5.1 — F = (3î+4ĵ−5k̂), d = (5î+4ĵ+3k̂): angle aur F ka d par projection?","a":"F·d = 16; F² = d² = 50 ⇒ cosθ = 16/50 = 0.32 ⇒ θ = cos⁻¹0.32 (≈ 71.3°). Projection = F·d/d = 16/√50 ≈ 2.26 unit."},{"q":"Example 5.2 — raindrop (1 g, 1 km, 50 m/s): W_g aur W_r?","a":"ΔK = 1.25 J; W_g = mgh = 10 J; W_r = ΔK − W_g = **−8.75 J**."},{"q":"Example 5.3 — cyclist skid 10 m, force 200 N: road ka aur cycle ka work?","a":"Road: 200 × 10 × cosπ = **−2000 J**. Cycle ne road par: **0** (road ka displacement 0). Action–reaction ke work equal-opposite nahi hote."},{"q":"Example 5.4 — bullet 50 g, 200 m/s, 10% KE bachi. Emergent speed?","a":"K_i = 1000 J, K_f = 100 J ⇒ v_f = √(2×100/0.05) = **63.2 m/s** (speed ~68% kam)."},{"q":"Example 5.5 — trunk push (100 N → 50 N over 20 m, friction 50 N)","a":"W_F = 1000 + 750 = **1750 J**; W_f = −50×20 = **−1000 J**."},{"q":"Example 5.6 — retarding force −k/x, k = 0.5 J, 0.1 m → 2.01 m, v_i = 2 m/s","a":"K_f = ½mv_i² − k ln(2.01/0.1) = 2 − 1.5 = **0.5 J**; v_f = **1 m/s**."},{"q":"Example 5.7 — vertical circle (bob, string L)","a":"v₀ = √(5gL), v_C = √(gL), v_B = √(3gL), K_B/K_C = **3 : 1**. C par string slack ⇒ bob projectile bana sakta hai."},{"q":"Example 5.8 — car (1000 kg, 18 km/h) smooth road par spring se; max compression","a":"K = ½×1000×5² = 1.25×10⁴ J = ½kx_m² ⇒ NCERT answer **x_m = 2.00 m** (k = 6.25×10³ N/m se; textbook ka 5.25×10³ slip hai ⇒ 2.18 m aata)."},{"q":"Example 5.9 — same, μ = 0.5","a":"½mv² = ½kx_m² + μmg x_m ⇒ **x_m = 1.35 m** (< 2.00 m)."},{"q":"Example 5.10 — elevator 1800 kg, 2 m/s, friction 4000 N: motor power?","a":"F = mg + F_f = 22000 N ⇒ P = Fv = **44 000 W ≈ 59 hp**."},{"q":"Example 5.11 — neutron moderator","a":"f₁ = ((m₁−m₂)/(m₁+m₂))². Deuterium: f₁ = 1/9, f₂ = 8/9 (~90% transfer). Carbon: f₁ ≈ 71.6%, f₂ ≈ 28.4%."},{"q":"Example 5.12 — billiards, θ₂ = 37°. θ₁?","a":"Equal mass elastic ⇒ θ₁ + θ₂ = 90° ⇒ **θ₁ = 53°**."},{"q":"5.1 Sign of work: (a) man bucket upar kheenche (b) gravity same case (c) friction incline par neeche fisalte block par (d) applied force rough horizontal plane par uniform velocity (e) air resistance pendulum ko rokte hue","a":"(a) **Positive** (b) **Negative** (gravity neeche, displacement upar) (c) **Negative** (d) **Positive** (e) **Negative**."},{"q":"5.2 m = 2 kg, F = 7 N, μ_k = 0.1, 10 s me: (a) W_applied (b) W_friction (c) W_net (d) ΔK","a":"g = 9.8: f = 1.96 N; a_net = (7 − 1.96)/2 = 2.52 m/s²; s = ½at² = 126 m. (a) 7×126 = **882 J** (b) −1.96×126 ≈ **−247 J** (c) 5.04×126 ≈ **635 J** (d) ΔK = ½×2×(25.2)² ≈ **635 J** — W_net = ΔK (WET verified). (g = 10 lo to 875, −250, 625, 625 J.)"},{"q":"5.3 Fig 5.11 — forbidden regions aur minimum total energy","a":"(i) V = 0 (x<a), V₀ (x>a), E < V₀: **x > a forbidden**; minimum E = **0**. (ii) E har step se neeche ⇒ **koi region allowed nahi**; allowed hone ke liye E ≥ sabse neechi step. (iii) E, V₀ se neeche: **x < a aur x > b forbidden**; particle a < x < b me (well); minimum E = **−V₁**. (iv) **a/2 < |x| < b/2 forbidden**; |x| < a/2 (well) aur |x| > b/2 (bahar) allowed; minimum E = **−V₁**. Physical context: (i) wall/step, (iii) potential well, (iv) nucleus ke andar-bahar jaise barrier."},{"q":"5.4 V = kx²/2, k = 0.5 N/m, E = 1 J. Show turning at x = ±2 m","a":"E = V ⇒ 1 = ½×0.5×x² ⇒ x² = 4 ⇒ x = ±2 m. |x| > 2 par V > E ⇒ K < 0 ⇒ impossible ⇒ particle turn back."},{"q":"5.5(a) Rocket ka casing friction se jalta hai — heat kiske kharch par?","a":"**Rocket** ke kharch par (rocket ki energy ghatti hai) — atmosphere se nahi."},{"q":"5.5(b) Comet ke elliptical orbit me gravity ka work har complete orbit me zero kyun?","a":"Gravity **conservative** hai ⇒ closed path par work = 0 (path independent)."},{"q":"5.5(c) Satellite atmosphere se energy kho raha hai phir bhi speed kyun badhti?","a":"Total energy −GMm/2r kam hoti hai ⇒ r ghatta hai. v = √(GM/r) ⇒ r kam ⇒ **v zyada**. (PE KE se zyada ghatti hai: ΔU = −2ΔK.)"},{"q":"5.5(d) Fig 5.13: 15 kg lekar 2 m chalna vs rope kheench kar 15 kg ko pulley se uthana — kisme work zyada?","a":"(i) Force upar, displacement horizontal ⇒ **W = 0**. (ii) Mass 2 m upar uthta hai ⇒ W = mgh = 15 × 9.8 × 2 = **294 J**. ⇒ **(ii) me zyada**."},{"q":"5.6 Sahi option: (a) conservative force positive work kare to PE (b) friction ke against work me kaunsi energy ghatti (c) rate of change of total momentum ∝ (d) inelastic collision me unchanged quantities","a":"(a) **decreases** (b) **kinetic** (c) **external force** (d) **total linear momentum aur total energy**."},{"q":"5.7 True/False: (a) elastic collision me har body ka momentum & energy conserved (b) total energy hamesha conserved chahe internal/external forces kuch bhi hon (c) closed loop me work zero har force ke liye (d) inelastic collision me final KE initial se kam","a":"(a) **False** — system ki conserved hoti hain, har body ki nahi. (b) **False** — sirf isolated system ke liye; external forces kaam karein to energy badal sakti hai. (c) **False** — sirf conservative forces ke liye (friction ka non-zero). (d) **True**."},{"q":"5.8 (a) elastic collision me contact ke dauran total KE conserved? (b) total linear momentum? (c) inelastic ke liye (a),(b)? (d) PE sirf separation par depend ho to elastic ya inelastic?","a":"(a) **Nahi** — contact me KE deformation PE me badalti hai; sirf pehle aur baad barabar. (b) **Haan**, har instant. (c) (a) nahi; (b) haan. (d) **Elastic** (conservative force ⇒ ME conserved)."},{"q":"5.9 Rest se constant acceleration; power t par proportional:","a":"P = Fv = ma·at ∝ **t** ⇒ option (ii)."},{"q":"5.10 Constant power source; displacement time ke proportional:","a":"v = √(2Pt/m) ∝ t^{1/2}; x = ∫v dt ∝ **t^{3/2}** ⇒ option (iii)."},{"q":"5.11 F = (−î + 2ĵ + 3k̂) N; z-axis par 4 m move; work?","a":"Displacement 4k̂ ⇒ W = F·d = 3 × 4 = **12 J**."},{"q":"5.12 Electron 10 keV, proton 100 keV — kaun tez? speed ratio?","a":"v = √(2K/m). v_e = √(2×1.6×10⁻¹⁵/9.11×10⁻³¹) ≈ 5.93×10⁷ m/s; v_p = √(2×1.6×10⁻¹⁴/1.67×10⁻²⁷) ≈ 4.38×10⁶ m/s. **Electron tez**, v_e/v_p ≈ **13.5**."},{"q":"5.13 Raindrop r = 2 mm, 500 m, terminal speed half height par, ground par 10 m/s. W_g (1st half, 2nd half), W_resistive?","a":"m = (4/3)πr³ρ ≈ 3.35×10⁻⁵ kg. W_g (har half) = mg × 250 ≈ **0.082 J** (dono me same). Whole journey: W_r = ΔK − W_g = ½×3.35×10⁻⁵×100 − 3.35×10⁻⁵×9.8×500 ≈ **−0.16 J**."},{"q":"5.14 Molecule wall se 200 m/s par 30° (normal se) aati aur same speed se laut-ti: momentum conserved? elastic?","a":"Molecule + wall (container) system ka momentum **conserved**; molecule ka normal component ulta ho jata hai (wall ko impulse). Speed same ⇒ KE same ⇒ **elastic** collision."},{"q":"5.15 Pump: 30 m³ paani, 15 min, 40 m height, η = 30%. Electric power?","a":"W = mgh = 30000×9.8×40 = 1.176×10⁷ J; P_out = W/900 ≈ 13.07 kW; P_in = P_out/0.3 ≈ **43.6 kW**."},{"q":"5.16 Teen identical balls me 1 ball (speed V) do rest balls se head-on elastic — kaun sa result possible?","a":"**(ii)**: ball 3 V se jaye, 1 aur 2 rest. (i) aur (iii) me momentum to conserved par KE conserved nahi (KE = mV²/4 aur mV²/6, jabki initial ½mV²)."},{"q":"5.17 Bob A (30° se) same mass bob B (rest) se elastic takrata hai. A kitna uthega?","a":"Equal mass elastic ⇒ velocities exchange ⇒ A takkar ke baad **rest** ⇒ **A koi height nahi uthega** (B A ki speed se move karti hai)."},{"q":"5.18 Pendulum horizontal se chhoda, L = 1.5 m, 5% energy air resistance se gayi. Lowest point par speed?","a":"½mv² = 0.95 mgL ⇒ v = √(2×0.95×9.8×1.5) ≈ **5.3 m/s**."},{"q":"5.19 Trolley (300 kg) + sandbag (25 kg), 27 km/h, frictionless; sand leak. Sand khatam hone par speed?","a":"Leaking sand ki horizontal velocity trolley jaisi hi hoti hai ⇒ trolley par net horizontal force 0 ⇒ speed **27 km/h** (7.5 m/s) hi rahegi."},{"q":"5.20 m = 0.5 kg, v = a x^{3/2}, a = 5 m^{−1/2}s^{−1}. x = 0 → 2 m me net force ka work?","a":"v(2) = 5 × 2^{1.5} ≈ 14.14 m/s ⇒ v² = 200. W = ΔK = ½×0.5×200 = **50 J**."},{"q":"5.21 Windmill: (a) mass in time t (b) KE (c) A = 30 m², v = 36 km/h, ρ = 1.2, 25% conversion — power?","a":"(a) m = ρAvt (b) K = ½ρAv³t (c) v = 10 m/s: P = 0.25 × ½ × 1.2 × 30 × 10³ = **4.5 kW**."},{"q":"5.22 Dieter 10 kg ko 0.5 m, 1000 baar; fat 3.8×10⁷ J/kg, η = 20%. (a) work (b) fat?","a":"(a) W = 1000 × 10 × 9.8 × 0.5 = **4.9×10⁴ J**. (b) Mechanical energy per kg fat = 0.2 × 3.8×10⁷ = 7.6×10⁶ J ⇒ fat = 4.9×10⁴/7.6×10⁶ ≈ **6.45×10⁻³ kg**."},{"q":"5.23 Family 8 kW; solar 200 W/m², 20% conversion. Area? Roof se compare?","a":"Useful = 0.2×200 = 40 W/m² ⇒ A = 8000/40 = **200 m²**. Typical house roof ~ 100–200 m² ⇒ roof area comparable ya kam — poori requirement roof se mushkil."}],"formulas":[{"t":"1 · Dot product","c":"139,92,246","items":[{"f":"A·B = A B cosθ","n":"Scalar product, θ = angle between A aur B","use":"Jab magnitudes aur angle diya ho. Pehle θ ko tail-to-tail pehchano, phir cos ka sign dekho.","w":"Angle galat liya to sign ulta ho jata hai."},{"f":"A·B = A_{x}B_{x} + A_{y}B_{y} + A_{z}B_{z}","n":"Component form","use":"Jab vectors î, ĵ, k̂ form me diye hon. Sirf same-direction components multiply karke jodo — fast."},{"f":"cosθ = A·B / (A B)","n":"Angle nikalna","use":"Do vectors ke beech angle chahiye: pehle A·B (components se), phir A aur B ki magnitude (√(x²+y²+z²)), fir divide."},{"f":"î·î = 1, î·ĵ = 0","n":"Unit vectors","use":"Jab (î + ĵ)·(î − ĵ) jaisa expansion ho to like-with-like 1, unlike 0."}]},{"t":"2 · Work","c":"34,197,94","items":[{"f":"W = F·d = F d cosθ","n":"Constant force","use":"Force aur displacement dono constant ho. Step: (1) force identify karo (2) θ nikalo (3) cosθ ka sign dekho.","w":"\"Work by X\" me sirf X ka force lo, net force nahi."},{"f":"W_{g} = ± m g h","n":"Gravity ka work","use":"Neeche aana +mgh, upar jana −mgh. Sirf vertical height difference — path ya length ki zaroorat nahi."},{"f":"W_{f} = − μ N s","n":"Kinetic friction","use":"Rough surface par. s = actual path length. N = normal force (incline par mg cosθ).","w":"Always negative."},{"f":"W_{net} = ΣW = F_{net}·d","n":"Net work","use":"Sab forces ka work alag-alag nikal ke jodo ya F_{net}·d se. Dono se same answer ⇒ check ho gaya."},{"f":"1 J = 1 N·m = 10⁷ erg","n":"Unit","use":"Unit conversion me."}]},{"t":"3 · KE aur WET","c":"236,72,153","items":[{"f":"K = ½ m v² = p²/2m","n":"Kinetic energy","use":"Speed diya ho → ½mv². Momentum diya ho → p²/2m. Mass compare karne ho to p ya v ko fix karke ratio.","w":"K kabhi negative nahi; K ∝ v²."},{"f":"W_{net} = K_{f} − K_{i}","n":"Work–Energy theorem","use":"Start aur end ke beech speed change ho aur forces ka work nikalna ho. Final − Initial; ΣW likhte waqt sab forces include.","w":"Time poochha ho to WET nahi — Newton lagao."},{"f":"p = √(2mK)","n":"Momentum ↔ energy","use":"Same K ya same p wale comparisons me. KE ka % change → p ka % change: √(1 + x/100) − 1."},{"f":"W = −μ m g x = −½ m v²","n":"Stopping distance","use":"Rough patch par rukne tak: x = v²/(2μg)."}]},{"t":"4 · Variable force","c":"56,189,248","items":[{"f":"W = ∫ F dx","n":"1D variable force","use":"F(x) given ho. Limits (x_{i} se x_{f}) lagao. ∫xⁿ dx = xⁿ⁺¹/(n+1)."},{"f":"W = area under F–x","n":"Graph method","use":"Seedhi line wale graph me rectangle/triangle/trapezium ka area. Axis ke neeche wala area −ve."},{"f":"W = ∫F_{x}dx + ∫F_{y}dy + ∫F_{z}dz","n":"3D","use":"Components me force diya ho: har variable ko apne component ke saath integrate."},{"f":"K_{f} = K_{i} + ∫F dx","n":"Speed after variable force","use":"Variable force ke baad speed/KE nikalna ho to."}]},{"t":"5 · Potential energy aur conservation","c":"245,158,11","items":[{"f":"ΔU = −W_{cons} = −∫F dx","n":"Definition","use":"Force diya ho to U nikalna: −∫F dx; ya W_{cons} = U_{i} − U_{f}."},{"f":"F = −dU/dx","n":"Force from U","use":"U(x) diya ho. Partial derivative (∂/∂x) le ke minus lagao. 3D me F = −(∂U/∂x î + ∂U/∂y ĵ + ∂U/∂z k̂).","w":"Minus mat bhoolna."},{"f":"U = m g h","n":"Gravity PE","use":"Surface ke paas; zero level ground (choice)."},{"f":"K_{i} + U_{i} = K_{f} + U_{f}","n":"Conservation of ME","use":"Sirf gravity / smooth spring kaam kare to. Initial aur final dono jagah K + U likho, equate karo.","w":"Friction ho to nahi."},{"f":"E_{f} − E_{i} = W_{nc}","n":"With non-conservative forces","use":"Friction/air drag ho. W_{nc} = −f × path (negative)."},{"f":"v = √(2 g h)","n":"Free fall / smooth incline","use":"h = vertical height. Angle ya shape se independent."},{"f":"d²U/dx² > 0 stable, < 0 unstable","n":"Equilibrium test","use":"U(x) diya: pehle dU/dx = 0 se x nikalo, phir second derivative."}]},{"t":"6 · Spring","c":"45,212,191","items":[{"f":"F_{s} = − k x","n":"Hooke's law","use":"x = natural length se displacement; k N/m me."},{"f":"U = ½ k x²","n":"Spring PE","use":"Stored energy; x double ⇒ U 4 guna."},{"f":"W_{s} = ½ k (x_{i}² − x_{f}²)","n":"Work by spring","use":"x_{i} se x_{f} tak (natural length se naapo). Bahari force ka work iska ulta sign.","w":"½k(x_{f} − x_{i})² galat hai."},{"f":"v_{m} = x_{m} √(k/m)","n":"Max speed","use":"Equilibrium (x = 0) par max speed; amplitude x_{m}."},{"f":"x_{m} = v₀ √(m/k)","n":"Max compression (smooth)","use":"Block v₀ se spring par: ½mv₀² = ½kx_{m}² (v = 0 at max)."},{"f":"mg(h + x) = ½ k x²","n":"Block dropped on spring","use":"Gravity ka work sirf h + x ke liye (spring ko bhi x dabana hai)."},{"f":"Max elongation = 2mg/k, equilibrium = mg/k","n":"Hanging mass released from natural length","use":"Vertical spring: equilibrium par velocity max; sabse neeche point 2mg/k."}]},{"t":"7 · Vertical circle / pendulum","c":"14,165,233","items":[{"f":"v_{A} = √(5gL), v_{B} = √(3gL), v_{C} = √(gL)","n":"Minimum speeds (string)","use":"Poora circle: bottom ≥ √5gL. Energy A → C + top par T = 0."},{"f":"T_{A} = 6mg, T_{B} = 3mg, T_{C} = 0","n":"Tension","use":"Bottom par T − mg = mv²/L; side par T = mv²/L."},{"f":"T = mg cosθ + mv²/L","n":"Kisi point par (θ vertical se)","use":"Pehle energy se v, phir centripetal equation."},{"f":"h_{min} = 5R/2","n":"Loop-the-loop ramp","use":"Smooth ramp se loop pura karne ki minimum height."}]},{"t":"8 · Power","c":"251,191,36","items":[{"f":"P_{av} = W / t","n":"Average power","use":"Total work ÷ total time (e.g. free fall me mg × v_{avg})."},{"f":"P = dW/dt = F·v","n":"Instantaneous power","use":"F aur v dono us instant ke lo. Angle ho to P = F v cosθ."},{"f":"η = P_{out}/P_{in} × 100","n":"Efficiency","use":"Pump / motor / lift. Input = output/η."},{"f":"v = √(2Pt/m), x ∝ t^{3/2}","n":"Constant power","use":"Rest se, P fixed: ½mv² = Pt."},{"f":"P = (M + m) g v","n":"Lift (constant speed)","use":"Friction ho to force me add: F = (M+m)g + f."},{"f":"P = (dm/dt) g h","n":"Pump (water raise)","use":"Water ka mass flow rate × g × height."},{"f":"1 hp = 746 W; 1 kWh = 3.6×10⁶ J","n":"Units","use":"hp ↔ watt; kWh energy hai."}]},{"t":"9 · Collisions","c":"244,63,94","items":[{"f":"m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂","n":"Momentum conservation","use":"Har collision me — direction positive choose karke signs ke saath."},{"f":"v = m₁u₁/(m₁ + m₂)","n":"Perfectly inelastic (target rest)","use":"Chipak gaye. Combined speed."},{"f":"ΔK = ½ [m₁m₂/(m₁+m₂)] (u₁ − u₂)²","n":"KE loss (perfectly inelastic)","use":"Loss nikalna: relative velocity ka square use hota hai."},{"f":"v₁ = (m₁−m₂)u₁/(m₁+m₂), v₂ = 2m₁u₁/(m₁+m₂)","n":"1D elastic (target rest)","use":"Equal mass → exchange; heavy target → wapas."},{"f":"e = (v₂ − v₁)/(u₁ − u₂)","n":"Coefficient of restitution","use":"Elastic e = 1; perfectly inelastic e = 0."},{"f":"h₁ = e² h₀","n":"Ball bounce","use":"Pehle bounce ke baad height; total distance H = h₀ (1+e²)/(1−e²)."},{"f":"f₁ = ((m₁−m₂)/(m₁+m₂))²","n":"Fractional KE retained (moderator)","use":"Neutron–nucleus elastic head-on; f₂ = 4m₁m₂/(m₁+m₂)²."},{"f":"m₁u₁ = m₁v₁cosθ₁ + m₂v₂cosθ₂, 0 = m₁v₁sinθ₁ − m₂v₂sinθ₂","n":"2D collision","use":"x aur y alag; equal mass elastic me θ₁ + θ₂ = 90°."}]}],"links":[{"id":"l1","t":"Ye chapter dusre chapters me kahan wapas aata hai","c":"139,92,246","head":["Chapter","Kaise judta hai","Formula / idea"],"rows":[["Vectors (Ch 3)","Dot product ki jadd","A·B = AB cosθ"],["Kinematics","v² = u² + 2as ⇒ WET","W = ΔK"],["Laws of Motion","WET = 2nd law ka integral form; friction/tension ka work; impulse","F = ma ⇒ ∫F dx = ΔK; J = Δp"],["Circular Motion","Vertical circle: energy + centripetal","v_{A} = √5gR; T = 6mg"],["System of Particles / COM","Collision ke baad bhi COM ki velocity same","Σp conserved"],["Rotation","Rotational KE, power","K = ½Iω², P = τω"],["Gravitation","U = −GMm/r, escape speed, satellite energy","½mv² = GMm/R"],["Oscillations (SHM)","Spring–mass; K ↔ U","E = ½kA², T = 2π√(m/k)"],["Mechanical Properties of Solids","Elastic PE","U = ½ × stress × strain × volume"],["Fluids","Bernoulli = energy conservation","P + ½ρv² + ρgh = const"],["Thermodynamics","W = ∫P dV (area under P–V); energy conservation","ΔU = Q − W"],["Kinetic Theory","KE of molecule","K = (3/2)kT"],["Electrostatics","Potential energy of charges, dipole","U = qV, U = −p·E, ½mv² = qV"],["Current Electricity","Electrical power & energy (kWh)","P = VI = I²R"],["Magnetism","Energy of dipole","U = −μ·B"],["Modern Physics","Photoelectric, de Broglie, nuclear energy","K_{max} = hν − φ; λ = h/√(2mK); E = Δm c²"]],"note":"Is table ko revise karte waqt har chapter ke sath ek hi formula yaad rakho — \"energy-wali soch\" har jagah chalti hai."},{"id":"l2","t":"Same idea — alag naam (energy ki 5 pehchaan)","c":"245,158,11","head":["Idea","Is chapter me","Dusre chapter me"],"rows":[["Area under graph = work","F–x graph","P–V graph (thermo), q–V graph (capacitor energy)"],["½ × constant × (variable)²","½kx², ½mv²","½CV² (capacitor), ½LI² (inductor), ½Iω²"],["−dU/dx = F","F = −dU/dx","E = −dV/dx (electrostatics)"],["Power = rate","P = dW/dt = F·v","P = VI, P = τω"],["Conservation","K + U = const","Energy conservation: gravitation, SHM, photoelectric"]]}],"mySheet":{"t":"Tumhari PW formula sheet (Work, Energy & Power)","note":"Ye tumhari apni attached sheet hai (2 pages) — upar ki formula list ke saath mila ke revise karo. Image tap karo = zoom.","imgs":[{"key":"wep_sheet1","cap":"Sheet page 1 — Work, KE, PE, WET, equilibrium, power"},{"key":"wep_sheet2","cap":"Sheet page 2 — Collisions, constant power, elevator, pump"}]}};(window.NCERT_CHAPTERS=window.NCERT_CHAPTERS||[]).push(C);})();
+/* IGRIS - NCERT Lab : Biology Class 12 · Chapter 5 - Molecular Basis of Inheritance
+ * Data only. Engine: ncert.js (v2: adds 🔗 Link & Think + 🎬 3D & Animation tabs).
+ * Figures: ncert-img-5.js (embedded base64, cropped from the NCERT PDF "lebo105" for personal study).
+ * Conventions: 5′ / 3′ use the prime sign ′ ; [Extra] = NCERT text ke bahar ka point (exam me useful).
+ */
+(function () {
+  'use strict';
+  window.NCERT_CHAPTERS = window.NCERT_CHAPTERS || [];
+
+  var CH = {
+    id: 'bio-12-5',
+    subject: 'Biology',
+    cls: 'XII',
+    no: 5,
+    unit: 'Genetics & Evolution',
+    title: 'Molecular Basis of Inheritance',
+    emoji: '🧬',
+    c: '168,85,247',
+    imgFile: 'ncert-img-5.js',
+    lead: 'DNA/RNA ka structure → replication → transcription → genetic code → translation → gene regulation (lac operon) → Human Genome Project → DNA fingerprinting. Ye chapter ek hi story hai: **“genetic information kaise store, copy aur use hoti hai”**. Central dogma (DNA → RNA → Protein) ko dimaag me rakhoge to har section apni jagah fit ho jaata hai.',
+    weight: 'NEET Biology ke sabse zyada poochhe jaane wale chapters me gina jaata hai (coaching sites ke hisaab se ~10–15% Biology weightage; official NTA data nahi). Hershey-Chase, Meselson-Stahl, transcription unit, genetic code, lac operon, HGP numbers, VNTR — sab NCERT lines se aate hain.',
+
+    steps: [
+      {
+        id: 's1', c: '168,85,247', emoji: '🗺️', t: 'Step 1 · Chapter ka big picture (kya, kyun, kaise)',
+        link: 'l1',
+        body: [
+          'Mendel ke time par “factors” ka nature clear nahi tha. Agle ~100 saal me realise hua ki **DNA = genetic material** (zyadatar organisms me).',
+          '**DNA** zyadatar organisms me genetic material hai. **RNA** kuch viruses me genetic material hai, lekin mostly **messenger** hai; aur RNA **adapter (tRNA), structural (rRNA)** aur kabhi **catalytic (ribozyme)** role bhi karta hai.',
+          'Chapter ka flow: **Structure of DNA → Search for genetic material → RNA world → Replication → Transcription → Genetic code → Translation → Regulation of gene expression → HGP → DNA fingerprinting**.',
+          'Nucleic acids = **nucleotides ke polymers** (Class XI me padha tha: Biomolecules).',
+          'Human genome ka complete sequence (last decade me) → **genomics** ka naya era.'
+        ],
+        key: ['DNA = genetic material (most)', 'RNA = messenger / adapter / catalyst', 'Central dogma'],
+        trick: 'Chapter = 3 verbs: **Copy** (replication) → **Write** (transcription) → **Read** (translation).',
+        alert: 'NCERT ka statement: DNA genetic material hai “at least for the majority of organisms” — RNA bhi kuch viruses me genetic material hai (TMV, QB phage).'
+      },
+      {
+        id: 's2', c: '56,189,248', emoji: '🧱', t: 'Step 2 · Polynucleotide chain — nucleotide, nucleoside, linkages',
+        fig: 'f1', viz: 'helix3d',
+        body: [
+          '**DNA = deoxyribonucleotides ka long polymer.** Length = nucleotides ya **base pairs (bp)** ki ginti — ye organism ki characteristic hai.',
+          'Examples: **φX174** = **5386 nucleotides** · **Bacteriophage lambda** = **48502 bp** · **E. coli** = **4.6 × 10⁶ bp** · **Human (haploid)** = **3.3 × 10⁹ bp**.',
+          'Nucleotide = **nitrogenous base + pentose sugar + phosphate**. Sugar: **ribose (RNA)**, **deoxyribose (DNA)**.',
+          '**Purines**: Adenine, Guanine. **Pyrimidines**: Cytosine, Uracil, Thymine. **Cytosine** DNA + RNA dono me; **Thymine** sirf DNA me; **Uracil** RNA me (thymine ki jagah).',
+          'Base + sugar (**1′C ke OH** se **N-glycosidic linkage**) = **nucleoside** (adenosine/deoxyadenosine, guanosine/deoxyguanosine, cytidine/deoxycytidine, uridine/deoxythymidine).',
+          'Nucleoside + phosphate (**5′C ke OH** se **phosphoester linkage**) = **nucleotide**.',
+          'Do nucleotides = **3′–5′ phosphodiester linkage** → dinucleotide → … → **polynucleotide**.',
+          'Ek end par **free phosphate (5′-end)**, doosre end par **free OH of 3′C (3′-end)**. **Backbone = sugar + phosphate**; **bases backbone se bahar project** karte hain.',
+          '**RNA me har nucleotide ke ribose ke 2′ position par extra –OH** hota hai; aur **thymine = 5-methyl uracil**.'
+        ],
+        key: ['N-glycosidic: base–1′C', 'Phosphoester: 5′C–phosphate', 'Phosphodiester: 3′–5′', 'RNA: 2′-OH', 'T = 5-methyl uracil'],
+        trick: '**PuAG** (Purines = A, G) · **CUT** (Pyrimidines = C, U, T). Sugar ka number: base **1′**, phosphate **5′**, chain ka agla nucleotide **3′**.',
+        alert: 'NCERT ke hisaab se **φX174 ki length “nucleotides” me** di hai (single-stranded virus), baaki “bp” me. Nucleoside ≠ nucleotide: nucleoside me phosphate nahi.'
+      },
+      {
+        id: 's3', c: '244,63,94', emoji: '🧬', t: 'Step 3 · DNA double helix — Watson–Crick model',
+        fig: 'f2', fig2: 'f3', viz: 'helix3d',
+        body: [
+          '**Friedrich Meischer (1869)**: nucleus me acidic substance — naam **“Nuclein”**.',
+          '**1953, Watson & Crick**: **double helix** model — **Maurice Wilkins & Rosalind Franklin** ke **X-ray diffraction data** par based.',
+          '**Erwin Chargaff**: double-stranded DNA me **A : T aur G : C ratio constant = 1** (A = T, G = C).',
+          '(i) **Do polynucleotide chains**, backbone **sugar–phosphate**, bases **andar** project.',
+          '(ii) Dono chains **anti-parallel**: ek **5′→3′**, doosri **3′→5′**.',
+          '(iii) Bases **H-bonds** se paired: **A=T (2 H-bonds)**, **G≡C (3 H-bonds)**. Hamesha **purine ↔ pyrimidine** → dono strands ke beech **lagbhag uniform distance**.',
+          '(iv) **Right-handed** coiling. **Pitch = 3.4 nm**, **~10 bp per turn** → **ek bp se doosre bp ka distance ≈ 0.34 nm**.',
+          '(v) Ek base pair ka plane doosre par **stack** hota hai — **H-bonds + stacking = helix ki stability**.',
+          'Complementarity ka matlab: ek strand ka sequence pata ho to doosre ka predict ho jaata hai (complementary ≠ identical).',
+          'Agar har parental strand template ban kar naya strand banaye → **do daughter DNA, parental ke identical** → genetic implication clear.'
+        ],
+        key: ['Meischer 1869: Nuclein', 'Watson-Crick 1953', 'Chargaff: A=T, G=C', 'A=T 2 H-bonds', 'G≡C 3 H-bonds', 'Pitch 3.4 nm · 10 bp/turn · 0.34 nm/bp'],
+        trick: '**3-4-10**: pitch **3.4 nm**, **10 bp** per turn, **0.34 nm** per bp (3.4 ÷ 10). **A-T = 2, G-C = 3** → “**AT = 2 letters, GC = 3 H-bonds**”: chhota pair, chhota number.',
+        alert: 'Distance constant kyun? **Purine (2 rings) + Pyrimidine (1 ring)** hamesha pair — A–G ya C–T pair banta to distance badalta (NCERT in-text question).'
+      },
+      {
+        id: 's4', c: '34,197,94', emoji: '➡️', t: 'Step 4 · Central dogma aur reverse flow',
+        fig: 'f4',
+        body: [
+          'Double helix ke baad **Francis Crick** ne **Central dogma** diya: genetic information **DNA → RNA → Protein** me flow karti hai.',
+          'Arrows: **DNA → DNA = replication**; **DNA → mRNA = transcription**; **mRNA → protein = translation**.',
+          'Kuch viruses me flow **ulta (RNA → DNA)** hota hai — is process ko **reverse transcription** kehte hain (NCERT ka in-text question: “simple name suggest karo”).',
+          '[Extra] Reverse transcription ka enzyme = **reverse transcriptase** (RNA-dependent DNA polymerase) — retroviruses (HIV) me; biotech me **cDNA** banane me use.'
+        ],
+        key: ['Replication', 'Transcription', 'Translation', 'Reverse transcription'],
+        trick: 'Central dogma = **“DNA makes RNA makes protein”**. Reverse = **R**NA → **D**NA = “**RT**”.',
+        alert: 'NCERT figure me replication ka arrow DNA par wapas ghoomta hai (DNA khud ko copy karta hai). Reverse transcription = exception, dogma ka violation nahi.'
+      },
+      {
+        id: 's5', c: '245,158,11', emoji: '📦', t: 'Step 5 · Packaging of DNA — nucleoid, histones, nucleosome, chromatin',
+        fig: 'f5', fig2: 'f6', viz: 'pack',
+        body: [
+          '**Length problem**: 6.6 × 10⁹ bp × 0.34 × 10⁻⁹ m/bp ≈ **2.2 metre** DNA, jabki nucleus ≈ **10⁻⁶ m**. Itna lamba polymer fit kaise hota hai?',
+          'NCERT question: E. coli DNA = **1.36 mm** → bp = 1.36 × 10⁻³ ÷ 0.34 × 10⁻⁹ = **4 × 10⁶ bp** (≈ 4.6 × 10⁶ ke paas).',
+          '**Prokaryotes (E. coli)**: defined nucleus nahi; **negatively charged DNA + positively charged proteins** = **nucleoid** region. DNA **large loops** me organised, proteins se held.',
+          '**Eukaryotes**: **histones** = positively charged **basic proteins**; **lysine + arginine** me rich (dono ki side chains positive).',
+          'Histones → **histone octamer (8 molecules)**. **−ve DNA** octamer par wrap → **nucleosome**. Typical nucleosome me **200 bp** DNA.',
+          'Nucleosomes = **chromatin ki repeating unit**. EM me **“beads-on-string”**.',
+          'Mammalian cell me nucleosomes ≈ 6.6 × 10⁹ ÷ 200 ≈ **3.3 × 10⁷** (theoretical; NCERT in-text question).',
+          'Beads-on-string → **chromatin fibres** → **metaphase par coil + condense → chromosome**. Higher-level packaging ke liye **Non-histone Chromosomal (NHC) proteins**.',
+          '**Euchromatin**: loosely packed, **light stain**, **transcriptionally active**. **Heterochromatin**: densely packed, **dark stain**, **inactive**.'
+        ],
+        key: ['2.2 m DNA vs 10⁻⁶ m nucleus', 'Histone octamer = 8', 'Nucleosome ≈ 200 bp', 'Lysine + Arginine', 'Euchromatin = active', 'Heterochromatin = inactive'],
+        trick: '**Eu = “easy to read”** (open, active, light). **Hetero = “hidden”** (tight, inactive, dark). Histones = **K-R** (lysine–arginine) = +ve charge.',
+        alert: 'Histone **octamer = 8 molecules** (NCERT). H1 histone nucleosome ke bahar linker par hota hai (figure 5.4a me label). [Extra] Octamer = H2A, H2B, H3, H4 × 2.'
+      },
+      {
+        id: 's6', c: '236,72,153', emoji: '🐭', t: 'Step 6 · Griffith — Transforming principle (1928)',
+        fig: 'f7',
+        body: [
+          '**Frederick Griffith (1928)** — *Streptococcus pneumoniae* (pneumonia karne wala bacterium) par experiments.',
+          '**S strain** (smooth shiny colonies) = **mucous (polysaccharide) coat** → **virulent** → mice **mar jaate** hain.',
+          '**R strain** (rough colonies) = coat nahi → **non-virulent** → mice **zinda**.',
+          '**Heat-killed S strain** inject → mice **zinda**. **Heat-killed S + live R** inject → mice **mar gaye**; mare hue mice se **living S bacteria** mile!',
+          'Conclusion: R bacteria ko heat-killed S ne **transform** kar diya. Koi **‘transforming principle’** transfer hua jisse R ne **polysaccharide coat** banana seekha → virulent.',
+          'Ye **genetic material ka transfer** tha — lekin **biochemical nature** (protein? DNA? RNA?) Griffith ke experiments se **define nahi** hua.'
+        ],
+        key: ['S = virulent', 'R = non-virulent', 'Heat-killed S + live R → mice die', 'Transformation'],
+        trick: '**S = Smooth = Sick/Strong (kills)**. **R = Rough = Remains harmless**. Mixture = “R + dead S’s gene = deadly R”.',
+        alert: 'Heat se bacteria **mar jaate hain**, par **genetic material ke kuch properties destroy nahi hote** (stability — 5.2.2 me yahi use hota hai). Transformation ≠ conjugation.'
+      },
+      {
+        id: 's7', c: '139,92,246', emoji: '🧪', t: 'Step 7 · Avery, MacLeod, McCarty — Transforming principle kya hai?',
+        body: [
+          '**Oswald Avery, Colin MacLeod, Maclyn McCarty (1933–44)**. Pehle genetic material **protein** samjha jaata tha.',
+          'Heat-killed S cells se **proteins, DNA, RNA** etc. alag kiye aur dekha kaun **R → S** transform karta hai → **sirf DNA** ne kiya.',
+          '**Proteases** (protein-digesting) aur **RNases** (RNA-digesting) ne **transformation ko affect nahi kiya** → substance protein/RNA nahi.',
+          '**DNase** (DNA-digesting) ne **transformation inhibit** kar diya → **DNA hi transforming principle**.',
+          'Unhone conclude kiya: **DNA = hereditary material** — par **saare biologists convinced nahi** hue.',
+          'NCERT in-text: **DNA** ek nucleic acid (molecule) hai; **DNase** ek **enzyme** hai jo DNA ko digest karta hai.'
+        ],
+        key: ['Protease: no effect', 'RNase: no effect', 'DNase: transformation stop', 'DNA = transforming principle'],
+        trick: 'Elimination: **P**rotease ✗, **R**Nase ✗, **D**Nase ✓ (stopped) → “**D**NA is the **D**eal”.',
+        alert: 'Avery ne **DNase** se transformation **inhibit** hote dekha — DNase DNA ko hata deta hai, isliye result. Protease/RNase me transformation **continue** hua.'
+      },
+      {
+        id: 's8', c: '6,182,212', emoji: '🦠', t: 'Step 8 · Hershey–Chase (1952) — unequivocal proof',
+        fig: 'f8',
+        body: [
+          '**Alfred Hershey & Martha Chase (1952)** — **bacteriophage** (bacteria infect karne wale virus) par.',
+          'Phage bacteria se chipakta hai, **genetic material andar** daalta hai; bacterial cell use apna samajh kar **naye virus particles** banati hai.',
+          'Question: andar kya jaata hai — **protein ya DNA**?',
+          'Ek phage culture **radioactive phosphorus (³²P)** me → **DNA radioactive** (DNA me P hota hai, protein me nahi).',
+          'Doosra phage culture **radioactive sulfur (³⁵S)** me → **protein radioactive** (protein me S, DNA me nahi).',
+          'Radioactive phages ko **E. coli** se attach hone diya → **blender** me agitate (viral coats alag) → **centrifuge** (virus particles ek taraf, bacteria doosri).',
+          '**³²P wale phages**: **bacteria radioactive** (supernatant me radioactivity nahi) → **DNA andar gaya**.',
+          '**³⁵S wale phages**: **bacteria radioactive nahi**, radioactivity **supernatant** me → **protein andar nahi gaya**.',
+          'Conclusion: **DNA = genetic material** (virus → bacteria).'
+        ],
+        key: ['³²P → DNA', '³⁵S → protein', 'Blender = coat hata ta hai', 'Centrifuge = separate', 'DNA enters'],
+        trick: '**P = DNA** (DNA me **P**hosphate). **S = protein** (**S**ulfur wale amino acids). “**P ke saath DNA, S ke saath Shell (protein coat)**”.',
+        alert: 'Blender ka kaam **viral coats ko bacteria se alag karna**, centrifuge ka kaam **heavy bacteria ko neeche, light viral coats ko supernatant me** rakhna. ³²P/³⁵S **radioactive** isotopes hain (Meselson–Stahl ka ¹⁵N **non-radioactive**).'
+      },
+      {
+        id: 's9', c: '16,185,129', emoji: '⚖️', t: 'Step 9 · Genetic material: DNA vs RNA (5.2.2)',
+        link: 'l5',
+        body: [
+          'Hershey–Chase ke baad DNA settle hua — par baad me pata chala ki **kuch viruses me RNA genetic material** hai (**Tobacco Mosaic Virus, QB bacteriophage**).',
+          'Genetic material ke **4 criteria**: (i) **replica bana sake (replication)**, (ii) **chemically + structurally stable**, (iii) **slow changes (mutation)** allow kare — evolution ke liye, (iv) **Mendelian characters** me **express** ho sake.',
+          '(i) Replication: **base pairing + complementarity** ki wajah se **DNA aur RNA dono** apni duplication direct kar sakte hain. **Proteins pehle criterion me hi fail**.',
+          '(ii) Stability: Griffith me heat ne bacteria ko mara par genetic material ki kuch properties bachi. **DNA ke complementary strands heat se alag hone ke baad sahi conditions me wapas jud jaate hain.**',
+          '**RNA me 2′-OH group reactive** → RNA **labile aur easily degradable**; RNA **catalytic** bhi hai → reactive. Isliye **DNA chemically less reactive, structurally more stable**.',
+          '**Thymine (U ki jagah)** DNA ko **additional stability** deta hai (detail: DNA repair, higher classes).',
+          '(iii) Mutation: **dono mutate** karte hain; **RNA unstable → faster mutation** → RNA genome wale, short life-span wale viruses **tezi se mutate/evolve**.',
+          '(iv) Expression: **RNA seedha protein code** kar sakta hai (easily express); **DNA ko RNA chahiye** protein ke liye. Protein synthesis machinery **RNA ke around evolve** hui.',
+          'Conclusion: dono genetic material ho sakte hain, par **storage ke liye DNA better (stable)**, **transmission/transfer ke liye RNA better**.'
+        ],
+        key: ['4 criteria', 'RNA = labile (2′-OH)', 'DNA = stable (thymine, double strand)', 'RNA viruses mutate faster'],
+        trick: '**S-R-M-E**: **S**tability, **R**eplication, **M**utation, **E**xpression. DNA = storage vault, RNA = courier.',
+        alert: '“DNA better genetic material” ka reason **stability (2′-OH ki absence + thymine + double strand)** hai — expression me RNA aage hai. Statement-type question me ye reversal trap hota hai.'
+      },
+      {
+        id: 's10', c: '245,158,11', emoji: '🌍', t: 'Step 10 · RNA World (5.3)',
+        link: 'l5',
+        body: [
+          'Sawal: **pehla genetic material kaun**? NCERT: **RNA was the first genetic material.**',
+          'Evidence: **metabolism, translation, splicing** jaise essential life processes **RNA ke around evolve** hue.',
+          'RNA **genetic material + catalyst** dono tha (kuch biochemical reactions **RNA catalysts (ribozymes)** se hote hain, protein enzymes se nahi).',
+          'Par catalyst hone se RNA **reactive → unstable**. Isliye **DNA RNA se evolve hua** — chemical modifications se zyada **stable**.',
+          'DNA **double-stranded + complementary strand** → changes resist; **repair process** bhi evolve hua.',
+          'Supporting facts (chapter me aage): **ribosomal 23S rRNA = ribozyme**, **splicing/introns = RNA-world ki antiquity**, **translation RNA ke around evolved**.'
+        ],
+        key: ['RNA first', 'DNA evolved from RNA', 'Ribozyme', 'Repair evolves with DNA'],
+        trick: 'Order of evolution: **RNA → DNA → Protein-enzymes (specialised)**. “First draft RNA, final copy DNA”.',
+        alert: 'Ye sirf chemical evolution ke chapter se link hota hai — NEET me **“RNA world hypothesis” / “first genetic material”** direct poochha jaata hai.'
+      },
+      {
+        id: 's11', c: '244,63,94', emoji: '♻️', t: 'Step 11 · Replication — semiconservative + Meselson–Stahl (5.4)',
+        fig: 'f9', fig2: 'f10', viz: 'ms',
+        body: [
+          'Watson–Crick ka original statement: *“It has not escaped our notice that the specific pairing we have postulated immediately suggests a possible copying mechanism for the genetic material.”* (1953)',
+          'Scheme: **do strands alag hote hain**, har ek **template** bankar naya **complementary strand** banata hai. Replication ke baad har DNA me **ek parental + ek naya strand** → **semiconservative replication**.',
+          '**Pehle E. coli me proof**, phir plants + human cells me.',
+          '**Meselson & Stahl (1958)**: (i) E. coli ko **¹⁵NH₄Cl** (heavy, **non-radioactive**) me kai generations → **sab DNA heavy (¹⁵N)**.',
+          '(ii) Cells ko **normal ¹⁴NH₄Cl** medium me transfer; **definite time intervals** par DNA nikala; **CsCl density gradient centrifugation** se density measure.',
+          '**20 min (1st generation)** — DNA **hybrid/intermediate density** (ek ¹⁵N + ek ¹⁴N strand). **40 min (2nd generation)** — **equal hybrid + light**. (E. coli 20 min me divide hota hai.)',
+          '**NCERT question (80 min = 4 generations):** total **2⁴ = 16** DNA molecules → **2 hybrid + 14 light** → **hybrid : light = 1 : 7** (12.5% : 87.5%); **heavy = 0**.',
+          '**Taylor et al. (1958)**: **Vicia faba (faba beans)** me **radioactive thymidine** se chromosomes me DNA ka bhi **semiconservative** replication prove kiya.',
+          'Centrifugal force: **zyada mass/density wala molecule tezi se sediment** hota hai (NCERT in-text).'
+        ],
+        key: ['Semiconservative', '¹⁵N (heavy, non-radioactive)', 'CsCl gradient', '20 min → hybrid', '40 min → hybrid + light', 'Taylor: Vicia faba'],
+        trick: 'Generations: **Gen 0 = heavy**, **Gen 1 = all hybrid**, **Gen 2 = ½ hybrid + ½ light**, **Gen 3 = ¼ hybrid + ¾ light**, **Gen 4 = ⅛ hybrid + ⅞ light**. Hybrid molecules hamesha **2** rehte hain.',
+        alert: 'Meselson–Stahl me **¹⁵N radioactive nahi** hai, sirf **density difference**. Taylor ne **radioactive thymidine** use kiya. [Extra] Conservative model me Gen 1 me **do bands (heavy + light)** dikhte; dispersive me **ek hi intermediate band** aage bhi shift hota.'
+      },
+      {
+        id: 's12', c: '56,189,248', emoji: '⚙️', t: 'Step 12 · Replication machinery — enzymes, fork, leading/lagging (5.4.2)',
+        fig: 'f11', viz: 'repl',
+        body: [
+          'Main enzyme: **DNA-dependent DNA polymerase** — DNA template use karke **deoxynucleotides polymerise**. Bahut **fast + accurate** (galti = mutation).',
+          '**E. coli**: 4.6 × 10⁶ bp ko **~18 min** me replicate → average polymerisation **~2000 bp/second** (NCERT). Human diploid = 6.6 × 10⁹ bp.',
+          '**Deoxyribonucleoside triphosphates (dNTPs)** ka **dual role**: **substrate** + **energy source** (do terminal phosphates **high-energy**, ATP jaisa).',
+          'Lambe DNA me strands poori length par alag nahi ho sakte (**bahut zyada energy**) → replication ek chhote opening **replication fork** par hota hai.',
+          'DNA polymerase sirf **5′→3′** direction me polymerise karta hai → fork par complication.',
+          '**Template 3′→5′** par synthesis **continuous** (leading). **Template 5′→3′** par synthesis **discontinuous** (lagging) — fragments **DNA ligase** se join.',
+          'DNA polymerase **khud initiate nahi** kar sakta; replication random jagah se nahi — **origin of replication (ori)** se (E. coli me ek definite region).',
+          '**Recombinant DNA** me piece ko propagate karne ke liye **vector** chahiye — vector **origin of replication** deta hai.',
+          'Eukaryotes me replication **S-phase** me; cell division se **coordinated**. **DNA replication ke baad cell division fail** → **polyploidy** (chromosomal anomaly).',
+          '[Extra] Helicase (unwind), primase (RNA primer), topoisomerase, Okazaki fragments (lagging fragments ka naam), RNA primer ka removal.'
+        ],
+        key: ['DNA-dependent DNA polymerase', '5′→3′ only', 'Replication fork', 'Continuous (leading)', 'Discontinuous (lagging)', 'DNA ligase', 'ori', 'S-phase'],
+        trick: 'Template **3′→5′ = “3-5 = continuous (smooth)”**; template **5′→3′ = discontinuous (broken, needs ligase)**. New strand hamesha **5′→3′** banta hai.',
+        alert: 'DNA polymerase **initiate nahi karta** (primer chahiye) aur **sirf 5′→3′** — “3′→5′ synthesis” galat option hota hai. **Polyploidy** ka cause NCERT me yahi: replication ke baad cell division fail.'
+      },
+      {
+        id: 's13', c: '34,197,94', emoji: '✍️', t: 'Step 13 · Transcription — basics aur transcription unit (5.5, 5.5.1)',
+        fig: 'f12', viz: 'trans',
+        body: [
+          '**Transcription** = DNA ke **ek strand** se **RNA** copy karna. Complementarity same, bas **A ke saamne U** (thymine nahi).',
+          '**Replication** me **poora DNA** duplicate; **transcription** me sirf **ek segment aur sirf ek strand**. Isliye boundaries (region + strand) define karne padte hain.',
+          '**Dono strands kyun nahi?** (1) Dono se **alag sequence ke RNA** (complementary ≠ identical) → alag proteins → ek DNA segment do proteins code karega → complicated. (2) Dono RNA **complementary** → **double-stranded RNA** → translation block → transcription **futile**.',
+          '**Transcription unit** = **Promoter + Structural gene + Terminator**.',
+          '**Convention**: RNA polymerase sirf **5′→3′** banata hai → jo strand **3′→5′** hai wo **template strand**. Doosra **5′→3′** strand = **coding strand** (sequence RNA jaisa, T↔U) — ye **displace** hota hai aur khud kuch code nahi karta, phir bhi naam “coding” (NCERT: “strangely”).',
+          'Promoter = **5′-end (upstream)** of structural gene (coding strand ke reference se). **RNA polymerase ka binding site**; promoter ki presence hi **template/coding strand define** karti hai.',
+          'Terminator = **3′-end (downstream)** of coding strand; transcription ka end define karta hai.',
+          'Additional **regulatory sequences** promoter ke aage-peeche ho sakti hain.',
+          '**NCERT sequence question**: Template **3′-ATGCATGC…-5′**, Coding **5′-TACGTACG…-3′** → **RNA = 5′-UACGUACGUACGUACGUACGUACG-3′** (template ka complement; coding strand jaisa, T → U).'
+        ],
+        key: ['Promoter (upstream, 5′)', 'Structural gene', 'Terminator (downstream, 3′)', 'Template 3′→5′', 'Coding 5′→3′', 'A–U pair'],
+        trick: '**mRNA = coding strand ki photocopy (T→U)**. Template = “**t**emplate **t**ranscribed”. Promoter **P** = **P**ehle (upstream/5′), Terminator **T** = **T**ail (3′).',
+        alert: '**Sabse common galti**: coding strand ka complement mRNA samajhna. Sahi: **mRNA = template ka complement = coding strand (T→U)**. Aur “coding strand kuch code nahi karta” — naam ulta hai.'
+      },
+      {
+        id: 's14', c: '139,92,246', emoji: '🧩', t: 'Step 14 · Gene, cistron, exon–intron; RNA types; transcription in bacteria (5.5.2–5.5.3)',
+        fig: 'f13',
+        body: [
+          '**Gene** = functional unit of inheritance. DNA sequence jo **tRNA ya rRNA** code kare wo bhi gene. Gene ko DNA sequence se literally define karna mushkil.',
+          '**Cistron** = DNA segment jo **ek polypeptide** code kare. Structural gene **monocistronic** (mostly **eukaryotes**) ya **polycistronic** (mostly **bacteria/prokaryotes**).',
+          '**Eukaryotic genes split**: **exons** (expressed/coding sequences — **mature RNA me aate hain**) aur **introns** (intervening sequences — **mature RNA me nahi aate**).',
+          'Promoter/regulatory sequences character ko affect karte hain — kabhi **“regulatory genes”** loosely kehte hain (par ye RNA/protein code nahi karte).',
+          '**Bacteria me 3 RNA**: **mRNA** (template), **tRNA** (amino acid laata + code padhta), **rRNA** (structural + catalytic role). **Ek hi DNA-dependent RNA polymerase** sab RNA banata hai.',
+          '**Steps**: **Initiation** (RNA polymerase promoter par bind, **σ factor** se) → **Elongation** (NTPs template-dependent polymerise; helix kholta hai; sirf chhota RNA stretch enzyme se bound) → **Termination** (terminator par nascent RNA + polymerase girte hain; **ρ (rho) factor**).',
+          'RNA polymerase **sirf elongation** catalyse kar sakta hai; **σ = initiation factor**, **ρ = termination factor** — enzyme ki specificity badalte hain (**transient association**).',
+          '**Bacteria me mRNA ko processing nahi chahiye** + transcription aur translation **same compartment** → translation **mRNA poora banne se pehle** shuru ho sakta hai → **coupled transcription–translation**.'
+        ],
+        key: ['Cistron', 'Monocistronic (eukaryote)', 'Polycistronic (bacteria)', 'Exon vs Intron', 'σ initiation', 'ρ termination', 'Coupled in bacteria'],
+        trick: '**Exon = EXpressed / EXit** (bahar nikalte, mature RNA me). **Intron = INtervening / INside only** (hat jaate). **σ = Start (S-igma)**, **ρ = Rest/Stop (Rho)**.',
+        alert: 'Bacteria me **ek hi RNA polymerase** (eukaryotes me 3). Eukaryotic gene **monocistronic + split**; bacterial gene **polycistronic** (jaise lac operon).'
+      },
+      {
+        id: 's15', c: '244,63,94', emoji: '✂️', t: 'Step 15 · Transcription in eukaryotes — 3 RNA polymerases, splicing, capping, tailing',
+        fig: 'f14', viz: 'proc',
+        body: [
+          'Eukaryotes me **2 extra complexities**.',
+          '(i) Nucleus me **kam se kam 3 RNA polymerases** (organelles ka alag polymerase bhi). **Division of labour**:',
+          '**RNA Pol I** → **rRNAs (28S, 18S, 5.8S)**. **RNA Pol II** → **mRNA ka precursor = hnRNA (heterogeneous nuclear RNA)**. **RNA Pol III** → **tRNA, 5S rRNA, snRNAs (small nuclear RNAs)**.',
+          '(ii) **Primary transcript (hnRNA)** me **exons + introns** dono — **non-functional**. Isliye **splicing**: **introns hataye, exons defined order me joined**.',
+          'hnRNA ka additional processing: **Capping** — 5′-end par **unusual nucleotide (methyl guanosine triphosphate)** add. **Tailing** — 3′-end par **200–300 adenylate residues (poly-A)**, **template-independent**.',
+          'Fully processed hnRNA = **mRNA** → **nucleus se cytoplasm** transport → translation.',
+          'Significance: **split genes = ancient feature**; **introns = antiquity**; **splicing = RNA-world ka dominance**. RNA aur RNA-dependent processes ka importance badh raha hai.'
+        ],
+        key: ['Pol I: rRNA (28S,18S,5.8S)', 'Pol II: hnRNA → mRNA', 'Pol III: tRNA, 5S rRNA, snRNA', 'Splicing', 'Cap (5′)', 'Poly-A tail 200–300 (3′)'],
+        trick: '**I-II-III = r-m-t**: **I**→**r**RNA, **II**→**m**RNA, **III**→**t**RNA (+5S, snRNA). Order: **Cap-Splice-Tail**; cap **5′**, tail **3′**.',
+        alert: 'Poly-A tail **DNA se code nahi hoti** (template-independent). **Pol II = hnRNA** (NEET favourite). 5S rRNA **Pol III** se, baaki rRNA Pol I se.'
+      },
+      {
+        id: 's16', c: '168,85,247', emoji: '🔤', t: 'Step 16 · Genetic code (5.6) — kisne, kaise, kya features',
+        fig: 'f15', viz: 'code',
+        body: [
+          'Translation me **nucleotide polymer → amino-acid polymer**. Nucleotides aur amino acids me **koi complementarity nahi** → isliye **code** chahiye.',
+          '**George Gamow (physicist)**: 4 bases, 20 amino acids → code **combination of bases**; **triplet** (4³ = **64 codons**) — bahut zyada, par bold proposition.',
+          'Triplet ka proof: **Har Gobind Khorana** (chemical method — **defined homopolymers/copolymers RNA**), **Marshall Nirenberg** (**cell-free protein synthesis system** → code decipher), **Severo Ochoa** (**polynucleotide phosphorylase** — template-independent RNA synthesis).',
+          '(i) Codon **triplet**: **61 codons amino acids** code karte, **3 stop codons** (no amino acid).',
+          '(ii) **Degenerate**: ek amino acid ke ek se zyada codons.',
+          '(iii) mRNA me codon **contiguous**, **no punctuation (comma-less)**.',
+          '(iv) **Nearly universal** (UUU = Phe bacteria se human tak). **Exceptions**: **mitochondrial codons**, kuch **protozoans**.',
+          '(v) **AUG** = **Methionine** + **initiator codon** (dual function). (vi) **UAA, UAG, UGA** = **stop/terminator**.',
+          '**NCERT exercise**: mRNA **AUG UUU UUC UUC UUU UUU UUC** → **Met–Phe–Phe–Phe–Phe–Phe–Phe**.',
+          '**Reverse** (Met-Phe-Phe-Phe-Phe-Phe-Phe → RNA sequence) **unique nahi** → kyunki **Phe ke 2 codons (UUU, UUC)** → **degeneracy**; forward direction **unambiguous/specific** (ek codon = ek amino acid).'
+        ],
+        key: ['Triplet · 64 codons', '61 sense + 3 stop', 'Degenerate', 'No punctuation', 'Nearly universal', 'AUG = Met + start', 'UAA UAG UGA = stop'],
+        trick: '**Stop codons**: “**U Are Annoying · U Are Gone · U Go Away**” = **UAA, UAG, UGA**. **Met = AUG = start**. **Trp = UGG** (only codon), **Met = AUG** (only codon) — non-degenerate pair.',
+        alert: 'Code **degenerate hai par ambiguous nahi**. Mitochondria me code universal nahi. NCERT: “**61 codons** amino acids, **3** stop” — 64 − 3 = 61.'
+      },
+      {
+        id: 's17', c: '245,158,11', emoji: '🔧', t: 'Step 17 · Mutations aur genetic code (5.6.1)',
+        viz: 'mut', link: 'l1',
+        body: [
+          'Genes–DNA relation **mutation studies** se best samajh aata hai. **Large deletions/rearrangements** = gene (aur function) ka loss/gain.',
+          '**Point mutation**: **single base pair** ka change. Classic: **β-globin gene me ek base pair change → glutamate ki jagah valine → sickle cell anaemia**.',
+          '**Insertion/deletion of 1 ya 2 bases** → **reading frame** insertion/deletion point se aage **shift** → **frameshift insertion/deletion mutations**.',
+          '**3 ya uske multiples** bases insert/delete → **ek ya kai codons** (amino acids) add/lose, par **frame unaltered** aage.',
+          'NCERT analogy: **RAM HAS RED CAP** — B insert → *RAM HAS BRE DCA P*; BI → *BIR EDC AP*; BIG → **RAM HAS BIG RED CAP** (frame wapas). Deletion R,E,D ek-ek karke → *EDC AP*, *DCA P*, **RAM HAS CAP**.'
+        ],
+        key: ['Point mutation', 'Sickle cell: Glu → Val', 'Frameshift: 1 or 2 bases', '3 bases = frame intact'],
+        trick: '**1-2 = shift (kharab), 3 = safe (frame same)**. Sickle cell = **GAG → GUG** (6th amino acid, β-chain) [Extra detail].',
+        alert: 'Sickle cell **frameshift nahi** — **point (substitution)** mutation hai. 3-base deletion **frameshift nahi** karta (par ek amino acid kam ho jaata hai).'
+      },
+      {
+        id: 's18', c: '236,72,153', emoji: '🪢', t: 'Step 18 · tRNA — adapter molecule (5.6.2)',
+        fig: 'f16',
+        body: [
+          '**Crick** ne socha: amino acids me code **padhne ki structural speciality nahi** → ek **adapter** chahiye jo ek taraf **code padhe**, doosri taraf **specific amino acid** se bind.',
+          '**tRNA** (pehle **sRNA = soluble RNA**) code se pehle ja-na-ja chuka tha; adapter role baad me pata chala.',
+          'tRNA ke 2 key parts: **anticodon loop** (codon ke **complementary bases**) aur **amino acid acceptor end** (amino acid yahan bind).',
+          '**Har amino acid ke liye specific tRNA**. **Initiation ke liye alag initiator tRNA**. **Stop codons ke liye koi tRNA nahi.**',
+          '2D structure = **clover-leaf**; actual 3D = **compact inverted L**.',
+          'Figure 5.12: **anticodon UCA ↔ codon AGU (Ser)**, **anticodon AUG ↔ codon UAC (Tyr)**.'
+        ],
+        key: ['Adapter (Crick)', 'Anticodon loop', 'Amino acid acceptor end', 'Initiator tRNA', 'No tRNA for stop', 'Clover-leaf → inverted L'],
+        trick: 'Anticodon = codon ka **complement, anti-parallel**. Codon **AGU** ↔ anticodon **UCA** (5′ AGU 3′ ↔ 3′ UCA 5′).',
+        alert: 'tRNA = **clover-leaf (secondary)** vs **inverted L (actual tertiary)** — dono options me aate hain. **tRNA stop codon ko nahi padhta** — **release factor** padhta hai.'
+      },
+      {
+        id: 's19', c: '6,182,212', emoji: '🏭', t: 'Step 19 · Translation — ribosome, initiation, elongation, termination (5.7)',
+        fig: 'f17', viz: 'transl',
+        body: [
+          '**Translation** = amino acids ka **polymerisation → polypeptide**; **order mRNA ke bases** se. Amino acids **peptide bond** se jude hote hain (**energy chahiye**).',
+          '**Pehle phase: charging (aminoacylation) of tRNA** — amino acid **ATP ki presence me activate** hokar apne **cognate tRNA** se link.',
+          'Do charged tRNAs paas aaye to peptide bond **energetically favoured**; **catalyst** rate badhata hai.',
+          '**Ribosome** = protein-synthesis factory: **structural RNAs + ~80 proteins**. Inactive state me **2 subunits (large + small)**. **Small subunit mRNA se milta hai** → translation shuru.',
+          '**Large subunit me 2 sites** — amino acids paas laane ke liye taaki peptide bond bane. **Ribosome catalyst bhi hai: bacteria me 23S rRNA = ribozyme** (peptide bond formation).',
+          '**Translational unit (mRNA)** = **start codon AUG se stop codon tak**, ek polypeptide code. Iske bahar **UTRs (untranslated regions)** — **5′ end (start codon se pehle)** aur **3′ end (stop ke baad)** — efficient translation ke liye zaroori.',
+          '**Initiation**: ribosome mRNA ke **AUG** par bind; AUG ko **sirf initiator tRNA** recognise karta hai.',
+          '**Elongation**: charged tRNAs **anticodon–codon base pairing** se sequentially bind; ribosome **codon-to-codon move**; amino acids **ek-ek karke** add.',
+          '**Termination**: **release factor stop codon par bind** → translation ruk jaata hai, **complete polypeptide ribosome se release**.'
+        ],
+        key: ['Charging: ATP', 'Ribosome: rRNA + ~80 proteins', '23S rRNA = ribozyme', 'AUG: initiator tRNA only', 'UTR: 5′ and 3′', 'Release factor at stop'],
+        trick: 'Translation = **I-E-T**: **I**nitiator tRNA at AUG → **E**longation (ribosome moves) → **T**ermination (release factor). Peptide bond **ATP-powered activation pehle**.',
+        alert: 'UTR **translate nahi hote** par mRNA me hote hain (start se pehle + stop ke baad). **Stop codon ke liye release factor**, tRNA nahi. Ribosome **catalyst bhi** — ribozyme.'
+      },
+      {
+        id: 's20', c: '34,197,94', emoji: '🎚️', t: 'Step 20 · Regulation of gene expression (5.8)',
+        link: 'l11',
+        body: [
+          'Gene expression → **polypeptide**; isliye kai levels par regulate. **Eukaryotes** me: (i) **transcriptional** (primary transcript formation), (ii) **processing level** (splicing), (iii) **mRNA transport** (nucleus → cytoplasm), (iv) **translational level**.',
+          'Kyun regulate? Energy-expensive; **metabolic, physiological, environmental conditions** decide karte hain. Jaise **β-galactosidase**: lactose nahi hai to enzyme banane ki zaroorat nahi.',
+          '**Embryo ka development + differentiation** = kai gene sets ka **coordinated regulation**.',
+          '**Prokaryotes**: **transcription initiation ka rate** = main control point.',
+          'RNA polymerase ki promoter par activity **accessory (regulatory) proteins** se regulated — **activators (positive)** aur **repressors (negative)**.',
+          'Promoter ki accessibility kai cases me **operator** sequences se control; **operator promoter ke paas**, **repressor protein bind** karta hai. **Har operon ka apna operator + apna repressor** (lac operator sirf lac operon me, lac repressor se hi interact).',
+          '**Operon** = bacteria me kai genes ek **common promoter + regulatory genes** se regulated (lac, trp, ara, his, val operon).'
+        ],
+        key: ['4 levels (eukaryote)', 'Prokaryote: transcription initiation', 'Operator', 'Repressor (−)', 'Activator (+)', 'Operon'],
+        trick: 'Operator = **“on/off switch”** promoter ke paas; repressor = **“lock”** jo switch par baithta hai.',
+        alert: 'Eukaryotes me regulation **4 levels** par; prokaryotes me **mostly transcription initiation**. Operon concept **bacteria** (prokaryote) ka.'
+      },
+      {
+        id: 's21', c: '16,185,129', emoji: '🥛', t: 'Step 21 · The lac operon (5.8.1) — Jacob & Monod',
+        fig: 'f18', viz: 'lac', link: 'l4',
+        body: [
+          '**François Jacob (geneticist) + Jacques Monod (biochemist)** — **pehla transcriptionally regulated system** elucidate kiya.',
+          '**lac operon** = **polycistronic structural genes** (z, y, a) ek **common promoter + regulatory gene (i)** se regulated.',
+          '**i gene** = **repressor** code (i = **inhibitor**, inducer nahi). **z** → **β-galactosidase** (lactose → galactose + glucose). **y** → **permease** (β-galactosides ke liye **cell ki permeability badhata**). **a** → **transacetylase**.',
+          'Teeno products **lactose metabolism** ke liye chahiye.',
+          '**Lactose = substrate of β-gal + inducer** (operon ko on/off). Glucose jaisa preferred carbon source **absent** + lactose medium me → lactose **permease** se cell me jaata hai (isliye **bahut low basal expression hamesha** chahiye).',
+          '**Repressor constitutively (hamesha) i gene se banta hai.** **Inducer ke bina**: repressor **operator** se bind → **RNA polymerase transcribe nahi kar sakta** → operon OFF.',
+          '**Inducer (lactose/allolactose) ke saath**: repressor **inactivate** (inducer se bind) → RNA polymerase ko **promoter access** → transcription ON → lac mRNA → β-gal + permease + transacetylase.',
+          '**Glucose ya galactose inducer nahi** hain. Regulation = **enzyme synthesis ka regulation by its substrate**.',
+          'Repressor se regulation = **negative regulation**. (Positive regulation bhi hota hai — NCERT level se bahar.)',
+          'NCERT in-text: **lac operon kitni der express hoga?** — **jab tak lactose present hai**; lactose ke khatam hone par repressor wapas active → operator par bind → **OFF** (Exercise 10).'
+        ],
+        key: ['i: repressor', 'z: β-galactosidase', 'y: permease', 'a: transacetylase', 'Inducer = lactose / allolactose', 'Negative regulation', 'Polycistronic'],
+        trick: '**“i-z-y-a” = I Zinda Yaad Aa**: **i** repressor, **z** β-gal, **y** permease, **a** transacetylase. Lactose **ON** karta hai (repressor ko “hatata” hai).',
+        alert: 'Repressor **inducer se bind hone par inactive** hota hai — operator se hat jaata hai. **i gene operon ka part nahi** (apna promoter, constitutive). Glucose/galactose **inducer nahi** (NCERT).'
+      },
+      {
+        id: 's22', c: '59,130,246', emoji: '🌐', t: 'Step 22 · Human Genome Project — goals, scale, methodology (5.9)',
+        fig: 'f19', link: 'l6',
+        body: [
+          'Quest: genome ka **complete DNA sequence**. Genetic engineering (isolate + **clone** koi bhi DNA) + fast **sequencing techniques** → **1990 me launch**.',
+          '**Mega project** kyun: genome **~3 × 10⁹ bp**; shuruaati cost **US $3 per bp** → **~9 billion US dollars**. Typed form me (1000 letters/page, 1000 pages/book) → **~3300 books**. Data ke liye **high-speed computing** → **Bioinformatics** ka rapid growth.',
+          '**Goals**: (i) **~20,000–25,000 genes** identify; (ii) **3 billion bp** sequence; (iii) **databases** me store; (iv) **data analysis tools** improve; (v) **technology transfer** (industries); (vi) **ELSI** (ethical, legal, social issues) address.',
+          '**13-year project**: **U.S. Department of Energy + National Institute of Health**; **Wellcome Trust (U.K.)** major partner; **Japan, France, Germany, China** etc. **Completed 2003**.',
+          'Non-human **model organisms** bhi sequence: **bacteria, yeast, *C. elegans*, *Drosophila*, rice, *Arabidopsis*** etc.',
+          '**Methodologies**: (1) **ESTs (Expressed Sequence Tags)** — sirf RNA ke roop me **express hone wale genes**. (2) **Sequence Annotation** — **poora genome (coding + non-coding)** blindly sequence, baad me regions ko function assign.',
+          'Sequencing: total DNA → **random chhote fragments** → **clone** (hosts: **bacteria, yeast**; vectors: **BAC, YAC**) → amplification → **automated sequencers** (**Frederick Sanger** ke method ke principle par).',
+          'Sequences **overlapping regions** se arrange (computer programs), annotate, chromosomes ko assign. **Chromosome 1** ki sequencing **May 2006** me complete (24 chromosomes = 22 autosomes + X + Y me **last**).',
+          '**Genetic + physical maps**: **restriction endonuclease recognition sites ka polymorphism** + **microsatellites** (repetitive DNA).'
+        ],
+        key: ['1990 → 2003 (13 yrs)', '3 × 10⁹ bp · $3/bp · $9 bn', '3300 books', 'ESTs vs Sequence Annotation', 'BAC / YAC', 'Sanger principle', 'Bioinformatics', 'Chr 1: May 2006'],
+        trick: '**EST = Expressed only**; **SA = Sab (all) pehle, annotate baad me**. Vectors: **B**acteria → **BAC**, **Y**east → **YAC**.',
+        alert: 'Goal me genes **20,000–25,000**, “salient features” me **~30,000** (NCERT dono deta hai!). Sanger ne **protein (amino acid) sequencing** ka bhi method diya.'
+      },
+      {
+        id: 's23', c: '245,158,11', emoji: '📊', t: 'Step 23 · Salient features + applications of HGP (5.9.1–5.9.2)',
+        body: [
+          '(i) Human genome = **3164.7 million bp**.',
+          '(ii) **Average gene = 3000 bases**; sabse bada known gene **dystrophin = 2.4 million bases**.',
+          '(iii) Total genes **~30,000** (pehle estimate **80,000–1,40,000** tha). **99.9% nucleotide bases sabhi humans me same**.',
+          '(iv) **50% se zyada** discovered genes ka **function unknown**.',
+          '(v) **Genome ka < 2%** hi **proteins code** karta hai.',
+          '(vi)–(vii) **Repeated sequences** genome ka **bahut bada hissa**; **hundreds–thousands baar** repeat; **koi direct coding function nahi**, par chromosome **structure, dynamics, evolution** par light.',
+          '(viii) **Chromosome 1 = sabse zyada genes (2968)**; **Y = sabse kam (231)**.',
+          '(ix) Lagbhag **1.4 million SNPs** (single nucleotide polymorphism, “**snips**”) — **disease-associated sequences ki location** + **human history trace** karne me madad.',
+          '**Applications**: disorders ka **diagnose/treat/prevent**; non-human DNA se **health care, agriculture, energy, environmental remediation**.',
+          '**Challenge + impact**: pehle **ek-do genes** study; ab **whole-genome**, **high-throughput** — kisi tissue/organ/tumor ke **saare transcripts**, ya **genes + proteins ke networks**.'
+        ],
+        key: ['3164.7 million bp', 'Gene avg 3000 bases', 'Dystrophin 2.4 million', '~30,000 genes', '99.9% same', '< 2% coding', 'Chr 1: 2968 · Y: 231', '1.4 million SNPs'],
+        trick: '“**1 = 2968 (most)**, **Y = 231 (least)**” · “**99.9 same, <2 codes, >50 unknown**”.',
+        alert: 'Dystrophin = **gene** (protein dystrophin) — **largest known human gene** (X-linked; DMD se link). **99.9%** = humans ke beech similarity, **0.1% difference ≈ 3 × 10⁶ bp**.'
+      },
+      {
+        id: 's24', c: '239,68,68', emoji: '🔍', t: 'Step 24 · DNA fingerprinting + polymorphism (5.10)',
+        fig: 'f20', viz: 'fp', link: 'l1',
+        body: [
+          'Humans me **99.9% sequence same**. **3 × 10⁹ bp** ka **0.1% = 3 × 10⁶ bp** differences — yahi har individual ko **unique phenotype** deta hai.',
+          'Har baar sequencing **mehnga/mushkil** → **DNA fingerprinting = do individuals ke DNA sequences compare karne ka quick way**.',
+          '**Repetitive DNA**: chhota DNA stretch **kai baar repeat**. Bulk genomic DNA se **density gradient centrifugation** me **alag peaks**: bulk DNA = **major peak**, baaki chhote peaks = **satellite DNA**.',
+          'Satellite DNA ki classification: **base composition (A:T rich / G:C rich)**, **segment length**, **repeat units ki sankhya** → **micro-satellites, mini-satellites** etc. Ye **protein code nahi** karte, par genome ka bada hissa; **high polymorphism** → fingerprinting ka basis.',
+          'Kisi bhi **tissue** (blood, hair-follicle, skin, bone, saliva, sperm) ka DNA **same polymorphism** → **forensic applications**. **Inheritable** → **paternity testing**.',
+          '**Polymorphism** = genetic level par variation, **mutations** se. **Somatic ya germ cells** me mutation; germ-cell mutation agar reproduction impair na kare → **sexual reproduction se population me spread**.',
+          '**DNA polymorphism**: ek **locus** par **>1 allele**, population me **frequency > 0.01**. Simple: **high frequency wala inheritable mutation**. **Non-coding DNA me zyada** (immediate effect nahi) → generation dar generation accumulate.',
+          '**Alec Jeffreys** ne **VNTR (Variable Number of Tandem Repeats)** satellite DNA probe use kiya. **Southern blot hybridisation + radiolabelled VNTR probe**.',
+          '**Steps**: (i) **DNA isolation** → (ii) **restriction endonucleases se digestion** → (iii) **electrophoresis** (size separation) → (iv) **blotting** (nitrocellulose/nylon membrane) → (v) **labelled VNTR probe se hybridisation** → (vi) **autoradiography se detection**.',
+          '**VNTR = mini-satellite**; chhota sequence **tandemly many copies**; **copy number chromosome-to-chromosome vary**. **Size 0.1–20 kb**. Autoradiogram me **kai bands** = individual ka **characteristic pattern**; **monozygotic (identical) twins ko chhodkar sabka alag**.',
+          '**PCR** se sensitivity badhi → **single cell ka DNA** kaafi. Uses: **forensic**, **paternity**, **population + genetic diversity** (aaj **kai probes**).',
+          'Fig 5.16: **crime scene (C) ka pattern individual B se match**, A se nahi.'
+        ],
+        key: ['0.1% = 3 × 10⁶ bp', 'Satellite DNA = minor peaks', 'VNTR = mini-satellite', 'Alec Jeffreys', 'Southern blot', 'Polymorphism: frequency > 0.01', 'Twins exception', 'PCR: 1 cell enough'],
+        trick: 'Steps = **I-D-E-B-H-A**: **I**solate → **D**igest → **E**lectrophorese → **B**lot → **H**ybridise → **A**utoradiograph.',
+        alert: 'Fingerprinting **non-coding repetitive DNA (VNTR)** par based; **monozygotic twins me identical**. Polymorphism **>0.01 frequency** (rare mutation polymorphism nahi). Pehle tareeke me **Southern blot + radioactive probe**; aaj PCR + multiple probes.'
+      }
+    ],
+
+    figs: [
+      { id: 'f1', src: 'ncert/b12c5-fig5-1.jpg', t: 'Fig 5.1 · A polynucleotide chain', cap: '5′ phosphate end (free P) → sugar–phosphate backbone → bases A, T, G, C bahar → 3′ hydroxyl end (free OH). Phosphodiester linkage 3′–5′.', c: '56,189,248' },
+      { id: 'f2', src: 'ncert/b12c5-fig5-2.jpg', t: 'Fig 5.2 · Double stranded polynucleotide chain', cap: 'Do anti-parallel strands (5′→3′ aur 3′→5′); A=T (2 H-bonds) aur G≡C (3 H-bonds); hydrogen bonds arrow se dikhaye gaye.', c: '244,63,94' },
+      { id: 'f3', src: 'ncert/b12c5-fig5-3.jpg', t: 'Fig 5.3 · DNA double helix', cap: 'Sugar-phosphate backbone bahar, base pairs andar (Adenine–Thymine, Guanine–Cytosine). Right-handed coil.', c: '244,63,94' },
+      { id: 'f4', src: 'ncert/b12c5-dogma.jpg', t: 'Central dogma', cap: 'DNA ↺ (replication) · DNA → mRNA (transcription) · mRNA → protein (translation).', c: '34,197,94' },
+      { id: 'f5', src: 'ncert/b12c5-fig5-4a.jpg', t: 'Fig 5.4a · Nucleosome', cap: 'DNA (−ve) histone octamer (+ve, core of histone molecules) par wrapped; H1 histone bahar.', c: '245,158,11' },
+      { id: 'f6', src: 'ncert/b12c5-fig5-4b.jpg', t: 'Fig 5.4b · EM picture — “Beads-on-String”', cap: 'Electron microscope me chromatin: nucleosomes = beads, linker DNA = string.', c: '245,158,11' },
+      { id: 'f7', src: 'ncert/b12c5-griffith.jpg', t: 'Griffith experiment (NCERT page 84)', cap: 'S strain → mice die · R strain → mice live · heat-killed S → mice live · heat-killed S + live R → mice die.', c: '236,72,153' },
+      { id: 'f8', src: 'ncert/b12c5-fig5-5.jpg', t: 'Fig 5.5 · The Hershey–Chase experiment', cap: '³⁵S-labelled protein coat vs ³²P-labelled DNA: infection → blending → centrifugation. ³⁵S supernatant me, ³²P cells (pellet) me.', c: '6,182,212' },
+      { id: 'f9', src: 'ncert/b12c5-fig5-6.jpg', t: 'Fig 5.6 · Watson–Crick model — semiconservative replication', cap: 'Parental strands separate; har ek template; har daughter DNA = 1 parental + 1 new strand.', c: '244,63,94' },
+      { id: 'f10', src: 'ncert/b12c5-fig5-7.jpg', t: 'Fig 5.7 · Meselson & Stahl’s experiment', cap: '¹⁵N-DNA (heavy) → 20 min: hybrid → 40 min: hybrid + light. CsCl centrifugation bands.', c: '244,63,94' },
+      { id: 'f11', src: 'ncert/b12c5-fig5-8.jpg', t: 'Fig 5.8 · Replicating fork', cap: 'Template DNA (parental strands); continuous synthesis (3′→5′ template), discontinuous synthesis (5′→3′ template); newly synthesised strands 5′→3′.', c: '56,189,248' },
+      { id: 'f12', src: 'ncert/b12c5-fig5-9.jpg', t: 'Fig 5.9 · Schematic structure of a transcription unit', cap: 'Promoter (upstream, 5′), structural gene, terminator (downstream, 3′); template strand 3′→5′, coding strand 5′→3′; transcription start site.', c: '34,197,94' },
+      { id: 'f13', src: 'ncert/b12c5-fig5-10.jpg', t: 'Fig 5.10 · Transcription in bacteria', cap: 'Initiation (σ factor + RNA polymerase at promoter) → Elongation → Termination (ρ/rho factor at terminator).', c: '34,197,94' },
+      { id: 'f14', src: 'ncert/b12c5-fig5-11.jpg', t: 'Fig 5.11 · Transcription in eukaryotes', cap: 'hnRNA → capping (methyl-G cap at 5′) → splicing (introns out, exons joined) → polyadenylation (poly-A tail at 3′) → mRNA.', c: '244,63,94' },
+      { id: 'f15', src: 'ncert/b12c5-table5-1.jpg', t: 'Table 5.1 · Codons for the various amino acids', cap: 'First position (rows) · second position (columns) · third position (right). UAA, UAG, UGA = Stop; AUG = Met (start); UGG = Trp.', c: '168,85,247' },
+      { id: 'f16', src: 'ncert/b12c5-fig5-12.jpg', t: 'Fig 5.12 · tRNA — the adapter molecule', cap: 'tRNA(Ser) anticodon UCA ↔ codon AGU; tRNA(Tyr) anticodon AUG ↔ codon UAC; amino acid acceptor end (3′).', c: '236,72,153' },
+      { id: 'f17', src: 'ncert/b12c5-fig5-13.jpg', t: 'Fig 5.13 · Translation', cap: 'mRNA (5′→3′) par ribosome; charged tRNAs anticodon–codon pairing se; growing polypeptide chain.', c: '6,182,212' },
+      { id: 'f18', src: 'ncert/b12c5-fig5-14.jpg', t: 'Fig 5.14 · The lac operon', cap: 'p i p o z y a. Inducer ke bina: repressor operator se bound → transcription blocked. Inducer ke saath: inactive repressor → lac mRNA → β-galactosidase, permease, transacetylase.', c: '16,185,129' },
+      { id: 'f19', src: 'ncert/b12c5-fig5-15.jpg', t: 'Fig 5.15 · Human Genome Project (representative diagram)', cap: 'Cell → chromosome → DNA → sequencing → computer analysis.', c: '59,130,246' },
+      { id: 'f20', src: 'ncert/b12c5-fig5-16.jpg', t: 'Fig 5.16 · DNA fingerprinting (schematic)', cap: 'Individuals A, B aur crime-scene DNA (C): VNTR copy-number differences → bands on gel. C ka pattern B se match, A se nahi.', c: '239,68,68' }
+    ],
+
+    flows: [
+      { id: 'w1', t: 'Central dogma — information flow', c: '34,197,94', nodes: [
+        ['DNA', 'Replication → DNA (self copy)'],
+        ['Transcription', 'DNA → mRNA (RNA polymerase)'],
+        ['mRNA', 'Eukaryotes me processing (cap, splice, tail)'],
+        ['Translation', 'mRNA → protein (ribosome + tRNA)'],
+        ['Protein', 'Reverse: RNA → DNA = reverse transcription (some viruses)']
+      ] },
+      { id: 'w2', t: 'Griffith → Avery → Hershey–Chase (kaise DNA proven hua)', c: '236,72,153', nodes: [
+        ['Griffith 1928', 'Heat-killed S + live R → mice die: “transforming principle”'],
+        ['Avery, MacLeod, McCarty (1933–44)', 'Protease/RNase: no effect · DNase: transformation stop → DNA'],
+        ['Hershey–Chase 1952', '³²P-DNA andar gaya, ³⁵S-protein andar nahi gaya'],
+        ['Conclusion', 'DNA = genetic material (unequivocal proof)']
+      ] },
+      { id: 'w3', t: 'Hershey–Chase steps', c: '6,182,212', nodes: [
+        ['Grow phages: ³²P medium (DNA labelled) aur ³⁵S medium (protein labelled)', ''],
+        ['Infect E. coli', 'Phage attach, genetic material enters'],
+        ['Blending (blender)', 'Viral coats bacteria se alag'],
+        ['Centrifugation', 'Heavy bacteria pellet; light viral coats supernatant'],
+        ['Measure radioactivity', '³²P: cells · ³⁵S: supernatant']
+      ] },
+      { id: 'w4', t: 'Meselson–Stahl (semiconservative proof)', c: '244,63,94', nodes: [
+        ['E. coli in ¹⁵NH₄Cl for many generations', 'All DNA heavy (¹⁵N/¹⁵N)'],
+        ['Shift to ¹⁴NH₄Cl', 'Sample every generation (20 min)'],
+        ['After 20 min (Gen I)', 'All DNA hybrid (¹⁵N/¹⁴N)'],
+        ['After 40 min (Gen II)', '½ hybrid + ½ light (¹⁴N/¹⁴N)'],
+        ['CsCl density gradient centrifugation', 'Heavy bottom · Hybrid middle · Light top'],
+        ['Conclusion', 'DNA replication = semiconservative']
+      ] },
+      { id: 'w5', t: 'Replication at the fork', c: '56,189,248', nodes: [
+        ['Origin of replication', 'Fixed site; polymerase khud initiate nahi karta'],
+        ['Helix opens → replication fork', 'Poori length par strands alag nahi (energy)'],
+        ['DNA-dependent DNA polymerase (5′→3′)', 'dNTPs = substrate + energy'],
+        ['Template 3′→5′ : continuous (leading)', 'Template 5′→3′ : discontinuous (lagging)'],
+        ['DNA ligase', 'Fragments join'],
+        ['2 daughter DNA', 'Each: 1 parental + 1 new strand']
+      ] },
+      { id: 'w6', t: 'Transcription in bacteria', c: '34,197,94', nodes: [
+        ['RNA polymerase + σ factor binds promoter', 'Initiation'],
+        ['Helix opens; NTPs polymerise (5′→3′)', 'Elongation (RNA polymerase alone)'],
+        ['Terminator reached + ρ factor', 'Termination'],
+        ['mRNA released', 'No processing; translation can start early (coupled)']
+      ] },
+      { id: 'w7', t: 'mRNA processing in eukaryotes', c: '244,63,94', nodes: [
+        ['Pol II → hnRNA (exons + introns)', 'Primary transcript, non-functional'],
+        ['Capping', '5′-end: methyl guanosine triphosphate'],
+        ['Splicing', 'Introns removed, exons joined'],
+        ['Tailing', '3′-end: 200–300 A (template-independent)'],
+        ['mRNA exported to cytoplasm', 'Translation']
+      ] },
+      { id: 'w8', t: 'Translation', c: '6,182,212', nodes: [
+        ['Charging', 'Amino acid + tRNA + ATP → aminoacyl-tRNA'],
+        ['Initiation', 'Small subunit + mRNA; initiator tRNA at AUG; large subunit joins'],
+        ['Elongation', 'Charged tRNA anticodon–codon pair; peptide bond (rRNA ribozyme); ribosome moves'],
+        ['Termination', 'Stop codon (UAA/UAG/UGA) → release factor binds'],
+        ['Polypeptide released', 'Folds into protein']
+      ] },
+      { id: 'w9', t: 'lac operon — OFF state (no lactose)', c: '16,185,129', nodes: [
+        ['i gene → repressor (always made)', ''],
+        ['Repressor binds operator', 'Active repressor'],
+        ['RNA polymerase blocked at promoter', 'z, y, a not transcribed'],
+        ['Operon OFF', 'Only very low basal expression']
+      ] },
+      { id: 'w10', t: 'lac operon — ON state (lactose present)', c: '245,158,11', nodes: [
+        ['Lactose (allolactose) enters via permease', 'Inducer'],
+        ['Inducer binds repressor → inactive', 'Repressor leaves operator'],
+        ['RNA polymerase transcribes z-y-a', 'Polycistronic lac mRNA'],
+        ['β-gal + permease + transacetylase', 'Lactose → glucose + galactose'],
+        ['Lactose used up → repressor active again', 'Operon OFF']
+      ] },
+      { id: 'w11', t: 'Human Genome Project — workflow', c: '59,130,246', nodes: [
+        ['Isolate total DNA from cell', ''],
+        ['Random small fragments', 'Long DNA sequence karna mushkil'],
+        ['Clone in BAC (bacteria) / YAC (yeast)', 'Amplification'],
+        ['Automated sequencing (Sanger principle)', ''],
+        ['Computer alignment on overlaps', 'Bioinformatics'],
+        ['Annotation + assignment to chromosomes', 'Genetic + physical maps']
+      ] },
+      { id: 'w12', t: 'DNA fingerprinting steps', c: '239,68,68', nodes: [
+        ['Isolation of DNA', ''],
+        ['Restriction endonuclease digestion', ''],
+        ['Gel electrophoresis', 'Size ke hisaab se separate'],
+        ['Blotting to nitrocellulose / nylon', 'Southern blot'],
+        ['Hybridisation with labelled VNTR probe', ''],
+        ['Autoradiography', 'Band pattern = fingerprint']
+      ] },
+      { id: 'w13', t: 'DNA packaging hierarchy (eukaryote)', c: '245,158,11', nodes: [
+        ['DNA double helix (2 nm)', '2.2 m per cell'],
+        ['Nucleosome', 'DNA ~200 bp around histone octamer (8)'],
+        ['Beads-on-string chromatin', 'Nucleosomes = repeating unit'],
+        ['Chromatin fibre', 'NHC proteins help in higher packaging'],
+        ['Metaphase chromosome', 'Maximum condensation']
+      ] }
+    ]
+  };
+
+  CH.tables = [
+    { id: 't1', t: 'DNA vs RNA — chemical aur functional', c: '56,189,248',
+      head: ['Feature', 'DNA', 'RNA'],
+      rows: [
+        ['Sugar', 'Deoxyribose (2′-H)', 'Ribose (2′-OH extra)'],
+        ['Pyrimidine', 'Cytosine, Thymine', 'Cytosine, Uracil'],
+        ['Strands', 'Mostly double-stranded helix', 'Mostly single-stranded'],
+        ['Stability', 'Stable (no 2′-OH, thymine, ds, repair)', 'Labile, reactive, easily degraded'],
+        ['Role', 'Genetic material (storage)', 'Messenger (mRNA), adapter (tRNA), structural/catalytic (rRNA, ribozyme); genetic material in some viruses'],
+        ['Mutation rate', 'Slower', 'Faster (RNA viruses evolve faster)'],
+        ['Evolution', 'Evolved from RNA', 'First genetic material (RNA world)']
+      ],
+      note: '2 chemical differences (NCERT in-text): **2′-OH in ribose** aur **uracil instead of thymine**.' },
+    { id: 't2', t: 'Nucleoside vs nucleotide — names', c: '244,63,94',
+      head: ['Base', 'Nucleoside (RNA)', 'Nucleoside (DNA)', 'Type'],
+      rows: [
+        ['Adenine', 'Adenosine', 'Deoxyadenosine', 'Purine'],
+        ['Guanine', 'Guanosine', 'Deoxyguanosine', 'Purine'],
+        ['Cytosine', 'Cytidine', 'Deoxycytidine', 'Pyrimidine'],
+        ['Uracil', 'Uridine', '— (RNA only)', 'Pyrimidine'],
+        ['Thymine', '— (DNA only)', 'Deoxythymidine', 'Pyrimidine']
+      ],
+      note: 'Base + sugar = nucleoside (N-glycosidic, 1′C). Nucleoside + phosphate (5′C, phosphoester) = nucleotide. Nucleotide–nucleotide = 3′–5′ phosphodiester.' },
+    { id: 't3', t: 'Genome sizes (NCERT)', c: '245,158,11',
+      head: ['Organism / virus', 'Size', 'Unit'],
+      rows: [
+        ['Bacteriophage φX174', '5386', 'nucleotides (single-stranded)'],
+        ['Bacteriophage lambda', '48502', 'bp'],
+        ['E. coli', '4.6 × 10⁶', 'bp (length 1.36 mm)'],
+        ['Human (haploid)', '3.3 × 10⁹', 'bp'],
+        ['Human (diploid)', '6.6 × 10⁹', 'bp (≈ 2.2 m DNA)'],
+        ['HGP figure used', '3 × 10⁹ (actual 3164.7 million)', 'bp']
+      ] },
+    { id: 't4', t: 'Double helix — numbers', c: '34,197,94',
+      head: ['Parameter', 'Value'],
+      rows: [
+        ['Pitch of helix', '3.4 nm'],
+        ['bp per turn', '≈ 10'],
+        ['Distance between adjacent bp', '≈ 0.34 nm'],
+        ['A–T H-bonds', '2'],
+        ['G–C H-bonds', '3'],
+        ['Handedness', 'Right-handed'],
+        ['Strand polarity', 'Anti-parallel (5′→3′ / 3′→5′)'],
+        ['Nucleosome DNA', '≈ 200 bp around histone octamer (8 histones)']
+      ] },
+    { id: 't5', t: 'Experiments — who, what, result', c: '236,72,153',
+      head: ['Scientist(s)', 'Year', 'Organism', 'Finding'],
+      rows: [
+        ['Friedrich Meischer', '1869', '—', 'Nuclein (DNA) in nucleus'],
+        ['Frederick Griffith', '1928', 'Streptococcus pneumoniae, mice', 'Transformation by “transforming principle”'],
+        ['Avery, MacLeod, McCarty', '1933–44', 'S. pneumoniae', 'DNA is transforming principle (DNase stops it)'],
+        ['Hershey & Chase', '1952', 'Bacteriophage + E. coli', 'DNA enters bacteria; protein does not — unequivocal proof'],
+        ['Watson & Crick (Wilkins, Franklin X-ray)', '1953', '—', 'Double helix; Chargaff A=T, G=C'],
+        ['Meselson & Stahl', '1958', 'E. coli (¹⁵N/¹⁴N)', 'Semiconservative replication'],
+        ['Taylor et al.', '1958', 'Vicia faba', 'Chromosomal DNA semiconservative (radioactive thymidine)'],
+        ['Jacob & Monod', '—', 'E. coli', 'lac operon — transcriptional regulation'],
+        ['Alec Jeffreys', '—', 'Human', 'DNA fingerprinting (VNTR probe)']
+      ] },
+    { id: 't6', t: 'Genetic code deciphering — who did what', c: '139,92,246',
+      head: ['Scientist', 'Contribution'],
+      rows: [
+        ['George Gamow (physicist)', 'Proposed triplet code (4³ = 64)'],
+        ['Har Gobind Khorana', 'Chemical method: RNA with defined sequences (homo/copolymers)'],
+        ['Marshall Nirenberg', 'Cell-free protein synthesis system → deciphered code'],
+        ['Severo Ochoa', 'Polynucleotide phosphorylase: template-independent RNA synthesis'],
+        ['Francis Crick', 'Central dogma; adapter hypothesis (tRNA)'],
+        ['Frederick Sanger', 'DNA sequencing method (HGP) + protein (amino acid) sequencing']
+      ] },
+    { id: 't7', t: 'Hershey–Chase — labelling', c: '6,182,212',
+      head: ['Label', 'Labels which part', 'Why', 'Result'],
+      rows: [
+        ['³²P', 'DNA', 'DNA has P; protein has none', 'Radioactivity inside bacteria (pellet)'],
+        ['³⁵S', 'Protein', 'Protein has S (Cys, Met); DNA has none', 'Radioactivity in supernatant (coats)']
+      ],
+      note: 'Blender = coats alag; centrifuge = bacteria pellet me, coats supernatant me.' },
+    { id: 't8', t: 'Meselson–Stahl — generation-wise DNA', c: '244,63,94',
+      head: ['Generation (min)', 'Total DNA molecules', 'Heavy', 'Hybrid', 'Light', 'Bands on CsCl'],
+      rows: [
+        ['0 (¹⁵N medium)', '1', '1', '0', '0', 'Heavy'],
+        ['I (20 min)', '2', '0', '2', '0', 'Hybrid only'],
+        ['II (40 min)', '4', '0', '2', '2', 'Hybrid + Light (1:1)'],
+        ['III (60 min)', '8', '0', '2', '6', 'Hybrid : Light = 1 : 3'],
+        ['IV (80 min)', '16', '0', '2', '14', 'Hybrid : Light = 1 : 7']
+      ],
+      note: 'Hybrid hamesha 2 molecules. NCERT question (80 min) answer: 1 : 7.' },
+    { id: 't9', t: 'Replication vs Transcription', c: '34,197,94',
+      head: ['Feature', 'Replication', 'Transcription'],
+      rows: [
+        ['Copies', 'Whole DNA', 'Only a segment (transcription unit)'],
+        ['Strands used', 'Both as templates', 'Only one (template strand)'],
+        ['Product', 'DNA (2 daughter DNA)', 'RNA'],
+        ['Base pairing', 'A–T, G–C', 'A–U (uracil), G–C'],
+        ['Enzyme', 'DNA-dependent DNA polymerase', 'DNA-dependent RNA polymerase'],
+        ['Starts at', 'Origin of replication', 'Promoter'],
+        ['Ends', 'Whole genome copied', 'Terminator'],
+        ['When (eukaryote)', 'S-phase', 'Any (as needed); regulated']
+      ] },
+    { id: 't10', t: 'Leading vs lagging strand', c: '56,189,248',
+      head: ['Feature', 'Leading (continuous)', 'Lagging (discontinuous)'],
+      rows: [
+        ['Template polarity', '3′→5′', '5′→3′'],
+        ['Synthesis', 'Continuous', 'In fragments'],
+        ['Direction wrt fork', 'Towards fork', 'Away from fork (backward)'],
+        ['Joining', 'Not needed', 'DNA ligase joins fragments'],
+        ['Polymerase direction', '5′→3′ always', '5′→3′ always']
+      ] },
+    { id: 't11', t: 'Template strand vs Coding strand', c: '34,197,94',
+      head: ['Feature', 'Template strand', 'Coding strand'],
+      rows: [
+        ['Polarity', '3′→5′', '5′→3′'],
+        ['Role', 'Read by RNA polymerase', 'Displaced, not read'],
+        ['Sequence vs RNA', 'Complementary to RNA', 'Same as RNA (T in place of U)'],
+        ['Reference for unit', 'No', 'Yes (promoter/terminator defined on it)'],
+        ['Codes anything?', 'Yes (serves as template)', 'No — but named “coding”']
+      ],
+      note: 'Example: coding 5′-ATGCATGC-3′ → mRNA 5′-AUGCAUGC-3′.' },
+    { id: 't12', t: 'RNA types', c: '245,158,11',
+      head: ['RNA', 'Role', 'Made by (eukaryote)'],
+      rows: [
+        ['mRNA', 'Template for protein; carries codons', 'Pol II (as hnRNA)'],
+        ['tRNA', 'Adapter: amino acid + anticodon', 'Pol III'],
+        ['rRNA', 'Ribosome structure + catalysis (23S ribozyme in bacteria)', 'Pol I (28S, 18S, 5.8S); Pol III (5S)'],
+        ['hnRNA', 'Precursor of mRNA (exons + introns)', 'Pol II'],
+        ['snRNA', 'Small nuclear RNAs (splicing machinery) [Extra]', 'Pol III']
+      ] },
+    { id: 't13', t: 'Bacteria vs Eukaryotes — transcription', c: '236,72,153',
+      head: ['Feature', 'Bacteria', 'Eukaryotes'],
+      rows: [
+        ['RNA polymerase', 'One for all RNAs', 'At least 3 in nucleus (I, II, III) + organelle polymerase'],
+        ['Factors', 'σ (initiation), ρ (termination)', 'Many (beyond NCERT)'],
+        ['Gene', 'Polycistronic (mostly), continuous', 'Monocistronic, split (exons/introns)'],
+        ['mRNA processing', 'None needed', 'Cap, splice, poly-A tail'],
+        ['Transcription/translation', 'Coupled (same compartment)', 'Separated (nucleus vs cytoplasm)']
+      ] },
+    { id: 't14', t: 'Eukaryotic RNA polymerases', c: '168,85,247',
+      head: ['Polymerase', 'Transcribes'],
+      rows: [
+        ['RNA Pol I', 'rRNAs: 28S, 18S, 5.8S'],
+        ['RNA Pol II', 'hnRNA (precursor of mRNA)'],
+        ['RNA Pol III', 'tRNA, 5S rRNA, snRNAs']
+      ],
+      note: 'Trick: I → rRNA, II → mRNA, III → tRNA.' },
+    { id: 't15', t: 'Nucleic acid polymerases (NCERT Ex. 6)', c: '6,182,212',
+      head: ['Template', 'Product', 'Enzyme'],
+      rows: [
+        ['DNA', 'DNA', 'DNA-dependent DNA polymerase (replication)'],
+        ['DNA', 'RNA', 'DNA-dependent RNA polymerase (transcription)'],
+        ['RNA', 'DNA', 'RNA-dependent DNA polymerase = reverse transcriptase (retroviruses)'],
+        ['RNA', 'RNA', 'RNA-dependent RNA polymerase (RNA replicase of RNA viruses) [Extra]']
+      ] },
+    { id: 't16', t: 'Genetic code — properties', c: '168,85,247',
+      head: ['Property', 'Meaning', 'Example'],
+      rows: [
+        ['Triplet', '3 bases = 1 codon', '4³ = 64 codons'],
+        ['Sense / stop', '61 amino acid + 3 stop', 'UAA, UAG, UGA stop'],
+        ['Degenerate', '1 amino acid ← many codons', 'Phe: UUU, UUC'],
+        ['Unambiguous', '1 codon → 1 amino acid', 'AUG only Met'],
+        ['Contiguous / comma-less', 'No punctuation; read in a frame', 'Frameshift disrupts'],
+        ['Nearly universal', 'Same in bacteria → humans', 'UUU = Phe; exceptions: mitochondria, some protozoans'],
+        ['Start', 'AUG = Met + initiator', 'Initiator tRNA']
+      ] },
+    { id: 't17', t: 'Codon quick table — amino acid ke codons', c: '34,197,94',
+      head: ['Amino acid', 'Codons', 'Number'],
+      rows: [
+        ['Met (start)', 'AUG', '1'],
+        ['Trp', 'UGG', '1'],
+        ['Phe', 'UUU, UUC', '2'],
+        ['Tyr', 'UAU, UAC', '2'],
+        ['His', 'CAU, CAC', '2'],
+        ['Gln', 'CAA, CAG', '2'],
+        ['Asn', 'AAU, AAC', '2'],
+        ['Lys', 'AAA, AAG', '2'],
+        ['Asp', 'GAU, GAC', '2'],
+        ['Glu', 'GAA, GAG', '2'],
+        ['Cys', 'UGU, UGC', '2'],
+        ['Ile', 'AUU, AUC, AUA', '3'],
+        ['Val · Pro · Thr · Ala · Gly', '4 each (xxU, xxC, xxA, xxG)', '4'],
+        ['Leu · Ser · Arg', '6 each', '6'],
+        ['Stop', 'UAA, UAG, UGA', '3']
+      ],
+      note: 'Count check: 11 amino acids ke 1–2 codons = 1+1+18 = 20, Ile 3 → 23, Val/Pro/Thr/Ala/Gly 5×4 = 20 → 43, Leu/Ser/Arg 3×6 = 18 → 61 sense codons + 3 stop = 64.' },
+    { id: 't18', t: 'Transcription vs Translation', c: '244,63,94',
+      head: ['Feature', 'Transcription', 'Translation'],
+      rows: [
+        ['Product', 'RNA', 'Polypeptide'],
+        ['Machinery', 'RNA polymerase', 'Ribosome + tRNA + factors'],
+        ['Based on', 'Complementarity (A–U)', 'Genetic code (codon–anticodon)'],
+        ['Start signal', 'Promoter', 'AUG (initiator tRNA)'],
+        ['Stop signal', 'Terminator (ρ in bacteria)', 'Stop codon + release factor'],
+        ['Location (eukaryote)', 'Nucleus', 'Cytoplasm']
+      ] },
+    { id: 't19', t: 'lac operon — components', c: '16,185,129',
+      head: ['Part', 'Product / role'],
+      rows: [
+        ['p (promoter)', 'RNA polymerase binding'],
+        ['o (operator)', 'Repressor binding site'],
+        ['i gene', 'Repressor (made constitutively; i = inhibitor)'],
+        ['z gene', 'β-galactosidase: lactose → galactose + glucose'],
+        ['y gene', 'Permease: increases permeability to β-galactosides'],
+        ['a gene', 'Transacetylase'],
+        ['Inducer', 'Lactose (allolactose); glucose/galactose cannot']
+      ] },
+    { id: 't20', t: 'lac operon — ON vs OFF', c: '245,158,11',
+      head: ['Condition', 'Repressor', 'RNA polymerase', 'z, y, a', 'Operon'],
+      rows: [
+        ['No lactose', 'Active; binds operator', 'Blocked', 'Not transcribed', 'OFF'],
+        ['Lactose present', 'Inactive (bound to inducer)', 'Access to promoter', 'Transcribed (polycistronic mRNA)', 'ON'],
+        ['Lactose used up', 'Active again', 'Blocked', 'Stops', 'OFF (Ex. 10)']
+      ] },
+    { id: 't21', t: 'HGP — methodology: EST vs Sequence annotation', c: '59,130,246',
+      head: ['Approach', 'What is sequenced', 'Later step'],
+      rows: [
+        ['ESTs (Expressed Sequence Tags)', 'Only genes expressed as RNA', 'Map/identify expressed genes'],
+        ['Sequence annotation', 'Whole genome (coding + non-coding)', 'Assign functions to regions']
+      ] },
+    { id: 't22', t: 'HGP — salient numbers', c: '168,85,247',
+      head: ['Fact', 'Value'],
+      rows: [
+        ['Human genome', '3164.7 million bp'],
+        ['Average gene', '3000 bases'],
+        ['Largest gene (dystrophin)', '2.4 million bases'],
+        ['Total genes', '~30,000 (earlier 80,000–140,000)'],
+        ['Same in all humans', '99.9%'],
+        ['Unknown function', '> 50% of genes'],
+        ['Protein-coding', '< 2% of genome'],
+        ['Most genes / fewest', 'Chr 1: 2968 / Y: 231'],
+        ['SNPs identified', '~1.4 million'],
+        ['Duration', '1990 → 2003 (13 years)'],
+        ['Chr 1 sequenced', 'May 2006 (last of 24)'],
+        ['Cost estimate', '$3/bp × 3 × 10⁹ ≈ US$ 9 billion'],
+        ['Storage in books', '≈ 3300 books (1000 letters × 1000 pages)']
+      ] },
+    { id: 't23', t: 'Satellite DNA — kya hota hai', c: '239,68,68',
+      head: ['Term', 'Meaning'],
+      rows: [
+        ['Repetitive DNA', 'Small DNA stretch repeated many times'],
+        ['Satellite DNA', 'Small peaks (vs major bulk peak) in density gradient; classified by A:T/G:C richness, length, repeat number'],
+        ['Micro-satellite', 'Very short repeats (used in genome mapping)'],
+        ['Mini-satellite', 'Longer repeats; VNTR belongs here'],
+        ['VNTR', 'Variable Number of Tandem Repeats (0.1–20 kb); basis of Jeffreys’ fingerprinting']
+      ] },
+    { id: 't24', t: 'DNA fingerprinting — technique steps', c: '239,68,68',
+      head: ['Step', 'What happens', 'Tool'],
+      rows: [
+        ['1. Isolation', 'DNA extracted (any tissue)', '—'],
+        ['2. Digestion', 'Cut at specific sites', 'Restriction endonucleases'],
+        ['3. Separation', 'Fragments by size', 'Gel electrophoresis'],
+        ['4. Blotting', 'Transfer to membrane', 'Nitrocellulose / nylon'],
+        ['5. Hybridisation', 'Probe finds VNTR bands', 'Labelled VNTR probe'],
+        ['6. Detection', 'Bands visualised', 'Autoradiography']
+      ] },
+    { id: 't25', t: 'Euchromatin vs Heterochromatin', c: '245,158,11',
+      head: ['Feature', 'Euchromatin', 'Heterochromatin'],
+      rows: [
+        ['Packing', 'Loose', 'Dense'],
+        ['Staining', 'Light', 'Dark'],
+        ['Transcription', 'Active', 'Inactive']
+      ] },
+    { id: 't26', t: 'Prokaryotic vs eukaryotic DNA packaging', c: '56,189,248',
+      head: ['Feature', 'Prokaryote (E. coli)', 'Eukaryote'],
+      rows: [
+        ['Region', 'Nucleoid (no nucleus)', 'Nucleus (chromatin)'],
+        ['Proteins', 'Positively charged proteins; large loops', 'Histones (Lys, Arg), octamer, NHC proteins'],
+        ['Basic unit', 'Loops', 'Nucleosome (~200 bp)']
+      ] }
+  ];
+
+  CH.traps = [
+    { t: 'mRNA = template ka complement (coding strand jaisa)', trap: 'mRNA coding strand ka complement hota hai.', right: 'mRNA = **template ka complement** = **coding strand jaisa (T→U)**. Coding 5′-ATGC-3′ → mRNA 5′-AUGC-3′.', c: '34,197,94' },
+    { t: '“Coding strand” kuch code nahi karta', trap: 'Coding strand RNA polymerase ka template hai.', right: '**Template strand (3′→5′)** read hota hai; **coding strand (5′→3′)** displace hota hai (“strangely” named — NCERT).', c: '34,197,94' },
+    { t: 'Promoter ki location', trap: 'Promoter terminator ke baad (3′) hota hai / promoter template strand par reference.', right: 'Promoter = **5′ (upstream)** of structural gene; **terminator = 3′ (downstream)** — dono **coding strand ke reference se**. Promoter **RNA polymerase binding site**.', c: '56,189,248' },
+    { t: 'Replication vs transcription scope', trap: 'Transcription me poora DNA / dono strands copy hote hain.', right: 'Replication = **poora DNA, dono strands**. Transcription = **ek segment, ek strand**.', c: '244,63,94' },
+    { t: 'Chargaff rule', trap: 'A = G aur T = C.', right: '**A = T, G = C** (ratio = 1) — **double-stranded DNA** ke liye. Single-stranded (φX174) me ye rule nahi.', c: '245,158,11' },
+    { t: 'H-bonds', trap: 'A–T me 3, G–C me 2 H-bonds.', right: '**A=T: 2** · **G≡C: 3**.', c: '236,72,153' },
+    { t: 'Purine / pyrimidine', trap: 'Thymine purine hai / Guanine pyrimidine.', right: '**Purines: A, G**. **Pyrimidines: C, U, T**.', c: '56,189,248' },
+    { t: 'Nucleoside vs nucleotide', trap: 'Adenosine = nucleotide.', right: 'Adenosine = **nucleoside** (base + sugar). **Nucleotide = nucleoside + phosphate** (5′C).', c: '139,92,246' },
+    { t: 'Helix numbers', trap: 'Pitch 0.34 nm, 10 bp = 3.4 nm… confuse; ya left-handed.', right: '**Pitch = 3.4 nm**, **0.34 nm/bp**, **10 bp/turn**, **right-handed**.', c: '245,158,11' },
+    { t: 'RNA vs DNA stability', trap: 'RNA zyada stable kyunki single-stranded / DNA reactive.', right: '**RNA labile** (2′-OH reactive, catalytic). **DNA stable** (no 2′-OH, thymine, ds, repair).', c: '244,63,94' },
+    { t: 'Kaun sa better genetic material?', trap: 'RNA = better for storage.', right: '**DNA = storage**; **RNA = transmission/expression (messenger)**. Dono genetic material ho sakte hain.', c: '34,197,94' },
+    { t: 'Hershey–Chase labels', trap: '³⁵S DNA label karta hai / ³²P protein.', right: '**³²P → DNA** (DNA me P); **³⁵S → protein** (protein me S). **³²P wale phage me bacteria radioactive**.', c: '6,182,212' },
+    { t: 'Blender ka kaam', trap: 'Blender bacteria ko todta hai / DNA ko cut karta hai.', right: 'Blender = **viral coats ko bacteria se alag** karta hai; centrifuge = alag-alag separate.', c: '6,182,212' },
+    { t: 'Griffith ne kya prove kiya', trap: 'Griffith ne prove kiya DNA genetic material hai.', right: 'Griffith = **transformation** (“transforming principle”); **biochemical nature define nahi**. **Avery et al.** ne DNA bataya; **Hershey–Chase** ne unequivocal proof.', c: '236,72,153' },
+    { t: 'Avery enzymes', trap: 'DNase ne transformation continue rakha.', right: '**DNase → transformation inhibit** (DNA = principle). Protease aur RNase → **no effect**.', c: '139,92,246' },
+    { t: 'Meselson–Stahl isotope', trap: '¹⁵N radioactive hai.', right: '¹⁵N **non-radioactive heavy isotope** — **density** se alag (CsCl gradient). Taylor ne **radioactive thymidine** use kiya.', c: '244,63,94' },
+    { t: 'Meselson–Stahl results', trap: 'Gen I me heavy + light dono bands.', right: '**Gen I (20 min) = sirf hybrid.** **Gen II (40 min) = hybrid + light (1:1).** 80 min = hybrid:light = **1:7**.', c: '244,63,94' },
+    { t: 'DNA polymerase direction', trap: 'DNA polymerase 3′→5′ synthesise karta hai / bina primer start.', right: 'Polymerase **5′→3′** (new strand). **Khud initiate nahi** karta; **origin of replication** par start.', c: '56,189,248' },
+    { t: 'Leading / lagging', trap: 'Template 5′→3′ par continuous synthesis.', right: 'Template **3′→5′ → continuous**; template **5′→3′ → discontinuous (DNA ligase joins)**.', c: '56,189,248' },
+    { t: 'Polyploidy ka cause', trap: 'Replication fail hone se polyploidy.', right: '**Replication ke baad cell division fail** → polyploidy (NCERT).', c: '245,158,11' },
+    { t: 'Nucleosome counts', trap: 'Histone octamer = 6 / nucleosome 100 bp.', right: '**Octamer = 8 histone molecules**; **~200 bp DNA**; histones **lysine + arginine** rich (basic, +ve).', c: '245,158,11' },
+    { t: 'Euchromatin vs heterochromatin', trap: 'Heterochromatin transcriptionally active.', right: '**Euchromatin = light, loose, active.** **Heterochromatin = dark, dense, inactive.**', c: '34,197,94' },
+    { t: 'σ aur ρ', trap: 'RNA polymerase khud initiation + termination karta hai.', right: 'Polymerase **sirf elongation**. **σ = initiation factor**, **ρ = termination factor**.', c: '34,197,94' },
+    { t: 'RNA polymerases ki division', trap: 'Pol I → mRNA, Pol II → rRNA.', right: '**Pol I → rRNA (28S,18S,5.8S)** · **Pol II → hnRNA/mRNA** · **Pol III → tRNA, 5S rRNA, snRNA**.', c: '244,63,94' },
+    { t: 'Capping / tailing', trap: 'Cap 3′ par, tail 5′ par; tail DNA se code hoti.', right: '**Cap = 5′** (methyl guanosine triphosphate); **tail = 3′ poly-A (200–300), template-independent**.', c: '244,63,94' },
+    { t: 'Exon / intron', trap: 'Introns mature RNA me aate hain.', right: '**Exons** mature RNA me aate hain; **introns remove** (splicing).', c: '139,92,246' },
+    { t: 'Monocistronic / polycistronic', trap: 'Bacterial gene monocistronic.', right: '**Eukaryote = monocistronic (split)**; **bacteria = polycistronic** (jaise lac operon).', c: '139,92,246' },
+    { t: 'Stop codons', trap: 'UGA = Trp / stop ke liye tRNA hota hai.', right: '**UAA, UAG, UGA = stop**, **koi tRNA nahi** (release factor). **UGG = Trp.**', c: '168,85,247' },
+    { t: 'AUG', trap: 'AUG sirf initiator hai.', right: 'AUG = **Met + initiator codon** (dual function). Initiator tRNA hi AUG recognise karta.', c: '168,85,247' },
+    { t: 'Code: degenerate ≠ ambiguous', trap: 'Degenerate matlab ek codon kai amino acids.', right: '**Degenerate = ek amino acid ke kai codons.** Ek codon = ek amino acid (unambiguous).', c: '168,85,247' },
+    { t: 'Codon count', trap: '64 codons amino acids code karte hain.', right: '**61** amino acids, **3** stop (64 total).', c: '168,85,247' },
+    { t: 'Universality', trap: 'Genetic code poori tarah universal.', right: '**Nearly universal** — exceptions **mitochondria** aur kuch **protozoans**.', c: '168,85,247' },
+    { t: 'Frameshift', trap: '3-base deletion frameshift karta hai.', right: '**1–2 bases = frameshift.** **3 (ya multiples) = frame intact**, 1+ amino acid add/loss. Sickle cell = **point mutation**.', c: '245,158,11' },
+    { t: 'tRNA structure', trap: 'tRNA actual me clover-leaf.', right: '**Clover-leaf = 2D secondary**; **actual = inverted L**. **Anticodon loop + amino acid acceptor end.**', c: '236,72,153' },
+    { t: 'Ribosome catalyst', trap: 'Peptide bond ke liye sirf protein enzyme.', right: '**23S rRNA (bacteria) = ribozyme** — peptide bond catalyse. Ribosome = **rRNA + ~80 proteins**.', c: '6,182,212' },
+    { t: 'UTR', trap: 'UTR translate hote hain / sirf 5′ par.', right: '**UTRs untranslated**: **5′ (start codon se pehle)** + **3′ (stop ke baad)**.', c: '6,182,212' },
+    { t: 'Translation termination', trap: 'tRNA stop codon par bind karke terminate karta hai.', right: '**Release factor stop codon par bind** → polypeptide release.', c: '6,182,212' },
+    { t: 'lac operon: i gene', trap: 'i = inducer.', right: '**i = inhibitor** (repressor gene). Repressor **hamesha** (constitutively) banta hai.', c: '16,185,129' },
+    { t: 'lac operon inducer', trap: 'Glucose/galactose inducer.', right: 'Inducer = **lactose/allolactose**. **Glucose, galactose cannot induce.**', c: '16,185,129' },
+    { t: 'lac enzymes', trap: 'z = permease, y = β-gal.', right: '**z = β-galactosidase**, **y = permease**, **a = transacetylase**.', c: '16,185,129' },
+    { t: 'lac operon: kab off?', trap: 'Lactose hone par bhi operon band ho jaata.', right: 'Lactose **khatam** (β-gal se hydrolysed) → repressor active → **OFF**. Regulation = **negative regulation**.', c: '16,185,129' },
+    { t: 'HGP numbers', trap: 'Genes = 80,000–1,40,000; chromosome 1 sabse kam genes.', right: '**~30,000** genes (pehle 80,000–1,40,000 estimate). **Chr 1 = 2968 (most)**, **Y = 231 (fewest)**. **<2% coding.**', c: '59,130,246' },
+    { t: 'HGP time/place', trap: 'HGP 1980–1999 / sirf USA.', right: '**1990 launch, 2003 complete (13 years)**; **DoE + NIH (USA)** + **Wellcome Trust (UK)** + Japan, France, Germany, China.', c: '59,130,246' },
+    { t: 'HGP methods', trap: 'EST = poora genome.', right: '**EST = only expressed (RNA) genes.** **Sequence Annotation = whole genome, baad me function.** Vectors **BAC/YAC**.', c: '59,130,246' },
+    { t: 'DNA fingerprinting basis', trap: 'Coding sequences ka polymorphism.', right: '**Non-coding repetitive DNA (VNTR, satellite)** — high polymorphism. **Identical twins me same.**', c: '239,68,68' },
+    { t: 'Polymorphism definition', trap: 'Koi bhi mutation = polymorphism.', right: 'Inheritable mutation **frequency > 0.01** (1%) of allele in population.', c: '239,68,68' },
+    { t: 'Fingerprinting steps order', trap: 'Hybridisation → digestion → blotting.', right: '**Isolate → Digest → Electrophoresis → Blot → Hybridise (VNTR probe) → Autoradiography.**', c: '239,68,68' }
+  ];
+
+  CH.pyq = {
+    setLabel: 'practice set',
+    source: 'Note: is chapter ke liye year-wise NEET/AIPMT PYQs ka verified set mujhe online nahi mil paya (search results sirf summary/PDF links the, actual questions nahi), isliye galat year likhne se bachne ke liye ye 20 questions **NEET-style, NCERT-line based practice set** hain — year tag “NCERT-line” hai, asli PYQ nahi. Apne PYQ module (ya NEETprep/PW PDF) ke verified questions yahan `CH.pyq.list` me add karte jana. Coaching sites ke hisaab se Molecular Basis of Inheritance NEET ke high-weightage chapters me hai (NEETprep ne is chapter ke 28 PYQs, 1999–2023, list kiye hain) — official NTA data nahi.',
+    marked: [],
+    list: [
+      { id: 'p1', y: 'NCERT-line', q: 'Hershey–Chase experiment me bacteria radioactive kab mile?', o: ['³⁵S-labelled protein wale phage se infection par', '³²P-labelled DNA wale phage se infection par', 'Dono phage se barabar', 'Kisi se nahi'], a: 1, why: '**³²P DNA label** karta hai; DNA andar gaya → bacteria (pellet) radioactive. ³⁵S supernatant me.', tag: 'Experiments' },
+      { id: 'p2', y: 'NCERT-line', q: 'Griffith ke experiment me kaun si injection se mice mare aur unke body se live S bacteria mile, jabki injection me live S nahi tha?', o: ['Heat-killed S akela', 'Live R akela', 'Heat-killed S + live R', 'Heat-killed R akela'], a: 2, why: 'Heat-killed S ke transforming principle ne live R ko S bana diya → virulent → mice mare, live S recover hue.', tag: 'Experiments' },
+      { id: 'p3', y: 'NCERT-line', q: 'Avery–MacLeod–McCarty experiment me kaun si enzyme ne transformation roka?', o: ['Protease', 'RNase', 'DNase', 'Lipase'], a: 2, why: '**DNase** DNA digest → transformation band.', tag: 'Experiments' },
+      { id: 'p4', y: 'NCERT-line', q: 'Meselson–Stahl: ¹⁵N medium se ¹⁴N medium me shift ke 40 min baad DNA?', o: ['Sab heavy', 'Sab hybrid', '½ hybrid + ½ light', 'Sab light'], a: 2, why: 'Gen II (40 min): equal hybrid + light.', tag: 'Replication' },
+      { id: 'p5', y: 'NCERT-line', q: 'E. coli 80 min tak ¹⁴N medium me ugaya (start: ¹⁵N DNA). Hybrid : light DNA?', o: ['1 : 1', '1 : 3', '1 : 7', '1 : 15'], a: 2, why: '4 generations → 16 molecules: 2 hybrid, 14 light → 1:7.', tag: 'Replication' },
+      { id: 'p6', y: 'NCERT-line', q: 'Lagging strand synthesis kis template par discontinuous hoti hai?', o: ['3′→5′ template', '5′→3′ template', 'RNA template', 'Dono'], a: 1, why: 'Template **5′→3′** par discontinuous; **3′→5′** par continuous. Fragments **DNA ligase** se join.', tag: 'Replication' },
+      { id: 'p7', y: 'NCERT-line', q: 'Transcription unit ke regions?', o: ['Promoter, structural gene, terminator', 'Operator, promoter, repressor', 'Exon, intron, cap', 'Origin, promoter, tail'], a: 0, why: 'Transcription unit = promoter + structural gene + terminator.', tag: 'Transcription' },
+      { id: 'p8', y: 'NCERT-line', q: 'Coding strand 5′-ATGCATGC-3′. mRNA sequence?', o: ['5′-UACGUACG-3′', '5′-AUGCAUGC-3′', '5′-GCAUGCAU-3′', '3′-AUGCAUGC-5′'], a: 1, why: 'mRNA = coding strand (T→U): **5′-AUGCAUGC-3′**.', tag: 'Transcription' },
+      { id: 'p9', y: 'NCERT-line', q: 'Eukaryotes me hnRNA kaun transcribe karta hai?', o: ['RNA Pol I', 'RNA Pol II', 'RNA Pol III', 'Primase'], a: 1, why: 'Pol II → hnRNA; Pol I → rRNA; Pol III → tRNA/5S/snRNA.', tag: 'Transcription' },
+      { id: 'p10', y: 'NCERT-line', q: 'Poly-A tail kis end par aur kaise judti hai?', o: ['5′ end, template-dependent', '3′ end, template-independent', '3′ end, template-dependent', '5′ end, template-independent'], a: 1, why: '3′ end par 200–300 adenylate residues, **template-independent**.', tag: 'Processing' },
+      { id: 'p11', y: 'NCERT-line', q: 'Statement I: Bacteria me transcription aur translation coupled ho sakte hain. Statement II: Bacterial mRNA ko processing ki zaroorat nahi hoti.', o: ['Dono sahi', 'Sirf I sahi', 'Sirf II sahi', 'Dono galat'], a: 0, why: 'Dono NCERT statements; II ka consequence I.', tag: 'Transcription' },
+      { id: 'p12', y: 'NCERT-line', q: 'Genetic code ke baare me galat statement?', o: ['Codon triplet hai', 'Code degenerate hai', 'Ek codon kai amino acids code karta hai', 'AUG initiator hai'], a: 2, why: 'Ek codon = **ek amino acid** (unambiguous). Degenerate = ek amino acid ke kai codons.', tag: 'Genetic code' },
+      { id: 'p13', y: 'NCERT-line', q: 'Total sense (amino-acid) codons?', o: ['64', '61', '60', '20'], a: 1, why: '64 − 3 stop = **61**.', tag: 'Genetic code' },
+      { id: 'p14', y: 'NCERT-line', q: 'mRNA: AUG UUU UUC GGA — amino acid sequence?', o: ['Met-Phe-Phe-Gly', 'Met-Leu-Phe-Gly', 'Met-Phe-Leu-Gly', 'Met-Phe-Phe-Ala'], a: 0, why: 'AUG Met, UUU Phe, UUC Phe, GGA Gly.', tag: 'Genetic code' },
+      { id: 'p15', y: 'NCERT-line', q: 'Ek mRNA me 1 base insertion ka effect?', o: ['Silent', 'Frameshift', 'Frame intact', 'Koi change nahi'], a: 1, why: '1 ya 2 base = frameshift; 3 = frame intact.', tag: 'Mutation' },
+      { id: 'p16', y: 'NCERT-line', q: 'Sickle cell anaemia kis mutation se?', o: ['Frameshift deletion', 'Single base substitution: Glu → Val (β-globin)', 'Chromosomal deletion', 'Aneuploidy'], a: 1, why: 'β-globin gene me **point mutation**; glutamate → valine.', tag: 'Mutation' },
+      { id: 'p17', y: 'NCERT-line', q: 'lac operon me permease kaun code karta hai?', o: ['i', 'z', 'y', 'a'], a: 2, why: 'y gene = permease; z = β-gal; a = transacetylase; i = repressor.', tag: 'lac operon' },
+      { id: 'p18', y: 'NCERT-line', q: 'lac operon me inducer ki presence me repressor?', o: ['Operator se mazboot bind', 'Inactive; operator se hat jaata', 'Promoter se bind', 'Degrade nahi, par RNA pol se bind'], a: 1, why: 'Inducer repressor ko inactivate kar deta hai → transcription ON.', tag: 'lac operon' },
+      { id: 'p19', y: 'NCERT-line', q: 'HGP ke baare me sahi?', o: ['1990–2003, 13 years', '1980–1993', '2000–2013', '1995–2008'], a: 0, why: 'Launched 1990; completed 2003; 13-year project.', tag: 'HGP' },
+      { id: 'p20', y: 'NCERT-line', q: 'DNA fingerprinting ka basis?', o: ['Coding genes ka sequencing', 'Non-coding repetitive DNA ka polymorphism (VNTR)', 'mRNA expression', 'Histone modification'], a: 1, why: 'VNTR (mini-satellite) polymorphism; Southern blot + probe.', tag: 'Fingerprinting' }
+    ],
+    analysis: [
+      { tag: 'Experiments (Griffith, Avery, H–C, M–S)', n: 5, c: '236,72,153', note: 'Sabse bar-bar poochhe jaane wale: labels (³²P/³⁵S), DNase, hybrid:light ratio.' },
+      { tag: 'Replication / enzymes', n: 1, c: '244,63,94', note: 'Leading–lagging template polarity, 5′→3′, ligase.' },
+      { tag: 'Transcription + processing', n: 5, c: '34,197,94', note: 'Template/coding, Pol I-II-III, cap/tail, coupled transcription.' },
+      { tag: 'Genetic code + mutation', n: 5, c: '168,85,247', note: '61/3, degeneracy, AUG, frameshift, sickle cell.' },
+      { tag: 'lac operon', n: 2, c: '16,185,129', note: 'y-permease, inducer-repressor.' },
+      { tag: 'HGP + Fingerprinting', n: 2, c: '59,130,246', note: 'Dates, VNTR, steps.' }
+    ],
+    patterns: [
+      'Zyadatar sawal **seedhe NCERT line** se: numbers (3.4 nm, 0.34 nm, 200 bp, 61 codons, 30,000 genes), experiment labels aur results.',
+      '**Statement-based / assertion-reason** me common trap: template vs coding strand, degenerate vs ambiguous, DNA vs RNA stability.',
+      '**Diagram-based**: transcription unit, lac operon, replication fork (5′/3′ labelling), tRNA, DNA fingerprint bands.',
+      '**Calculation**: mRNA sequence from coding strand, protein from mRNA, M–S proportions, HGP cost, DNA length (2.2 m).',
+      'Link-type sawal: Ch 4 (mutation, sickle cell), Biotech (PCR, vectors/ori, RFLP) — Link & Think tab dekho.'
+    ],
+    note: 'Ye pattern aur counts **is practice set** ke hain, official data nahi. Asli PYQ add karne par analysis update kar lena.'
+  };
+
+  CH.rapid = {
+    numbers: [
+      ['Pitch', '3.4 nm'], ['bp per turn', '≈ 10'], ['bp distance', '0.34 nm'], ['A–T H-bonds', '2'], ['G–C H-bonds', '3'],
+      ['φX174', '5386 nucleotides'], ['Lambda', '48502 bp'], ['E. coli', '4.6 × 10⁶ bp'], ['Human haploid', '3.3 × 10⁹ bp'], ['Human diploid DNA', '≈ 2.2 m'],
+      ['Nucleosome', '≈ 200 bp'], ['Histone octamer', '8 molecules'], ['E. coli division', '20 min'], ['E. coli replication', '~18 min (~2000 bp/s)'],
+      ['Poly-A tail', '200–300 A'], ['Codons', '64 = 61 + 3 stop'], ['Stop codons', 'UAA, UAG, UGA'], ['Start codon', 'AUG (Met)'], ['Ribosome', '~80 proteins'],
+      ['HGP', '1990 → 2003 (13 yrs)'], ['HGP cost est.', '$3/bp ≈ $9 billion'], ['Books', '≈ 3300'], ['Human genome', '3164.7 million bp'],
+      ['Genes', '~30,000'], ['Avg gene', '3000 bases'], ['Dystrophin', '2.4 million bases'], ['Chr 1 / Y genes', '2968 / 231'], ['SNPs', '~1.4 million'],
+      ['Same in humans', '99.9%'], ['Coding genome', '< 2%'], ['VNTR size', '0.1–20 kb'], ['Polymorphism', 'frequency > 0.01']
+    ],
+    formulas: [
+      'DNA length = total bp × 0.34 nm  (6.6 × 10⁹ × 0.34 × 10⁻⁹ m ≈ 2.2 m)',
+      'bp = DNA length ÷ 0.34 nm  (1.36 mm ÷ 0.34 nm = 4 × 10⁶ bp)',
+      'Nucleosomes ≈ total bp ÷ 200  (6.6 × 10⁹ ÷ 200 ≈ 3.3 × 10⁷)',
+      'Codons possible = 4³ = 64 (61 sense + 3 stop)',
+      'After n generations: 2ⁿ DNA; hybrid = 2; light = 2ⁿ − 2',
+      'Ex.2: C = 20% → G = 20% → A = T = (100 − 40) ÷ 2 = 30%',
+      'HGP cost ≈ 3 × 10⁹ bp × $3 = $9 × 10⁹',
+      'Differences between humans ≈ 0.1% of 3 × 10⁹ = 3 × 10⁶ bp',
+      'mRNA = coding strand with T → U = complement of template',
+      'Rate of replication = bp ÷ time ≈ 4.6 × 10⁶ ÷ 1080 s (NCERT: ≈ 2000 bp/s)'
+    ],
+    mnemonics: [
+      '**PuAG, CUT**: Purines A, G · Pyrimidines C, U, T.',
+      '**AT = 2, GC = 3** H-bonds (“GC = Greater Connection”).',
+      '**3-4-10 → 3.4 nm / 0.34 nm / 10 bp**.',
+      '**Hershey–Chase: P = DNA, S = protein** (³²P → DNA, ³⁵S → protein).',
+      '**Avery: DNase stops it** — D for DNA.',
+      '**Pol I-II-III = r-m-t** (rRNA, mRNA, tRNA).',
+      '**Cap = 5′ end, Tail = 3′ end** — pehle cap (C) phir tail (T); 5 pehle, 3 baad me.',
+      '**Stop codons**: U Are Annoying (UAA), U Are Gone (UAG), U Go Away (UGA).',
+      '**Initiation → Elongation → Termination** (I-E-T) for both transcription and translation; σ initiates, ρ terminates.',
+      '**lac: i-z-y-a** → repressor, β-gal, permease, transacetylase. “**I Zinda Yaad Aa**”.',
+      '**Fingerprinting: I-D-E-B-H-A**.',
+      '**Template = 3′→5′ = “t” read by enzyme; Coding = 5′→3′ = same as RNA**.'
+    ],
+    oneliners: [
+      'DNA = long polymer of deoxyribonucleotides; length in bp is characteristic of organism.',
+      'Nucleoside = base + sugar (1′C, N-glycosidic); nucleotide = + phosphate (5′C); chain via 3′–5′ phosphodiester.',
+      'RNA: extra 2′-OH, uracil (thymine = 5-methyl uracil).',
+      'Watson–Crick 1953 used Wilkins–Franklin X-ray; Chargaff A=T, G=C.',
+      'Double helix: antiparallel, right-handed, pitch 3.4 nm, 10 bp/turn, A=T (2), G≡C (3).',
+      'Central dogma: DNA → RNA → protein; reverse transcription in some viruses.',
+      'Prokaryotic DNA in nucleoid (loops); eukaryotic: histones (K, R) octamer → nucleosome (~200 bp) → chromatin.',
+      'Euchromatin = light, active; heterochromatin = dark, inactive.',
+      'Griffith: S (smooth, virulent) vs R (rough); heat-killed S + live R kills mice → transformation.',
+      'Avery et al.: DNA is transforming principle (DNase inhibits).',
+      'Hershey–Chase 1952: ³²P/³⁵S; DNA enters bacteria.',
+      'DNA better genetic material (stable); RNA better for transmission; RNA first (RNA world).',
+      'Semiconservative replication proved by Meselson–Stahl (¹⁵N/¹⁴N, CsCl) and Taylor (Vicia faba).',
+      'DNA-dependent DNA polymerase: 5′→3′, needs origin; replication fork; continuous (3′→5′ template) and discontinuous (5′→3′ template; ligase).',
+      'Replication in S-phase; failure of cell division after it → polyploidy.',
+      'Transcription unit = promoter + structural gene + terminator; template 3′→5′, coding 5′→3′.',
+      'Bacteria: one RNA polymerase; σ initiates, ρ terminates; no mRNA processing; coupled with translation.',
+      'Eukaryotes: Pol I rRNA, II hnRNA, III tRNA/5S/snRNA; splicing, capping, tailing.',
+      'Exons appear in mature RNA; introns do not (RNA-world antiquity).',
+      'Genetic code: triplet, 61 + 3, degenerate, contiguous, nearly universal, AUG start.',
+      'Frameshift by 1–2 base insertion/deletion; 3 bases keep frame; sickle cell = Glu→Val point mutation.',
+      'tRNA = adapter (anticodon loop + amino acid acceptor end); no tRNA for stop codons; clover-leaf → inverted L.',
+      'Translation: charging (ATP) → initiation at AUG → elongation → termination (release factor); 23S rRNA ribozyme.',
+      'UTRs are at 5′ and 3′ of mRNA and are untranslated.',
+      'Gene regulation: 4 levels in eukaryotes; prokaryote main = transcription initiation.',
+      'lac operon: i, z, y, a; lactose = inducer; repressor inactivated; negative regulation.',
+      'HGP: 1990–2003, DoE + NIH, Wellcome Trust; BAC/YAC; Sanger; EST vs annotation; bioinformatics.',
+      'Human genome 3164.7 Mbp, ~30,000 genes, 99.9% same, <2% coding; Chr1 2968, Y 231; SNPs 1.4 million.',
+      'DNA fingerprinting: VNTR (Jeffreys), Southern blot, PCR; forensic, paternity, diversity; twins identical.'
+    ]
+  };
+
+  function Q(id, q, o, a, why, tag) { return { id: id, q: q, o: o, a: a, why: why, tag: tag }; }
+  CH.quiz = [
+    Q('q1', 'DNA ka ek nucleotide kin 3 components se bana hai?', ['Base, amino acid, phosphate', 'Base, pentose sugar, phosphate', 'Base, hexose, sulphate', 'Sugar, lipid, phosphate'], 1, 'Nitrogenous base + pentose sugar + phosphate.', 'Structure'),
+    Q('q2', 'Kaun sa purine hai?', ['Cytosine', 'Thymine', 'Guanine', 'Uracil'], 2, 'Purines = Adenine, Guanine.', 'Structure'),
+    Q('q3', 'Nitrogenous base aur sugar ke beech kaun si linkage?', ['Phosphodiester', 'N-glycosidic (1′C)', 'Peptide', 'Phosphoester'], 1, 'Base 1′C ke OH se N-glycosidic linkage.', 'Structure'),
+    Q('q4', 'Do nucleotides ke beech linkage?', ['3′–5′ phosphodiester', '2′–5′ glycosidic', '1′–5′ phosphoester', 'Peptide'], 0, '3′–5′ phosphodiester linkage.', 'Structure'),
+    Q('q5', 'Polynucleotide chain ka 5′ end?', ['Free OH of 3′C', 'Free phosphate on 5′ sugar', 'Free base', 'Free amino group'], 1, '5′ end = free phosphate; 3′ end = free OH.', 'Structure'),
+    Q('q6', 'RNA me DNA se ek extra functional group?', ['2′-OH on ribose', '3′-OH on ribose', 'Extra phosphate', 'Methyl on base'], 0, 'Har ribose me 2′-OH; thymine ki jagah uracil.', 'Structure'),
+    Q('q7', 'Chargaff ke hisaab se double-stranded DNA me?', ['A = G, T = C', 'A = T, G = C', 'A + T = G + C', 'A = C, T = G'], 1, 'A:T aur G:C ratio constant = 1.', 'Structure'),
+    Q('q8', 'A–T aur G–C me H-bonds?', ['3 aur 2', '2 aur 3', '2 aur 2', '3 aur 3'], 1, 'A=T: 2, G≡C: 3.', 'Structure'),
+    Q('q9', 'DNA helix ka pitch aur bp distance?', ['0.34 nm; 3.4 nm', '3.4 nm; 0.34 nm', '34 nm; 3.4 nm', '3.4 nm; 3.4 nm'], 1, 'Pitch 3.4 nm; 10 bp/turn → 0.34 nm per bp.', 'Structure'),
+    Q('q10', 'DNA double helix kaisa coil hota hai?', ['Left-handed', 'Right-handed', 'Straight', 'Alternating'], 1, 'Right-handed, anti-parallel.', 'Structure'),
+    Q('q11', 'Purine–pyrimidine pairing se kya hota hai?', ['Distance badalta hai', 'Strands ke beech uniform distance', 'Strands parallel', 'H-bonds hat jaate'], 1, 'Hamesha purine opposite pyrimidine → ~constant distance.', 'Structure'),
+    Q('q12', 'Double helix ko stable kaun banata hai?', ['Sirf H-bonds', 'Sirf phosphate', 'H-bonds + base stacking', 'Histones'], 2, 'H-bonds + base pair stacking.', 'Structure'),
+    Q('q13', 'DNA “nuclein” kisne identify kiya?', ['Meischer', 'Chargaff', 'Griffith', 'Hershey'], 0, 'Friedrich Meischer, 1869.', 'History'),
+    Q('q14', 'Central dogma kisne diya?', ['Watson', 'Crick', 'Nirenberg', 'Jacob'], 1, 'Francis Crick: DNA → RNA → Protein.', 'Central dogma'),
+    Q('q15', 'RNA → DNA flow ko kya kehte hain?', ['Transcription', 'Translation', 'Reverse transcription', 'Replication'], 2, 'Reverse transcription (retroviruses).', 'Central dogma'),
+    Q('q16', 'Human haploid DNA ki length (approx, 0.34 nm/bp)?', ['≈ 1.1 m', '≈ 2.2 m', '≈ 0.5 m', '≈ 10 m'], 0, 'Haploid 3.3 × 10⁹ bp → ≈ 1.1 m; diploid 6.6 × 10⁹ → ≈ 2.2 m (NCERT diploid).', 'Packaging'),
+    Q('q17', 'Histones me kaun se amino acids zyada?', ['Aspartate, glutamate', 'Lysine, arginine', 'Cysteine, methionine', 'Glycine, alanine'], 1, 'Basic residues lysine, arginine → +ve charge.', 'Packaging'),
+    Q('q18', 'Histone octamer me kitne histone molecules?', ['4', '6', '8', '10'], 2, '8 molecules.', 'Packaging'),
+    Q('q19', 'Typical nucleosome me DNA?', ['~20 bp', '~200 bp', '~2000 bp', '~2 million bp'], 1, '~200 bp DNA.', 'Packaging'),
+    Q('q20', 'Beads-on-string me “beads” kya hain?', ['Ribosomes', 'Nucleosomes', 'Plasmids', 'Chromosomes'], 1, 'Nucleosomes = chromatin ka repeating unit.', 'Packaging'),
+    Q('q21', 'Transcriptionally active chromatin?', ['Heterochromatin', 'Euchromatin', 'Dono', 'Koi nahi'], 1, 'Euchromatin loose, light-stained, active.', 'Packaging'),
+    Q('q22', 'Prokaryote me DNA ka region?', ['Nucleolus', 'Nucleoid', 'Nuclear envelope', 'Cytoskeleton'], 1, 'Nucleoid; large loops.', 'Packaging'),
+    Q('q23', 'Griffith experiment me virulent strain?', ['R strain', 'S strain (smooth)', 'Dono', 'Koi nahi'], 1, 'S strain polysaccharide coat → virulent.', 'Experiments'),
+    Q('q24', 'Heat-killed S + live R ka result?', ['Mice zinda', 'Mice mare; live S mila', 'Mice mare; R mila', 'Koi effect nahi'], 1, 'Transformation: R → S, mice died.', 'Experiments'),
+    Q('q25', 'Avery et al. me DNase ka effect?', ['Transformation badha', 'Transformation inhibit', 'Koi effect nahi', 'Virulence badha'], 1, 'DNase DNA digest → transformation inhibited.', 'Experiments'),
+    Q('q26', 'Hershey–Chase: DNA label?', ['³⁵S', '³²P', '¹⁵N', '¹⁴C'], 1, '³²P (DNA me phosphorus).', 'Experiments'),
+    Q('q27', 'Hershey–Chase: protein label?', ['³²P', '³⁵S', '³H', '¹⁵N'], 1, '³⁵S (protein me sulfur).', 'Experiments'),
+    Q('q28', 'Blender ka kaam?', ['Bacteria ko todna', 'Viral coats alag karna', 'DNA cut karna', 'Phage ko mar dena'], 1, 'Agitation se coats bacteria se alag.', 'Experiments'),
+    Q('q29', 'Hershey–Chase me radioactive bacteria kis label wale phage se?', ['³⁵S', '³²P', 'Dono', 'Koi nahi'], 1, '³²P DNA andar gaya.', 'Experiments'),
+    Q('q30', 'RNA genetic material kinme?', ['TMV, QB phage', 'E. coli, yeast', 'Lambda, φX174', 'Human, mouse'], 0, 'TMV aur QB bacteriophage.', 'Genetic material'),
+    Q('q31', 'DNA ko stable banane wale factors?', ['2′-OH, uracil', 'No 2′-OH, thymine, double strand', 'Single strand', 'Catalytic'], 1, 'Deoxyribose (no 2′-OH), thymine, complementary strand.', 'Genetic material'),
+    Q('q32', 'RNA viruses zyada tezi se evolve kyun?', ['Large genome', 'RNA unstable → faster mutation', 'DNA repair', 'Histones'], 1, 'RNA unstable → high mutation rate.', 'Genetic material'),
+    Q('q33', 'Pehla genetic material?', ['DNA', 'Protein', 'RNA', 'Lipid'], 2, 'RNA world hypothesis.', 'RNA world'),
+    Q('q34', 'Semiconservative replication proof kisne diya?', ['Hershey–Chase', 'Meselson–Stahl', 'Griffith', 'Avery'], 1, 'Meselson & Stahl, 1958, E. coli.', 'Replication'),
+    Q('q35', 'Meselson–Stahl me ¹⁵N hai?', ['Radioactive', 'Heavy non-radioactive isotope', 'Light isotope', 'Phosphorus'], 1, 'Density se alag.', 'Replication'),
+    Q('q36', '20 min baad (Gen I) DNA density?', ['Heavy', 'Hybrid', 'Light', 'Heavy + light'], 1, 'Sab hybrid (¹⁵N/¹⁴N).', 'Replication'),
+    Q('q37', 'Vicia faba experiment kisne kiya, kis se?', ['Taylor; radioactive thymidine', 'Meselson; ¹⁵N', 'Griffith; mice', 'Hershey; ³⁵S'], 0, 'Taylor et al. (1958).', 'Replication'),
+    Q('q38', 'DNA polymerase direction?', ['3′→5′', '5′→3′', 'Dono', 'Random'], 1, 'New strand 5′→3′.', 'Replication'),
+    Q('q39', 'Lagging strand template aur fragments ko kaun join karta hai?', ['3′→5′; helicase', '5′→3′; DNA ligase', '5′→3′; polymerase', '3′→5′; ligase'], 1, 'Discontinuous on 5′→3′ template; ligase.', 'Replication'),
+    Q('q40', 'Replication kahan se shuru?', ['Promoter', 'Origin of replication', 'Terminator', 'Operator'], 1, 'Origin of replication (ori).', 'Replication'),
+    Q('q41', 'dNTPs ka dual role?', ['Substrate + energy', 'Enzyme + inhibitor', 'Primer + template', 'Structural + hormone'], 0, 'Substrate aur high-energy phosphates.', 'Replication'),
+    Q('q42', 'Polyploidy ka NCERT cause?', ['Replication fail', 'Cell division fail after replication', 'Transcription error', 'Gene deletion'], 1, 'Replication ke baad cell division fail.', 'Replication'),
+    Q('q43', 'Transcription unit?', ['Origin–gene–ligase', 'Promoter–structural gene–terminator', 'Operator–repressor–gene', 'Exon–intron–cap'], 1, 'Promoter + structural gene + terminator.', 'Transcription'),
+    Q('q44', 'Template strand polarity?', ['5′→3′', '3′→5′', 'Dono', 'Koi nahi'], 1, '3′→5′ read by RNA polymerase.', 'Transcription'),
+    Q('q45', 'Coding strand 5′-TACG-3′ ho to mRNA?', ['5′-UACG-3′', '5′-AUGC-3′', '3′-AUGC-5′', '5′-GCAU-3′'], 0, 'mRNA = coding strand with T → U.', 'Transcription'),
+    Q('q46', 'Dono strands transcribe na hone ka reason?', ['Different proteins + double stranded RNA', 'Energy', 'Ribosomes', 'Histones'], 0, 'Different RNA/protein; dsRNA blocks translation.', 'Transcription'),
+    Q('q47', 'Promoter location?', ['3′ downstream', '5′ upstream of structural gene', 'Inside gene', 'On template only'], 1, 'Upstream (5′) of structural gene.', 'Transcription'),
+    Q('q48', 'σ factor?', ['Termination factor', 'Initiation factor', 'Elongation enzyme', 'Release factor'], 1, 'σ initiation; ρ termination.', 'Transcription'),
+    Q('q49', 'Bacteria me RNA polymerases?', ['One', 'Two', 'Three', 'Five'], 0, 'Single DNA-dependent RNA polymerase.', 'Transcription'),
+    Q('q50', 'Pol III ka product?', ['28S rRNA', 'hnRNA', 'tRNA, 5S rRNA, snRNA', 'Primer'], 2, 'Pol III: tRNA, 5S rRNA, snRNAs.', 'Transcription'),
+    Q('q51', 'hnRNA kis se banta?', ['Pol I', 'Pol II', 'Pol III', 'Primase'], 1, 'Pol II.', 'Transcription'),
+    Q('q52', 'Capping?', ['3′ methyl G', '5′ methyl guanosine triphosphate', '3′ poly A', '5′ poly A'], 1, '5′ cap = methyl guanosine triphosphate.', 'Processing'),
+    Q('q53', 'Poly-A tail ki length?', ['20–30', '200–300', '2000–3000', '2–3'], 1, '200–300 adenylates, template-independent.', 'Processing'),
+    Q('q54', 'Exons?', ['Removed during splicing', 'Appear in mature RNA', 'Regulatory', 'tRNA genes'], 1, 'Exons appear in mature RNA.', 'Processing'),
+    Q('q55', 'Bacterial mRNA?', ['Capped', 'Spliced', 'Needs no processing', 'Poly-A tailed'], 2, 'No processing; coupled with translation.', 'Processing'),
+    Q('q56', 'Cistron?', ['DNA segment coding polypeptide', 'Intron', 'Promoter', 'tRNA'], 0, 'Segment coding a polypeptide.', 'Gene'),
+    Q('q57', 'Polycistronic mostly?', ['Eukaryotes', 'Bacteria', 'Viruses only', 'Plants'], 1, 'Bacteria (e.g., lac operon).', 'Gene'),
+    Q('q58', 'Genetic code me amino acids ko code karne wale aur stop codons ki sankhya?', ['61 aur 3', '64 aur 0', '20 aur 4', '60 aur 4'], 0, '64 = 61 sense + 3 stop (UAA, UAG, UGA).', 'Genetic code'),
+    Q('q59', 'Genetic code ke founder-triplet proposal?', ['Gamow', 'Khorana', 'Nirenberg', 'Ochoa'], 0, 'George Gamow, physicist.', 'Genetic code'),
+    Q('q60', 'Cell-free protein synthesis se code decipher?', ['Nirenberg', 'Khorana', 'Sanger', 'Jacob'], 0, 'Marshall Nirenberg.', 'Genetic code'),
+    Q('q61', 'Degenerate code?', ['One codon, many amino acids', 'One amino acid, many codons', 'No stop codon', 'Overlapping'], 1, 'Multiple codons per amino acid.', 'Genetic code'),
+    Q('q62', 'UGG codes?', ['Met', 'Trp', 'Stop', 'Phe'], 1, 'UGG = Trp (UGA = stop).', 'Genetic code'),
+    Q('q63', 'AUG?', ['Stop', 'Methionine and start', 'Only Trp', 'Only start'], 1, 'Dual function.', 'Genetic code'),
+    Q('q64', 'AUG UUU UUC translates to?', ['Met-Phe-Phe', 'Met-Leu-Phe', 'Met-Phe-Leu', 'Phe-Phe-Phe'], 0, 'AUG Met, UUU Phe, UUC Phe.', 'Genetic code'),
+    Q('q65', 'Code universal exceptions?', ['Mitochondria, some protozoans', 'Bacteria', 'Humans', 'Plants only'], 0, 'Mitochondrial codons; some protozoans.', 'Genetic code'),
+    Q('q66', '1-base insertion?', ['Frameshift', 'Silent', 'Frame intact', 'Nonsense always'], 0, 'Reading frame shifts.', 'Mutation'),
+    Q('q67', '3-base insertion?', ['Frameshift', 'Frame intact; extra amino acid', 'Stop', 'Deletion'], 1, 'Codon added, frame same.', 'Mutation'),
+    Q('q68', 'Sickle cell mutation?', ['Frameshift in globin', 'Point mutation Glu→Val (β-globin)', 'Chromosome deletion', 'Aneuploidy'], 1, 'Single base-pair change.', 'Mutation'),
+    Q('q69', 'tRNA parts?', ['Anticodon loop + acceptor end', 'Promoter + terminator', 'Cap + tail', 'Operator + repressor'], 0, 'Adapter.', 'tRNA'),
+    Q('q70', 'Anticodon of codon AGU?', ['UCA', 'TCA', 'AGU', 'ACU'], 0, 'Complementary: 5′AGU3′ ↔ 3′UCA5′.', 'tRNA'),
+    Q('q71', 'Stop codons ke liye tRNA?', ['Hota hai', 'Nahi hota', 'Sirf bacteria me', 'Initiator tRNA'], 1, 'No tRNA for stop codons.', 'tRNA'),
+    Q('q72', 'tRNA ka actual 3D shape?', ['Clover-leaf', 'Inverted L', 'Helix', 'Sphere'], 1, 'Clover-leaf = 2D; actual inverted L.', 'tRNA'),
+    Q('q73', 'tRNA charging me energy?', ['GTP', 'ATP', 'NADH', 'FAD'], 1, 'ATP-activated amino acid.', 'Translation'),
+    Q('q74', 'Ribozyme in bacteria ribosome?', ['16S rRNA', '23S rRNA', '5S rRNA', 'mRNA'], 1, '23S rRNA catalyses peptide bond.', 'Translation'),
+    Q('q75', 'Start codon kaun recognise karta?', ['Release factor', 'Initiator tRNA', 'σ factor', 'Ligase'], 1, 'Initiator tRNA at AUG.', 'Translation'),
+    Q('q76', 'UTR?', ['Translated', 'Untranslated regions at 5′ and 3′', 'Introns', 'Promoter'], 1, 'Untranslated regions (efficient translation).', 'Translation'),
+    Q('q77', 'Translation terminate kaun karta?', ['tRNA', 'Release factor', 'Ligase', 'σ'], 1, 'Release factor binds stop codon.', 'Translation'),
+    Q('q78', 'Eukaryote gene regulation levels?', ['Only transcription', '4 levels', '2 levels', 'Only translation'], 1, 'Transcription, processing, transport, translation.', 'Regulation'),
+    Q('q79', 'Operon?', ['Single gene unit', 'Group of genes with common promoter/regulation', 'Enzyme', 'Terminator'], 1, 'Polycistronic genes + regulatory.', 'Regulation'),
+    Q('q80', 'lac operon regulatory gene?', ['z', 'y', 'i', 'a'], 2, 'i codes repressor.', 'lac operon'),
+    Q('q81', 'z gene?', ['Permease', 'β-galactosidase', 'Repressor', 'Transacetylase'], 1, 'β-galactosidase.', 'lac operon'),
+    Q('q82', 'Inducer?', ['Glucose', 'Galactose', 'Lactose / allolactose', 'Repressor'], 2, 'Lactose (allolactose).', 'lac operon'),
+    Q('q83', 'Lactose absent → repressor?', ['Binds operator', 'Inactive', 'Binds inducer', 'Binds promoter only'], 0, 'Blocks RNA polymerase.', 'lac operon'),
+    Q('q84', 'lac operon regulation kaisa?', ['Positive only', 'Negative regulation by repressor', 'None', 'Translational'], 1, 'NCERT: negative regulation.', 'lac operon'),
+    Q('q85', 'Lactose khatam hone par?', ['Operon ON rahega', 'Repressor wapas operator se bind → OFF', 'Permease banega', 'i gene band'], 1, 'No inducer → repressor active.', 'lac operon'),
+    Q('q86', 'Assertion (A): Hershey–Chase me ³²P se bacteria radioactive mile. Reason (R): DNA me phosphorus hota hai, protein me nahi.', ['A, R sahi; R sahi explanation', 'A, R sahi; R explanation nahi', 'A sahi, R galat', 'A galat, R sahi'], 0, 'DNA phosphorus-containing → label.', 'Experiments'),
+    Q('q87', 'Assertion (A): Genetic code degenerate hai. Reason (R): Ek codon kai amino acids code karta hai.', ['A, R sahi; R explanation', 'A, R sahi; R explanation nahi', 'A sahi, R galat', 'A galat, R sahi'], 2, 'Degenerate = ek amino acid ke kai codons; codon unambiguous.', 'Genetic code'),
+    Q('q88', 'Statement I: HGP 2003 me complete hua. Statement II: Chromosome 1 ki sequencing May 2006 me complete hui.', ['Dono sahi', 'Sirf I sahi', 'Sirf II sahi', 'Dono galat'], 0, 'NCERT facts.', 'HGP'),
+    Q('q89', 'HGP me BAC?', ['Bacterial artificial chromosome', 'Bacterial acid compound', 'Basic assembly code', 'Binary assay chip'], 0, 'BAC & YAC vectors.', 'HGP'),
+    Q('q90', 'Humans me DNA similarity?', ['90%', '99.9%', '50%', '75%'], 1, '99.9% same.', 'HGP'),
+    Q('q91', 'Sabse bada human gene?', ['Insulin', 'Dystrophin', 'Globin', 'Histone'], 1, '2.4 million bases.', 'HGP'),
+    Q('q92', 'VNTR?', ['Coding gene', 'Mini-satellite repeats; fingerprinting probe', 'tRNA', 'Operator'], 1, 'Variable number of tandem repeats.', 'Fingerprinting'),
+    Q('q93', 'DNA fingerprinting developer?', ['Alec Jeffreys', 'Sanger', 'Khorana', 'Franklin'], 0, 'Alec Jeffreys.', 'Fingerprinting'),
+    Q('q94', 'Identical twins?', ['Different fingerprints', 'Same fingerprint', 'Random', 'No bands'], 1, 'Monozygotic twins exception.', 'Fingerprinting'),
+    Q('q95', 'Polymorphism threshold?', ['> 0.01', '> 0.5', '> 0.1', '> 0.001'], 0, 'Frequency greater than 0.01.', 'Fingerprinting'),
+    Q('q96', 'Fingerprinting me restriction enzyme step?', ['Hybridisation', 'Digestion', 'Autoradiography', 'Blotting'], 1, 'Digestion by restriction endonucleases.', 'Fingerprinting')
+  ];
+
+  CH.ncertQs = [
+    { q: '1. Nitrogenous bases aur nucleosides me group karo: Adenine, Cytidine, Thymine, Guanosine, Uracil, Cytosine.', a: '**Nitrogenous bases**: Adenine, Thymine, Uracil, Cytosine. **Nucleosides**: Cytidine, Guanosine.' },
+    { q: '2. Double-stranded DNA me 20% cytosine ho to adenine kitna %?', a: 'C = 20% → **G = 20%** (G = C). G + C = 40%, so A + T = 60% → **A = 30%** (A = T).' },
+    { q: '3. One strand 5′-ATGCATGCATGCATGCATGCATGCATGC-3′. Complementary strand 5′→3′?', a: 'Complement (3′→5′) = TACGTACG… ; 5′→3′ me likha: **5′-GCATGCATGCATGCATGCATGCATGCAT-3′** (reverse complement).' },
+    { q: '4. Coding strand 5′-ATGCATGCATGCATGCATGCATGCATGC-3′. mRNA sequence?', a: 'mRNA coding strand jaisa (T → U): **5′-AUGCAUGCAUGCAUGCAUGCAUGCAUGC-3′**.' },
+    { q: '5. Kaun si property ne Watson–Crick ko semiconservative replication suggest karwayi?', a: '**Specific base pairing / complementarity** — ek strand ka sequence doosre ko determine karta hai, isliye har parental strand template ban kar identical daughter DNA bana sakta hai (har DNA = 1 parental + 1 new strand).' },
+    { q: '6. Template (DNA/RNA) aur product (DNA/RNA) ke hisaab se nucleic acid polymerases?', a: '(1) **DNA-dependent DNA polymerase** (DNA → DNA). (2) **DNA-dependent RNA polymerase** (DNA → RNA). (3) **RNA-dependent DNA polymerase** = reverse transcriptase (RNA → DNA). (4) **RNA-dependent RNA polymerase** (RNA → RNA) [Extra: RNA viruses].' },
+    { q: '7. Hershey–Chase ne DNA aur protein ko kaise differentiate kiya?', a: 'Viruses ko **³²P** (DNA label; DNA me P) aur **³⁵S** (protein label; protein me S) medium me ugaya. Infection ke baad **blender** se coats alag, **centrifuge** se separate. **³²P** bacteria me mila (DNA enter), **³⁵S** supernatant me (protein nahi gaya).' },
+    { q: '8. Differentiate: (a) Repetitive DNA vs Satellite DNA (b) mRNA vs tRNA (c) Template vs coding strand', a: '(a) **Repetitive DNA** = chhota DNA stretch kai baar repeat. **Satellite DNA** = repetitive DNA jo density-gradient me bulk DNA ke alag chhote peaks banata hai; micro/mini-satellite types. (b) **mRNA** codons ke saath protein template; **tRNA** adapter (anticodon + amino acid), clover-leaf/inverted L. (c) **Template**: 3′→5′, RNA polymerase isse padhta; **coding**: 5′→3′, sequence RNA jaisa (T/U), displaced.' },
+    { q: '9. Translation me ribosome ke do essential roles?', a: '(1) **mRNA se bind** karke **platform** deta hai; do charged tRNAs ko paas laata hai (large subunit ke 2 sites). (2) **Peptide bond formation catalyse** (23S rRNA ribozyme in bacteria); **ribosome mRNA par move** karta hai.' },
+    { q: '10. Lactose ke saath induced lac operon kuch der baad shut kyun?', a: 'Lactose β-galactosidase se **hydrolyse** ho jaata hai (glucose + galactose) → **inducer khatam** → repressor active hokar **operator se bind** → transcription band. (Lactose present = operon ON.)' },
+    { q: '11. Function (1–2 lines): (a) Promoter (b) tRNA (c) Exons', a: '(a) **Promoter**: RNA polymerase ka binding site; transcription initiate; template/coding strand define. (b) **tRNA**: adapter — anticodon se codon padhta + specific amino acid laata. (c) **Exons**: coding/expressed sequences jo mature RNA me aate hain.' },
+    { q: '12. HGP ko mega project kyun kehte hain?', a: 'Genome ~3 × 10⁹ bp; cost **$3/bp → ~US$ 9 billion**; data storage ~**3300 books** (1000 letters × 1000 pages); **13-year** project, kai countries; high-speed computing + **bioinformatics**.' },
+    { q: '13. DNA fingerprinting kya hai? Applications?', a: 'Repetitive (VNTR) non-coding DNA ke **polymorphism** ke basis par do individuals ke DNA ki **quick comparison** (band pattern). **Applications**: forensic science, paternity testing, population/genetic diversity study.' },
+    { q: '14. Briefly: (a) Transcription (b) Polymorphism (c) Translation (d) Bioinformatics', a: '(a) DNA ke ek strand se RNA banana (complementarity, A–U). (b) Genetic level variation; inheritable mutation population me frequency > 0.01. (c) mRNA ke codons ke hisaab se amino acids ka polymerisation → polypeptide (ribosome + tRNA). (d) Biological data (genome sequences) ke store/retrieve/analysis ke computer-based tools; HGP se grow hua.' }
+  ];
+
+  /* ---------- 🔗 LINK & THINK ---------- */
+  CH.link = {
+    intro: 'NEET me marks wahan katte hain jahan **ek chapter ka concept doosre chapter se judta hai**. Neeche har card me: 🔗 link, 🤔 socho (answer tap karke dekho) aur ⚠️ “students yahan miss karte hain”.',
+    map: [
+      ['Principles of Inheritance & Variation (Ch 4)', 'Mendel, alleles, mutation, sickle cell, sex-linked, chromosomal disorders', 'Gene = DNA segment; allele = same locus ke variants; mutation (point, frameshift) yahin molecular level par samjhi jaati hai.'],
+      ['Cell Cycle & Cell Division (XI)', 'S-phase, G1/G2, metaphase chromosomes, cytokinesis', 'Replication S-phase me; chromatin → chromosome metaphase me; cytokinesis fail → polyploidy.'],
+      ['Cell: The Unit of Life (XI)', 'Nucleus, nucleolus, ribosomes (70S/80S), organelle DNA', 'rRNA nucleolus me (Pol I); ribosome subunits; mitochondria ke apne codon exceptions.'],
+      ['Biomolecules (XI)', 'Nucleotides, amino acids, enzymes, peptide bond, ribozyme', 'Peptide bond, Lys/Arg, Cys/Met (S), enzyme specificity, ribozyme (RNA enzyme).'],
+      ['Evolution (XII)', 'Chemical evolution, mutation, speciation, molecular homology', 'RNA world, DNA from RNA, universal code = common ancestry, polymorphism → evolution.'],
+      ['Biotechnology: Principles & Processes (Ch 9)', 'Vectors, ori, restriction enzymes, PCR, electrophoresis, cloning', 'ori = replication origin; PCR = DNA polymerase; RFLP/VNTR blot; BAC/YAC; lacZ (blue-white).'],
+      ['Biotechnology & Its Applications', 'Transgenics, RNAi, gene therapy, insulin, diagnostics', 'RNAi = gene silencing (mRNA); cDNA from mRNA (reverse transcriptase); DNA probes.'],
+      ['Human Health & Disease', 'Genetic disorders, cancer, HIV/AIDS', 'HIV = retrovirus (RNA → DNA); mutations → cancer; genetic disease = gene mutations.'],
+      ['Reproduction chapters', 'Gametes, meiosis, fertilisation, twins', 'Germ-line mutations are inherited; identical twins = same fingerprint; paternity = Mendelian inheritance of VNTR.'],
+      ['Biodiversity & Conservation', 'Genetic, species, ecosystem diversity', 'DNA fingerprinting measures population/genetic diversity.'],
+      ['Chemical Coordination (XI) / Development', 'Hormone action, differentiation', 'Steroid hormones alter gene expression; differentiation = differential gene regulation.'],
+      ['Physics + Chemistry', 'Isotopes, centrifugation, X-ray, electrophoresis, H-bonds', '¹⁵N/³²P/³⁵S isotopes; CsCl sedimentation; X-ray diffraction; DNA −ve charge → gel; H-bond counts.']
+    ],
+    cards: [
+      { id: 'l1', t: 'Principles of Inheritance & Variation (Ch 4) — mutation, alleles, polymorphism', emoji: '🧬', c: '244,63,94', with: 'Genetics',
+        links: [
+          '**Mendel ke “factors” = genes = DNA segments.** Ye chapter batata hai gene **kya hai** aur **kaise express** hota hai (DNA → RNA → protein → trait).',
+          '**Allele** (Ch 4) = ek locus ke variants → **DNA polymorphism** ki definition me yahi word (frequency > 0.01).',
+          '**Sickle cell anaemia**: Ch 4 me autosomal recessive disorder; yahan **molecular cause = single base change (Glu → Val) in β-globin**. Dono chapter se poochha jaata hai.',
+          '**Point vs frameshift vs chromosomal mutation**: Ch 4 ki chromosomal aberrations (deletion, aneuploidy, polyploidy) ke saath yahan point/frameshift. **Polyploidy** = replication ke baad cell division fail.',
+          '**Dystrophin** (largest human gene, X-linked) ↔ **Duchenne muscular dystrophy** (X-linked recessive). **Y chromosome** = fewest genes (231) ↔ sex determination.',
+          '**Paternity test**: bachche ko **ek allele (VNTR band) maa se, ek pita se** — Mendelian inheritance + DNA fingerprinting.',
+          '**Germ-line mutation** inheritable; **somatic mutation** nahi — Ch 4 ke mutation + gametogenesis ka link.'
+        ],
+        miss: 'Students sickle cell ko “frameshift” ya “chromosomal” bata dete hain. Sahi: **point (substitution) mutation**, β-globin gene.',
+        think: { q: 'Ek gene me 3 consecutive bases delete hue (codon boundary par) vs 1 base delete hua. Kis case me protein zyada damaged hoga aur kyun?', a: '**1-base deletion** me **reading frame shift** hota hai → deletion point ke baad **saare codons badal** jaate hain (often premature stop). **3-base deletion** me sirf **ek amino acid kam** hota hai, frame intact. Isliye 1-base deletion zyada damaging.' } },
+      { id: 'l2', t: 'Cell Cycle & Cell Division — S-phase, metaphase, polyploidy', emoji: '🔄', c: '56,189,248', with: 'Cell cycle',
+        links: [
+          '**Replication S-phase** me hota hai: G1 (2C) → S (2C → 4C) → G2 (4C). DNA content double hota hai, par **chromosome number same**.',
+          '**Chromatin → chromosome** metaphase par maximum condensed — yahi dekhne ke liye metaphase chosen hota hai (karyotype).',
+          '**Semiconservative**: har **sister chromatid** me ek DNA molecule jisme ek old + ek new strand.',
+          '**Polyploidy**: S-phase ke baad **cytokinesis/karyokinesis fail** → DNA 4C par stuck (Ch 4 chromosomal disorders).',
+          'Replication **sirf ek baar per cell cycle** — meiosis me bhi ek replication, do divisions.'
+        ],
+        miss: 'Students “Meselson–Stahl ki generation” ko cell cycle se nahi jodte: **ek generation = ek S-phase = ek round of replication**.',
+        think: { q: 'Ek cell ¹⁵N-DNA ke saath ¹⁴N medium me 2 cell cycles (generations) divide kare. Ek cell me kitne DNA molecules heavy, hybrid, light milenge (mean per 4 daughter cells ke total)?', a: '2 generations → **4 DNA molecules (per original molecule)**: **0 heavy, 2 hybrid, 2 light**. Gen I: sab hybrid. Gen II: ½ hybrid + ½ light.' } },
+      { id: 'l3', t: 'Cell: The Unit of Life — ribosome, nucleolus, organelle DNA', emoji: '🔬', c: '34,197,94', with: 'Cell',
+        links: [
+          '**Nucleolus** = rRNA synthesis (Pol I) + ribosome subunit assembly. **5S rRNA** nucleolus ke bahar **Pol III** se.',
+          '**Ribosome**: prokaryote **70S (50S + 30S)**, eukaryote **80S (60S + 40S)**; bacteria ka **23S rRNA = ribozyme** [S values Class XI]. NCERT chapter me “large + small subunit”.',
+          '**Mitochondria/chloroplast** me apna **DNA + ribosomes + RNA polymerase** (NCERT: organelle polymerase) → **mitochondrial codon exceptions**.',
+          '**Nucleoid vs nucleus**: prokaryote me **no nuclear envelope** → transcription–translation **coupled**; eukaryote me nucleus me transcription, cytoplasm me translation.',
+          '**Histones** nucleus me; **chromatin/NHC proteins** ↔ chromosome structure.'
+        ],
+        miss: 'Log sochte hain “ribosome = protein-only”. NCERT: **structural RNAs + ~80 proteins**; **rRNA catalytic**.',
+        think: { q: 'Bacteria me translation transcription khatam hone se pehle kyun shuru ho jaata hai, eukaryotes me nahi?', a: 'Bacteria me **nucleus nahi** (same compartment) aur **mRNA ko processing nahi** chahiye → ribosome nascent mRNA par jud sakta hai. Eukaryotes me transcription **nucleus**, processing (cap, splice, tail) ke baad mRNA **cytoplasm** jaata hai.' } },
+      { id: 'l4', t: 'Biomolecules — nucleotides, enzymes, ribozyme, lactose', emoji: '⚗️', c: '245,158,11', with: 'Biomolecules',
+        links: [
+          '**Nucleic acid = nucleotides ka polymer** (Class XI Biomolecules). Chapter 5 uska function hai.',
+          '**Peptide bond** (protein synthesis) ↔ amino acids; **Lys, Arg** = basic (histone); **Cys, Met** = sulfur (³⁵S label).',
+          '**Enzymes**: Biomolecules me “sab enzymes proteins” — par **ribozyme (23S rRNA, splicing RNA)** exception. DNase/RNase/protease = **enzyme specificity** (Avery).',
+          '**lac operon**: lactose = **disaccharide** (galactose + glucose, β-glycosidic) ↔ **β-galactosidase** hydrolysis. **Enzyme induction = substrate se regulation**.',
+          '**High-energy phosphates**: dNTP/ATP ki terminal phosphate energy — bioenergetics.',
+          '**Phosphodiester bond** DNA backbone; **H-bonds** base pairs; **hydrophobic stacking**.'
+        ],
+        miss: 'Hershey–Chase me S **protein** me kyun? — **cysteine aur methionine** me sulfur; DNA me **phosphate backbone** me P.',
+        think: { q: '³⁵S protein ko hi kyun label karta hai? Kaun se amino acids me S hai?', a: '**Cysteine aur methionine** me sulfur hota hai; DNA (sugar–phosphate–base) me sulfur nahi → ³⁵S sirf protein label karta hai.' } },
+      { id: 'l5', t: 'Evolution — RNA world, mutation, universal code', emoji: '🌍', c: '139,92,246', with: 'Evolution',
+        links: [
+          '**Chemical evolution / origin of life**: RNA world (pehla genetic material + catalyst) → DNA (stable) → protein enzymes.',
+          '**Universal genetic code** = **common ancestry** ka molecular evidence (homology at molecular level).',
+          '**Mitochondrial exceptions** ↔ **endosymbiont** (mitochondria prokaryote-origin).',
+          '**Mutation → variation → natural selection**. **RNA viruses** (flu, HIV) **tezi se mutate** → antigenic variation, drug resistance.',
+          '**Polymorphism** populations me allele frequency (**Hardy–Weinberg**) aur **speciation** (NCERT: polymorphisms evolution + speciation me important).',
+          '**SNPs** → human migration/history trace.'
+        ],
+        miss: 'Miller–Urey (chemical evolution) **organic molecules** ka origin; RNA world **informational molecule** ka origin — dono alag hypotheses.',
+        think: { q: 'Agar genetic code universal hai to mitochondria me exceptions kyun? Kaun si evolutionary theory support karti?', a: 'Mitochondria **ancient endosymbiotic bacteria** se bane jinke **apne genome + translation system** hain, jo host se thoda diverge hue → kuch codons ke meaning alag. Ye **endosymbiotic theory** ke saath fit hota hai.' } },
+      { id: 'l6', t: 'Biotechnology: Principles & Processes — vectors, PCR, blotting, lacZ', emoji: '🧪', c: '16,185,129', with: 'Biotech',
+        links: [
+          '**Origin of replication (ori)**: vector me ori ke bina DNA piece propagate nahi hota (NCERT yahin batata hai).',
+          '**PCR**: DNA polymerase + primers + thermal cycling — fingerprinting me **single cell** se bhi DNA amplify (NCERT ref to Ch 9). **Taq polymerase** heat-stable.',
+          '**Restriction endonucleases + gel electrophoresis + blotting + hybridisation** = DNA fingerprinting ke steps (Ch 9 ki technology).',
+          '**BAC, YAC** vectors = HGP me clone karne ke liye; **cloning host** E. coli/yeast.',
+          '**lacZ** (β-galactosidase gene) **insertional inactivation** = **blue-white screening** — lac operon ke gene ka biotech use.',
+          '**Eukaryotic gene bacteria me express** karne ke liye **cDNA** (spliced mRNA → reverse transcriptase): bacteria ke paas **splicing machinery nahi**.',
+          'DNA **negatively charged** → electrophoresis me **anode (+)** ki taraf.'
+        ],
+        miss: 'HGP “sequencing” hai par **cloning (BAC/YAC) + Sanger + computing** — teen technologies. Students sirf “Sanger” yaad rakhte hain.',
+        think: { q: 'Human gene ko E. coli me express karna ho to genomic DNA ke bajaye cDNA kyun use karte hain?', a: 'Human **genomic gene me introns** hote hain; **bacteria introns splice nahi** kar sakte (spliceosome nahi). **mRNA → cDNA** (reverse transcriptase) me introns pehle hi hata hote hain → sahi protein.' } },
+      { id: 'l7', t: 'Biotechnology & Its Applications — RNAi, insulin, gene therapy', emoji: '💊', c: '236,72,153', with: 'Biotech apps',
+        links: [
+          '**RNA interference (RNAi)**: complementary dsRNA **mRNA ko silence** karta hai → **protein nahi bana** (translation-level regulation, Step 20). *Meloidogyne incognita* se bachaav (tobacco).',
+          '**Insulin**: eukaryotic gene ka expression + chain processing (**A, B chains; C peptide removal**) — **post-translational processing**.',
+          '**Gene therapy** (ADA deficiency): **defective gene replace** karne ka molecular logic.',
+          '**Molecular diagnosis**: PCR + DNA probes; **DNA fingerprinting** forensics.',
+          '**Bt toxin gene** — transgene expression ke liye promoter/regulatory sequences (promoter concept).'
+        ],
+        miss: 'RNAi regulation **post-transcriptional** hai — central dogma ke beech me mRNA ko kaat/block karta hai.',
+        think: { q: 'RNAi central dogma ke kis step ko block karta hai?', a: '**mRNA → protein (translation)** ko, kyunki complementary dsRNA se mRNA silence ho jaata hai (mRNA translate nahi hota).' } },
+      { id: 'l8', t: 'Human Health & Disease — retrovirus, cancer, genetic disease', emoji: '🩺', c: '239,68,68', with: 'Health',
+        links: [
+          '**HIV = retrovirus**: ssRNA → **reverse transcriptase** → **cDNA** → host DNA me integrate (proviral DNA) — NCERT ka “RNA → DNA” process.',
+          '**Cancer**: **cell cycle regulation genes** (oncogenes / proto-oncogenes) me mutation; gene regulation breakdown.',
+          '**Genetic disorders**: Mendelian (sickle cell, thalassemia, DMD) = **gene mutations**; **thalassemia = reduced synthesis of globin chain** (regulation/quantity), **sickle cell = quality** (Glu→Val).',
+          '**Mutagens** (UV, X-ray, chemicals) → DNA damage → mutation (repair mechanisms: NCERT ref).',
+          '**Streptococcus pneumoniae** (Griffith) = pneumonia bacterium — infectious disease chapters ka organism.'
+        ],
+        miss: 'Thalassemia vs sickle cell: **quantitative** (globin chains kam) vs **qualitative** (abnormal haemoglobin).',
+        think: { q: 'HIV genome RNA hai par host DNA me kaise integrate hota hai?', a: '**Reverse transcriptase** viral RNA se **DNA copy (cDNA)** banata hai; wo **host genome me integrate** hokar provirus ban jaata hai — phir host machinery se viral RNA/proteins.' } },
+      { id: 'l9', t: 'Reproduction — gametes, twins, paternity', emoji: '👶', c: '168,85,247', with: 'Reproduction',
+        links: [
+          '**Germ cells** ke mutations inheritable; **somatic** nahi. **Sexual reproduction** se polymorphism spread.',
+          '**Identical (monozygotic) twins**: ek zygote → **same DNA fingerprint** (NCERT exception). **Dizygotic twins** alag.',
+          '**Meiosis crossing over + independent assortment** → variation; polymorphism ka reservoir.',
+          '**Paternity test**: **fertilisation** me ek allele (VNTR) maa se, ek pita se.'
+        ],
+        miss: 'Dizygotic twins ka DNA fingerprint **alag** hota hai (sibling jaisa); sirf monozygotic twins same.',
+        think: { q: 'Crime scene sample se fingerprint match ho gaya, par suspect ke monozygotic twin ke saath bhi match aayega — kyun?', a: 'Monozygotic twins **ek hi zygote se** → **identical genome** → **same VNTR pattern**. Isliye sirf DNA fingerprint se unhe alag nahi kiya jaa sakta (NCERT exception).' } },
+      { id: 'l10', t: 'Biodiversity & Conservation — genetic diversity', emoji: '🌿', c: '16,185,129', with: 'Ecology',
+        links: [
+          'Biodiversity ka **genetic level** (ek species me allele/gene diversity) — **DNA fingerprinting** population/genetic diversity measure karta hai.',
+          '**Model organisms** (HGP: yeast, C. elegans, Drosophila, rice, Arabidopsis) — **conservation/agri** applications.',
+          '**Genome sequencing** endangered species ki **genetic diversity** analyse karne me.'
+        ],
+        miss: 'Genetic diversity ek hi species ke **andar** ka variation hai (SNPs, VNTR) — species diversity nahi.',
+        think: { q: 'Kisi endangered species ke population me VNTR pattern bahut similar mile to iska conservation ke liye kya matlab hai?', a: '**Kam genetic diversity** (inbreeding) → disease/environment change ke liye **vulnerable**; conservation me alag-alag populations ke beech gene flow badhana chahiye.' } },
+      { id: 'l11', t: 'Chemical Coordination & Development — gene regulation in action', emoji: '🎛️', c: '59,130,246', with: 'Development',
+        links: [
+          '**Embryo ka development + differentiation** = kai gene sets ka **coordinated regulation** (NCERT 5.8). Har cell me same genome, **alag genes ON**.',
+          '**Steroid hormones** cell me jaakar **receptor** se bind hokar **transcription** badalte hain [Extra link].',
+          '**Plant growth: differentiation, dedifferentiation, redifferentiation** (Plant growth chapter) = gene regulation.',
+          '**Operon concept** — prokaryotic “hormone-like” response to nutrient.'
+        ],
+        miss: 'Differentiation me **DNA badalta nahi**, sirf **kaunsi genes express** hoti hain.',
+        think: { q: 'Neuron aur RBC ka DNA same hai to dono alag kyun dikhte hain?', a: 'Dono me **same genome** hota hai; **differential gene expression** (alag transcription factors, regulation) se alag proteins bante hain → alag structure/function. (RBC me mammals me nucleus bhi nahi.)' } },
+      { id: 'l12', t: 'Physics + Chemistry — isotopes, centrifugation, X-ray, electrophoresis', emoji: '⚛️', c: '56,189,248', with: 'Physics/Chem',
+        links: [
+          '**Isotopes (Chemistry)**: ³²P, ³⁵S **radioactive**; ¹⁵N **stable heavy**. Mass number, neutrons.',
+          '**Centrifugal force (Physics)**: zyada density → tezi se sediment; **CsCl density gradient** me DNA apni density par rukta hai.',
+          '**X-ray diffraction** (Franklin, Wilkins) = **Bragg/wave optics** — helix ki periodicity (3.4 nm) pata chali.',
+          '**Electrophoresis**: DNA **negatively charged** (phosphate) → electric field me **anode**; chhote fragments **zyada door**.',
+          '**H-bond (Chemistry)**: A–T 2, G–C 3 → **G–C rich DNA zyada heat-stable** (melting temperature [Extra]).',
+          '**Electron microscope** (beads-on-string) = resolution (Physics).'
+        ],
+        miss: 'Students “heavy N = radioactive” sochte hain. ¹⁵N **stable** hai; sirf **mass/density** alag.',
+        think: { q: 'Gel electrophoresis me DNA kis electrode ki taraf jaata hai aur kyun?', a: '**Anode (+)** ki taraf, kyunki DNA ke **phosphate groups negatively charged** hain. Chhote fragments zyada door tak.' } }
+    ],
+    missed: [
+      { t: 'mRNA ko complement samajhna', body: 'Coding strand = mRNA jaisa (T→U). **Template ka complement = mRNA**, coding strand ka complement nahi.' },
+      { t: 'AUG vs ATG vs TAC', body: 'mRNA me **AUG**; coding strand me **ATG**; template me **TAC** (3′-TAC-5′).' },
+      { t: 'φX174 “nucleotides” me', body: 'NCERT ne φX174 ki size **nucleotides** me di (single-stranded); lambda **bp** me. Chargaff rule ss me nahi.' },
+      { t: 'Haploid vs diploid', body: '**3.3 × 10⁹ = haploid**, **6.6 × 10⁹ = diploid** (2.2 m calculation); HGP me **3 × 10⁹**, actual **3164.7 Mbp**.' },
+      { t: 'Radioactive vs heavy isotope', body: 'H–C: **³²P/³⁵S radioactive**; M–S: **¹⁵N non-radioactive**; Taylor: **radioactive thymidine**.' },
+      { t: 'Promoter defines strands', body: 'Promoter ki **presence/position** se template vs coding decide hota hai (switch with terminator → reverse).' },
+      { t: 'Poly-A tail template-independent', body: 'DNA me poly-T nahi hota; tail enzymatically add hoti hai.' },
+      { t: 'No tRNA for stop codons', body: 'Termination **release factor** karta hai.' },
+      { t: 'i = inhibitor', body: 'lac operon ka **i** repressor gene, constitutive — inducer nahi.' },
+      { t: 'Sanger ke do kaam', body: 'DNA sequencing method **aur** protein amino-acid sequencing (NCERT remark).' },
+      { t: 'Reverse transcription ≠ RNA replication', body: 'RNA → **DNA**. RNA → RNA = RNA-dependent RNA polymerase.' },
+      { t: 'Twins', body: 'Monozygotic = same fingerprint; **dizygotic = different**.' },
+      { t: 'Genes 20–25k vs 30k', body: 'NCERT goal me 20,000–25,000; salient features me ~30,000 — option ke hisaab se context dekho.' },
+      { t: 'Operon = bacteria', body: 'Eukaryotes me operon nahi (NCERT); monocistronic + split genes.' },
+      { t: 'Euchromatin/heterochromatin = staining', body: 'Light = active (eu), dark = inactive (hetero).' }
+    ]
+  };
+
+  /* ---------- 🎬 3D & ANIMATION widgets (self-contained, no libraries) ---------- */
+  var VZ = {};
+  VZ.h = function (tag, css, html) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
+  VZ.btn = function (label, fn, c) {
+    var b = VZ.h('button', '', label); b.type = 'button'; b.className = 'nc-btn'; if (c) b.style.setProperty('--c', c);
+    b.onclick = fn; return b;
+  };
+  VZ.row = function () { return VZ.h('div', 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0'); };
+  VZ.canvas = function (host, w, hh) {
+    var cv = VZ.h('canvas', 'width:100%;max-width:' + w + 'px;display:block;margin:0 auto;border-radius:12px;background:#0b1020;border:1px solid rgba(var(--c),.45);touch-action:none');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = w * dpr; cv.height = hh * dpr; cv.style.aspectRatio = w + ' / ' + hh;
+    var ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    host.appendChild(cv);
+    return { cv: cv, ctx: ctx, w: w, h: hh };
+  };
+  VZ.note = function (host, html) { var n = VZ.h('div', 'font-size:12px;line-height:1.7;margin-top:8px;color:var(--muted)', html); host.appendChild(n); return n; };
+  VZ.loop = function (host, fn) {
+    var stop = false;
+    (function tick(t) { if (stop || !host.isConnected) return; try { fn(t); } catch (e) { console.error(e); return; } requestAnimationFrame(tick); })(0);
+    return function () { stop = true; };
+  };
+  VZ.COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
+  VZ.BASECOL = { A: '#f59e0b', T: '#8b5cf6', G: '#22c55e', C: '#38bdf8', U: '#f472b6' };
+  /* standard genetic code, order U C A G */
+  VZ.AA3 = { F: 'Phe', L: 'Leu', S: 'Ser', Y: 'Tyr', C: 'Cys', W: 'Trp', P: 'Pro', H: 'His', Q: 'Gln', R: 'Arg', I: 'Ile', M: 'Met', T: 'Thr', N: 'Asn', K: 'Lys', V: 'Val', A: 'Ala', D: 'Asp', E: 'Glu', G: 'Gly', '*': 'Stop' };
+  VZ.CODE = (function () {
+    var s = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG', b = 'UCAG', m = {}, i, j, k;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) for (k = 0; k < 4; k++) m[b[i] + b[j] + b[k]] = s[16 * i + 4 * j + k];
+    return m;
+  })();
+  VZ.translate = function (rna, stopAtStop) {
+    var out = [], i, c, a;
+    for (i = 0; i + 2 < rna.length; i += 3) { c = rna.substr(i, 3); a = VZ.CODE[c]; if (!a) break; if (a === '*') { out.push('*'); if (stopAtStop) break; } else out.push(a); }
+    return out;
+  };
+  VZ.aaName = function (a) { return VZ.AA3[a] || a; };
+
+  /* ===== 1. 3-D DNA helix ===== */
+  function mountHelix(host) {
+    var N = 20, seq = 'ATGCATGCATGCATGCATGC';
+    var C = VZ.canvas(host, 560, 400), ctx = C.ctx, W = C.w, H = C.h;
+    var st = { yaw: 0.6, auto: true, labels: false, open: 0, drag: false, lx: 0 };
+    var R = 1.45, DY = 0.33, OFF = 2.5;
+    var row = VZ.row();
+    var bAuto = VZ.btn('⏸ Auto-rotate', function () { st.auto = !st.auto; bAuto.textContent = st.auto ? '⏸ Auto-rotate' : '▶ Auto-rotate'; });
+    var bLab = VZ.btn('🏷️ Labels + H-bonds', function () { st.labels = !st.labels; });
+    var sl = VZ.h('input'); sl.type = 'range'; sl.min = 0; sl.max = 100; sl.value = 0; sl.style.cssText = 'flex:1;min-width:120px'; sl.oninput = function () { st.open = sl.value / 100; };
+    row.appendChild(bAuto); row.appendChild(bLab); row.appendChild(VZ.h('span', 'font-size:11px;color:var(--muted)', 'Unwind (replication fork) →')); row.appendChild(sl);
+    host.insertBefore(row, C.cv);
+    C.cv.addEventListener('pointerdown', function (e) { st.drag = true; st.lx = e.clientX; try { C.cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    C.cv.addEventListener('pointerup', function () { st.drag = false; });
+    C.cv.addEventListener('pointermove', function (e) { if (!st.drag) return; st.yaw += (e.clientX - st.lx) * 0.012; st.lx = e.clientX; });
+    function P(x, y, z) {
+      var cs = Math.cos(st.yaw), sn = Math.sin(st.yaw);
+      var x1 = x * cs + z * sn, z1 = -x * sn + z * cs, f = 18, k = f / (f - z1), s = 50;
+      return { x: W / 2 + x1 * s * k, y: H / 2 - y * s * k, z: z1, k: k };
+    }
+    VZ.loop(host, function () {
+      if (st.auto && !st.drag) st.yaw += 0.012;
+      ctx.clearRect(0, 0, W, H);
+      var items = [], i, yc = (N - 1) * DY / 2, openRows = Math.round(st.open * (N - 1));
+      for (i = 0; i < N; i++) {
+        var th = i * 2 * Math.PI / 10, y = i * DY - yc, isOpen = i >= N - openRows;
+        var r1 = R, r2 = R;
+        var ox = isOpen ? 0.5 + 0.2 * (i - (N - openRows)) : 0;
+        var a = P(r1 * Math.cos(th) + ox, y, -r1 * Math.sin(th));
+        var b = P(r2 * Math.cos(th + OFF) - ox, y, -r2 * Math.sin(th + OFF));
+        var b1 = seq[i], b2 = VZ.COMP[b1];
+        items.push({ t: 'rung', a: a, b: b, b1: b1, b2: b2, open: isOpen, z: (a.z + b.z) / 2, i: i });
+        items.push({ t: 'ph', p: a, col: '#38bdf8', z: a.z });
+        items.push({ t: 'ph', p: b, col: '#f472b6', z: b.z });
+        if (i > 0) {
+          var pth = (i - 1) * 2 * Math.PI / 10, py = (i - 1) * DY - yc, pOpen = (i - 1) >= N - openRows;
+          var pr = R, pox = pOpen ? 0.5 + 0.2 * ((i - 1) - (N - openRows)) : 0;
+          var a0 = P(pr * Math.cos(pth) + pox, py, -pr * Math.sin(pth));
+          var b0 = P(pr * Math.cos(pth + OFF) - pox, py, -pr * Math.sin(pth + OFF));
+          items.push({ t: 'bb', a: a0, b: a, col: '#38bdf8', z: (a0.z + a.z) / 2 });
+          items.push({ t: 'bb', a: b0, b: b, col: '#f472b6', z: (b0.z + b.z) / 2 });
+        }
+      }
+      items.sort(function (u, v) { return u.z - v.z; });
+      items.forEach(function (it) {
+        var dep = 0.55 + 0.45 * Math.max(0, Math.min(1, (it.z + 2) / 4));
+        ctx.globalAlpha = dep;
+        if (it.t === 'bb') { ctx.strokeStyle = it.col; ctx.lineWidth = 3.2 * ((it.a.k + it.b.k) / 2); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(it.a.x, it.a.y); ctx.lineTo(it.b.x, it.b.y); ctx.stroke(); }
+        else if (it.t === 'ph') { ctx.fillStyle = it.col; ctx.beginPath(); ctx.arc(it.p.x, it.p.y, 4.6 * it.p.k, 0, 6.3); ctx.fill(); }
+        else {
+          var mx = (it.a.x + it.b.x) / 2, my = (it.a.y + it.b.y) / 2, g = it.open ? 0.28 : 0.5;
+          var ax = it.a.x + (mx - it.a.x) * (it.open ? 0.5 : 1), ay = it.a.y + (my - it.a.y) * (it.open ? 0.5 : 1);
+          var bx = it.b.x + (mx - it.b.x) * (it.open ? 0.5 : 1), by = it.b.y + (my - it.b.y) * (it.open ? 0.5 : 1);
+          ctx.lineWidth = 4 * it.a.k; ctx.lineCap = 'butt';
+          ctx.strokeStyle = VZ.BASECOL[it.b1]; ctx.beginPath(); ctx.moveTo(it.a.x, it.a.y); ctx.lineTo(it.open ? ax : (it.a.x + mx) / 2, it.open ? ay : (it.a.y + my) / 2); ctx.stroke();
+          ctx.strokeStyle = VZ.BASECOL[it.b2]; ctx.beginPath(); ctx.moveTo(it.b.x, it.b.y); ctx.lineTo(it.open ? bx : (it.b.x + mx) / 2, it.open ? by : (it.b.y + my) / 2); ctx.stroke();
+          if (!it.open) {
+            ctx.strokeStyle = VZ.BASECOL[it.b1]; ctx.beginPath(); ctx.moveTo((it.a.x + mx) / 2, (it.a.y + my) / 2); ctx.lineTo(mx, my); ctx.stroke();
+            ctx.strokeStyle = VZ.BASECOL[it.b2]; ctx.beginPath(); ctx.moveTo((it.b.x + mx) / 2, (it.b.y + my) / 2); ctx.lineTo(mx, my); ctx.stroke();
+          }
+          if (st.labels && it.z > -0.2) {
+            ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.font = '700 ' + (11 * it.a.k) + 'px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(it.b1, it.a.x + (mx - it.a.x) * 0.35, it.a.y + (my - it.a.y) * 0.35 - 4);
+            ctx.fillText(it.b2, it.b.x + (mx - it.b.x) * 0.35, it.b.y + (my - it.b.y) * 0.35 - 4);
+            if (!it.open) { var hb = (it.b1 === 'A' || it.b1 === 'T') ? 2 : 3; ctx.fillStyle = '#fde68a'; ctx.fillText(new Array(hb + 1).join('·'), mx, my + 3 * it.a.k); }
+          }
+        }
+        ctx.globalAlpha = 1;
+      });
+      ctx.fillStyle = '#e5e7eb'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Strand 1 (blue): 5′ ↓ 3′', 10, 18); ctx.fillStyle = '#f9a8d4'; ctx.fillText('Strand 2 (pink): 3′ ↑ 5′ (anti-parallel)', 10, 34);
+      ctx.fillStyle = '#9ca3af'; ctx.fillText('Drag to rotate · right-handed · 10 bp/turn · pitch 3.4 nm · 0.34 nm/bp', 10, H - 10);
+      ctx.fillStyle = '#e5e7eb'; ctx.font = '600 11px monospace';
+      ctx.fillText('A orange · T violet · G green · C blue', 10, H - 28);
+    });
+    VZ.note(host, '👆 Drag karke 3D me ghumao. **Labels** on karo: A=T par **2 H-bonds**, G≡C par **3**. **Unwind** slider se upar ka hissa khulta hai — replication fork ka preview (strands alag, base pairs tut-te hain).'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+  }
+
+  /* ===== 11. Genetic-code explorer ===== */
+  function mountCode(host) {
+    var order = 'UCAG', sel = null, filt = 'none';
+    var info = VZ.h('div', 'font-size:12.5px;line-height:1.7;margin:8px 0;min-height:42px');
+    var wrap = VZ.h('div', 'overflow-x:auto');
+    var row = VZ.row();
+    [['none', 'Sab'], ['start', 'Start AUG'], ['stop', 'Stop codons'], ['one', 'Sirf 1 codon (Met, Trp)'], ['six', '6-codon amino acids']].forEach(function (f) {
+      row.appendChild(VZ.btn(f[1], function () { filt = f[0]; sel = null; draw(); }));
+    });
+    host.appendChild(row); host.appendChild(wrap); host.appendChild(info);
+    function counts() { var c = {}; Object.keys(VZ.CODE).forEach(function (k) { c[VZ.CODE[k]] = (c[VZ.CODE[k]] || 0) + 1; }); return c; }
+    var CNT = counts();
+    function on(a) {
+      if (sel) return a === sel;
+      if (filt === 'start') return a === 'M';
+      if (filt === 'stop') return a === '*';
+      if (filt === 'one') return CNT[a] === 1 && a !== '*';
+      if (filt === 'six') return CNT[a] === 6;
+      return true;
+    }
+    function draw() {
+      var h = '<table style="border-collapse:collapse;font:12px monospace;min-width:420px;width:100%"><tr><th style="padding:4px"></th>';
+      order.split('').forEach(function (b) { h += '<th style="padding:4px;color:#a78bfa">2nd: ' + b + '</th>'; });
+      h += '<th></th></tr>';
+      order.split('').forEach(function (b1) {
+        order.split('').forEach(function (b3, r) {
+          h += '<tr>' + (r === 0 ? '<th rowspan="4" style="padding:4px;color:#34d399;border-top:2px solid rgba(255,255,255,.2)">1st: ' + b1 + '</th>' : '');
+          order.split('').forEach(function (b2) {
+            var cd = b1 + b2 + b3, a = VZ.CODE[cd], lit = on(a);
+            var col = a === '*' ? '#fb7185' : (a === 'M' ? '#34d399' : '#e5e7eb');
+            h += '<td data-aa="' + a + '" style="cursor:pointer;padding:3px 6px;border-top:' + (r === 0 ? '2px solid rgba(255,255,255,.2)' : '1px solid rgba(255,255,255,.06)') + ';opacity:' + (lit ? 1 : 0.18) + ';color:' + col + ';background:' + (lit && (sel || filt !== 'none') ? 'rgba(168,85,247,.22)' : 'transparent') + '">' + cd + ' <b>' + VZ.aaName(a) + '</b></td>';
+          });
+          h += '<td style="padding:3px 6px;color:#9ca3af">3rd: ' + b3 + '</td></tr>';
+        });
+      });
+      h += '</table>';
+      wrap.innerHTML = h;
+      [].forEach.call(wrap.querySelectorAll('td[data-aa]'), function (td) { td.onclick = function () { sel = td.getAttribute('data-aa'); draw(); }; });
+      var msg;
+      if (sel) {
+        var cl = Object.keys(VZ.CODE).filter(function (k) { return VZ.CODE[k] === sel; });
+        msg = '<b>' + VZ.aaName(sel) + '</b> ke codons: <code>' + cl.join(', ') + '</code> — total <b>' + cl.length + '</b>. ' + (cl.length > 1 ? 'Isko **degeneracy** kehte hain (ek amino acid, kai codons).' : 'Sirf ek codon — non-degenerate.').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      } else if (filt === 'start') msg = '**AUG** = Methionine + initiator codon (dual function).'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      else if (filt === 'stop') msg = '**UAA, UAG, UGA** = 3 stop codons — koi tRNA nahi, release factor bind hota hai.'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      else if (filt === 'one') msg = 'Sirf **Met (AUG)** aur **Trp (UGG)** ke ek-ek codon.'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      else if (filt === 'six') msg = '**Leu, Ser, Arg** — 6 codons each.'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      else msg = 'Kisi codon par tap karo — uske amino acid ke **saare synonymous codons** highlight honge. 64 = 61 sense + 3 stop.'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+      info.innerHTML = msg;
+    }
+    draw();
+  }
+
+  /* ===== 2. Replication fork ===== */
+  function mountRepl(host) {
+    var C = VZ.canvas(host, 640, 480), ctx = C.ctx, W = C.w, H = C.h;
+    var st = { p: 0.15, play: false, lig: false };
+    var row = VZ.row();
+    var bPlay = VZ.btn('▶ Play', function () { if (st.p >= 1) st.p = 0; st.play = !st.play; bPlay.textContent = st.play ? '⏸ Pause' : '▶ Play'; });
+    var cb = VZ.h('label', 'font-size:12px;display:flex;gap:5px;align-items:center'); var chk = VZ.h('input'); chk.type = 'checkbox'; chk.onchange = function () { st.lig = chk.checked; }; cb.appendChild(chk); cb.appendChild(document.createTextNode('DNA ligase ON'));
+    var sl = VZ.h('input'); sl.type = 'range'; sl.min = 0; sl.max = 100; sl.value = 15; sl.style.cssText = 'flex:1;min-width:120px'; sl.oninput = function () { st.p = sl.value / 100; st.play = false; bPlay.textContent = '▶ Play'; };
+    row.appendChild(bPlay); row.appendChild(cb); row.appendChild(VZ.h('span', 'font-size:11px;color:var(--muted)', 'Fork progress →')); row.appendChild(sl);
+    host.insertBefore(row, C.cv);
+    var cx = 320, yTop = 40, yb = 385, ex = 205;
+    function armX(side, y, yj) { return cx + side * (12 + (y - yj) * (ex - 12) / (yb - yj)); }
+    function line(x1, y1, x2, y2, col, w, arrow) {
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      if (arrow) { var a = Math.atan2(y2 - y1, x2 - x1); ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - 0.45), y2 - 9 * Math.sin(a - 0.45)); ctx.lineTo(x2 - 9 * Math.cos(a + 0.45), y2 - 9 * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill(); }
+    }
+    function txt(s, x, y, col, al, f) { ctx.fillStyle = col || '#e5e7eb'; ctx.textAlign = al || 'left'; ctx.font = f || '700 12px sans-serif'; ctx.fillText(s, x, y); }
+    VZ.loop(host, function () {
+      if (st.play) { st.p += 0.0025; if (st.p >= 1) { st.p = 1; st.play = false; bPlay.textContent = '▶ Play'; } sl.value = Math.round(st.p * 100); }
+      ctx.clearRect(0, 0, W, H);
+      var yj = 310 - st.p * 235, k;
+      /* parental duplex */
+      line(cx - 12, yTop, cx - 12, yj, '#38bdf8', 3); line(cx + 12, yTop, cx + 12, yj, '#38bdf8', 3);
+      for (k = yTop; k < yj; k += 12) { ctx.strokeStyle = 'rgba(148,163,184,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 12, k); ctx.lineTo(cx + 12, k); ctx.stroke(); }
+      /* template arms */
+      line(cx - 12, yj, cx - ex, yb, '#38bdf8', 3); line(cx + 12, yj, cx + ex, yb, '#38bdf8', 3);
+      /* leading strand (left): continuous, 5' at bottom, 3' growing at fork */
+      var t0 = 0.07, nx = -1;
+      function off(side, y) { return side * 16; }
+      var yS = yj + (yb - yj) * t0;
+      line(armX(-1, yb - 2, yj) + 16, yb - 2, armX(-1, yS, yj) + 16, yS, '#f43f5e', 3.5, true);
+      /* lagging strand (right): fragments */
+      var FL = 52, gap = 12, per = FL + gap, kk, topY, grow, complete = [];
+      for (kk = 0; kk < 12; kk++) {
+        topY = yb - 8 - (kk + 1) * per + gap;
+        if (topY < yj + 6) { complete.push(false); continue; }
+        grow = Math.min(FL, (topY - yj) * 1.1);
+        var yEnd = topY + grow, done = grow >= FL - 0.5;
+        complete.push(done);
+        var col = (st.lig && done) ? '#f43f5e' : '#fb923c';
+        line(armX(1, topY, yj) - 16, topY, armX(1, yEnd, yj) - 16, yEnd, col, 3.5, true);
+        if (kk === 0) txt('5′', armX(1, topY, yj) - 34, topY + 4, '#fb923c', 'right');
+      }
+      if (st.lig) {
+        for (kk = 0; kk < 11; kk++) {
+          if (complete[kk] && complete[kk + 1]) {
+            var y1 = yb - 8 - (kk + 1) * per + gap, y2 = yb - 8 - (kk + 2) * per + gap + FL;
+            line(armX(1, y2, yj) - 16, y2, armX(1, y1, yj) - 16, y1, '#22c55e', 3.5);
+          }
+        }
+      }
+      /* labels */
+      txt('5′', cx - 30, yTop + 4, '#cbd5e1', 'right'); txt('3′', cx + 30, yTop + 4, '#cbd5e1', 'left');
+      txt('3′', cx - ex - 6, yb + 6, '#cbd5e1', 'right'); txt('5′', cx + ex + 6, yb + 6, '#cbd5e1', 'left');
+      txt('5′', armX(-1, yb, yj) + 30, yb + 4, '#f43f5e', 'left'); txt('3′', armX(-1, yS, yj) + 24, yS - 6, '#f43f5e', 'left', '700 12px sans-serif');
+      txt('Parental DNA', cx + 24, yTop + 22, '#93c5fd', 'left', '600 11px sans-serif');
+      /* enzymes */
+      ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(cx, yj - 6, 13, 0, 6.3); ctx.fill(); txt('Hel', cx, yj - 2, '#fff', 'center', '700 10px sans-serif');
+      ctx.fillStyle = 'rgba(167,139,250,.9)'; ctx.fillRect(cx - 60, yj - 30, 118, 0);
+      txt('Helicase [Extra]', cx - 22, yj - 8, '#c4b5fd', 'right', '600 11px sans-serif'); txt('replication fork', cx + 22, yj - 8, '#c4b5fd', 'left', '600 11px sans-serif');
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(armX(-1, yS, yj) + 54, yS + 22, 24, 11, 0, 0, 6.3); ctx.fill(); txt('DNA pol', armX(-1, yS, yj) + 54, yS + 26, '#111', 'center', '700 10px sans-serif');
+      /* legend */
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(14, 14, 14, 4); txt('Template (parental)', 34, 20, '#e5e7eb', 'left', '600 11px sans-serif');
+      ctx.fillStyle = '#f43f5e'; ctx.fillRect(14, 30, 14, 4); txt('New strand (5′→3′)', 34, 36, '#e5e7eb', 'left', '600 11px sans-serif');
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(14, 46, 14, 4); txt('Fragments (lagging)', 34, 52, '#e5e7eb', 'left', '600 11px sans-serif');
+      txt('Continuous (leading) — template 3′→5′', 14, H - 34, '#f43f5e', 'left', '700 12px sans-serif');
+      txt('Discontinuous (lagging) — template 5′→3′; DNA ligase joins', 14, H - 14, '#fb923c', 'left', '700 12px sans-serif');
+    });
+    VZ.note(host, 'Play dabao: fork upar (parental DNA ki taraf) badhta hai. **Left arm**: new strand **continuous** (template 3′→5′). **Right arm**: **fragments** (template 5′→3′) — **DNA ligase ON** karke gaps join hote dekho. Polymerase hamesha **5′→3′** banata hai.'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+  }
+
+  /* ===== 3. Transcription ===== */
+  function mountTrans(host) {
+    var inp = VZ.h('input', 'flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#181822);color:inherit;font:13px monospace;letter-spacing:1px');
+    inp.value = 'TACGGATTCGCAATG'.length ? 'ATGCAGTTCGGATAC' : '';
+    var row = VZ.row(); row.appendChild(VZ.h('span', 'font-size:12px', 'Coding strand 5′→3′:')); row.appendChild(inp);
+    var st = { seq: '', i: 0, play: false, timer: null };
+    var bStep = VZ.btn('⏭ Step', function () { step(); }), bPlay = VZ.btn('▶ Play', function () { st.play = !st.play; bPlay.textContent = st.play ? '⏸ Pause' : '▶ Play'; if (st.play) run(); }), bReset = VZ.btn('↺ Reset', function () { load(); });
+    row.appendChild(bStep); row.appendChild(bPlay); row.appendChild(bReset);
+    var box = VZ.h('div', 'overflow-x:auto;padding:10px;border-radius:12px;background:#0b1020;border:1px solid rgba(var(--c),.4)');
+    var out = VZ.h('div', 'font-size:12.5px;line-height:1.8;margin-top:8px');
+    host.appendChild(row); host.appendChild(box); host.appendChild(out);
+    function cell(ch, bg, colr, hl) { return '<span style="display:inline-block;width:24px;height:26px;line-height:26px;text-align:center;margin:1px;border-radius:6px;font:700 13px monospace;background:' + bg + ';color:' + colr + ';' + (hl ? 'box-shadow:0 0 0 2px #fde047;' : '') + '">' + ch + '</span>'; }
+    function blank() { return '<span style="display:inline-block;width:24px;height:26px;margin:1px"></span>'; }
+    function load() {
+      var s = inp.value.toUpperCase().replace(/[^ATGC]/g, '').slice(0, 30);
+      if (s.length < 4) { out.innerHTML = '⚠️ Kam se kam 4 bases (A, T, G, C) likho.'; return; }
+      st.seq = s; st.i = 0; st.play = false; bPlay.textContent = '▶ Play'; draw();
+    }
+    function draw() {
+      var s = st.seq, n = s.length, i, h1 = '', h2 = '', h3 = '', pol = '';
+      for (i = 0; i < n; i++) {
+        h1 += cell(s[i], VZ.BASECOL[s[i]], '#0b1020');
+        h2 += cell(VZ.COMP[s[i]], VZ.BASECOL[VZ.COMP[s[i]]], '#0b1020', i === st.i - 1 || false);
+        h3 += i < st.i ? cell(s[i] === 'T' ? 'U' : s[i], VZ.BASECOL[s[i] === 'T' ? 'U' : s[i]], '#0b1020', i === st.i - 1) : blank();
+        pol += (i === Math.max(0, st.i - 1) && st.i < n + 1 && st.i > 0 && st.i <= n) ? '<span style="display:inline-block;width:24px;margin:1px;text-align:center;font-size:20px;line-height:20px">🟠</span>' : '<span style="display:inline-block;width:24px;margin:1px"></span>';
+      }
+      var lab = function (t, c) { return '<div style="font:700 10px sans-serif;color:' + c + ';margin:6px 0 1px;white-space:nowrap">' + t + '</div>'; };
+      box.innerHTML = '<div style="white-space:nowrap">' + lab('Promoter ▸ (upstream, 5′) ... RNA polymerase yahin bind hota hai', '#93c5fd') +
+        lab('CODING strand 5′ → 3′  (sequence = mRNA jaisa, T for U)', '#fde68a') + h1 +
+        lab('TEMPLATE strand 3′ → 5′  (RNA polymerase isko padhta hai)', '#86efac') + h2 +
+        lab('RNA polymerase 🟠 (5′→3′ synthesis, helix kholta hai)', '#fdba74') + '<div>' + pol + '</div>' +
+        lab('mRNA 5′ → 3′ (A–U, G–C)', '#f9a8d4') + h3 + lab('◂ Terminator (downstream, 3′): polymerase + RNA girte hain', '#93c5fd') + '</div>';
+      var rna = ''; for (i = 0; i < st.i; i++) rna += (s[i] === 'T' ? 'U' : s[i]);
+      out.innerHTML = 'mRNA ab tak: <code style="font-size:13px">5′-' + (rna || '…') + (st.i >= n ? '-3′' : '…') + '</code>' + (st.i >= n ? '<br>✅ <b>Termination</b>: mRNA = template ka complement = coding strand (T→U): <code>' + s.replace(/T/g, 'U') + '</code>' : '<br>Har step me ek nucleotide add: **template ke base ke saamne complementary** (template A ↔ mRNA <b>U</b>, T ↔ A, G ↔ C, C ↔ G).'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+    }
+    function step() { if (!st.seq) load(); if (st.i < st.seq.length) { st.i++; draw(); } else { st.play = false; bPlay.textContent = '▶ Play'; } }
+    function run() { if (!host.isConnected) return; if (!st.play) return; if (st.i >= st.seq.length) { st.i = 0; } step(); setTimeout(function () { if (st.play && st.i < st.seq.length) run(); else { st.play = false; bPlay.textContent = '▶ Play'; } }, 650); }
+    inp.onchange = load; load();
+  }
+
+  /* ===== 4. mRNA processing (eukaryote) ===== */
+  function mountProc(host) {
+    var st = { s: 0 };
+    var stage = VZ.h('div', 'padding:14px 8px;border-radius:12px;background:#0b1020;border:1px solid rgba(var(--c),.4);overflow-x:auto');
+    var msg = VZ.h('div', 'font-size:12.5px;line-height:1.7;margin-top:8px;min-height:44px');
+    var row = VZ.row();
+    var steps = [['0 hnRNA', 0], ['1 Capping', 1], ['2 Splicing', 2], ['3 Tailing', 3]];
+    steps.forEach(function (x) { row.appendChild(VZ.btn(x[0], function () { st.s = x[1]; draw(); })); });
+    row.appendChild(VZ.btn('▶ Auto', function () { st.s = 0; draw(); var k = 1; var iv = setInterval(function () { if (!host.isConnected || k > 3) { clearInterval(iv); return; } st.s = k++; draw(); }, 1300); }, '34,197,94'));
+    host.appendChild(row); host.appendChild(stage); host.appendChild(msg);
+    function ex(n, w, col) { return '<div style="flex:0 0 ' + w + 'px;height:34px;border-radius:7px;background:' + col + ';color:#0b1020;font:800 12px sans-serif;display:grid;place-items:center">' + n + '</div>'; }
+    function intr(n, show) { return '<div style="flex:0 0 ' + (show ? 70 : 0) + 'px;height:34px;overflow:hidden;opacity:' + (show ? 1 : 0) + ';transition:all .9s;border-top:3px dashed #94a3b8;margin-top:0;color:#94a3b8;font:700 11px sans-serif;text-align:center;padding-top:6px;box-sizing:border-box">' + (show ? n : '') + '</div>'; }
+    function draw() {
+      var sp = st.s >= 2, cap = st.s >= 1, tail = st.s >= 3;
+      stage.innerHTML = '<div style="display:flex;align-items:center;gap:2px;min-width:560px">' +
+        '<div style="flex:0 0 auto;margin-right:6px;font:700 11px sans-serif;color:#fda4af">5′</div>' +
+        '<div style="flex:0 0 ' + (cap ? 46 : 0) + 'px;overflow:hidden;opacity:' + (cap ? 1 : 0) + ';transition:all .6s;height:34px;border-radius:17px;background:#f43f5e;color:#fff;font:800 10px sans-serif;display:grid;place-items:center;white-space:nowrap">m-G cap</div>' +
+        ex('Exon 1', 90, '#34d399') + intr('Intron 1', !sp) + ex('Exon 2', 90, '#60a5fa') + intr('Intron 2', !sp) + ex('Exon 3', 90, '#fbbf24') +
+        '<div style="flex:0 0 ' + (tail ? 120 : 0) + 'px;overflow:hidden;opacity:' + (tail ? 1 : 0) + ';transition:all .6s;height:34px;border-radius:8px;background:#a78bfa;color:#0b1020;font:800 11px monospace;display:grid;place-items:center;white-space:nowrap">AAAAAAAA…</div>' +
+        '<div style="flex:0 0 auto;margin-left:6px;font:700 11px sans-serif;color:#fda4af">3′</div></div>' +
+        '<div style="font:700 11px sans-serif;color:#94a3b8;margin-top:10px">' + (tail ? '✅ Mature mRNA → nucleus se cytoplasm (translation)' : 'Nucleus: primary transcript hnRNA (Pol II)') + '</div>';
+      msg.innerHTML = ['<b>hnRNA</b> (primary transcript): <b>exons + introns</b> dono — non-functional.', '<b>Capping</b>: 5′-end par <b>methyl guanosine triphosphate</b> add.', '<b>Splicing</b>: <b>introns hataye</b>, <b>exons defined order</b> me joined.', '<b>Tailing</b>: 3′-end par <b>200–300 adenylate (poly-A)</b>, <b>template-independent</b>. Ab ye <b>mRNA</b> hai.'][st.s];
+    }
+    draw();
+  }
+
+  /* ===== 5. Translation ===== */
+  function mountTransl(host) {
+    var C = VZ.canvas(host, 700, 340), ctx = C.ctx, W = C.w, H = C.h;
+    var st = { rna: '', cod: [], k: -1, done: false, rx: 0, play: false };
+    var inp = VZ.h('input', 'flex:1;min-width:200px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#181822);color:inherit;font:13px monospace;letter-spacing:1px');
+    inp.value = 'AUGUUUUUCGGAAAAUAA';
+    var row = VZ.row(); row.appendChild(VZ.h('span', 'font-size:12px', 'mRNA 5′→3′ (AUG se shuru):')); row.appendChild(inp);
+    var bStep = VZ.btn('⏭ Step', step), bPlay = VZ.btn('▶ Play', function () { st.play = !st.play; bPlay.textContent = st.play ? '⏸ Pause' : '▶ Play'; if (st.play) auto(); }), bR = VZ.btn('↺ Reset', load);
+    row.appendChild(bStep); row.appendChild(bPlay); row.appendChild(bR);
+    host.insertBefore(row, C.cv);
+    var info = VZ.note(host, '');
+    var X0 = 44, CW = 70;
+    function load() {
+      var s = inp.value.toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '');
+      s = s.slice(0, Math.floor(s.length / 3) * 3).slice(0, 36);
+      if (s.slice(0, 3) !== 'AUG') { info.innerHTML = '⚠️ mRNA <b>AUG</b> se shuru hona chahiye (start codon).'; return; }
+      st.rna = s; st.cod = s.match(/.{3}/g) || []; st.k = -1; st.done = false; st.rx = X0 - 20; st.play = false; bPlay.textContent = '▶ Play';
+      info.innerHTML = 'Step dabao: <b>Initiation</b> → <b>Elongation</b> (har codon par tRNA) → <b>Termination</b> (stop codon par release factor).';
+    }
+    function step() {
+      if (!st.cod.length) load(); if (!st.cod.length) return;
+      if (st.done) return;
+      if (st.k < 0) { st.k = 0; info.innerHTML = '<b>Initiation</b>: small subunit mRNA se bind; <b>initiator tRNA</b> <b>AUG</b> (Met) par; large subunit judta hai.'; return; }
+      var nx = st.cod[st.k + 1];
+      if (!nx) { st.done = true; info.innerHTML = 'mRNA khatam (stop codon nahi mila) — NCERT me translational unit stop codon par end hoti hai.'; return; }
+      var a = VZ.CODE[nx];
+      if (a === '*') { st.done = true; st.k++; info.innerHTML = '<b>Termination</b>: stop codon <b>' + nx + '</b> — koi tRNA nahi; <b>release factor</b> bind → polypeptide release: <b>' + VZ.translate(st.rna, true).filter(function (x) { return x !== '*'; }).map(VZ.aaName).join('–') + '</b>'; return; }
+      st.k++;
+      var ac = nx.split('').map(function (c) { return { A: 'U', U: 'A', G: 'C', C: 'G' }[c]; }).join('');
+      info.innerHTML = '<b>Elongation</b>: codon <b>' + nx + '</b> ↔ anticodon <b>' + ac + '</b> (3′→5′) → <b>' + VZ.aaName(a) + '</b> judta hai (peptide bond: ribosome rRNA ribozyme); ribosome ek codon aage.';
+    }
+    function auto() { if (!st.play || !host.isConnected) return; if (st.done) { st.play = false; bPlay.textContent = '▶ Play'; return; } step(); setTimeout(auto, 1100); }
+    function rrect(x, y, w, h, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill(); }
+    function t(s, x, y, col, al, f) { ctx.fillStyle = col; ctx.textAlign = al || 'center'; ctx.font = f || '700 12px monospace'; ctx.fillText(s, x, y); }
+    function tRNA(cx, codon, aa, col, charged) {
+      var ac = codon.split('').map(function (c) { return { A: 'U', U: 'A', G: 'C', C: 'G' }[c]; }).join('');
+      rrect(cx - 26, 146, 52, 48, 10, col); t(ac, cx, 184, '#fff', 'center', '800 13px monospace'); t('tRNA', cx, 163, '#fff', 'center', '700 10px sans-serif');
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(cx, 196); ctx.lineTo(cx, 238); ctx.stroke(); ctx.setLineDash([]);
+      return ac;
+    }
+    VZ.loop(host, function () {
+      ctx.clearRect(0, 0, W, H);
+      var k = Math.max(st.k, 0), target = X0 + k * CW - 38;
+      st.rx += (target - st.rx) * 0.12;
+      /* mRNA */
+      t('5′', 18, 262, '#fda4af', 'center'); t('3′', W - 14, 262, '#fda4af', 'center');
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(X0 - 10, 244, st.cod.length * CW + 10, 6);
+      st.cod.forEach(function (cd, i) {
+        var a = VZ.CODE[cd], act = (st.k >= 0 && (i === st.k || i === st.k + 1)), col = a === '*' ? '#fb7185' : (i === 0 ? '#34d399' : '#e5e7eb');
+        if (act) { ctx.fillStyle = 'rgba(250,204,21,.13)'; ctx.fillRect(X0 + i * CW - 4, 236, CW - 6, 50); }
+        t(cd, X0 + i * CW + CW / 2 - 4, 270, col, 'center', '800 14px monospace'); t(VZ.aaName(a), X0 + i * CW + CW / 2 - 4, 288, '#94a3b8', 'center', '600 11px sans-serif');
+      });
+      if (st.k >= 0) {
+        /* ribosome */
+        rrect(st.rx, 36, CW * 2 + 14, 100, 42, 'rgba(34,197,94,.38)'); rrect(st.rx, 200, CW * 2 + 14, 30, 14, 'rgba(34,197,94,.5)');
+        t('Large subunit', st.rx + CW + 7, 54, '#bbf7d0', 'center', '700 11px sans-serif'); t('Small subunit', st.rx + CW + 7, 219, '#bbf7d0', 'center', '700 11px sans-serif');
+        t('Site 1 (chain)', st.rx + 36, 140, '#fef08a', 'center', '700 10px sans-serif'); t('Site 2 (new)', st.rx + CW + 44, 140, '#fef08a', 'center', '700 10px sans-serif');
+        /* P tRNA */
+        var pcx = X0 + k * CW + CW / 2 - 4;
+        tRNA(pcx, st.cod[k], VZ.CODE[st.cod[k]], '#e11d48');
+        /* growing chain */
+        var chain = VZ.translate(st.rna, true).slice(0, k + 1), j;
+        for (j = 0; j < chain.length; j++) {
+          var ax = pcx - 12 - (chain.length - 1 - j) * 26, ay = 100;
+          if (ax < 10) break;
+          ctx.fillStyle = j === chain.length - 1 ? '#38bdf8' : '#60a5fa'; ctx.beginPath(); ctx.arc(ax, ay, 12, 0, 6.3); ctx.fill();
+          t(VZ.aaName(chain[j]), ax, ay + 4, '#0b1020', 'center', '800 9px sans-serif');
+          if (j > 0) { ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax - 12, ay); ctx.lineTo(ax - 14, ay); ctx.stroke(); }
+        }
+        t('Growing polypeptide ⟶', 14, 80, '#93c5fd', 'left', '700 11px sans-serif');
+        /* A tRNA or release factor */
+        var nx = st.cod[k + 1];
+        if (nx && !st.done) {
+          var acx = X0 + (k + 1) * CW + CW / 2 - 4;
+          if (VZ.CODE[nx] === '*') { rrect(acx - 30, 146, 60, 48, 12, '#7c3aed'); t('Release', acx, 166, '#fff', 'center', '700 10px sans-serif'); t('factor', acx, 180, '#fff', 'center', '700 10px sans-serif'); }
+          else tRNA(acx, nx, VZ.CODE[nx], '#0ea5e9');
+        }
+        if (st.done) t(st.cod[st.k] && VZ.CODE[st.cod[st.k]] === '*' ? '✅ Polypeptide released' : '', W / 2, 322, '#86efac', 'center', '700 13px sans-serif');
+      } else {
+        t('Step dabao ▸ initiation', W / 2, 150, '#94a3b8', 'center', '700 14px sans-serif');
+      }
+    });
+    load();
+  }
+
+  /* ===== 6. Mutation lab ===== */
+  function mountMut(host) {
+    var ta = VZ.h('input', 'flex:1;min-width:220px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#181822);color:inherit;font:13px monospace;letter-spacing:1px');
+    ta.value = 'ATGGAGAAATTTGGATAA';
+    var out = VZ.h('div', 'margin-top:8px;font-size:12.5px;line-height:1.8;overflow-x:auto');
+    var r1 = VZ.row(); r1.appendChild(VZ.h('span', 'font-size:12px', 'Coding strand 5′→3′:')); r1.appendChild(ta);
+    var r2 = VZ.row();
+    var sel = VZ.h('select', 'padding:6px;border-radius:8px;background:var(--panel2,#181822);color:inherit;border:1px solid var(--line)', '<option value="sub">Substitution</option><option value="ins">Insertion</option><option value="del">Deletion</option>');
+    var pos = VZ.h('input', 'width:64px;padding:6px;border-radius:8px;background:var(--panel2,#181822);color:inherit;border:1px solid var(--line)'); pos.type = 'number'; pos.value = 5; pos.min = 1;
+    var bs = VZ.h('select', 'padding:6px;border-radius:8px;background:var(--panel2,#181822);color:inherit;border:1px solid var(--line)', '<option>A</option><option>T</option><option>G</option><option>C</option>'); bs.value = 'T';
+    var orig = ta.value;
+    r2.appendChild(sel); r2.appendChild(VZ.h('span', 'font-size:12px', 'position')); r2.appendChild(pos); r2.appendChild(VZ.h('span', 'font-size:12px', 'base')); r2.appendChild(bs);
+    r2.appendChild(VZ.btn('⚡ Apply mutation', apply, '244,63,94'));
+    var r3 = VZ.row(); r3.appendChild(VZ.h('span', 'font-size:11px;color:var(--muted)', 'Presets:'));
+    [['Sickle-cell type (β-globin)', 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTTAA', 'sub', 20, 'T'], ['Silent', 'ATGGAGAAATTTGGATAA', 'sub', 6, 'A'], ['Nonsense', 'ATGGAGAAATTTGGATAA', 'sub', 7, 'T'], ['+1 insertion (frameshift)', 'ATGGAGAAATTTGGATAA', 'ins', 4, 'C'], ['+3 insertion (in-frame)', 'ATGGAGAAATTTGGATAA', 'ins3', 4, 'C'], ['−1 deletion (frameshift)', 'ATGGAGAAATTTGGATAA', 'del', 4, 'C']].forEach(function (p) {
+      r3.appendChild(VZ.btn(p[0], function () { ta.value = p[1]; orig = p[1]; sel.value = p[2] === 'ins3' ? 'ins' : p[2]; pos.value = p[3]; bs.value = p[4]; apply(p[2] === 'ins3'); }));
+    });
+    host.appendChild(r1); host.appendChild(r2); host.appendChild(r3); host.appendChild(out);
+    function prot(dna) { return VZ.translate(dna.replace(/T/g, 'U'), true); }
+    function show(h) { out.innerHTML = h; }
+    function apply(three) {
+      var s = ta.value.toUpperCase().replace(/[^ATGC]/g, ''), p = Math.max(1, Math.min(s.length + 1, parseInt(pos.value, 10) || 1)), m;
+      orig = s;
+      if (sel.value === 'sub') { m = s.slice(0, p - 1) + bs.value + s.slice(p); }
+      else if (sel.value === 'ins') { m = s.slice(0, p - 1) + (three === true ? bs.value + 'GA' : bs.value) + s.slice(p - 1); }
+      else { m = s.slice(0, p - 1) + s.slice(p); }
+      var a = prot(s), b = prot(m), i, ha = '', hb = '', dl = m.length - s.length, type;
+      var n = Math.max(a.length, b.length);
+      for (i = 0; i < n; i++) {
+        var x = a[i], y = b[i], diff = x !== y;
+        ha += '<span style="display:inline-block;margin:2px;padding:3px 6px;border-radius:7px;background:' + (x ? (x === '*' ? '#7f1d1d' : '#1e3a8a') : 'transparent') + ';font:700 11px sans-serif;color:#fff">' + (x ? VZ.aaName(x) : '—') + '</span>';
+        hb += '<span style="display:inline-block;margin:2px;padding:3px 6px;border-radius:7px;background:' + (y ? (y === '*' ? '#7f1d1d' : (diff ? '#b45309' : '#14532d')) : 'transparent') + ';font:700 11px sans-serif;color:#fff;' + (diff ? 'box-shadow:0 0 0 2px #fde047' : '') + '">' + (y ? VZ.aaName(y) : '—') + '</span>';
+      }
+      if (dl % 3 !== 0) type = '<b style="color:#fb7185">Frameshift mutation</b> — 1 ya 2 base insert/delete; reading frame mutation point ke baad badal gaya.';
+      else if (dl !== 0) type = '<b style="color:#fbbf24">In-frame insertion/deletion</b> — 3 (ya multiple) bases: ek amino acid add/kam, baaki frame intact.';
+      else if (a.join('') === b.join('')) type = '<b style="color:#34d399">Silent</b> (point mutation) — degeneracy ki wajah se amino acid same.';
+      else if (b.indexOf('*') >= 0 && (a.indexOf('*') < 0 || b.indexOf('*') < a.indexOf('*'))) type = '<b style="color:#fb7185">Nonsense</b> (point mutation) — premature stop codon, chhota polypeptide.';
+      else type = '<b style="color:#fbbf24">Missense</b> (point mutation) — amino acid badla (jaise sickle cell: Glu → Val).';
+      var dot = function (z) { return z.replace(/(.{3})/g, '$1 '); };
+      show('Original DNA (coding): <code>' + dot(s) + '</code><br>Mutant DNA (coding): <code>' + dot(m) + '</code><br>mRNA (mutant): <code>' + dot(m.replace(/T/g, 'U')) + '</code><br><div style="margin-top:6px">Original protein: ' + ha + '</div><div>Mutant protein: ' + hb + '</div><div style="margin-top:6px">Result: ' + type + '</div>');
+    }
+    apply();
+  }
+
+  /* ===== 7. lac operon ===== */
+  function mountLac(host) {
+    var st = { lac: 0 };
+    var row = VZ.row();
+    var bAdd = VZ.btn('🥛 Lactose add karo', function () { st.lac = 100; draw(); }, '16,185,129');
+    var bClr = VZ.btn('🚫 Lactose hatao', function () { st.lac = 0; draw(); });
+    row.appendChild(bAdd); row.appendChild(bClr);
+    var box = VZ.h('div', 'border-radius:12px;background:#0b1020;border:1px solid rgba(var(--c),.4);padding:6px');
+    var msg = VZ.h('div', 'font-size:12.5px;line-height:1.7;margin-top:8px;min-height:50px');
+    host.appendChild(row); host.appendChild(box); host.appendChild(msg);
+    var iv = setInterval(function () { if (!host.isConnected) { clearInterval(iv); return; } if (st.lac > 0) { st.lac = Math.max(0, st.lac - 2); draw(); } }, 220);
+    function g(x, w, lab, col, sub, dy) { return '<rect x="' + x + '" y="150" width="' + w + '" height="34" rx="6" fill="' + col + '"/><text x="' + (x + w / 2) + '" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#0b1020">' + lab + '</text>' + (sub ? '<text x="' + (x + w / 2) + '" y="' + (200 + (dy || 0)) + '" text-anchor="middle" font-size="10" fill="#94a3b8">' + sub + '</text>' : ''); }
+    function draw() {
+      var on = st.lac > 0;
+      var s = '<svg viewBox="0 0 640 300" style="width:100%;display:block" font-family="sans-serif">';
+      s += '<line x1="20" y1="184" x2="620" y2="184" stroke="#475569" stroke-width="3"/>';
+      s += g(30, 34, 'p', '#60a5fa', 'promoter') + g(64, 110, 'i', '#fbbf24', 'repressor gene') + g(190, 34, 'p', '#60a5fa', 'promoter', 0) + g(224, 34, 'o', '#fb7185', 'operator', 14) + g(258, 130, 'z', '#34d399', 'β-galactosidase') + g(388, 90, 'y', '#a78bfa', 'permease') + g(478, 90, 'a', '#f472b6', 'transacetylase');
+      /* repressor */
+      if (!on) {
+        s += '<ellipse cx="258" cy="128" rx="26" ry="16" fill="#f97316"/><text x="258" y="132" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Repressor</text>';
+        s += '<path d="M119 150 C119 90 200 100 215 122" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4 3"/><text x="140" y="95" font-size="11" fill="#fdba74">i gene → repressor (hamesha)</text>';
+        s += '<ellipse cx="190" cy="128" rx="22" ry="13" fill="#eab308"/><text x="190" y="132" text-anchor="middle" font-size="9" font-weight="800" fill="#0b1020">RNA pol</text><text x="190" y="108" text-anchor="middle" font-size="16" fill="#ef4444">✖</text>';
+      } else {
+        s += '<ellipse cx="120" cy="75" rx="26" ry="16" fill="#9ca3af"/><text x="120" y="79" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Repressor</text><circle cx="152" cy="68" r="9" fill="#22d3ee"/><text x="152" y="71" text-anchor="middle" font-size="8" font-weight="800" fill="#0b1020">lac</text><text x="120" y="50" text-anchor="middle" font-size="10" fill="#cbd5e1">inactive (inducer bound)</text>';
+        s += '<ellipse cx="262" cy="130" rx="22" ry="13" fill="#eab308"/><text x="262" y="134" text-anchor="middle" font-size="9" font-weight="800" fill="#0b1020">RNA pol</text>';
+        s += '<path d="M280 128 C330 95 380 160 440 120 S540 150 585 125" fill="none" stroke="#fb923c" stroke-width="3"/><text x="430" y="105" font-size="11" fill="#fdba74">lac mRNA (polycistronic)</text>';
+        s += '<circle cx="300" cy="238" r="12" fill="#34d399"/><text x="300" y="242" text-anchor="middle" font-size="9" font-weight="800" fill="#0b1020">β-gal</text><circle cx="430" cy="238" r="12" fill="#a78bfa"/><text x="430" y="242" text-anchor="middle" font-size="8" font-weight="800" fill="#0b1020">perm.</text><circle cx="520" cy="238" r="12" fill="#f472b6"/><text x="520" y="242" text-anchor="middle" font-size="8" font-weight="800" fill="#0b1020">acet.</text>';
+      }
+      s += '<text x="30" y="272" font-size="12" fill="#e5e7eb">Lactose level:</text><rect x="120" y="262" width="200" height="12" rx="6" fill="#1f2937"/><rect x="120" y="262" width="' + (st.lac * 2) + '" height="12" rx="6" fill="#22d3ee"/>';
+      s += '<text x="620" y="272" text-anchor="end" font-size="14" font-weight="800" fill="' + (on ? '#34d399' : '#fb7185') + '">Operon ' + (on ? 'ON' : 'OFF') + '</text></svg>';
+      box.innerHTML = s;
+      msg.innerHTML = on ? '<b>Lactose present</b>: lactose/allolactose = <b>inducer</b> → repressor <b>inactive</b> → RNA polymerase z-y-a transcribe karta hai → β-gal lactose ko <b>glucose + galactose</b> me todta hai. <b>Lactose kam hota jaata hai…</b>' : '<b>Lactose absent / khatam</b>: repressor (i gene se constitutive) <b>operator se bind</b> → RNA polymerase <b>block</b> → structural genes OFF (sirf bahut low basal expression). <i>Exercise 10 ka answer: lactose use ho jaane par operon shut.</i>';
+    }
+    draw();
+  }
+
+  /* ===== 8. Meselson–Stahl simulator ===== */
+  function mountMS(host) {
+    var C = VZ.canvas(host, 680, 360), ctx = C.ctx, W = C.w, H = C.h;
+    var st = { g: 1, m: 'semi' };
+    var row = VZ.row();
+    [['semi', 'Semiconservative'], ['cons', 'Conservative [Extra]'], ['disp', 'Dispersive [Extra]']].forEach(function (m) { row.appendChild(VZ.btn(m[1], function () { st.m = m[0]; draw(); }, m[0] === 'semi' ? '244,63,94' : null)); });
+    var sl = VZ.h('input'); sl.type = 'range'; sl.min = 0; sl.max = 4; sl.value = 1; sl.style.cssText = 'flex:1;min-width:120px'; sl.oninput = function () { st.g = +sl.value; draw(); };
+    row.appendChild(VZ.h('span', 'font-size:11px;color:var(--muted)', 'Generation →')); row.appendChild(sl);
+    host.insertBefore(row, C.cv);
+    var info = VZ.note(host, '');
+    function mols() {
+      var n = Math.pow(2, st.g), a = [], i;
+      if (st.g === 0) return [{ f: 1 }];
+      if (st.m === 'semi') { for (i = 0; i < n; i++) a.push({ f: i < 2 ? 0.5 : 0 }); }
+      else if (st.m === 'cons') { for (i = 0; i < n; i++) a.push({ f: i === 0 ? 1 : 0 }); }
+      else { for (i = 0; i < n; i++) a.push({ f: 1 / n }); }
+      return a;
+    }
+    function t(s, x, y, col, al, f) { ctx.fillStyle = col; ctx.textAlign = al || 'left'; ctx.font = f || '700 12px sans-serif'; ctx.fillText(s, x, y); }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var ms = mols(), n = ms.length, i, g = st.g;
+      t('Generation ' + g + ' (' + g * 20 + ' min) — total DNA molecules: ' + n, 14, 22, '#e5e7eb');
+      t('🔴 ¹⁵N strand (heavy)   🔵 ¹⁴N strand (light)', 14, 42, '#94a3b8', 'left', '600 11px sans-serif');
+      var cols = n > 8 ? 2 : 1, per = Math.ceil(n / cols);
+      ms.forEach(function (m, idx) {
+        var c = Math.floor(idx / per), r = idx % per, x = 20 + c * 190, y = 62 + r * (n > 8 ? 36 : 34);
+        var segs = 8, w = 160 / segs, s;
+        for (s = 0; s < segs; s++) {
+          var heavyTop, heavyBot;
+          if (st.m === 'disp' && g > 0) { heavyTop = heavyBot = (s / segs) < m.f; }
+          else if (st.m === 'semi' || g === 0) { heavyTop = m.f >= 0.5 || (g === 0); heavyBot = g === 0 ? true : (m.f >= 1); }
+          else { heavyTop = heavyBot = m.f >= 1; }
+          ctx.fillStyle = heavyTop ? '#ef4444' : '#3b82f6'; ctx.fillRect(x + s * w, y, w - 1, 7);
+          ctx.fillStyle = heavyBot ? '#ef4444' : '#3b82f6'; ctx.fillRect(x + s * w, y + 11, w - 1, 7);
+        }
+        t(m.f >= 1 ? 'heavy' : (m.f <= 0 ? 'light' : 'hybrid'), x + 166, y + 14, '#9ca3af', 'left', '600 10px sans-serif');
+      });
+      /* tube */
+      var tx = 480, ty = 70, tw = 70, th = 250;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(tx, ty, tw, th); ctx.strokeStyle = '#64748b'; ctx.strokeRect(tx, ty, tw, th);
+      t('CsCl gradient', tx + tw / 2, ty - 8, '#cbd5e1', 'center', '700 11px sans-serif'); t('↓ g', tx + tw + 14, ty + 14, '#94a3b8', 'left', '700 12px sans-serif');
+      var groups = {}; ms.forEach(function (m) { var k = m.f.toFixed(3); groups[k] = (groups[k] || 0) + 1; });
+      Object.keys(groups).forEach(function (k) {
+        var f = parseFloat(k), y = ty + th - 20 - (1 - f) * (th - 50), frac = groups[k] / n;
+        ctx.fillStyle = 'rgba(250,250,250,' + (0.25 + 0.7 * frac) + ')'; ctx.fillRect(tx + 6, y - 5, tw - 12, 10);
+        t(f >= 1 ? 'Heavy' : (f <= 0 ? 'Light' : (st.m === 'disp' ? 'Intermediate' : 'Hybrid')) + ' ' + Math.round(frac * 100) + '%', tx + tw + 14, y + 4, '#e5e7eb', 'left', '600 11px sans-serif');
+      });
+      var hyb = ms.filter(function (m) { return m.f > 0 && m.f < 1; }).length, lig = ms.filter(function (m) { return m.f <= 0; }).length;
+      var exp = '';
+      if (g === 1) exp = st.m === 'semi' ? '✅ Observed: ek hi hybrid band — semiconservative se match (conservative me 2 bands hoti).' : (st.m === 'cons' ? '❌ Observed me heavy+light do bands nahi mile — conservative reject.' : '⚠️ Gen 1 me dispersive bhi ek band deta hai — Gen 2 par fark padta hai.');
+      else if (g === 2) exp = st.m === 'semi' ? '✅ Observed: hybrid + light (1:1) — semiconservative.' : (st.m === 'disp' ? '❌ Observed me ek intermediate band nahi, do bands mile — dispersive reject.' : '❌ Conservative ka pattern observed se alag.');
+      info.innerHTML = 'Semiconservative: <b>hybrid hamesha 2</b>, light = 2<sup>n</sup> − 2. Is generation me → hybrid <b>' + (st.m === 'semi' ? hyb : '—') + '</b>, light <b>' + (st.m === 'semi' ? lig : '—') + '</b>' + (st.m === 'semi' && g > 0 ? ' (hybrid : light = ' + hyb + ' : ' + lig + ')' : '') + '.<br>' + exp + '<br><span style="color:var(--muted)">NCERT sawal: 80 min = Gen 4 → 16 molecules → hybrid : light = 1 : 7.</span>';
+    }
+    draw();
+  }
+
+  /* ===== 9. DNA packaging ===== */
+  function mountPack(host) {
+    var C = VZ.canvas(host, 640, 330), ctx = C.ctx, W = C.w, H = C.h;
+    var st = { s: 0, auto: false };
+    var names = ['DNA double helix', 'Nucleosome: DNA + histone octamer', 'Beads-on-string chromatin', 'Chromatin fibre (coiled)', 'Metaphase chromosome'];
+    var facts = ['Naked DNA: double helix ~2 nm wide. Human cell me ≈ 2.2 m lamba!', 'Negatively charged DNA, positively charged histone octamer (8; Lys + Arg rich) ke around wrap — ~200 bp per nucleosome (H1 histone bahar).', 'EM me “beads-on-string”: nucleosomes = beads. Mammalian cell me ≈ 3.3 × 10⁷ nucleosomes.', 'Beads-on-string ka higher-order coiling — NHC proteins ki zaroorat.', 'Metaphase par maximum condensation → chromosome (ye nucleus 10⁻⁶ m me fit).'];
+    var row = VZ.row();
+    var sl = VZ.h('input'); sl.type = 'range'; sl.min = 0; sl.max = 4; sl.value = 0; sl.style.cssText = 'flex:1;min-width:140px'; sl.oninput = function () { st.s = +sl.value; st.auto = false; draw(); };
+    var bAuto = VZ.btn('▶ Zoom-out Auto', function () { st.auto = !st.auto; });
+    row.appendChild(bAuto); row.appendChild(VZ.h('span', 'font-size:11px;color:var(--muted)', 'Packaging level →')); row.appendChild(sl);
+    host.insertBefore(row, C.cv);
+    var info = VZ.note(host, '');
+    setTimeout(function tick() { if (!host.isConnected) return; if (st.auto) { st.s = (st.s + 1) % 5; sl.value = st.s; draw(); } setTimeout(tick, 1800); }, 1800);
+    function helix(x0, y, len, amp, col) { var x; ctx.lineWidth = 3; [0, Math.PI].forEach(function (ph, k) { ctx.strokeStyle = k ? '#f472b6' : col; ctx.beginPath(); for (x = 0; x <= len; x += 2) { var yy = y + amp * Math.sin(x / 7 + ph); if (x === 0) ctx.moveTo(x0 + x, yy); else ctx.lineTo(x0 + x, yy); } ctx.stroke(); }); }
+    function nuc(cx, cy, r) { ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; var a; for (a = 0; a < 2; a++) { ctx.beginPath(); ctx.ellipse(cx, cy, r + 3, r * 0.55, 0.5 + a * 0.5, 0, 6.3); ctx.stroke(); } }
+    function draw() {
+      ctx.clearRect(0, 0, W, H); var s = st.s, i;
+      ctx.fillStyle = '#e5e7eb'; ctx.font = '800 14px sans-serif'; ctx.textAlign = 'left'; ctx.fillText((s + 1) + '. ' + names[s], 14, 24);
+      if (s === 0) { helix(70, 170, 500, 22, '#38bdf8'); }
+      else if (s === 1) { helix(30, 170, 150, 14, '#38bdf8'); nuc(320, 170, 46); helix(420, 170, 190, 14, '#38bdf8'); ctx.fillStyle = '#fde68a'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('histone octamer (8)', 320, 245); ctx.fillText('H1', 350, 105); ctx.strokeStyle = '#fde68a'; ctx.strokeRect(340, 92, 22, 62); }
+      else if (s === 2) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(20, 175); for (i = 0; i < 7; i++) { ctx.lineTo(80 + i * 80, 175 + (i % 2 ? -6 : 6)); } ctx.stroke(); for (i = 0; i < 7; i++) nuc(60 + i * 85, 175 + (i % 2 ? -4 : 4), 21); }
+      else if (s === 3) { for (i = 0; i < 26; i++) { var a = i * 0.62, x = 70 + i * 21, y = 170 + 52 * Math.sin(a); nuc(x, y, 13); } ctx.strokeStyle = 'rgba(56,189,248,.8)'; ctx.lineWidth = 2; ctx.beginPath(); for (i = 0; i < 26; i++) { var xx = 70 + i * 21, yy = 170 + 52 * Math.sin(i * 0.62); if (i) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke(); }
+      else { [-0.16, 0.16].forEach(function (rot) { ctx.fillStyle = 'rgba(244,114,182,.85)'; ctx.beginPath(); ctx.ellipse(320, 175, 17, 120, rot, 0, 6.3); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.5; for (i = -5; i <= 5; i++) { if (i === 0) continue; var cy = 175 + i * 20, cxx = 320 + Math.tan(rot) * (cy - 175) * -1; ctx.beginPath(); ctx.moveTo(cxx - 14, cy); ctx.lineTo(cxx + 14, cy); ctx.stroke(); } }); ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(320, 175, 9, 0, 6.3); ctx.fill(); ctx.fillStyle = '#e5e7eb'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('2 sister chromatids + centromere', 380, 175); }
+      ctx.fillStyle = '#9ca3af'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Level ' + (s + 1) + '/5 · DNA compaction ↑', W - 12, H - 10);
+      info.innerHTML = '<b>' + facts[s] + '</b><br>Euchromatin = loose, light, active; heterochromatin = dense, dark, inactive.';
+    }
+    draw();
+  }
+
+  /* ===== 10. DNA fingerprint gel ===== */
+  function mountFP(host) {
+    var C = VZ.canvas(host, 640, 380), ctx = C.ctx, W = C.w, H = C.h;
+    var lanes = [
+      { n: 'Crime scene', b: [11, 9, 8, 6, 5, 2], c: '#f43f5e' },
+      { n: 'Suspect A', b: [4, 3, 7, 6, 10, 5], c: '#38bdf8' },
+      { n: 'Suspect B', b: [11, 9, 8, 6, 5, 2], c: '#22c55e' },
+      { n: 'Suspect C', b: [7, 3, 9, 4, 12, 6], c: '#f59e0b' },
+      { n: 'B ka identical twin', b: [11, 9, 8, 6, 5, 2], c: '#a78bfa' },
+      { n: 'B ka bhai/behen', b: [11, 3, 8, 4, 5, 7], c: '#94a3b8' }
+    ];
+    var st = { t: 0, run: false };
+    var row = VZ.row();
+    row.appendChild(VZ.btn('⚡ Run gel', function () { st.t = 0; st.run = true; }, '239,68,68'));
+    row.appendChild(VZ.btn('↺ Reset', function () { st.t = 0; st.run = false; }));
+    host.insertBefore(row, C.cv);
+    var info = VZ.note(host, 'Gel run karo: **chhote fragments (kam repeats) zyada door** jaate hain; DNA negative → **upar (−) se neeche (+)**. Crime-scene lane kis lane se match karti hai?'.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'));
+    function yOf(r, p) { var fin = 60 + (13 - r) / 12 * 270; return 50 + (fin - 50) * p; }
+    VZ.loop(host, function () {
+      if (st.run) { st.t = Math.min(1, st.t + 0.007); if (st.t >= 1) st.run = false; }
+      var e = 1 - Math.pow(1 - st.t, 2);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#e5e7eb'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      var lw = W / lanes.length;
+      lanes.forEach(function (ln, i) {
+        var x = lw * i + lw / 2, match = e >= 1 && ln.b.join() === lanes[0].b.join();
+        ctx.fillStyle = 'rgba(30,41,59,.9)'; ctx.fillRect(x - 28, 34, 56, H - 60);
+        if (match) { ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3; ctx.strokeRect(x - 30, 32, 60, H - 56); }
+        ctx.fillStyle = '#0b1020'; ctx.fillRect(x - 22, 38, 44, 8);
+        ln.b.forEach(function (r) { ctx.fillStyle = ln.c; ctx.fillRect(x - 22, yOf(r, e), 44, 5); });
+        ctx.fillStyle = match ? '#86efac' : '#cbd5e1'; ctx.font = '700 10px sans-serif';
+        var words = ln.n.split(' '), l1 = words.slice(0, 2).join(' '), l2 = words.slice(2).join(' ');
+        ctx.fillText(l1, x, 16); ctx.fillText(l2, x, 28);
+        if (match && i > 0) { ctx.fillStyle = '#86efac'; ctx.fillText('MATCH', x, H - 10); }
+      });
+      if (e >= 1) { ctx.fillStyle = '#94a3b8'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('(−) well', 6, 52); ctx.fillText('(+) neeche', 6, H - 28); }
+    });
+    var n2 = VZ.note(host, 'Dhyan do: <b>B aur uska identical (monozygotic) twin</b> dono match karte hain — sirf fingerprint se alag nahi kiye ja sakte. Non-identical sibling ke kuch bands share hote hain par pattern alag. (Bands illustrative hain.)');
+  }
+
+  var VIZ_META = [
+    { id: 'helix3d', t: '3-D DNA double helix (rotate + unwind)', c: '56,189,248', desc: 'Right-handed, anti-parallel, 10 bp/turn, A=T (2 H-bonds) / G≡C (3).', mount: mountHelix },
+    { id: 'pack', t: 'DNA packaging — nucleosome se chromosome tak', c: '245,158,11', desc: 'Octamer → nucleosome → beads-on-string → fibre → metaphase chromosome.', mount: mountPack },
+    { id: 'ms', t: 'Meselson–Stahl simulator', c: '244,63,94', desc: 'Generation slider + 3 models: semiconservative alone observed pattern deta hai.', mount: mountMS },
+    { id: 'repl', t: 'Replication fork — leading vs lagging', c: '56,189,248', desc: 'Fork animate hota hai; continuous vs discontinuous synthesis; DNA ligase.', mount: mountRepl },
+    { id: 'trans', t: 'Transcription — template se mRNA banao', c: '34,197,94', desc: 'Apni coding strand likho: template, polymerase, mRNA (T→U).', mount: mountTrans },
+    { id: 'proc', t: 'Eukaryotic mRNA processing — cap, splice, tail', c: '244,63,94', desc: 'hnRNA → capping → splicing → poly-A tailing.', mount: mountProc },
+    { id: 'code', t: 'Genetic code explorer (degeneracy, start/stop)', c: '168,85,247', desc: 'Amino acid par tap → saare synonymous codons.', mount: mountCode },
+    { id: 'transl', t: 'Translation — ribosome, tRNA, polypeptide', c: '6,182,212', desc: 'Initiation → elongation → termination (release factor); apni mRNA daalo.', mount: mountTransl },
+    { id: 'mut', t: 'Mutation lab — silent, missense, nonsense, frameshift', c: '245,158,11', desc: 'Base badlo/insert/delete karo; protein ka effect dekho (sickle cell preset).', mount: mountMut },
+    { id: 'lac', t: 'lac operon — ON / OFF', c: '16,185,129', desc: 'Lactose add karo; repressor, RNA polymerase, enzymes; lactose khatam → OFF.', mount: mountLac },
+    { id: 'fp', t: 'DNA fingerprinting — gel simulator', c: '239,68,68', desc: 'Crime-scene vs suspects; identical twin ka caveat.', mount: mountFP }
+  ];
+  CH.viz = VIZ_META;
+
+  window.NCERT_CHAPTERS.push(CH);
+})();

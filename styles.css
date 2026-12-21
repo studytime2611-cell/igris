@@ -1709,3 +1709,108 @@ html:not(.theme-dark):not(.zz) .nc-skc:before{background:radial-gradient(circle,
 html:not(.theme-dark):not(.zz) .nc-hl{color:#6B4A14;background:rgba(198,161,110,.3)}
 html:not(.theme-dark):not(.zz) .nc-note{color:#6F6358}
 
+
+/* =====================================================================
+   SAND & ESPRESSO v3 — Music player · NEET Playbook · Cam Study cards
+   LIGHT theme only — Dark / Galaxy theme untouched.
+   Revert v3 only: delete from this comment to the end of the file.
+   ===================================================================== */
+
+/* ---------- Study Music (music.js) ---------- */
+html:not(.theme-dark) #igMusicFab{border:1px solid #C6A16E;background:linear-gradient(135deg,#2B2622,#1E1E1E);color:#F3DDB2;box-shadow:0 12px 26px -10px rgba(30,30,30,.75),0 0 0 3px rgba(198,161,110,.2)}
+html:not(.theme-dark) #igMusicFab.playing::after{border-color:rgba(198,161,110,.65)}
+html:not(.theme-dark) #igMusicPanel{background:#F7F3EE;color:#1E1E1E;border:1px solid rgba(166,124,63,.5);box-shadow:0 26px 60px -20px rgba(30,26,22,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+html:not(.theme-dark) .igm-head{border-bottom-color:#E1D5C5;background:linear-gradient(180deg,rgba(198,161,110,.16),transparent)}
+html:not(.theme-dark) .igm-head small,html:not(.theme-dark) .igm-sub,html:not(.theme-dark) .igm-seek,html:not(.theme-dark) .igm-sync,html:not(.theme-dark) .igm-item .sz,html:not(.theme-dark) .igm-empty,html:not(.theme-dark) .igm-note,html:not(.theme-dark) .igm-x,html:not(.theme-dark) .igm-del{color:#6F6358}
+html:not(.theme-dark) .igm-seek input,html:not(.theme-dark) .igm-vol input,html:not(.theme-dark) .igm-sync input{accent-color:#A67C3F}
+html:not(.theme-dark) .igm-btn{background:#F5F0EB;border-color:#DACDBD;color:#1E1E1E}
+html:not(.theme-dark) .igm-btn.big{background:linear-gradient(135deg,#2B2622,#1E1E1E);border-color:#C6A16E;color:#F3DDB2;box-shadow:0 10px 20px -10px rgba(30,30,30,.7)}
+html:not(.theme-dark) .igm-btn.on{border-color:#A67C3F;color:#8A642C;background:#F3E7D0;box-shadow:0 0 0 1px rgba(166,124,63,.35) inset}
+html:not(.theme-dark) .igm-add{background:linear-gradient(135deg,#2B2622,#1E1E1E);color:#F3DDB2;box-shadow:inset 0 0 0 1px rgba(198,161,110,.5)}
+html:not(.theme-dark) .igm-clear{border-color:#DACDBD;color:#6F6358;background:#F5F0EB}
+html:not(.theme-dark) .igm-list{border-top-color:#E1D5C5}
+html:not(.theme-dark) .igm-item{border-bottom-color:#E5DACB}
+html:not(.theme-dark) .igm-item:hover{background:rgba(198,161,110,.1)}
+html:not(.theme-dark) .igm-item.cur{background:rgba(198,161,110,.22)}
+html:not(.theme-dark) .igm-item .ic{color:#A67C3F}
+
+/* ---------- NEET Playbook (guide.js) ---------- */
+html:not(.theme-dark):not(.zz) .ng-wrap::before{opacity:1;background:radial-gradient(380px 250px at 6% 0,rgba(198,161,110,.36),transparent 70%),radial-gradient(380px 250px at 62% 2%,rgba(176,134,72,.2),transparent 70%),radial-gradient(360px 250px at 100% 0,rgba(128,104,80,.16),transparent 70%)}
+html:not(.theme-dark):not(.zz) .ng-tab,html:not(.theme-dark):not(.zz) .ng-chip{background:#F5F0EB;border-color:#DACDBD;color:#4A4036}
+html:not(.theme-dark):not(.zz) .ng-tab:hover,html:not(.theme-dark):not(.zz) .ng-chip:hover{border-color:#C6A16E;background:#F3E7D0}
+html:not(.theme-dark):not(.zz) .ng-tab.on,html:not(.theme-dark):not(.zz) .ng-chip.on{background:#1E1E1E;border-color:#1E1E1E;color:#F3DDB2;box-shadow:0 10px 20px -12px rgba(30,30,30,.75)}
+html:not(.theme-dark):not(.zz) .ng-hero{border-color:rgba(166,124,63,.5);background:radial-gradient(ellipse at 0 0,rgba(198,161,110,.4),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(176,134,72,.16),transparent 60%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 22px 40px -28px rgba(120,86,36,.6)}
+html:not(.theme-dark):not(.zz) .ng-eyebrow{color:#8A642C}
+html:not(.theme-dark):not(.zz) .ng-title{background:linear-gradient(90deg,#1E1E1E,#7C5A24,#B08648,#1E1E1E);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+html:not(.theme-dark):not(.zz) .ng-pill{border-color:#DACDBD;background:#F8F4EF;color:#3A332B}
+html:not(.theme-dark):not(.zz) .ng-stat{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--c)) 40%,#DACDBD);background:linear-gradient(135deg,rgba(var(--c),.16),transparent 72%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark):not(.zz) .ng-stat b{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E);text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-h h2{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c,244,63,94)) 52%,#1E1E1E);text-shadow:none;padding-left:10px;border-left:3px solid rgb(var(--c,198,161,110))}
+html:not(.theme-dark):not(.zz) .ng-box{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--c,139,92,246)) 38%,#DACDBD);background:linear-gradient(135deg,rgba(var(--c,139,92,246),.1),transparent 72%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark):not(.zz) .ng-truth{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--c)) 40%,#DACDBD);background:linear-gradient(150deg,rgba(var(--c),.16),rgba(var(--c),.03) 70%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark):not(.zz) .ng-truth span,html:not(.theme-dark):not(.zz) .ng-ccard .em,html:not(.theme-dark):not(.zz) .ng-det summary em{filter:none}
+html:not(.theme-dark):not(.zz) .ng-pcard,html:not(.theme-dark):not(.zz) .ng-ccard{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--c)) 40%,#DACDBD);background:linear-gradient(145deg,rgba(var(--c),.15),rgba(var(--c),.03) 68%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5);color:#1E1E1E}
+html:not(.theme-dark):not(.zz) .ng-pcard:hover,html:not(.theme-dark):not(.zz) .ng-ccard:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 32px -14px rgba(166,124,63,.6)}
+html:not(.theme-dark):not(.zz) .ng-pcard b,html:not(.theme-dark):not(.zz) .ng-ccard .no{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E);text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-badges span{background:rgba(var(--c),.14);border-color:rgba(var(--c),.4);color:#3A332B}
+html:not(.theme-dark):not(.zz) .ng-rhead{border-color:rgba(166,124,63,.5);border-color:color-mix(in srgb,rgb(var(--c)) 45%,#DACDBD);background:linear-gradient(130deg,rgba(var(--c),.24),rgba(var(--c),.04) 70%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 20px 38px -26px rgba(70,50,24,.6)}
+html:not(.theme-dark):not(.zz) .ng-rhead .no{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E)}
+html:not(.theme-dark):not(.zz) .ng-rhead h1{color:#1E1E1E;text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-rhead .em{opacity:.3}
+html:not(.theme-dark):not(.zz) .ng-sec{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--s)) 38%,#DACDBD);background:linear-gradient(135deg,rgba(var(--s),.1),transparent 72%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark):not(.zz) .ng-sec h4,html:not(.theme-dark):not(.zz) .ng-verdict{color:#6B4A14;color:color-mix(in srgb,rgb(var(--s)) 52%,#1E1E1E);text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-sec p,html:not(.theme-dark):not(.zz) .ng-step div div,html:not(.theme-dark):not(.zz) .ng-dont{color:#2B2620}
+html:not(.theme-dark):not(.zz) .ng-sign.on .bx{box-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-step{border-bottom-color:rgba(138,100,44,.28)}
+html:not(.theme-dark):not(.zz) .ng-step .n{background:#6B4A14;background:linear-gradient(135deg,color-mix(in srgb,rgb(var(--s)) 70%,#1E1E1E),color-mix(in srgb,rgb(var(--s)) 85%,#1E1E1E));box-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-rule{border-color:rgba(166,124,63,.6);background:radial-gradient(ellipse at 50% 0,rgba(198,161,110,.34),rgba(198,161,110,.06) 72%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 34px -24px rgba(120,86,36,.6)}
+html:not(.theme-dark):not(.zz) .ng-rule small{color:#8A642C}
+html:not(.theme-dark):not(.zz) .ng-rule b{background:linear-gradient(90deg,#1E1E1E,#7C5A24,#B08648);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+html:not(.theme-dark):not(.zz) .ng-note{border-color:rgba(166,124,63,.45);background:linear-gradient(135deg,rgba(198,161,110,.2),rgba(198,161,110,.05)),#F5F0EB;box-shadow:none;color:#2B2620}
+html:not(.theme-dark):not(.zz) .ng-q{border-color:#DACDBD;background:#F8F4EF}
+html:not(.theme-dark):not(.zz) .ng-q.done{border-color:rgba(166,124,63,.6);background:linear-gradient(135deg,rgba(198,161,110,.16),transparent),#F8F4EF}
+html:not(.theme-dark):not(.zz) .ng-q p span{color:#8A642C}
+html:not(.theme-dark):not(.zz) .ng-opt{background:#FBF8F4;border-color:#D8CBB9;color:#1E1E1E}
+html:not(.theme-dark):not(.zz) .ng-opt:hover{background:#F3E7D0;border-color:#C6A16E}
+html:not(.theme-dark):not(.zz) .ng-opt.on{background:#1E1E1E;border-color:#1E1E1E;color:#F3DDB2;box-shadow:0 8px 16px -10px rgba(30,30,30,.7)}
+html:not(.theme-dark):not(.zz) .ng-prog{background:#E2D6C6}
+html:not(.theme-dark):not(.zz) .ng-prog span{background:linear-gradient(90deg,#A67C3F,#E3C896);box-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-leak{background:#F8F4EF;border-color:#DACDBD}
+html:not(.theme-dark):not(.zz) .ng-leak:hover{background:#F3E7D0}
+html:not(.theme-dark):not(.zz) .ng-leak .bar{background:#E2D6C6}
+html:not(.theme-dark):not(.zz) .ng-leak .bar i{box-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-sos{border-color:rgba(176,105,63,.55);background:radial-gradient(ellipse at 20% 0,rgba(176,105,63,.24),rgba(198,161,110,.08) 70%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 18px 34px -24px rgba(120,60,30,.55)}
+html:not(.theme-dark):not(.zz) .ng-sos h2{color:#A8412F;text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-sosrow div{background:#F8F4EF;border-color:rgba(176,105,63,.4)}
+html:not(.theme-dark):not(.zz) .ng-sosrow b{color:#A8412F}
+html:not(.theme-dark):not(.zz) .ng-emerg{color:#7C5A24;text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-det{border-color:rgba(166,124,63,.4);border-color:color-mix(in srgb,rgb(var(--c)) 38%,#DACDBD);background:linear-gradient(135deg,rgba(var(--c),.1),transparent 70%),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark):not(.zz) .ng-det summary span,html:not(.theme-dark):not(.zz) .ng-det summary:after,html:not(.theme-dark):not(.zz) .ng-det .rl{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E);text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-det .intro{color:#6F6358}
+html:not(.theme-dark):not(.zz) .ng-tbl th{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E);border-bottom-color:rgba(138,100,44,.45)}
+html:not(.theme-dark):not(.zz) .ng-tbl td{border-bottom-color:rgba(138,100,44,.22)}
+html:not(.theme-dark):not(.zz) .ng-final{border-color:rgba(166,124,63,.5);background:linear-gradient(135deg,rgba(198,161,110,.28),rgba(176,134,72,.1) 60%,rgba(128,104,80,.1)),#F5F0EB;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 38px -26px rgba(120,86,36,.6)}
+html:not(.theme-dark):not(.zz) .ng-final h3{color:#7C5A24;text-shadow:none}
+html:not(.theme-dark):not(.zz) .ng-final .fn{background:linear-gradient(90deg,#1E1E1E,#7C5A24,#B08648);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- Cam Study cards (best effort : camstudy.css not supplied) ---------- */
+html:not(.theme-dark) .cam-video-card,html:not(.theme-dark) .cam-storage-card,html:not(.theme-dark) .cam-recovery-card,html:not(.theme-dark) .cam-sticker-card,html:not(.theme-dark) .cam-merge-day-card,html:not(.theme-dark) .cam-library-section{background:#F5F0EB;color:#1E1E1E;border-color:#DACDBD;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 12px 24px -20px rgba(70,50,24,.5)}
+html:not(.theme-dark) .cam-tab{background:#F5F0EB;border-color:#DACDBD;color:#4A4036}
+html:not(.theme-dark) .cam-tab.on,html:not(.theme-dark) .cam-tab.active{background:#1E1E1E;border-color:#1E1E1E;color:#F3DDB2;box-shadow:0 10px 20px -12px rgba(30,30,30,.75)}
+html:not(.theme-dark) .cam-kicker{color:#8A642C}
+html:not(.theme-dark) .cam-video-meta,html:not(.theme-dark) .cam-limit-note,html:not(.theme-dark) .cam-seg-info,html:not(.theme-dark) .cam-capture-info{color:#6F6358}
+html:not(.theme-dark) .cam-warning,html:not(.theme-dark) .cam-storage-warning{background:rgba(198,161,110,.2);border-color:rgba(166,124,63,.5);color:#6B4A14}
+html:not(.theme-dark) .cam-seg-row{border-bottom-color:#E1D5C5}
+
+
+/* =====================================================================
+   SAND & ESPRESSO v4 — NCERT Lab : Link & Think + 3D / Animation tabs
+   LIGHT theme only. Revert v4 only: delete from here to end of file.
+   ===================================================================== */
+html:not(.theme-dark):not(.zz) .nc-lk-h{color:#6B4A14;color:color-mix(in srgb,rgb(var(--c)) 52%,#1E1E1E)}
+html:not(.theme-dark):not(.zz) .nc-think{background:rgba(var(--c),.1);border-color:rgba(166,124,63,.42)}
+html:not(.theme-dark):not(.zz) .nc-think summary{color:#2B2620}
+html:not(.theme-dark):not(.zz) .nc-vz code{background:rgba(198,161,110,.24);color:#4F3610}
+html:not(.theme-dark):not(.zz) .nc-vz input[type=range]{accent-color:#A67C3F}
+html:not(.theme-dark):not(.zz) .nc-vzc{overflow:hidden}
+html:not(.theme-dark):not(.zz) .nc-jump{box-shadow:none}
