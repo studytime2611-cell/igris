@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.21-7'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.21-8'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */

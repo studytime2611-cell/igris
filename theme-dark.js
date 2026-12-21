@@ -19,7 +19,7 @@ function convert(css){var out='',clip=/background-clip:\s*text/.test(css);
   if(/url\(/.test(v))return;
   if(/shadow$|^filter$/.test(p)){if(!glow(v))return;
    n=p!=='box-shadow'?'none':split(v,',').map(function(l){var blur=(l.replace(COL,'').match(/-?[\d.]+(px)?(?=\s|$)/g)||[])[2];return parseFloat(blur||0)>4?'0 4px 14px rgb(0 0 0 / .25)':l.replace(COL,function(c){return map(c)})}).join(',')}
-  else if(p.slice(0,2)==='--'){if(/^139,\s*92,\s*246$/.test(v))return;n=v.replace(COL,function(c){return map(c,/bg|in|card|panel/.test(p))})}
+  else if(p.slice(0,2)==='--'){n=/^139,\s*92,\s*246$/.test(v)?'var(--ig-acc-c)':v.replace(COL,function(c){return map(c,/bg|in|card|panel/.test(p))})}
   else if(/^(background|color|border|outline|fill|stroke|caret|accent|-webkit-text)/.test(p)){var bg=/^background/.test(p)&&!clip;n=v.replace(COL,function(c){return map(c,bg)})}
   if(n!==v)out+=p+':'+n+imp+';'});
  return out}
@@ -36,7 +36,7 @@ function journal(sheet){var css='';(function f(rs){[].forEach.call(rs,function(u
  else if(u.cssRules)f(u.cssRules)})})(sheet.cssRules);
  if(css){var st=document.createElement('style');st.className='igJournalLight';st.textContent=css;document.head.appendChild(st)}}
 function run(){[].slice.call(document.styleSheets).forEach(function(s){var o=s.ownerNode;if(done.has(s)||(o&&o.className==='igJournalLight')||/theme-dark\.css/.test(s.href||''))return;try{s.cssRules}catch(e){return}done.add(s);try{journal(s);walk(s)}catch(e){console.warn('theme',e)}})}
-function meta(){var m=document.querySelector('meta[name="theme-color"]');if(m&&root.classList.contains('theme-dark'))m.content=root.dataset.theme==='cozy-amber'?'#1a1918':'#151518'}
+function meta(){var m=document.querySelector('meta[name="theme-color"]');if(m&&root.classList.contains('theme-dark'))m.content=root.dataset.theme==='cozy-amber'?'#08080a':'#08080a'}
 var b=document.createElement('button');b.id='igStyleBtn';b.type='button';b.className='icon-btn';b.textContent='🎨';b.title='Dark theme style: Mist / Amber';
 b.onclick=function(){var n=root.dataset.theme==='cozy-amber'?'igris-mist':'cozy-amber';root.dataset.theme=n;try{localStorage.setItem('igris-theme',n)}catch(e){}if(window.toast)toast(n==='cozy-amber'?'Cozy Amber 🧡':'IGRIS Mist 🩵')};
 var t=document.getElementById('themeBtn');if(t)t.before(b);

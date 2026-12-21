@@ -1,10 +1,9 @@
 /* IGRIS dark themes. Sirf html.theme-dark par; light theme untouched. */
 html.theme-dark{color-scheme:dark;
---ig-bg-rgb:21 21 24;--ig-side-rgb:28 28 32;--ig-card-rgb:43 43 43;--ig-el-rgb:54 54 58;--ig-acc-rgb:215 235 233;--ig-deep-rgb:47 71 69;--ig-text-rgb:244 246 246;--ig-sec-rgb:178 194 193;--ig-mut-rgb:157 168 168;
---ig-border:#444448;--ig-hover:#e5f4f2;--ig-on:#151518}
+--ig-bg-rgb:8 8 10;--ig-side-rgb:12 12 15;--ig-card-rgb:19 19 23;--ig-el-rgb:29 29 35;--ig-acc-rgb:200 236 231;--ig-acc-c:200,236,231;--ig-deep-rgb:27 58 54;--ig-text-rgb:246 247 249;--ig-sec-rgb:208 210 216;--ig-mut-rgb:164 166 176;
+--ig-border:#26262d;--ig-hover:#e3f7f4;--ig-on:#08100f}
 html.theme-dark[data-theme="cozy-amber"]{
---ig-bg-rgb:26 25 24;--ig-side-rgb:34 34 34;--ig-card-rgb:40 38 36;--ig-el-rgb:51 48 45;--ig-acc-rgb:251 171 87;--ig-deep-rgb:90 61 30;--ig-text-rgb:255 243 226;--ig-sec-rgb:214 199 178;--ig-mut-rgb:171 158 143;
---ig-border:#3e3a36;--ig-hover:#fec674;--ig-on:#222}
+--ig-acc-rgb:245 164 4;--ig-acc-c:245,164,4;--ig-deep-rgb:74 49 6;--ig-hover:#ffb829;--ig-on:#141005}
 html.theme-dark{--bg:rgb(var(--ig-bg-rgb));--card:rgb(var(--ig-card-rgb));--panel:rgb(var(--ig-card-rgb));--panel2:rgb(var(--ig-el-rgb));--line:var(--ig-border);--text:rgb(var(--ig-text-rgb));--muted:rgb(var(--ig-mut-rgb))}
 html.theme-dark body{background:rgb(var(--ig-bg-rgb));color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
 html.theme-dark .sidebar{background:rgb(var(--ig-side-rgb));border-color:var(--ig-border)}
@@ -26,8 +25,8 @@ html.theme-dark :is(.eyebrow,.side-label){color:rgb(var(--ig-sec-rgb))}
 /* glow shaant */
 html.theme-dark .main :is(h1,h2,h3,h4,b,p,span,.btn,.tag):not(.timer-full *){text-shadow:none}
 /* inline purple */
-html.theme-dark [style*="--c:139,92,246"]{--c:var(--ig-acc-rgb)!important}
-html.theme-dark [style*="--s:139,92,246"]{--s:var(--ig-acc-rgb)!important}
+html.theme-dark [style*="--c:139,92,246"]{--c:var(--ig-acc-c)!important}
+html.theme-dark [style*="--s:139,92,246"]{--s:var(--ig-acc-c)!important}
 html.theme-dark [style*="background:rgba(139,92,246"]{background:rgb(var(--ig-acc-rgb)/.1)!important;border-color:rgb(var(--ig-acc-rgb)/.35)!important}
 /* reading */
 html.theme-dark :is(.ng-wrap,[class*="nc-"]) :is(p,li,td){line-height:1.65}
@@ -40,3 +39,13 @@ html.theme-light .jg-hero-cosmos .jg-hero-content,html.theme-light .jg-hero-cosm
 html.theme-light .jg-hero-cosmos .jg-hero-overlay{background:linear-gradient(180deg,rgb(8 6 20/.15),rgb(8 6 20/.6))!important;opacity:1!important}
 html.theme-dark :is(.ng-tab.on,.ng-chip.on){background:rgb(var(--ig-acc-rgb));color:var(--ig-on);box-shadow:none}
 html.theme-dark .ng-hero{background:linear-gradient(135deg,rgb(var(--ig-acc-rgb)/.1),transparent 60%),var(--card);border-color:var(--ig-border)}
+/* clean pure-dark: koi grey parda ya glow nahi */
+html.theme-dark,html.theme-dark body{background:rgb(var(--ig-bg-rgb))!important}
+html.theme-dark body::before,html.theme-dark body::after{display:none!important}
+html.theme-dark :is(.app-shell,.main,.view){background:transparent!important}
+html.theme-dark .card:not([style*="background"]):not([class*="hero"]){background-image:none;box-shadow:none}
+html.theme-dark :is(.nav,.nav *,.ng-wrap *){text-shadow:none!important}
+html.theme-dark :is(.ng-stat,.ng-pcard,.ng-ccard,.ng-hero){box-shadow:none!important}
+html.theme-dark .cd-note{color:var(--muted)!important;opacity:1}
+html.theme-dark [style*="color:rgb(139,92,246)"]{color:rgb(var(--ig-acc-rgb))!important}
+html.theme-dark .ng-wrap::before{display:none}
