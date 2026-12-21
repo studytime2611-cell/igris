@@ -1,4 +1,1 @@
-{
-  "version": "2026.12.21-1",
-  "notes": "Added Squad Leaderboard local-only module: live personal XP position + manually entered squad member XP, editable/removable local entries. Existing core data and modules preserved. Global online leaderboard and Android overlay/app blocking require backend/native Android work."
-}
+{"version":"2026.12.21-4","notes":"Online Squad Leaderboard: email login, display names, XP sync."}
