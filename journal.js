@@ -1306,6 +1306,108 @@
     `;
   }
 
+  function mindHTML() {
+    return `
+      <div class="jg-grid">
+        <div class="jg-card" onclick="window.jgNewEntry({type:'Personal Journal',title:'Thought dump'})">
+          <h4>🌊 Thought Dump</h4>
+          <div class="prev">Write freely — no structure required.</div>
+        </div>
+        <div class="jg-card" onclick="window.jgNewEntry({type:'Ideas',title:'Idea'})">
+          <h4>💡 Idea Vault</h4>
+          <div class="prev">Capture concepts for later.</div>
+        </div>
+        <div class="jg-card" onclick="window.jgNewEntry({type:'Psychology Notes'})">
+          <h4>🧠 Psychology Notes</h4>
+          <div class="prev">Patterns, behavior, insights.</div>
+        </div>
+        <div class="jg-card" onclick="window.jgNewEntry({type:'Life Reflections',title:'Life lesson'})">
+          <h4>🌱 Life Lessons</h4>
+          <div class="prev">What experience taught you.</div>
+        </div>
+      </div>
+      <div class="section-head"><h3 style="font-size:13px;margin:0">Reflection prompts</h3></div>
+      ${REFLECT_TPL.map(p => `
+        <div class="jg-tpl" onclick="window.jgNewEntry({type:'Life Reflections',title:'${esc(p)}'})">${esc(p)}</div>
+      `).join('')}
+    `;
+  }
+
+  function memoriesHTML() {
+    const db = ensureDb();
+    const favs = db.entries.filter(e => e.favorite);
+    const withStar = db.entries.filter(e => e.starId);
+    return `
+      <p class="muted" style="font-size:12px;margin:0 0 12px">Favorites and Universe-linked memories. Photo scrapbook can store image URLs in entries.</p>
+      <div class="section-head"><h3 style="font-size:13px;margin:0">★ Favorites</h3></div>
+      <div class="jg-grid">
+        ${favs.map(e => `
+          <div class="jg-card" onclick="window.jgOpenEntry('${e.id}')">
+            <div class="jg-date">${esc(fmtDate(e.date))}</div>
+            <h4>${esc(e.title)}</h4>
+            <div class="prev">${esc(preview(e.body, 90))}</div>
+          </div>
+        `).join('') || '<div class="empty">Star an entry as favorite to see it here</div>'}
+      </div>
+      <div class="section-head"><h3 style="font-size:13px;margin:0">Universe memories</h3></div>
+      <div class="jg-grid">
+        ${withStar.map(e => `
+          <div class="jg-card" onclick="window.jgOpenEntry('${e.id}')">
+            <div class="jg-date">⭐ ${esc(fmtDate(e.date))}</div>
+            <h4>${esc(e.title)}</h4>
+          </div>
+        `).join('') || '<div class="empty">Add entries to the Universe from the editor</div>'}
+      </div>
+    `;
+  }
+
+  function moodHTML() {
+    const t = todayISO();
+    const cur = ensureDb().moods[t];
+    return `
+      <div class="card" style="margin-bottom:14px">
+        <h3 style="margin-top:0">Today · ${esc(fmtDate(t))}</h3>
+        <div class="jg-mood-grid">
+          ${MOODS.map(m => `
+            <button type="button" class="jg-mood-btn ${cur && cur.mood === m.id ? 'on' : ''}" onclick="window.jgSetMood('${m.id}')">
+              <span>${m.emoji}</span>${m.label}
+            </button>
+          `).join('')}
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Optional note</label>
+          <input id="jgMoodNote" value="${esc(cur && cur.note || '')}" placeholder="A few words…" onchange="window.jgMoodNote(this.value)">
+        </div>
+      </div>
+      <div class="section-head"><h3 style="font-size:13px;margin:0">Recent</h3></div>
+      ${Object.entries(ensureDb().moods).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14).map(([d, v]) => `
+        <div class="list-item">
+          <div><b>${esc(fmtDate(d))}</b><div class="muted">${esc(v.note || '')}</div></div>
+          <span style="font-size:18px">${moodEmoji(v.mood)}</span>
+        </div>
+      `).join('') || '<div class="empty">No mood logs yet</div>'}
+    `;
+  }
+
+  function searchHTML() {
+    const results = jSearchQ ? searchAll(jSearchQ) : [];
+    return `
+      <div class="jg-search-bar">
+        <input type="search" placeholder="Search diary, notes, stars…" value="${esc(jSearchQ)}" oninput="window.jgSearch(this.value)">
+      </div>
+      ${results.map(r => `
+        <div class="list-item" style="cursor:pointer" onclick="window.jgSearchOpen('${r.kind}','${r.id}')">
+          <div>
+            <span class="tag">${esc(r.kind)}</span>
+            <b style="margin-left:6px">${esc(r.title)}</b>
+            <div class="muted">${esc(r.preview)}</div>
+          </div>
+          <span class="muted">${esc(r.date || '')}</span>
+        </div>
+      `).join('') || (jSearchQ ? '<div class="empty">No matches</div>' : '<div class="empty">Type to search your personal universe</div>')}
+    `;
+  }
+
   function homeHTML() {
     const st = universeStats();
     const otd = onThisDay();
