@@ -22,6 +22,8 @@ const CORE_ASSETS = [
   './ncert-img-5.js',
   './ncert-ch8.js',
   './ncert-img-8.js',
+  './ncert-ch5-phy.js',
+  './ncert-img-5-phy.js',
   './journal.js',
   './journal.css',
   './camstudy.css',
