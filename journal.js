@@ -451,22 +451,34 @@
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, w, h);
 
-    // background stars
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 90; i++) {
+    // background stars — real star shapes that twinkle and slowly spin
+    const TINT = ['#ffffff', '#c4b5fd', '#bae6fd', '#fde68a'];
+    for (let i = 0; i < 70; i++) {
       const sx = ((i * 97 + 42) % 1000) / 1000;
       const sy = ((i * 53 + 126) % 1000) / 1000;
-      const tw = reducedMotion ? 0.45 : 0.3 + 0.55 * Math.abs(Math.sin((t || 0) * 0.0012 + i));
-      let px = (sx * w + gal.camX * 0.015 * gal.zoom) % w;
-      let py = (sy * h + gal.camY * 0.012 * gal.zoom) % h;
+      const big = i % 7 === 0, mid = i % 3 === 0;
+      const rad = big ? 11 : mid ? 6.5 : 3.5;
+      const par = big ? 0.03 : 0.015;
+      const ph = Math.abs(Math.sin((t || 0) * (big ? 0.0016 : 0.0011) + i * 1.7));
+      const tw = reducedMotion ? 0.7 : 0.35 + 0.65 * ph;
+      let px = (sx * w + gal.camX * par * gal.zoom) % w;
+      let py = (sy * h + gal.camY * par * 0.8 * gal.zoom) % h;
       if (px < 0) px += w;
       if (py < 0) py += h;
-      ctx.globalAlpha = tw * 0.55;
-      ctx.beginPath();
-      ctx.arc(px, py, (i % 4 === 0 ? 1.15 : 0.65), 0, Math.PI * 2);
+      const col = TINT[i % 4];
+      ctx.save();
+      ctx.translate(px, py);
+      if (!reducedMotion) ctx.rotate(((t || 0) * 0.0002 * (i % 2 ? 1 : -1)) + i);
+      ctx.globalAlpha = tw * (big ? 0.95 : 0.7);
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = big ? 14 : 6;
+      drawStarShape(ctx, 0, 0, 5, rad * (0.8 + 0.25 * tw), rad * 0.42);
       ctx.fill();
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
 
     // occasional falling stars 🌠 (not a rain)
     if (!reducedMotion) {
@@ -803,18 +815,21 @@
     }, 50);
   }
 
-  function closeEditor() {
+  function closeEditor(noSave) {
+    if (jEditor && !noSave) { try { window.jgAutoNow(); } catch (e) { console.warn(e); } }
     jEditor = null;
     keepJournalRender();
   }
 
-  function saveEditor() {
+  function saveEditor(silent) {
     if (!jEditor) return;
     const titleEl = document.getElementById('jgEditTitle');
     const bodyEl = document.getElementById('jgEditBody');
     const title = (titleEl && titleEl.value || jEditor.draft.title || '').trim() || 'Untitled';
     const body = bodyEl ? bodyEl.innerHTML : jEditor.draft.body;
     const d = jEditor.draft;
+    const rawTitle = (titleEl && titleEl.value || jEditor.draft.title || '').trim();
+    if (silent && !rawTitle && !stripHtml(body) && !/data-jf|<img/.test(body)) return;
 
     if (jEditor.mode === 'star') {
       if (jEditor.id) {
@@ -829,10 +844,10 @@
           jSave();
         }
       } else {
-        createFreeStar({ title, body: stripHtml(body), category: d.category, color: d.color });
+        const ns = createFreeStar({ title, body: stripHtml(body), category: d.category, color: d.color });
+        if (ns && ns.id) jEditor.id = ns.id;
       }
-      notify('Star saved ⭐');
-      closeEditor();
+      if (!silent) { notify('Star saved ⭐'); closeEditor(true); } else savedMark();
       return;
     }
 
@@ -848,7 +863,7 @@
           n.updatedAt = Date.now();
         }
       } else {
-        db.notes.unshift({
+        const nn = {
           id: uid(),
           title,
           body,
@@ -857,11 +872,12 @@
           tags: d.tags || [],
           createdAt: Date.now(),
           updatedAt: Date.now()
-        });
+        };
+        db.notes.unshift(nn);
+        jEditor.id = nn.id;
       }
       jSave();
-      notify('Note saved');
-      closeEditor();
+      if (!silent) { notify('Note saved'); closeEditor(true); } else savedMark();
       return;
     }
 
@@ -878,12 +894,13 @@
         tags: d.tags, favorite: d.favorite, folderId: d.folderId
       });
     }
+    if (entry) jEditor.id = entry.id;
     if (d.addToUniverse && entry && !entry.starId) {
       createStarFromEntry(entry.id, { category: d.type, color: d.color });
     }
-    notify('Entry saved ✨');
-    closeEditor();
+    if (!silent) { notify('Entry saved ✨'); closeEditor(true); } else savedMark();
   }
+  function savedMark() { const el = document.getElementById('jgSaveState'); if (el) el.textContent = 'Saved ✓'; }
 
   function execFmt(cmd, val) {
     try { document.execCommand(cmd, false, val || null); } catch (_) {}
@@ -982,7 +999,7 @@
           <b>${isStar ? '✦ Write a Star' : jEditor.mode === 'note' ? '📝 Note' : '📖 Journal Entry'}</b>
           <div class="actions">
             <span class="jg-autosave" id="jgAutoHint">Draft</span>
-            <button type="button" class="icon-btn" onclick="window.jgCloseEditor()">×</button>
+            <span id="jgSaveState" class="jg-savestate">Auto-save on</span><button type="button" class="icon-btn" onclick="window.jgCloseEditor()">×</button>
           </div>
         </div>
         <div class="jg-toolbar">
@@ -1034,7 +1051,7 @@
             <button type="button" class="jg-chip ${d.favorite ? 'on' : ''}" onclick="window.jgToggleFav()">★ Favorite</button>
           </div>
           <div class="actions">
-            <button type="button" class="btn secondary" onclick="window.jgCloseEditor()">Cancel</button>
+            <button type="button" class="btn secondary" onclick="window.jgCloseEditor()">Close</button>
             <button type="button" class="btn" onclick="window.jgSaveEditor()">Save</button>
           </div>
         </div>
@@ -1107,9 +1124,10 @@
       .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   }
   const findItem = (k, id) => { const x = ensureDb()[k === 'entry' ? 'entries' : k + 's'].find(v => v.id === id); return x && asItem(k, x); };
-  const cards = (list, fn) => `<div class="jg-grid jg-cubes">${list.map(i => `<div class="jg-card" onclick="window.${fn || 'jgPeek'}('${i.k}','${i.id}')"><div class="jg-date">${esc(fmtDate(i.date))} · ${i.k === 'entry' ? 'Diary' : i.k === 'note' ? 'Note' : 'Star'} ${i.mood ? moodEmoji(i.mood) : ''}</div><h4>${esc(i.title)}</h4><div class="prev">${esc(preview(i.body, 90))}</div></div>`).join('') || '<div class="empty">Nothing written yet</div>'}</div>`;
+  const acts = (i) => `<div class="jg-acts" onclick="event.stopPropagation()"><button type="button" title="Edit" onclick="window.jgEdit('${i.k}','${i.id}')">✎</button><button type="button" title="Copy" onclick="window.jgCopy('${i.k}','${i.id}')">⧉</button><button type="button" title="Delete" onclick="window.jgDel('${i.k}','${i.id}')">🗑</button></div>`;
+  const cards = (list, fn) => `<div class="jg-grid jg-cubes">${list.map(i => `<div class="jg-card" onclick="window.${fn || 'jgPeek'}('${i.k}','${i.id}')"><div class="jg-date">${esc(fmtDate(i.date))} · ${i.k === 'entry' ? 'Diary' : i.k === 'note' ? 'Note' : 'Star'} ${i.mood ? moodEmoji(i.mood) : ''}</div><h4>${esc(i.title)}</h4><div class="prev">${esc(preview(i.body, 90))}</div>${acts(i)}</div>`).join('') || '<div class="empty">Nothing written yet</div>'}</div>`;
   const reader = (i) => `<div class="jg-date">${esc(fmtDate(i.date))} ${i.mood ? moodEmoji(i.mood) : ''}</div><h3>${esc(i.title)}</h3><div class="jg-read">${i.body}</div>`;
-  const editBtn = (i) => `<button type="button" class="btn" onclick="window.jgEdit('${i.k}','${i.id}')">Edit</button>`;
+  const editBtn = (i) => `<button type="button" class="btn" onclick="window.jgEdit('${i.k}','${i.id}')">✎ Edit</button><button type="button" class="btn secondary" onclick="window.jgCopy('${i.k}','${i.id}')">⧉ Copy</button><button type="button" class="btn danger" onclick="window.jgDel('${i.k}','${i.id}')">🗑 Delete</button>`;
   function viewHTML() {
     if (!jView) return '';
     const i = !jView.day && findItem(jView.k, jView.id);
@@ -1145,7 +1163,7 @@
     t.innerHTML = html + '<br>';
     if (jRange && body.contains(jRange.commonAncestorContainer)) { jRange.collapse(false); jRange.insertNode(t.content); jRange.collapse(false); }
     else body.appendChild(t.content);
-    if (jEditor) jEditor.draft.body = body.innerHTML;
+    if (jEditor) { jEditor.draft.body = body.innerHTML; window.jgAuto(); }
     hydrate();
   }
   window.jgMark = () => { const s = getSelection(); jRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
@@ -1163,6 +1181,23 @@
     if (!u) return;
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     insertHTML(`<a href="${esc(u)}" target="_blank" rel="noopener" contenteditable="false">🔗 ${esc(u)}</a>`);
+  };
+  window.jgCopy = async (k, id) => {
+    const i = findItem(k, id); if (!i) return;
+    const d = document.createElement('div');
+    d.innerHTML = i.body.replace(/<br\s*\/?>|<\/(div|p|li)>/gi, '$&\n');
+    const text = i.title + '\n\n' + (d.textContent || '').trim();
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} t.remove(); }
+    notify('Copied 📋');
+  };
+  window.jgDel = (k, id) => {
+    if (!confirm('Delete this permanently?')) return;
+    const db = ensureDb();
+    if (k === 'entry') deleteEntry(id);
+    else if (k === 'note') { db.notes = db.notes.filter(n => n.id !== id); jSave(); }
+    else deleteStar(id);
+    jView = null; jNoteId = null; keepJournalRender(); notify('Deleted');
   };
   window.jgPeek = (k, id) => { jView = { k, id }; keepJournalRender(); };
   window.jgCloseView = () => { jView = null; keepJournalRender(); };
@@ -1199,6 +1234,7 @@
               <h4>${esc(n.title)}</h4>
               <div class="prev">${esc(preview(n.body, 100))}</div>
               <div class="jg-date" style="margin-top:8px">${new Date(n.updatedAt).toLocaleDateString()}</div>
+              ${acts({ k: 'note', id: n.id })}
             </div>
           `).join('') || '<div class="empty">Empty folder</div>'}
         </div>
@@ -1235,6 +1271,7 @@
           <div class="jg-card" onclick="window.jgOpenNote('${n.id}')">
             <h4>${esc(n.title)}</h4>
             <div class="prev">${esc(preview(n.body, 80))}</div>
+            ${acts({ k: 'note', id: n.id })}
           </div>
         `).join('') || '<div class="empty">No unfiled notes</div>'}
       </div>
@@ -1570,7 +1607,7 @@
     });
   };
   window.jgCloseEditor = closeEditor;
-  window.jgSaveEditor = () => {
+  const syncDraft = () => {
     const d = jEditor && jEditor.draft;
     if (!d) return;
     const typeEl = document.getElementById('jgEditType');
@@ -1585,10 +1622,15 @@
     if (catEl) d.category = catEl.value;
     if (colEl) d.color = colEl.value;
     if (starEl) d.addToUniverse = starEl.checked;
-    saveEditor();
   };
+  window.jgSaveEditor = () => { syncDraft(); saveEditor(); };
+  let jAutoT = 0;
+  window.jgAutoNow = () => { clearTimeout(jAutoT); if (!jEditor) return; syncDraft(); saveEditor(true); };
+  window.jgAuto = () => { clearTimeout(jAutoT); const el = document.getElementById('jgSaveState'); if (el) el.textContent = 'Typing…'; jAutoT = setTimeout(window.jgAutoNow, 400); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.jgAutoNow(); });
+  window.addEventListener('pagehide', () => window.jgAutoNow());
   window.jgFmt = execFmt;
-  window.jgKeep = (k, v) => { if (jEditor) jEditor.draft[k] = v; };
+  window.jgKeep = (k, v) => { if (jEditor) { jEditor.draft[k] = v; window.jgAuto(); } };
   window.jgToggleFav = () => {
     if (jEditor) {
       jEditor.draft.favorite = !jEditor.draft.favorite;
