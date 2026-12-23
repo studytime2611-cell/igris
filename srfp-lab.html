@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>SRFP Lab · 3D + Animations</title>
+<meta name="claude:search" content="Interactive lab for NCERT Class 12 Biology chapter Sexual Reproduction in Flowering Plants: rotatable 3D flower, embryo sac formation steps and pollen tube with double fertilisation animation. Dark neon IGRIS style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0b14;--card:#14142a;--tx:#e8e8ff;--mu:#9a9ac4;--pk:#ec4899;--cy:#38bdf8;--am:#f59e0b;--gr:#22c55e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 24px}
+h1{font-size:18px;margin:12px 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{background:var(--card);color:var(--tx);border:1px solid #2c2c55;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+button.on{border-color:var(--pk);box-shadow:0 0 10px #ec489966}
+.card{background:var(--card);border:1px solid #2c2c55;border-radius:14px;padding:12px;max-width:640px;margin:auto}
+canvas,svg{display:block;width:100%;background:#0e0e22;border-radius:10px;touch-action:none}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.msg{min-height:3.2em;color:var(--mu);margin:6px 0 0}
+.msg b{color:var(--tx)}
+.use{border-left:3px solid var(--am);padding:4px 10px;margin-top:10px;color:var(--mu);font-size:13px}
+input[type=range]{flex:1;min-width:140px}
+[hidden]{display:none!important}
+text{fill:#e8e8ff;font-size:11px}
+</style>
+</head>
+<body>
+<h1>🌸 SRFP Lab · NCERT Class XII Ch 1</h1>
+<nav id="nav"><button data-t="flower">3D Flower</button><button data-t="sac">Embryo sac</button><button data-t="tube">Pollen tube</button></nav>
+<div class="card">
+
+<section id="flower" hidden>
+ <canvas id="cv" height="360"></canvas>
+ <div class="row"><span>Cut open</span><input id="open" type="range" min="0" max="100" value="0"></div>
+ <div class="row" id="parts"></div>
+ <p class="msg" id="pm">Drag karke ghumao. Part button tap karo.</p>
+ <div class="use"><b>Kaise use karein:</b> slider right → petals + sepals khulte hain, ovary ke andar ovules dikhte hain. Pistil dekho: stigma → style → ovary. Fig 1.1 ka 3D version.</div>
+</section>
+
+<section id="sac" hidden>
+ <svg id="ss" viewBox="0 0 300 400" height="380"></svg>
+ <div class="row"><button id="sp">◀ Back</button><button id="sn" class="on">Next ▶</button></div>
+ <p class="msg" id="sm"></p>
+ <div class="use"><b>Kaise use karein:</b> Next dabate jao: 1 meiosis + 3 mitosis = 8 nuclei. Last step me 7 cells dikhte hain (NEET 2025 ka favourite).</div>
+</section>
+
+<section id="tube" hidden>
+ <svg id="ts" viewBox="0 0 300 400" height="380"></svg>
+ <div class="row"><button id="tp" class="on">Play ▶</button><input id="tr" type="range" min="0" max="100" value="0"></div>
+ <p class="msg" id="tm"></p>
+ <div class="use"><b>Kaise use karein:</b> Play ya slider chalao. Order yaad rakho: stigma → style → ovary → micropyle → synergid. Phir syngamy (zygote 2n) + triple fusion (PEN 3n).</div>
+</section>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var cur='',inited={};
+function show(t){
+  if(!/^(flower|sac|tube)$/.test(t))t='flower';
+  cur=t;
+  ['flower','sac','tube'].forEach(function(s){$(s).hidden=s!==t});
+  [].forEach.call($('nav').children,function(b){b.classList.toggle('on',b.dataset.t===t)});
+  if(!inited[t]){inited[t]=1;({flower:initFlower,sac:initSac,tube:initTube})[t]()}
+  if(t==='flower'&&window.__resize)window.__resize();
+}
+$('nav').onclick=function(e){var t=e.target.dataset.t;if(t){location.hash=t}};
+window.onhashchange=function(){show(location.hash.slice(1))};
+
+/* ---------- 3D flower ---------- */
+function initFlower(){
+  var cv=$('cv');
+  if(!window.THREE){$('pm').textContent='3D engine load nahi hua (internet check karo).';return}
+  var T=THREE,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);cam.position.set(0,1.2,7);cam.lookAt(0,1.2,0);
+  sc.add(new T.AmbientLight(0xffffff,.7));var dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(3,5,4);sc.add(dl);
+  var root=new T.Group();root.rotation.x=.25;sc.add(root);
+  function M(c,o){return new T.MeshStandardMaterial({color:c,roughness:.5,transparent:o!==undefined,opacity:o===undefined?1:o})}
+  var groups={stamen:[],pistil:[],ovary:[],petal:[]},all=[];
+  function add(g,m,k){root.add(m);groups[k].push(m);all.push(m);m.userData.base=m.material.color.getHex()}
+  var th=new T.Mesh(new T.CylinderGeometry(.35,.15,.5,16),M(0x5da84a));th.position.y=-.25;root.add(th);
+  var ovm=M(0xf472b6,.55),ov=new T.Mesh(new T.SphereGeometry(.6,24,16),ovm);ov.scale.y=1.2;ov.position.y=.35;add(0,ov,'ovary');
+  for(var i=0;i<6;i++){var o=new T.Mesh(new T.SphereGeometry(.09,10,8),M(0xfde047));o.position.set(Math.cos(i*1.05)*.22,.2+(i%3)*.22,Math.sin(i*1.05)*.22);add(0,o,'ovary')}
+  var st=new T.Mesh(new T.CylinderGeometry(.05,.07,1.7,10),M(0xf9a8d4));st.position.y=1.75;add(0,st,'pistil');
+  var sg=new T.Mesh(new T.SphereGeometry(.17,14,12),M(0xdb2777));sg.position.y=2.65;add(0,sg,'pistil');
+  for(i=0;i<6;i++){var a=i*Math.PI/3,x=Math.cos(a)*.8,z=Math.sin(a)*.8;
+    var f=new T.Mesh(new T.CylinderGeometry(.02,.02,1.7,6),M(0xa3e635));f.position.set(x,1.15,z);f.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3);add(0,f,'stamen');
+    var an=new T.Mesh(new T.SphereGeometry(.1,10,8),M(0xfacc15));an.scale.y=1.6;an.position.set(x*1.25,2,z*1.25);add(0,an,'stamen')}
+  var petals=[];
+  for(i=0;i<5;i++){var p=new T.Group();p.rotation.y=i*Math.PI*2/5;var pm=new T.Mesh(new T.SphereGeometry(1,16,10),M(0xfb923c,.92));pm.scale.set(.55,1.5,.1);pm.position.set(0,1.4,0);var pv=new T.Group();pv.position.set(.45,.1,0);pv.add(pm);pm.position.set(0,1.4,0);
+    p.add(pv);root.add(p);petals.push({pv:pv,s:0});groups.petal.push(pm);all.push(pm);pm.userData.base=pm.material.color.getHex();
+    var sp=new T.Mesh(new T.SphereGeometry(1,12,8),M(0x4ade80));sp.scale.set(.3,.8,.06);sp.position.set(0,.8,0);var sv=new T.Group();sv.position.set(.4,0,0);sv.add(sp);var sgp=new T.Group();sgp.rotation.y=i*Math.PI*2/5+.6;sgp.add(sv);root.add(sgp);petals.push({pv:sv,s:1});groups.petal.push(sp);all.push(sp);sp.userData.base=0x4ade80}
+  function setOpen(v){petals.forEach(function(q){q.pv.rotation.z=-(q.s?.2:.1)-v*(q.s?1.0:1.25)});ovm.opacity=.55-v*.25}
+  setOpen(0);
+  $('open').oninput=function(){setOpen(this.value/100)};
+  var info={stamen:'<b>Stamen</b> = filament + anther (androecium, ♂). Anther me pollen banta hai.',pistil:'<b>Pistil</b> = stigma (landing platform) + style + ovary (gynoecium, ♀).',ovary:'<b>Ovary</b> ke andar ovules (megasporangia) placenta se attached; har ovule me embryo sac.',petal:'<b>Petals + sepals</b> = corolla + calyx (accessory whorls); insect pollination me attract karte hain.'};
+  var names={stamen:'Stamen',pistil:'Pistil',ovary:'Ovary + ovules',petal:'Petal / Sepal'};
+  Object.keys(names).forEach(function(k){var b=document.createElement('button');b.textContent=names[k];b.onclick=function(){
+    all.forEach(function(m){m.material.emissive=new T.Color(0)});
+    groups[k].forEach(function(m){m.material.emissive=new T.Color(0x553355)});$('pm').innerHTML=info[k]};$('parts').appendChild(b)});
+  var d=false,lx=0,ly=0;
+  cv.onpointerdown=function(e){d=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)};
+  cv.onpointerup=function(){d=false};
+  cv.onpointermove=function(e){if(!d)return;root.rotation.y+=(e.clientX-lx)*.01;root.rotation.x=Math.max(-.6,Math.min(1.2,root.rotation.x+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY};
+  window.__resize=function(){var w=cv.clientWidth;if(!w)return;r.setSize(w,360,false);cam.aspect=w/360;cam.updateProjectionMatrix()};
+  window.addEventListener('resize',window.__resize);window.__resize();
+  (function loop(){requestAnimationFrame(loop);if(cur==='flower'){if(!d)root.rotation.y+=.003;r.render(sc,cam)}})();
+}
+
+/* ---------- Embryo sac ---------- */
+function initSac(){
+  var s=$('ss'),i=0,NS="http://www.w3.org/2000/svg";
+  var steps=[
+    ['MMC (2n)','Ovule ke nucellus me <b>ek Megaspore Mother Cell (2n)</b> micropylar end par.',[[150,70,'2n',1]]],
+    ['Meiosis → tetrad','<b>1 meiosis</b>: MMC se 4 haploid megaspores. 3 degenerate (faded), 1 functional.',[[150,70,'n',0],[150,110,'n',0],[150,150,'n',0],[150,190,'n',1]]],
+    ['Functional megaspore','Sirf <b>1 functional megaspore (n)</b> bachta hai = monosporic development.',[[150,200,'n',1]]],
+    ['2-nucleate','<b>1st mitosis</b> (free-nuclear): nuclei opposite poles par.',[[150,80,'n',1],[150,320,'n',1]]],
+    ['4-nucleate','<b>2nd mitosis</b>: har pole par 2 nuclei.',[[130,80,'n',1],[170,80,'n',1],[130,320,'n',1],[170,320,'n',1]]],
+    ['8-nucleate','<b>3rd mitosis</b>: har pole par 4 nuclei. Total <b>8 nuclei</b>, abhi cell wall nahi.',[[115,70,'n',1],[145,60,'n',1],[175,70,'n',1],[150,95,'n',1],[115,330,'n',1],[145,340,'n',1],[175,330,'n',1],[150,305,'n',1]]],
+    ['Mature embryo sac','Walls banti hain: <b>7 cells, 8 nuclei</b>. Micropylar: egg + 2 synergids (egg apparatus). Chalazal: 3 antipodals. Centre: central cell + <b>2 polar nuclei</b>.',[[150,75,'Egg',1],[115,62,'Syn',1],[185,62,'Syn',1],[140,200,'PN',1],[160,200,'PN',1],[115,335,'Ant',1],[150,345,'Ant',1],[185,335,'Ant',1]]]
+  ];
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;s.appendChild(e);return e}
+  function draw(){
+    s.innerHTML='';
+    el('ellipse',{cx:150,cy:200,rx:75,ry:170,fill:'#1c3a2a',stroke:'#4ade80','stroke-width':2});
+    el('text',{x:150,y:18,'text-anchor':'middle'},'Micropylar end ↑');el('text',{x:150,y:392,'text-anchor':'middle'},'Chalazal end ↓');
+    var st=steps[i];
+    if(i===6){el('ellipse',{cx:150,cy:202,rx:55,ry:30,fill:'#2a2a55',opacity:.6});el('text',{x:150,y:232,'text-anchor':'middle'},'Central cell');el('text',{x:150,y:36,'text-anchor':'middle'},'Egg apparatus');el('text',{x:150,y:368,'text-anchor':'middle'},'3 Antipodals')}
+    st[2].forEach(function(n){
+      el('circle',{cx:n[0],cy:n[1],r:n[3]?11:9,fill:n[3]?(n[2]==='2n'?'#ec4899':'#38bdf8'):'#555',opacity:n[3]?1:.45});
+      el('text',{x:n[0],y:n[1]+4,'text-anchor':'middle',style:'fill:#001;font-weight:700;font-size:9px'},n[2]);
+    });
+    $('sm').innerHTML='<b>'+(i+1)+'/'+steps.length+' · '+st[0]+'</b><br>'+st[1];
+  }
+  $('sn').onclick=function(){i=Math.min(steps.length-1,i+1);draw()};
+  $('sp').onclick=function(){i=Math.max(0,i-1);draw()};
+  draw();
+}
+
+/* ---------- Pollen tube + double fertilisation ---------- */
+function initTube(){
+  var s=$('ts'),NS="http://www.w3.org/2000/svg",t=0,run=false,last=0;
+  s.innerHTML='<path d="M110 30 Q100 120 120 190 L120 215 Q60 230 60 300 Q60 385 150 385 Q240 385 240 300 Q240 230 180 215 L180 190 Q200 120 190 30 Z" fill="#2a1a3a" stroke="#ec4899" stroke-width="2"/>'+
+  '<ellipse cx="150" cy="300" rx="62" ry="68" fill="#1c3a2a" stroke="#4ade80"/>'+
+  '<text x="150" y="20" text-anchor="middle">Stigma</text><text x="212" y="120">Style</text><text x="150" y="398" text-anchor="middle">Ovary → ovule → embryo sac</text>'+
+  '<circle cx="150" cy="258" r="9" fill="#f472b6"/><text x="168" y="262">Egg</text>'+
+  '<circle cx="150" cy="300" r="8" fill="#a78bfa"/><circle cx="170" cy="300" r="8" fill="#a78bfa"/><text x="186" y="304">Polar nuclei</text>'+
+  '<path id="tp" d="M150 34 L150 215 L150 252" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>'+
+  '<circle id="pg" cx="150" cy="30" r="12" fill="#fde047"/><text x="170" y="34">Pollen grain</text>'+
+  '<circle id="g1" cx="150" cy="40" r="6" fill="#38bdf8" opacity="0"/><circle id="g2" cx="150" cy="40" r="6" fill="#38bdf8" opacity="0"/>'+
+  '<text id="lz" x="150" y="283" text-anchor="middle" style="font-weight:700;fill:#f9a8d4"></text><text id="lp" x="170" y="324" text-anchor="middle" style="font-weight:700;fill:#c4b5fd"></text>';
+  var P=document.getElementById('tp');
+  var msgs=[[0,'Pollen stigma par land karta hai; compatible hone par <b>germ pore</b> se pollen tube nikalti hai.'],[.1,'Tube <b>stigma → style</b> me grow karti hai (2-celled pollen me generative cell yahin divide hota hai).'],[.55,'Tube <b>ovary → micropyle</b> se ovule me, phir <b>synergid</b> me enter (filiform apparatus guide karta hai).'],[.72,'Synergid me <b>2 male gametes</b> release.'],[.85,'<b>Syngamy</b>: gamete + egg → <b>zygote (2n)</b>. <b>Triple fusion</b>: gamete + 2 polar nuclei → <b>PEN (3n)</b>.']];
+  function ap(a,b,u){return a+(b-a)*Math.max(0,Math.min(1,u))}
+  function upd(){
+    var g=Math.min(1,t/.62);P.style.strokeDashoffset=220-220*g;
+    var m=msgs[0][1];msgs.forEach(function(x){if(t>=x[0])m=x[1]});$('tm').innerHTML=m;$('tr').value=t*100;
+    var g1=$('g1'),g2=$('g2'),u=(t-.7)/.15,v=(t-.85)/.15;
+    var vis=t>=.7;g1.setAttribute('opacity',vis?1:0);g2.setAttribute('opacity',vis?1:0);
+    if(vis){g1.setAttribute('cx',ap(145,150,v));g1.setAttribute('cy',ap(254,258,v)+(v<=0?ap(0,0,0):0));
+      if(v<=0){g1.setAttribute('cy',ap(250,252,u));g2.setAttribute('cx',ap(155,155,u));g2.setAttribute('cy',ap(250,252,u))}
+      else{g1.setAttribute('cx',ap(150,150,v));g1.setAttribute('cy',ap(252,258,v));g2.setAttribute('cx',ap(155,160,v));g2.setAttribute('cy',ap(252,300,v))}}
+    $('lz').textContent=t>=.97?'Zygote 2n':'';$('lp').textContent=t>=.97?'PEN 3n':'';
+  }
+  function loop(ts){if(run){t=Math.min(1,t+(ts-last)/9000);last=ts;upd();if(t>=1){run=false;$('tp').textContent='Replay ↺'}else requestAnimationFrame(loop)}}
+  $('tp').onclick=function(){if(t>=1)t=0;run=!run;this.textContent=run?'Pause ❚❚':'Play ▶';last=performance.now();if(run)requestAnimationFrame(loop)};
+  $('tr').oninput=function(){run=false;t=this.value/100;upd()};
+  upd();
+}
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
