@@ -21,7 +21,7 @@
     ['quiz', '❓', 'Quiz'],
     ['qa', '📘', 'NCERT Qs']
   ];
-  function tabsFor(c) { return TABS.filter(function (t) { return (t[0] !== 'formulas' || (c.formulas && c.formulas.length)) && (t[0] !== 'links' || (c.links && c.links.length) || c.link) && (t[0] !== 'viz' || (c.viz && c.viz.length)) && (t[0] !== 'lab' || (c.sims && c.sims.length)); }); }
+  function tabsFor(c) { return TABS.filter(function (t) { return (t[0] !== 'formulas' || (c.formulas && c.formulas.length)) && (t[0] !== 'links' || (c.links && c.links.length) || c.link) && (t[0] !== 'viz' || (c.viz && c.viz.length) || (c.anims && c.anims.length)) && (t[0] !== 'lab' || (c.sims && c.sims.length)); }); }
 
   function chapters() { return window.NCERT_CHAPTERS || []; }
   function chap(id) { return chapters().filter(function (c) { return c.id === id; })[0]; }
@@ -242,6 +242,7 @@
       if (s.fig) h += figHTML(c, s.fig);
       if (s.fig2) h += figHTML(c, s.fig2);
       (s.figs || []).forEach(function (fid) { h += figHTML(c, fid); });
+      if (s.anim) h += animHTML(c, s.anim);
       (s.sims || []).forEach(function (sid) { h += simHTML(c, sid); });
       if (s.skc && s.skc.length) h += '<div class="nc-skc"><div class="h">' + E(c.skcLabel || 'SKC') + '</div><ul>' + s.skc.map(function (b) { return '<li>' + F(b) + '</li>'; }).join('') + '</ul></div>';
       (s.ex || []).forEach(function (x) {
@@ -291,8 +292,14 @@
     }
     return h;
   }
+  /* interactive widgets from CH.anims[] (html string is self-booting through NC12.init, defined in the chapter file) */
+  function animHTML(c, id) {
+    var a = (c.anims || []).filter(function (q) { return q.id === id; })[0]; if (!a) return '';
+    return '<div class="nc-card" style="--c:' + (a.c || c.c) + '"><h4><span>🎬</span><span>' + E(a.t) + '</span></h4>' + (a.hint ? '<div class="nc-note" style="margin:0 0 6px">👆 ' + F(a.hint) + '</div>' : '') + (a.html || '') + (a.cap ? '<div class="nc-note" style="margin:6px 0 0">' + F(a.cap) + '</div>' : '') + '</div>';
+  }
   function vizHTML(c) {
-    return c.viz.map(function (v) { return '<div class="nc-card" style="--c:' + (v.c || c.c) + '"><h4>🎬 ' + E(v.t) + '</h4><div class="nc-note">' + F(v.desc || '') + '</div><div class="nc-viz" data-ch="' + E(c.id) + '" data-viz="' + E(v.id) + '"></div></div>'; }).join('');
+    var animsH = (c.anims || []).map(function (a) { return animHTML(c, a.id); }).join('');
+    return (c.viz || []).map(function (v) { return '<div class="nc-card" style="--c:' + (v.c || c.c) + '"><h4>🎬 ' + E(v.t) + '</h4><div class="nc-note">' + F(v.desc || '') + '</div><div class="nc-viz" data-ch="' + E(c.id) + '" data-viz="' + E(v.id) + '"></div></div>'; }).join('') + animsH;
   }
   function mountViz() {
     Array.prototype.forEach.call(document.querySelectorAll('.nc-viz:not([data-on])'), function (el) {
