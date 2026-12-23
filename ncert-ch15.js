@@ -21,11 +21,10 @@
     steps: [
       {
         id: 's1', c: '244,63,94', emoji: '🚚', t: 'Step 1 · Transport kyun chahiye? (Big picture)',
-        body: [
-          'Har cell ko **nutrients, O₂** chahiye aur **waste/harmful substances** continuously hatane padte hain.',
-          '**Sponges + coelenterates** apne surroundings ka **water** body cavities me circulate karte hain.',
-          'Complex organisms **special fluids** use karte hain: **Blood** = sabse common body fluid; **Lymph** bhi kuch substances transport karti hai.',
-          'Is chapter me: blood + lymph ki composition/properties, aur blood **circulation** ka mechanism.'
+        body: [          "Body ke har living cell ko nutrients, oxygen aur doosre essential substances chahiye. Saath hi metabolism se banne wale CO₂ aur waste products ko continuously remove karna hota hai. Sirf diffusion se ye kaam bade, multicellular organisms mein efficiently nahi ho sakta, kyunki bahut si cells environment se door hoti hain.",
+          "Simple animals jaise **sponges aur coelenterates** surroundings ka water body cavities mein circulate karte hain. Is water ke through cells substances ka exchange kar leti hain.",
+          "Complex animals apne body ke andar specialised transport fluids use karte hain. Humans mein **blood** main transport fluid hai; **lymph** tissue fluid se related doosra fluid hai jo selected substances aur immune cells ke transport mein help karta hai.",
+          "Is chapter ka flow samjho: pehle blood ki composition (plasma + formed elements), phir lymph/tissue fluid, phir heart aur vessels ke through circulation, cardiac regulation aur common circulatory disorders."
         ],
         key: ['Blood = main fluid', 'Lymph = helper fluid'],
         trick: 'Chhote animals = bahar ka paani andar ghumao. Bade animals = apna khud ka fluid (blood) pump karo.',
@@ -33,10 +32,10 @@
       },
       {
         id: 's2', c: '245,158,11', emoji: '🧬', t: 'Step 2 · Blood = special connective tissue (55% + 45%)',
-        body: [
-          'Blood = **special connective tissue**: **fluid matrix (plasma)** + **formed elements**.',
-          '**Plasma ≈ 55%** of blood; **formed elements ≈ 45%** (erythrocytes, leucocytes, platelets).',
-          'Connective tissue kyun? Matrix (plasma) + cells hain, aur ye body ke alag-alag parts ko **connect** karke substances le jaata hai [NCERT Ex. 4 ka idea].'
+        body: [          "**Blood ek special connective tissue** hai. Jaise connective tissues mein cells ek matrix mein embedded hoti hain, waise blood mein formed elements ek fluid matrix—**plasma**—mein suspended rehte hain.",
+          "Blood ke do broad components: **Plasma ≈ 55%** aur **formed elements ≈ 45%**. Formed elements mein erythrocytes (RBC), leucocytes (WBC) aur platelets aate hain.",
+          "Isse connective tissue isliye kehte hain kyunki blood body ke alag-alag organs/tissues ke beech substances transport karke unke functions ko connect karta hai. Plasma matrix hai; RBC, WBC aur platelets cellular/formed components hain.",
+          "Proportion ko yaad rakhne ka simple way: 55 + 45 = 100. Lekin formed elements ka 45% sirf RBC nahi—isme WBC aur platelets bhi included hain."
         ],
         key: ['Plasma 55%', 'Formed elements 45%'],
         trick: '55 + 45 = 100. Plasma bada hissa, cells chhota hissa.',
@@ -44,13 +43,10 @@
       },
       {
         id: 's3', c: '56,189,248', emoji: '💧', t: 'Step 3 · Plasma — composition aur proteins',
-        body: [
-          '**Straw coloured, viscous fluid**; blood ka ~55%.',
-          '**90–92% water**, **proteins 6–8%**. Major proteins: **fibrinogen, globulins, albumins**.',
-          '**Fibrinogen** → **clotting/coagulation**. **Globulins** → **defence** mechanisms. **Albumins** → **osmotic balance**.',
-          'Minerals (small amounts): **Na⁺, Ca⁺⁺, Mg⁺⁺, HCO₃⁻, Cl⁻**. Glucose, amino acids, lipids bhi hamesha transit me hote hain.',
-          '**Clotting factors** plasma me **inactive form** me present hote hain.',
-          '**Plasma − clotting factors = Serum**.'
+        body: [          "**Plasma** blood ka straw-coloured, viscous fluid hai aur total blood volume ka lagbhag 55% banata hai. Is plasma ka **90–92% water** hota hai; proteins lagbhag **6–8%** hote hain. Baaki dissolved substances mein salts, nutrients, hormones aur waste products aa sakte hain.",
+          "Plasma ke three major proteins ke functions alag hain: **fibrinogen** blood clotting mein, **globulins** defence mechanisms mein, aur **albumins** osmotic balance maintain karne mein help karte hain. Osmotic balance plasma proteins ke through fluid ko blood vessels mein retain karne se related hai.",
+          "Plasma mein Na⁺, Ca²⁺, Mg²⁺, bicarbonate aur chloride jaise minerals small amounts mein hote hain. Glucose, amino acids aur lipids bhi transport mein rehte hain—plasma in substances ko tissues tak pahunchane ka medium hai.",
+          "Clotting factors plasma mein normally inactive forms mein present rehte hain. Clot banne ke baad agar plasma se clotting factors remove kar diye jaayen, toh jo fluid bachta hai use **serum** kehte hain. Isliye serum = plasma without clotting factors."
         ],
         key: ['90–92% water', '6–8% proteins', 'Fibrinogen: clotting', 'Globulin: defence', 'Albumin: osmotic balance'],
         trick: 'F-G-A = Fibrinogen (Flow stops: clot), Globulin (Guard: defence), Albumin (Aqua balance: osmotic).',
@@ -59,13 +55,11 @@
       {
         id: 's4', c: '244,63,94', emoji: '🔴', t: 'Step 4 · Erythrocytes (RBC)',
         fig: 'f1',
-        body: [
-          'Blood ke cells me **sabse abundant**. Healthy adult man me **5 to 5.5 million per mm³**.',
-          'Adults me **red bone marrow** me banti hain.',
-          '**Most mammals me nucleus nahi** (anucleate) aur **biconcave** shape — saari internal space O₂ transport ke liye available.',
-          '**Haemoglobin** = red coloured, **iron-containing complex protein**; **12–16 g per 100 mL** blood. Respiratory gases transport.',
-          '**Average lifespan 120 days**; phir **spleen** me destroy ("graveyard of RBCs").',
-          '[Extra] RBC production kidney ke hormone **erythropoietin** se stimulate hota hai (NCERT text me nahi).'
+        body: [          "**Erythrocytes (RBCs)** blood ke sabse abundant formed elements hain. Healthy adult man mein average count lagbhag **5–5.5 million RBC per mm³ blood** hota hai. Adults mein ye red bone marrow mein banti hain.",
+          "Most mammals ke mature RBCs **anucleate** hote hain, yaani nucleus absent hota hai. Inka **biconcave disc** shape surface area badhata hai aur gas exchange/transport ke liye useful hota hai. Nucleus na hone se internal space ka bada hissa haemoglobin ke liye available hota hai.",
+          "RBC ke andar **haemoglobin** hota hai—red-coloured, iron-containing complex protein. Ye respiratory gases, especially oxygen, ko bind karke transport karta hai. NCERT healthy individual mein haemoglobin **12–16 g per 100 mL blood** batata hai.",
+          "RBC ka average life span lagbhag **120 days** hai. Old RBCs spleen mein destroy hoti hain, isliye spleen ko RBCs ka **graveyard** kaha jaata hai.",
+          "[Extra] Kidney se release hone wala erythropoietin hormone red bone marrow mein RBC production stimulate karta hai; ye standard physiology connection hai, lekin uploaded NCERT chapter ke main text ka focus nahi."
         ],
         key: ['5–5.5 million/mm³', '12–16 g Hb/100 mL', '120 days', 'Spleen = graveyard'],
         trick: 'RBC: 5 million, 12–16 Hb, 120 days — "5-12-120".',
@@ -73,14 +67,11 @@
       },
       {
         id: 's5', c: '34,197,94', emoji: '🛡️', t: 'Step 5 · Leucocytes (WBC) — types aur %',
-        body: [
-          '**Colourless** (Hb nahi), **nucleated**, count **6000–8000 mm⁻³**, generally **short lived**.',
-          '**Granulocytes:** neutrophils, eosinophils, basophils. **Agranulocytes:** lymphocytes, monocytes.',
-          '**Neutrophils 60–65%** (sabse zyada) · **Lymphocytes 20–25%** · **Monocytes 6–8%** · **Eosinophils 2–3%** · **Basophils 0.5–1%** (sabse kam).',
-          '**Neutrophils + monocytes** = **phagocytic** (foreign organisms ko destroy).',
-          '**Basophils** = **histamine, serotonin, heparin** secrete; **inflammatory reactions**.',
-          '**Eosinophils** = infections resist + **allergic reactions** se associated.',
-          '**Lymphocytes** = **B** aur **T** forms; dono **immune responses** ke liye.'
+        body: [          "**Leucocytes/WBCs** haemoglobin absent hone ki wajah se colourless hoti hain. Ye nucleated hoti hain aur blood mein RBCs se kaafi kam number mein hoti hain—average **6,000–8,000 per mm³ blood**. Generally inka life span short hota hai.",
+          "WBCs ko granules ke basis par do groups mein baantte hain: **granulocytes** = neutrophils, eosinophils, basophils; **agranulocytes** = lymphocytes aur monocytes. Ye classification cell ke cytoplasm mein visible granules par based hai.",
+          "Total WBCs mein neutrophils sabse zyada (**60–65%**) aur basophils sabse kam (**0.5–1%**) hote hain. Lymphocytes 20–25%, monocytes 6–8% aur eosinophils 2–3% hote hain.",
+          "**Neutrophils aur monocytes phagocytic** hote hain—foreign organisms/particles ko engulf karke destroy karte hain. **Basophils** histamine, serotonin aur heparin jaise substances release karte hain aur inflammatory reactions mein involved hote hain.",
+          "**Eosinophils** infections resist karne mein help karte hain aur allergic reactions se associated hain. **Lymphocytes** B aur T types mein hote hain; dono body ke immune responses ke liye important hain."
         ],
         key: ['Neutrophil 60–65%', 'Lymphocyte 20–25%', 'Monocyte 6–8%', 'Eosinophil 2–3%', 'Basophil 0.5–1%'],
         trick: 'Abundance order: "Never Let Monkeys Eat Bananas" = Neutrophil > Lymphocyte > Monocyte > Eosinophil > Basophil.',
@@ -88,11 +79,10 @@
       },
       {
         id: 's6', c: '139,92,246', emoji: '🩹', t: 'Step 6 · Platelets (Thrombocytes)',
-        body: [
-          '**Cell fragments** — **megakaryocytes** (bone marrow ke special cells) se bante hain.',
-          'Normal count: **1.5 lakh – 3.5 lakh per mm³** (NCERT me 1,500,00–3,500,00 likha hai).',
-          'Platelets bahut substances release karte hain, jo **coagulation/clotting** me kaam aate hain.',
-          'Count kam hone par **clotting disorders** → **excessive blood loss**.'
+        body: [          "**Platelets (thrombocytes)** complete cells nahi, balki cell fragments hote hain. Ye bone marrow ke large specialised cells **megakaryocytes** se form hote hain.",
+          "NCERT normal platelet count lagbhag **1.5 lakh–3.5 lakh per mm³ blood** batata hai. Count ko range ke roop mein yaad rakho, ek exact fixed number nahi.",
+          "Platelets injury ke baad multiple substances release karte hain jo blood coagulation/clotting process ko support karte hain. Clot damaged vessel ko seal karne mein help karta hai, jisse blood loss limit hota hai.",
+          "Platelet count bahut kam ho jaaye toh clotting disturb ho sakti hai aur injury ke baad excessive blood loss ka risk badh sakta hai."
         ],
         key: ['Cell fragments', 'From megakaryocytes', '1.5–3.5 lakh/mm³'],
         trick: 'Platelet = "Plug" banane wale fragments — poora cell nahi, tukda.',
@@ -100,14 +90,11 @@
       },
       {
         id: 's7', c: '236,72,153', emoji: '🅰️', t: 'Step 7 · ABO blood groups',
-        body: [
-          'ABO grouping = RBC ki surface par **antigens A aur B** ki presence/absence par based.',
-          'Plasma me **natural antibodies** hote hain (anti-A, anti-B).',
-          '**Group A**: antigen A, antibody **anti-B**, donor **A, O**.',
-          '**Group B**: antigen B, antibody **anti-A**, donor **B, O**.',
-          '**Group AB**: antigens A+B, antibody **nil**, donor **AB, A, B, O** → **universal recipient**.',
-          '**Group O**: antigen **nil**, antibodies **anti-A + anti-B**, donor **O** → **universal donor** (sabko de sakta hai).',
-          'Mismatch transfusion me **clumping** (RBC destruction) ka khatra.'
+        body: [          "Human blood groups mein widely used do systems **ABO** aur **Rh** hain. ABO grouping RBC surface par A aur B antigens ki presence/absence par based hoti hai; plasma mein corresponding natural antibodies hoti hain.",
+          "**Antigen RBC ki surface par** hota hai; **antibody plasma mein**. Transfusion se pehle donor RBCs aur recipient plasma ke beech compatibility check karna zaroori hai. Incompatible blood mein antigen–antibody reaction se RBC clumping (agglutination) aur destruction ho sakti hai.",
+          "Group **A**: RBC par A antigen, plasma mein anti-B; donor compatibility A aur O. Group **B**: B antigen, anti-A; donor B aur O. Group **AB**: A+B antigens, anti-A/anti-B antibodies absent; donor AB, A, B, O se receive kar sakta hai. Group **O**: A/B antigens absent, plasma mein anti-A aur anti-B; RBC donation compatibility O tak.",
+          "AB ko **universal recipient** aur O ko **universal donor** kaha jaata hai—ye standard ABO red-cell compatibility ka simplified description hai. Real transfusion mein Rh type aur cross-matching bhi check ki jaati hai.",
+          "Table-based questions ke liye har group ko do columns mein socho: RBC par kaunsa antigen? Plasma mein kaunsi antibody? Donor compatibility isi relationship se derive hoti hai."
         ],
         key: ['O = universal donor', 'AB = universal recipient', 'Antigen on RBC', 'Antibody in plasma'],
         trick: 'Antigen aur antibody kabhi same type ke nahi hote (A antigen ke saath anti-B). O me antigen nahi → kisi ko bhi diya ja sakta hai; AB me antibody nahi → sabse le sakta hai.',
@@ -115,14 +102,11 @@
       },
       {
         id: 's8', c: '244,63,94', emoji: '🤰', t: 'Step 8 · Rh grouping + Erythroblastosis foetalis',
-        body: [
-          '**Rh antigen** (Rhesus monkey jaisa) ~**80%** humans ki RBC par → **Rh⁺ve**; absent → **Rh⁻ve**.',
-          'Rh⁻ve ko Rh⁺ve blood mile to **specific antibodies** banti hain → transfusion me Rh bhi match karo.',
-          '**Special case:** **Rh⁻ve mother + Rh⁺ve foetus**.',
-          '**Pehli pregnancy:** foetal Rh antigens mother ke blood se **placenta** ki wajah se alag rehte hain.',
-          '**Delivery ke time** foetus ka thoda Rh⁺ve blood mother me aa sakta hai → mother **anti-Rh antibodies** banane lagti hai.',
-          '**Agli pregnancy:** Rh antibodies **foetus ke blood me leak** → **foetal RBCs destroy** → severe **anaemia + jaundice** ya fatal → **erythroblastosis foetalis**.',
-          '**Prevention:** pehle child ki delivery ke **turant baad mother ko anti-Rh antibodies** dena.'
+        body: [          "ABO ke alawa RBC surface par **Rh antigen** bhi check kiya jaata hai. NCERT ke according, nearly **80% humans** ki RBCs par Rh antigen hota hai; ye individuals Rh-positive (Rh⁺) hote hain. Antigen absent ho toh Rh-negative (Rh⁻) kehte hain.",
+          "Rh⁻ person ko Rh⁺ blood expose ho, toh anti-Rh antibodies develop ho sakti hain. Isliye transfusion compatibility mein ABO ke saath Rh type bhi important hai.",
+          "Pregnancy mein special case tab hota hai jab **mother Rh⁻** ho aur foetus **Rh⁺** ho. Placenta aam taur par dono bloods ko directly mix nahi hone deta, lekin delivery ke waqt kuch foetal RBCs mother ke circulation mein enter kar sakti hain.",
+          "Pehle exposure ke baad mother sensitise ho kar anti-Rh antibodies bana sakti hai. Subsequent Rh⁺ pregnancy mein ye antibodies placenta cross karke foetal RBCs ko destroy kar sakti hain. Isse **erythroblastosis foetalis** ho sakta hai, jisme foetus/newborn mein severe anaemia aur jaundice develop ho sakte hain.",
+          "Prevention ke liye Rh⁻ mother ko first Rh⁺ delivery ke turant baad anti-Rh immunoglobulin diya jaata hai, taaki foetal RBCs ke against maternal immune response establish na ho."
         ],
         key: ['Rh+ ≈ 80%', 'Rh− mother + Rh+ foetus', 'Erythroblastosis foetalis', 'Anti-Rh after 1st delivery'],
         trick: 'Pehla bachcha safe, doosra risky (mother ne antibodies ban li hoti hain). Roka jaata hai delivery ke baad anti-Rh se.',
@@ -130,14 +114,11 @@
       },
       {
         id: 's9', c: '245,158,11', emoji: '🩸', t: 'Step 9 · Coagulation (clotting) of blood',
-        body: [
-          'Injury/trauma par blood **clot** banata hai → **excessive blood loss rokta hai**.',
-          'Clot = **fibrin threads** ka network jisme **dead + damaged formed elements** phans jaate hain (dark reddish-brown scum).',
-          '**Fibrinogen (inactive) → Fibrin** — enzyme **thrombin** se.',
-          '**Prothrombin (inactive) → Thrombin** — enzyme complex **thrombokinase** se.',
-          'Thrombokinase **cascade process** (linked enzymic reactions) se banta hai; plasma ke factors inactive state me.',
-          '**Injury** par **platelets** factors release karte hain; **injured tissues** ke factors bhi coagulation initiate kar sakte hain.',
-          '**Ca²⁺ ions** clotting me bahut important.'
+        body: [          "Blood clotting/coagulation injury ke baad blood ko liquid state se gel-like clot mein convert karne ka process hai. Iska function damaged blood vessel se **excessive blood loss ko rokna** hai.",
+          "Clot ka structural network **fibrin threads** se banta hai. Is mesh mein blood ke formed elements, including damaged/dead elements, trap ho jaate hain; isi se stable clot/coagulum form hota hai.",
+          "Plasma mein **fibrinogen** soluble aur inactive protein ke roop mein hota hai. Active enzyme **thrombin**, fibrinogen ko insoluble **fibrin** threads mein convert karta hai.",
+          "Thrombin khud **prothrombin** se banta hai. Clotting cascade mein enzyme complex **thrombokinase** aur Ca²⁺ ions important role play karte hain. Isliye sequence yaad rakho: prothrombin → thrombin; fibrinogen → fibrin.",
+          "Injury ke response mein platelets aur damaged tissues clotting factors release/provide karte hain. Ye linked enzymatic reactions ki cascade activate karte hain, jisse thrombin formation aur fibrin clot ka process proceed hota hai."
         ],
         key: ['Fibrinogen → fibrin (thrombin)', 'Prothrombin → thrombin (thrombokinase)', 'Ca²⁺ needed'],
         trick: 'Dono "inactive → active" pairs: Pro-thrombin → Thrombin; Fibrino-gen → Fibrin. Thrombin dusre pair ka enzyme hai.',
@@ -145,12 +126,11 @@
       },
       {
         id: 's10', c: '34,197,94', emoji: '🌿', t: 'Step 10 · Lymph (Tissue fluid)',
-        body: [
-          'Capillaries se **water + chhote water-soluble substances** tissue spaces me nikalte hain; **bade proteins + most formed elements** blood vessels me rehte hain.',
-          'Ye bahar nikla fluid = **interstitial fluid / tissue fluid**; mineral distribution **plasma jaisa**. Blood ↔ cells ka exchange isi fluid se hota hai.',
-          '**Lymphatic system** (vessels ka network) isse collect karke **major veins** me drain karta hai. Lymphatic system ka fluid = **lymph**.',
-          'Lymph = **colourless**, **specialised lymphocytes** (immune responses). Carrier of **nutrients, hormones**.',
-          '**Fats** intestinal villi ke **lacteals** se lymph ke through absorb hote hain.'
+        body: [          "Capillaries mein blood pressure ki wajah se plasma ka kuch fluid aur small dissolved substances vessel wall se bahar tissue spaces mein filter hote hain. Bade plasma proteins aur most formed elements normally blood vessels ke andar hi rehte hain.",
+          "Tissues ke beech maujood is fluid ko **interstitial fluid/tissue fluid** kehte hain. Iska mineral composition plasma ke similar hota hai. Blood aur body cells ke beech nutrients, gases aur wastes ka exchange isi fluid environment ke through hota hai.",
+          "Tissue fluid ka kuch hissa blood capillaries mein wapas enter kar jaata hai; remaining excess fluid lymphatic capillaries collect karti hain. Lymphatic vessels is fluid ko aage carry karke large veins ke paas blood circulation mein return karti hain. Lymphatic system mein flow karne par tissue fluid ko **lymph** kaha jaata hai.",
+          "Lymph colourless hoti hai aur specialised lymphocytes carry karti hai, jo immune responses mein role play karte hain. Ye nutrients aur hormones jaise substances ke transport mein bhi help karti hai.",
+          "Small intestine ke villi mein specialised lymph capillaries **lacteals** kehlati hain. Dietary fats in lacteals mein absorb hokar lymph ke through circulation tak pahunchte hain."
         ],
         key: ['Tissue fluid → lymph', 'Colourless', 'Lymphocytes', 'Lacteals: fats'],
         trick: 'Lymph = blood minus RBC, minus most proteins. Wapas veins me drain.',
@@ -158,12 +138,11 @@
       },
       {
         id: 's11', c: '56,189,248', emoji: '🐟', t: 'Step 11 · Open vs Closed circulation + heart ka evolution',
-        body: [
-          '**Open circulatory system** = **arthropods + molluscs**: heart se blood large vessels → **sinuses** (open spaces/body cavities).',
-          '**Closed circulatory system** = **annelids + chordates**: blood hamesha **closed vessels** me; **flow zyada precisely regulated** (advantage).',
-          '**Fishes:** **2-chambered** (1 atrium + 1 ventricle); heart **deoxygenated blood** pump karta hai → gills me oxygenate → body → heart (**single circulation**).',
-          '**Amphibians + reptiles (crocodile ko chhodkar):** **3-chambered** (2 atria + 1 ventricle); ventricle me blood **mix** → **incomplete double circulation**.',
-          '**Crocodiles, birds, mammals:** **4-chambered** (2 atria + 2 ventricles); **no mixing** → **double circulation**.'
+        body: [          "Circulatory systems do broad types ke hote hain. **Open circulation** mein blood/haemolymph vessels se nikal kar sinuses ya body cavities mein flow karta hai; arthropods aur most molluscs examples hain.",
+          "**Closed circulation** mein blood hamesha vessels ke andar rehta hai. Annelids aur chordates mein ye system hota hai. Closed vessels ke through flow ko comparatively precise regulate kiya ja sakta hai.",
+          "Vertebrates ke heart structure mein broad evolutionary pattern dikhta hai. **Fishes** ka heart two-chambered hota hai—one atrium, one ventricle. Heart deoxygenated blood ko gills tak pump karta hai; gills blood ko oxygenate karti hain aur phir blood body tak jaata hai. Ek complete circuit mein blood heart se ek baar pass karta hai: **single circulation**.",
+          "**Amphibians aur most reptiles** mein heart three-chambered (two atria + one ventricle) hota hai. Ventricle mein oxygenated aur deoxygenated blood ka partial mixing possible hai; is arrangement ko incomplete double circulation ke context mein padhte hain.",
+          "**Crocodiles, birds aur mammals** mein four-chambered heart (two atria + two ventricles) hota hai. Right aur left sides separate rehti hain, isliye oxygenated aur deoxygenated blood normally mix nahi hote. Crocodile reptile hote hue bhi four-chambered heart wala important exception hai."
         ],
         key: ['Open: arthropods, molluscs', 'Fish: 2 chambers', 'Frog/reptile: 3', 'Crocodile, birds, mammals: 4'],
         trick: '2 → 3 → 4: Fish, Frog, Four-wale (croc, birds, mammals). Crocodile reptile hokar bhi 4-chambered!',
@@ -172,15 +151,12 @@
       {
         id: 's12', c: '244,63,94', emoji: '❤️', t: 'Step 12 · Human heart — structure',
         fig: 'f2',
-        body: [
-          'Human circulatory (blood vascular) system = **muscular chambered heart + closed branching vessels + blood**.',
-          'Heart **mesodermally derived**; **thoracic cavity** me, dono lungs ke beech, **slightly tilted to the left**; size **clenched fist** jitna.',
-          '**Pericardium** = double-walled membranous bag + **pericardial fluid**.',
-          '**4 chambers**: 2 chhote upar **atria**, 2 bade neeche **ventricles**. **Ventricle walls atria se kaafi thick**.',
-          '**Inter-atrial septum** (thin, muscular), **inter-ventricular septum** (thick-walled), **atrio-ventricular septum** (thick fibrous tissue) — har septum me opening.',
-          '**Right AV opening = tricuspid valve** (3 cusps). **Left AV opening = bicuspid/mitral valve**.',
-          '**Ventricles se pulmonary artery aur aorta** ke openings par **semilunar valves**.',
-          'Valves **blood ko ek hi direction** me jaane dete hain (atria → ventricles → pulmonary artery/aorta); backflow rokte hain.'
+        body: [          "Human blood vascular system mein **muscular four-chambered heart, blood aur branching blood vessels** shamil hain. Heart mesodermally derived hai aur thoracic cavity mein dono lungs ke beech, slightly left side ki taraf located hota hai. Iska size roughly clenched fist ke barabar hota hai.",
+          "Heart ek double-walled membranous sac **pericardium** se surrounded hota hai. Iske beech ka pericardial fluid friction reduce karta hai, taaki repeated contraction-relaxation ke dauraan heart smoothly move kar sake.",
+          "Heart ke upper two chambers **atria** hain aur lower two chambers **ventricles**. Atria blood receive karte hain; ventricles blood ko heart se bahar pump karte hain. Ventricular walls atrial walls se thicker hoti hain, kyunki ventricles ko blood ko pulmonary artery/aorta mein pump karne ke liye higher pressure generate karna padta hai.",
+          "Right aur left sides ko septa separate karte hain: inter-atrial septum, inter-ventricular septum aur atrio-ventricular region. Right atrium se right ventricle ke opening par **tricuspid valve**; left atrium se left ventricle ke opening par **bicuspid/mitral valve** hota hai.",
+          "Right ventricle aur pulmonary artery ke beech, aur left ventricle aur aorta ke beech **semilunar valves** hote hain. Ye valves pressure changes ke saath open/close hote hain aur blood ko one-way direction mein flow karne dete hain—backflow prevent karte hain.",
+          "Flow direction ko map karo: body → vena cava → right atrium → right ventricle → pulmonary artery → lungs; lungs → pulmonary veins → left atrium → left ventricle → aorta → body."
         ],
         key: ['Tricuspid: right', 'Bicuspid/mitral: left', 'Semilunar: artery openings', 'Pericardium'],
         trick: 'LAB RAT: Left Atrium–Bicuspid; Right Atrium–Tricuspid.',
@@ -188,14 +164,11 @@
       },
       {
         id: 's13', c: '139,92,246', emoji: '⚡', t: 'Step 13 · Nodal tissue — heart ka electrical system',
-        body: [
-          'Poora heart **cardiac muscle** ka; **nodal tissue** = specialised cardiac musculature.',
-          '**SAN (sino-atrial node)** = **right upper corner of right atrium**.',
-          '**AVN (atrio-ventricular node)** = **lower left corner of right atrium**, AV septum ke paas.',
-          '**AV bundle** AVN se nikalta hai → AV septa se hokar **inter-ventricular septum ke top** par aata hai → **right + left bundle** me baat jaata hai.',
-          'Ye branches ventricles me **Purkinje fibres** ban jaati hain.',
-          'Nodal tissue **autoexcitable** (bina external stimulus action potential). **SAN sabse zyada: 70–75/min** → **pacemaker**. Heart rate avg **72/min**.',
-          '[Extra] AVN ~40–60/min aur Purkinje ~15–40/min (approx; NCERT sirf kehta hai ki rate alag-alag parts me vary karta hai).'
+        body: [          "Heart cardiac muscle se bana hai. Is muscle ka kuch specialised part **nodal tissue** kehlata hai; ye spontaneously electrical impulses generate kar sakta hai, jisse heart ki rhythmic activity initiate hoti hai.",
+          "**SAN (sino-atrial node)** right atrium ke upper region/right upper corner mein located hota hai. **AVN (atrio-ventricular node)** right atrium ke lower-left region mein, atrio-ventricular septum ke paas hota hai.",
+          "SAN se generate hua impulse atrial musculature mein spread hota hai aur atria contract karte hain. Impulse AVN tak aata hai; wahan se **AV bundle** ke through interventricular septum ke upper part tak travel karta hai.",
+          "AV bundle right aur left bundle branches mein divide hota hai; ye ventricular walls mein fine **Purkinje fibres** banati hain. In fibres ke through impulse ventricles ke myocardium tak rapidly pahunchta hai, coordinated ventricular contraction hoti hai.",
+          "Nodal tissue autoexcitable hota hai. SAN sabse zyada impulses—lagbhag **70–75 per minute**—generate karta hai, isliye heart ka natural **pacemaker** hai. Normal resting heart rate ka common average ~72/min diya jaata hai."
         ],
         key: ['SAN = pacemaker', '70–75/min', 'AVN → AV bundle → His → Purkinje'],
         trick: 'Conduction order: SAN → AVN → AV bundle → Bundle of His (right/left) → Purkinje fibres.',
@@ -203,14 +176,12 @@
       },
       {
         id: 's14', c: '245,158,11', emoji: '🔁', t: 'Step 14 · Cardiac cycle — step by step',
-        body: [
-          '**Start:** sab 4 chambers **relaxed = joint diastole**. Tricuspid + bicuspid **open**; blood **pulmonary veins + vena cava** → atria → ventricles. **Semilunar closed**.',
-          '**SAN** action potential → dono atria **simultaneous contract = atrial systole** → ventricles me flow **~30% badhta** hai.',
-          'Impulse **AVN → AV bundle → bundle of His** → poori ventricular musculature → **ventricular systole**; atria me **diastole**.',
-          'Ventricular pressure ↑ → **tricuspid + bicuspid close** (backflow se) → pressure aur ↑ → **semilunar valves khulte** → blood **pulmonary artery (right) + aorta (left)** me.',
-          'Ventricles relax (**ventricular diastole**) → pressure ↓ → **semilunar close**.',
-          'Pressure aur girne par atria ka blood **tricuspid/bicuspid push open** karta hai → ventricles me → phir **joint diastole**. SAN naya impulse deta hai → cycle repeat.',
-          '[Extra — NCERT me nahi] Standard timing: atrial systole ~0.1 s, ventricular systole ~0.3 s, joint diastole ~0.4 s (total 0.8 s).'
+        body: [          "Ek complete heartbeat ke dauraan atria aur ventricles contract (systole) aur relax (diastole) karte hain. In sequential events ko **cardiac cycle** kehte hain. 72 beats/min ke example mein ek cycle lagbhag 0.8 second ka hota hai.",
+          "**Joint diastole:** shuruaat mein atria aur ventricles relaxed hote hain. Body se vena cava aur lungs se pulmonary veins blood ko atria mein laati hain; open AV valves ke through blood ventricles mein bhi flow karta hai. Semilunar valves closed rehte hain.",
+          "SAN impulse generate karta hai, dono atria contract karte hain—ye **atrial systole** hai. Is contraction se remaining blood ventricles mein push hota hai; NCERT ke typical description mein ventricular filling lagbhag 30% aur badhti hai.",
+          "Impulse AVN aur conducting system se ventricles tak pahunchta hai. Ventricular systole mein ventricular pressure rise hota hai, pehle tricuspid/bicuspid AV valves close hote hain. Pressure aur badhne par semilunar valves open hote hain aur right ventricle blood pulmonary artery mein, left ventricle blood aorta mein eject karta hai.",
+          "Ventricles relax hote hain—**ventricular diastole**. Ventricular pressure girta hai aur semilunar valves close hote hain, jisse arteries ka blood ventricles mein wapas nahi aata. Jab ventricular pressure atrial pressure se kam ho jaata hai, AV valves phir open hote hain aur filling restart hoti hai.",
+          "Cycle phir joint diastole par aata hai aur next SAN impulse se repeat hota hai. Valve opening/closing pressure difference ki wajah se hoti hai; valves actively pump nahi karte. [Extra] Approx timing: atrial systole 0.1 s, ventricular systole 0.3 s, joint diastole 0.4 s."
         ],
         key: ['Joint diastole', 'Atrial systole +30%', 'AV valves close then semilunar open'],
         trick: 'Pehle atria, phir ventricles. Valves pressure ke hisaab se: ventricle pressure ↑ → AV band, semilunar khule.',
@@ -218,12 +189,11 @@
       },
       {
         id: 's15', c: '34,197,94', emoji: '🔊', t: 'Step 15 · Cardiac output + heart sounds',
-        body: [
-          'Heart **72 beats/min** → **72 cycles/min** → ek cycle = **0.8 s**.',
-          '**Stroke volume** = ek cycle me **har ventricle** dwara pump ki gayi blood ≈ **70 mL**.',
-          '**Cardiac output = stroke volume × heart rate** = har ventricle ka **per minute** output ≈ **5000 mL = 5 L**.',
-          'Body SV aur HR dono badal sakti hai → CO badal jaata hai (**athlete ka CO zyada**).',
-          '**1st sound (lub)** = **tricuspid + bicuspid valves** band hone se. **2nd sound (dub)** = **semilunar valves** band hone se. Clinical diagnosis me use.'
+        body: [          "**Stroke volume (SV)** ek ventricular contraction/cardiac cycle mein har ventricle se pump hone wali blood quantity hai. NCERT ka typical resting value lagbhag **70 mL** hai.",
+          "**Heart rate (HR)** per minute heartbeats ki count hai. Agar HR 72 beats/min aur SV 70 mL/beat ho, toh cardiac output = SV × HR = 70 × 72 = 5040 mL/min, ya roughly **5 L/min**.",
+          "**Cardiac output (CO)** ka matlab har ventricle ek minute mein kitna blood pump karta hai. Exercise ya demand badhne par heart rate aur stroke volume dono change ho sakte hain, isliye cardiac output bhi badal sakta hai.",
+          "Heart sounds valves ke closure se arise hote hain. **First sound 'lub'** ventricular systole ke start par tricuspid aur bicuspid/mitral valves close hone se; **second sound 'dub'** ventricular diastole ki shuruaat par semilunar valves close hone se sunai deta hai.",
+          "Calculation mein units check karo: mL/beat × beats/min = mL/min. Sounds mein 'lub' ko AV valves aur 'dub' ko semilunar valves se map karo."
         ],
         key: ['SV 70 mL', 'CO 5 L/min', 'Cycle 0.8 s', 'Lub = AV close', 'Dub = semilunar close'],
         trick: 'Calc: 70 × 72 = 5040 mL ≈ 5 L. Cycle time = 60 ÷ 72 ≈ 0.8 s.',
@@ -232,13 +202,12 @@
       {
         id: 's16', c: '236,72,153', emoji: '📈', t: 'Step 16 · ECG (Electrocardiograph)',
         fig: 'f3',
-        body: [
-          '**ECG** = cardiac cycle me heart ki **electrical activity** ka graph. Machine = **electrocardiograph**.',
-          '**Standard ECG** = **3 leads**: **dono wrists + left ankle**. Detail ke liye chest par multiple leads.',
-          '**P-wave** = **atria ka depolarisation** (excitation) → dono atria ka contraction.',
-          '**QRS complex** = **ventricles ka depolarisation** → ventricular contraction shuru (**Q ke thodi der baad**, systole ki shuruaat).',
-          '**T-wave** = ventricles ka **repolarisation** (excited → normal). **T ka end = systole ka end**.',
-          '**QRS complexes gino** → **heart rate**. Shape me deviation = abnormality/disease → clinical importance.'
+        body: [          "**ECG (electrocardiogram)** cardiac cycle ke dauraan heart ki electrical activity ka graphical record hai; machine ko electrocardiograph kehte hain. Electrical changes cardiac muscle ke depolarisation aur repolarisation ko reflect karte hain.",
+          "Standard ECG description mein three limb leads ka reference diya jaata hai—dono wrists aur left ankle par electrodes. Clinical practice mein detailed recordings ke liye chest leads bhi use hoti hain.",
+          "**P-wave** atria ke depolarisation ko represent karti hai. Is electrical activation ke baad atrial muscle contraction (atrial systole) hoti hai.",
+          "**QRS complex** ventricular depolarisation represent karta hai; iske baad ventricular contraction/systole begin hoti hai. Atrial repolarisation bhi isi time ke aas-paas hoti hai, lekin QRS ke large signal mein hidden rehti hai. [Extra]",
+          "**T-wave** ventricular repolarisation represent karti hai—ventricles electrical resting state ki taraf return karte hain. NCERT ke according T-wave ke end par ventricular systole ka end mark hota hai.",
+          "ECG mein QRS complexes ko count karke heart rate estimate kiya ja sakta hai. Wave shape, timing ya intervals mein abnormal changes heart function ke assessment mein clinically useful hote hain."
         ],
         key: ['P: atrial depolarisation', 'QRS: ventricular depolarisation', 'T: ventricular repolarisation'],
         trick: 'P = Pehle atria, QRS = Quick ventricles (Q-R-S), T = Thanda (repolarise).',
@@ -247,13 +216,12 @@
       {
         id: 's17', c: '56,189,248', emoji: '🔄', t: 'Step 17 · Blood vessels + Double circulation',
         fig: 'f4',
-        body: [
-          'Artery aur vein me **3 layers**: **tunica intima** (squamous endothelium), **tunica media** (smooth muscle + elastic fibres), **tunica externa** (fibrous connective tissue + collagen). **Veins me tunica media patli**.',
-          '**Pulmonary circulation:** right ventricle → **pulmonary artery** (deoxygenated) → lungs → **pulmonary veins** (oxygenated) → **left atrium**.',
-          '**Systemic circulation:** left ventricle → **aorta** (oxygenated) → arteries → arterioles → capillaries → tissues → venules → veins → **vena cava** → **right atrium**. Nutrients, O₂ deta hai; CO₂ + harmful substances le jaata hai.',
-          '**Hepatic portal system:** **hepatic portal vein** blood ko **intestine se liver** tak le jaati hai, phir systemic circulation me.',
-          '**Coronary system:** sirf **cardiac muscle** ko blood supply (heart ki apni vessels).',
-          '**Double circulation** = do alag pathways (pulmonary + systemic); oxy/deoxy blood **mix nahi** hota.'
+        body: [          "Arteries aur veins ki walls generally three tunics/layers se bani hoti hain: **tunica intima** (inner endothelial lining), **tunica media** (smooth muscle + elastic fibres), aur **tunica externa** (outer fibrous connective tissue). Veins mein tunica media arteries ke comparison mein thinner hoti hai.",
+          "**Pulmonary circulation** right ventricle se start hoti hai: deoxygenated blood pulmonary artery ke through lungs jaata hai, gas exchange ke baad oxygenated blood pulmonary veins se left atrium mein return hota hai.",
+          "**Systemic circulation** left ventricle se start hoti hai: oxygenated blood aorta se body tissues tak jaata hai; capillaries par exchange ke baad deoxygenated blood veins aur vena cava ke through right atrium mein return hota hai.",
+          "**Double circulation** ka matlab ek complete round mein blood heart se do baar pass karta hai—ek baar pulmonary route mein aur ek baar systemic route mein. Four-chambered human heart mein pulmonary aur systemic pathways separate hain, isliye oxygenated aur deoxygenated blood mix nahi hote.",
+          "Do aur specialised pathways: **hepatic portal system** intestine se nutrient-rich blood liver tak hepatic portal vein se laata hai; **coronary circulation** heart muscle (myocardium) ko blood supply karti hai.",
+          "Direction ke basis par artery = heart se blood away; vein = heart ki taraf. Oxygenation se define mat karo: pulmonary artery deoxygenated aur pulmonary vein oxygenated blood carry karti hai."
         ],
         key: ['3 layers', 'Pulmonary + systemic', 'Hepatic portal: intestine → liver', 'Coronary system'],
         trick: 'Pulmonary artery = Ulta: artery hokar deoxygenated; pulmonary vein = oxygenated.',
@@ -261,12 +229,11 @@
       },
       {
         id: 's18', c: '139,92,246', emoji: '🧠', t: 'Step 18 · Regulation of cardiac activity',
-        body: [
-          'Heart **myogenic** = normal activity **intrinsically auto-regulated** by nodal tissue (muscle khud initiate karta hai).',
-          '**Medulla oblongata** ka special neural centre **ANS** ke through cardiac function **moderate** karta hai.',
-          '**Sympathetic** nerves: **heart rate ↑, ventricular contraction strength ↑ → cardiac output ↑**.',
-          '**Parasympathetic** signals: **heart rate ↓, conduction speed of action potential ↓ → cardiac output ↓**.',
-          '**Adrenal medullary hormones** (adrenaline etc.): **cardiac output ↑**.'
+        body: [          "Human heart **myogenic** hai—normal heartbeat initiate karne wala impulse heart ke nodal tissue mein originate hota hai. Nerves heart ko har beat ka direct command dene ke bajay activity ko modify/moderate karte hain.",
+          "Medulla oblongata mein cardiac control centre autonomic nervous system (ANS) ke through heart activity regulate karta hai. Is control se body ki changing oxygen/nutrient demand ke hisaab se heart rate aur pumping adjust hoti hai.",
+          "**Sympathetic stimulation** heart rate aur ventricular contraction ki strength badhata hai; result mein cardiac output increase hota hai. Ye response exercise/stress mein useful hai.",
+          "**Parasympathetic stimulation** heart rate ko slow karta hai aur impulse conduction speed ko reduce karta hai; cardiac output kam ho sakta hai. Ye resting state mein heart activity ko lower rakhta hai.",
+          "Adrenal medulla se release adrenaline/noradrenaline jaise hormones bhi heart activity ko stimulate karke cardiac output increase kar sakte hain."
         ],
         key: ['Myogenic', 'Medulla oblongata → ANS', 'Sympathetic ↑', 'Parasympathetic ↓'],
         trick: 'Sympathetic = Speed up (fight/flight). Parasympathetic = Pause/slow (rest & digest).',
@@ -274,12 +241,11 @@
       },
       {
         id: 's19', c: '244,63,94', emoji: '⚠️', t: 'Step 19 · Disorders of circulatory system',
-        body: [
-          '**Hypertension:** BP normal (**120/80**) se zyada; **120 = systolic** (pumping), **80 = diastolic** (resting) mm Hg. Baar-baar check par **140/90 ya zyada** = hypertension. Heart diseases + brain/kidney damage.',
-          '**Coronary Artery Disease (CAD) = atherosclerosis:** heart muscle ko blood dene wali vessels; **calcium, fat, cholesterol, fibrous tissue** ke deposits se **lumen narrow**.',
-          '**Angina (angina pectoris):** **acute chest pain**; heart muscle ko **kaafi O₂ nahi** milta; middle-aged/elderly me zyada; blood flow affect karne wali conditions se.',
-          '**Heart failure:** heart **effectively pump nahi** karta (body ki zaroorat ke hisaab se); **congestive heart failure** (lungs congestion).',
-          'Heart failure ≠ **cardiac arrest** (heart beat band) ≠ **heart attack** (muscle ko inadequate blood supply se sudden damage).'
+        body: [          "**Hypertension** ka matlab blood pressure persistently high rehna hai. Normal reference value commonly 120/80 mm Hg di jaati hai—120 systolic pressure (ventricular contraction) aur 80 diastolic pressure (ventricular relaxation) ko represent karta hai. NCERT chapter mein repeated measurement par 140/90 mm Hg ya usse zyada ko hypertension bataya gaya hai.",
+          "Long-term hypertension heart aur blood vessels par extra load daal sakta hai aur heart, brain, kidney jaise organs ko damage ka risk badha sakta hai.",
+          "**Coronary Artery Disease (CAD)/atherosclerosis:** coronary arteries heart muscle ko blood supply karti hain. Inki walls/lumen mein calcium, fat, cholesterol aur fibrous tissue ke deposits se lumen narrow ho sakta hai; heart muscle tak blood supply reduce hoti hai.",
+          "**Angina pectoris** chest pain/discomfort hai jo heart muscle ko insufficient oxygen-rich blood milne par ho sakta hai. Ye especially exertion ke waqt noticeable ho sakta hai.",
+          "Teen terms ko alag rakho: **heart failure** = heart body ki demand ke hisaab se effectively pump nahi kar paata; **cardiac arrest** = heart ki effective pumping suddenly stop ho jaati hai; **heart attack** = coronary blood supply obstruct hone se heart muscle ko damage hota hai. Ye related ho sakte hain, lekin synonyms nahi hain."
         ],
         key: ['120/80 normal', '≥140/90 hypertension', 'CAD = atherosclerosis', 'Angina = chest pain'],
         trick: 'Failure = Fail to pump. Arrest = Stop beating. Attack = Muscle damage (blood supply kam).',
@@ -721,6 +687,196 @@
     { q: '13. Heart sounds samjhao.', a: '**Lub (1st)** = tricuspid + bicuspid valves close hone par (ventricular systole ki shuruaat). **Dub (2nd)** = semilunar valves close hone par. Clinical diagnostic significance.' },
     { q: '14. Standard ECG draw karo aur segments samjhao.', a: 'Fig 15.3 (Diagrams tab). **P-wave** = atrial depolarisation → atrial contraction. **QRS complex** = ventricular depolarisation → ventricular contraction shuru. **T-wave** = ventricular repolarisation; T ka end = systole ka end. 3 leads (2 wrists + left ankle); QRS count = heart rate.' }
   ];
+
+  CH.link = {
+  "intro": "Body Fluids and Circulation ko transport ka ek integrated system samjho: blood vessels se tissue fluid banta hai, lymph uska excess return karti hai, heart flow ko pump karta hai aur nervous/hormonal signals heart activity adjust karte hain. Ye chapter cell biology, digestion, immunity aur neural control se directly connected hai.",
+  "map": [
+    [
+      "Plasma as fluid matrix; RBC/WBC/platelets as formed elements",
+      "Class XI · Ch 8 — Cell: The Unit of Life",
+      "Blood connective tissue ke cell-like formed elements aur matrix ka real biological example hai."
+    ],
+    [
+      "Plasma proteins, enzymes, haemoglobin, ions",
+      "Class XI · Ch 9 — Biomolecules",
+      "Proteins ke structure/function aur ions ka physiological role yahan apply hota hai."
+    ],
+    [
+      "Villi, lacteals, fat absorption",
+      "Class XI · Ch 16 — Digestion and Absorption",
+      "Dietary lipids lacteals/lymph se transport hote hain; water-soluble nutrients blood capillaries mein."
+    ],
+    [
+      "Lymphocytes, antibodies, inflammation",
+      "Class XII · Ch 8 — Human Health and Disease",
+      "WBC functions aur immune responses ko immunity chapter detail mein expand karta hai."
+    ],
+    [
+      "SAN, AVN, autonomic regulation",
+      "Class XI · Ch 18 — Neural Control and Coordination",
+      "Autonomic nervous system heart rate aur conduction ko regulate karta hai."
+    ],
+    [
+      "Adrenaline and cardiac output",
+      "Class XI · Ch 19 — Chemical Coordination and Integration",
+      "Adrenal medulla ke hormones heart activity ko stimulate kar sakte hain."
+    ],
+    [
+      "G₀, cell division, RBC/platelet formation",
+      "Class XI · Ch 10 — Cell Cycle and Cell Division",
+      "Cell renewal, non-dividing heart cells aur megakaryocyte polyploidy cell-cycle concepts se link hote hain."
+    ],
+    [
+      "Double circulation and gas transport",
+      "Class XI · Ch 17 — Breathing and Exchange of Gases",
+      "Lungs mein oxygenation aur systemic tissues mein gas exchange circulation par depend karta hai."
+    ]
+  ],
+  "cards": [
+    {
+      "emoji": "🔬",
+      "c": "56,189,248",
+      "t": "Cell biology → blood as connective tissue",
+      "links": [
+        "Blood ka **plasma** extracellular fluid matrix ki tarah kaam karta hai; RBC, WBC aur platelets formed elements hain.",
+        "Red bone marrow ke precursor cells division/differentiation se blood cells banate hain. Mature mammalian RBC nucleus lose kar deti hai, isliye mature RBC divide nahi karti.",
+        "Platelets megakaryocytes ke fragments hain. Megakaryocyte ka polyploid/endomitotic behaviour cell-cycle chapter ka useful cross-link hai. [Extra]"
+      ],
+      "miss": "RBC, WBC aur platelets ko ek jaisi complete nucleated cells mat samjho—mature mammalian RBC anucleate aur platelets cell fragments hain.",
+      "think": {
+        "q": "Blood ko connective tissue kehne ka structural reason kya hai?",
+        "a": "Blood mein fluid matrix plasma aur formed elements present hote hain; connective tissue ki tarah ye body regions ke beech substances transport karta hai."
+      }
+    },
+    {
+      "emoji": "⚗️",
+      "c": "34,197,94",
+      "t": "Biomolecules → plasma proteins and haemoglobin",
+      "links": [
+        "**Fibrinogen** plasma protein clotting ke liye precursor provide karta hai; thrombin ise fibrin mein convert karta hai.",
+        "**Globulins** primarily defence mechanisms mein aur **albumins** osmotic balance maintain karne mein help karte hain.",
+        "**Haemoglobin** iron-containing protein hai jo respiratory gases, mainly oxygen, transport karta hai.",
+        "Na⁺, Ca²⁺, Mg²⁺, HCO₃⁻ aur Cl⁻ jaise ions plasma mein dissolved rehte hain; Ca²⁺ clotting cascade ke liye bhi important hai."
+      ],
+      "miss": "Fibrinogen, globulins aur albumins teeno plasma proteins hain, lekin functions alag-alag: clotting, defence, osmotic balance.",
+      "think": {
+        "q": "Plasma se clotting factors remove kar dein toh kya bachega?",
+        "a": "Serum. Isliye serum ko plasma without clotting factors ke roop mein define karte hain."
+      }
+    },
+    {
+      "emoji": "🥗",
+      "c": "245,158,11",
+      "t": "Digestion → lacteals and fat transport",
+      "links": [
+        "Small intestine villi mein blood capillaries aur lymph capillaries (lacteals) dono hote hain.",
+        "Glucose aur amino acids jaise water-soluble products blood capillaries mein absorb hote hain.",
+        "Dietary fats enterocytes mein process hone ke baad chylomicron particles ke roop mein lacteals mein enter karte hain; lymph unhe blood circulation tak le jaati hai. [Extra detail]"
+      ],
+      "miss": "Sab absorbed nutrients same route se nahi jaate—fats ka major route lacteal/lymph hai; glucose aur amino acids blood capillaries mein enter karte hain.",
+      "think": {
+        "q": "Intestinal villus mein fat absorption ko blood capillary ke bajay lacteal se kyun link karte hain?",
+        "a": "Dietary lipids chylomicron particles ke roop mein lymphatic lacteal mein enter karte hain; baad mein lymph unhe venous blood mein return karti hai."
+      }
+    },
+    {
+      "emoji": "🛡️",
+      "c": "236,72,153",
+      "t": "Immunity → WBC and lymphocytes",
+      "links": [
+        "Neutrophils aur monocytes phagocytosis karke foreign organisms/particles ko engulf karte hain.",
+        "B aur T lymphocytes adaptive immune responses mein involved hote hain; B cells antibodies aur T cells cell-mediated immunity se linked hain. [Extra detail]",
+        "Basophils histamine, serotonin aur heparin release karke inflammatory reactions mein role play karte hain; eosinophils infection resistance aur allergic reactions se associated hain."
+      ],
+      "miss": "WBCs ka ek hi function nahi hota. Har subtype ka role alag hai; especially granulocyte/agranulocyte classification ko function ke saath map karo.",
+      "think": {
+        "q": "B aur T lymphocytes dono kis broad function ke liye important hain?",
+        "a": "Body ke immune responses. Unke specific mechanisms Human Health and Disease ke immunity section mein expand hote hain."
+      }
+    },
+    {
+      "emoji": "🧠",
+      "c": "139,92,246",
+      "t": "Neural control → heart ka impulse pathway",
+      "links": [
+        "Heart ka natural impulse SAN se start hota hai, AVN tak aata hai, phir AV bundle, bundle branches aur Purkinje fibres ke through ventricles tak pahunchta hai.",
+        "Medulla oblongata ka cardiovascular control centre autonomic nerves ke through heart activity moderate karta hai.",
+        "Sympathetic stimulation heart rate/contractility badhata hai; parasympathetic stimulation heart rate aur conduction speed reduce karta hai."
+      ],
+      "miss": "Heart **myogenic** hai: heartbeat initiate karne ke liye normal condition mein external nerve impulse ki zaroorat nahi. ANS activity ko modify karta hai.",
+      "think": {
+        "q": "SAN ko pacemaker kyun kehte hain?",
+        "a": "SAN spontaneous action potentials sabse fast rate (around 70–75/min) generate karta hai aur normal heartbeat rhythm set karta hai."
+      }
+    },
+    {
+      "emoji": "🧪",
+      "c": "245,158,11",
+      "t": "Chemical coordination → adrenaline and cardiac output",
+      "links": [
+        "Adrenal medulla adrenaline/noradrenaline release karti hai; ye sympathetic-like effects ke through heart activity aur cardiac output increase kar sakte hain.",
+        "Exercise/stress mein body tissues ki O₂/nutrient demand badhti hai. Heart rate aur stroke volume increase karke cardiac output adjust karta hai."
+      ],
+      "miss": "Neural aur hormonal regulation alag pathways hain, lekin dono heart performance ko coordinate karte hain.",
+      "think": {
+        "q": "Adrenaline release hone par cardiac output generally kis direction mein change hota hai?",
+        "a": "Increase. Adrenal medullary hormones heart rate/contractile activity stimulate karte hain."
+      }
+    },
+    {
+      "emoji": "🫁",
+      "c": "56,189,248",
+      "t": "Breathing → pulmonary and systemic circulation",
+      "links": [
+        "Pulmonary circulation deoxygenated blood ko right ventricle se lungs tak le jaati hai; gas exchange ke baad pulmonary veins oxygenated blood ko left atrium mein return karti hain.",
+        "Systemic circulation left ventricle se oxygenated blood body tissues tak deliver karti hai; capillaries par O₂/CO₂ exchange hota hai.",
+        "Pulmonary artery deoxygenated blood aur pulmonary vein oxygenated blood carry karti hain—artery/vein ka naam direction se decide hota hai, oxygen content se nahi."
+      ],
+      "miss": "Artery = heart se away; vein = heart ki taraf. Isliye pulmonary artery ek important exception jaisi lagti hai, lekin naming rule follow karti hai.",
+      "think": {
+        "q": "Pulmonary artery mein blood deoxygenated hone ke baad bhi woh artery kyun hai?",
+        "a": "Kyunki woh blood ko heart (right ventricle) se away lungs ki taraf le jaati hai. Vessel ka naam direction ke basis par hai."
+      }
+    },
+    {
+      "emoji": "🧬",
+      "c": "34,197,94",
+      "t": "Cell Cycle → tissue renewal and G₀",
+      "links": [
+        "Blood-forming cells red bone marrow mein divide/differentiate hoke RBCs, WBCs aur platelets ke precursors banate hain.",
+        "Mature mammalian RBC anucleate hoti hai aur divide nahi karti; old cells remove hoti hain aur new cells continuously produce hoti hain.",
+        "Heart muscle cells ka proliferation limited hota hai; G₀/quiescent state ka idea cardiac tissue mein useful hai."
+      ],
+      "miss": "G₀ ka matlab cell dead nahi. Quiescent cells metabolically active reh sakti hain, lekin proliferate nahi karti.",
+      "think": {
+        "q": "Blood ke kaunse formed element fragments hote hain aur kis cell se aate hain?",
+        "a": "Platelets; ye bone marrow ke megakaryocytes se produce/release hote hain."
+      }
+    }
+  ],
+  "missed": [
+    {
+      "t": "Plasma vs serum",
+      "body": "Plasma mein clotting factors hote hain; serum plasma se clotting factors remove hone ke baad bacha fluid hai."
+    },
+    {
+      "t": "Antigen vs antibody",
+      "body": "ABO antigen RBC surface par hota hai; natural antibodies plasma mein hoti hain. Donor-recipient compatibility isi interaction par depend karti hai."
+    },
+    {
+      "t": "Artery vs vein",
+      "body": "Artery blood ko heart se away le jaati hai; vein blood ko heart ki taraf laati hai. Oxygenation se classification decide nahi hoti."
+    },
+    {
+      "t": "Blood vs lymph route",
+      "body": "Tissue fluid ka excess lymphatic vessels collect karke major veins mein return karti hain; intestinal fats lacteals se lymph mein enter karte hain."
+    },
+    {
+      "t": "Heart sounds",
+      "body": "Lub = AV valves (tricuspid + bicuspid) close; Dub = semilunar valves close."
+    }
+  ]
+};
 
   window.NCERT_CHAPTERS.push(CH);
   try { delete window.__NC15; } catch (_) { window.__NC15 = null; }

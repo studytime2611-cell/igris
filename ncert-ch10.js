@@ -22,12 +22,11 @@
     steps: [
       {
         id: 's1', c: '34,197,94', emoji: '🌱', t: 'Step 1 · Big picture — ek cell se poora organism',
-        body: [
-          'Saare organisms — sabse bade bhi — **ek single cell** se shuru hote hain (sexually reproducing me **zygote**).',
-          '**Growth aur reproduction** cells ki characteristic hai. Har cell **do daughter cells** me divide hoti hai; ye daughter cells khud grow + divide karke **nayi cell population** banati hain — isi se ek cell **millions of cells** ka structure ban jaati hai.',
-          'Cell theory: **cells pre-existing cells se hi bante hain** — is process ka naam **cell division**.',
-          'Division adult ban jaane par band nahi hota — **poori life** chalta rehta hai (repair, replacement, gametes).',
-          '[PW] Growth aur reproduction **well-defined defining features nahi** hain: non-living cheezein bhi **accretion** se grow karti hain (sand dunes, mountains) aur kuch living organisms reproduce nahi karte (**mules, sterile worker bees, infertile couples**).'
+        body: [          "Har organism ki body cells se bani hoti hai. Sexually reproducing organisms mein life ki shuruaat ek **zygote** se hoti hai; zygote ek single cell hota hai. Ab sawal: isi ek cell se body mein millions of cells kaise banti hain?",
+          "Ek cell **cell division** ke through do daughter cells banati hai. Ye daughter cells grow karti hain aur zaroorat ke hisaab se dobara divide hoti hain. Repeated growth + division se cell number badhta hai aur multicellular body develop hoti hai.",
+          "Ye process **cell theory** ke idea ko support karta hai: naye cells pre-existing cells se bante hain. Isliye cell division sirf ek event nahi, living organisms ke growth aur continuity ka basic mechanism hai.",
+          "Adult hone ke baad bhi division har jagah band nahi hota. Kuch tissues mein purani/damaged cells replace hoti hain; plants ke meristems life bhar naye cells banate rehte hain. Reproductive cells banane ke liye bhi meiosis hota hai.",
+          "[PW] Growth aur reproduction ko akela universal defining feature nahi maan sakte: non-living objects surface par material jama karke grow kar sakte hain, aur kuch living organisms reproduce nahi karte (mule, sterile worker bee)."
         ],
         key: ['Zygote = single cell', 'Cell → 2 daughter cells', 'Cells arise from cells'],
         trick: 'Mitosis me 1 → 2 cells; meiosis me 1 → 4 haploid cells. Dono ka kaam alag: mitosis = growth/repair, meiosis = gametes.',
@@ -35,12 +34,11 @@
       },
       {
         id: 's2', c: '56,189,248', emoji: '🔄', t: 'Step 2 · Cell cycle kya hai + coordination',
-        body: [
-          '**Cell cycle** = wo **sequence of events** jisme cell (i) apna **genome duplicate** karti hai, (ii) baaki **cell constituents synthesise** karti hai, aur (iii) phir **do daughter cells** me divide ho jaati hai.',
-          'Teen kaam **coordinated way** me hone chahiye: **cell division, DNA replication, cell growth** — taaki progeny cells ko **intact genome** mile.',
-          '**DNA synthesis sirf ek specific stage (S phase)** me hota hai, jabki **cell growth (cytoplasmic increase) continuous** process hai.',
-          'Replicated chromosomes **complex series of events** se daughter nuclei me distribute hote hain — ye events khud **genetic control** me hain.',
-          '[PW] Replication **high fidelity** se hota hai — **proofreading / error-correcting proteins** galtiyan theek karte hain.'
+        body: [          "**Cell cycle** = ek cell ke banne/formation se lekar uske next division aur do daughter cells banne tak hone wali ordered events ki series. Is dauraan cell apna **DNA/genome duplicate** karti hai, doosre cell components banati hai, aur phir genetic material ko daughter cells mein distribute karti hai.",
+          "Ismein teen processes ko sahi timing ke saath coordinate hona zaroori hai: **cell growth**, **DNA replication**, aur **cell division**. Agar DNA copy hone se pehle division ho jaaye, ya copied chromosomes unequal distribute hon, toh daughter cells ko intact genome nahi milega.",
+          "Cell ka cytoplasm aur size badhna cycle ke dauraan continuous process ho sakta hai, lekin **DNA synthesis sirf S phase** mein hoti hai. Isliye growth aur DNA replication ko same event mat samajhna.",
+          "DNA duplicate hone ke baad chromosomes ko daughter nuclei tak pahunchane ke liye mitosis/meiosis ke organised stages hote hain. Ye random splitting nahi; in events par genetic control hota hai.",
+          "[PW] DNA replication high accuracy se hoti hai. DNA polymerase proofreading aur repair systems kai errors ko detect/correct karte hain; phir bhi rare changes mutation ke roop mein reh sakte hain."
         ],
         key: ['Genome duplicate', 'DNA synthesis only in S', 'Growth continuous', 'Genetic control'],
         trick: 'Cell cycle = "Copy → Grow → Split". Copy (DNA) sirf S me; Grow hamesha; Split M me.',
@@ -49,14 +47,11 @@
       {
         id: 's3', c: '245,158,11', emoji: '⏱️', t: 'Step 3 · Duration + 2 basic phases (Interphase vs M phase)',
         fig: 'f1',
-        body: [
-          'Typical **eukaryotic cell cycle** = **human cells in culture**: lagbhag **24 hours** me ek division. Duration **organism aur cell type** ke saath badalta hai.',
-          '**Yeast ≈ 90 minutes**. [PW] **E. coli ≈ 20 min** (ideal conditions). [PW] Do cell cycles ke beech ka time = **generation time**.',
-          'Cell cycle ke **2 basic phases**: **Interphase** aur **M phase (Mitosis phase)**.',
-          '**M phase** = actual cell division (mitosis). **Interphase** = do **successive M phases ke beech** ki phase.',
-          '24 hr me **division proper sirf ~1 hour** (<5%); **interphase >95%**.',
-          '**M phase** nuclear division (**karyokinesis** = daughter chromosomes ka separation) se shuru hota hai aur usually **cytokinesis** (cytoplasm ka division) par khatam.',
-          'Interphase ko **"resting phase"** kehte hain, par asal me cell **growth + DNA replication** karke division ki **tayari** kar rahi hoti hai. Interphase = **G1 → S → G2**.'
+        body: [          "NCERT ka typical example **human cells in culture** hai: ek cell cycle lagbhag **24 hours** mein complete hota hai. Ye fixed universal timing nahi—organism, cell type aur conditions ke hisaab se duration change hoti hai. Yeast mein cycle lagbhag **90 minutes** ka ho sakta hai.",
+          "Cell cycle ko do broad parts mein divide karte hain: **Interphase** aur **M phase**. Interphase, do successive M phases ke beech ka preparation period hai; M phase mein actual nuclear division aur aam taur par cytoplasmic division hota hai.",
+          "24-hour human cell-cycle example mein M phase roughly **1 hour** rehta hai, jabki interphase **95% se zyada** time leti hai. Iska matlab cell ka zyada waqt preparation aur normal functioning mein jaata hai, visible division mein nahi.",
+          "M phase ka nuclear part **karyokinesis** kehlata hai—duplicated chromosomes daughter nuclei mein separate hote hain. Iske baad **cytokinesis** cytoplasm ko divide karti hai, jisse do daughter cells banti hain.",
+          "Interphase ko kabhi 'resting phase' kaha gaya, lekin ye inactive rest nahi. Ismein cell grow karti hai aur DNA replicate karti hai. Interphase ke teen parts hain: **G₁ → S → G₂**."
         ],
         key: ['24 h cycle', 'Yeast 90 min', 'M phase ≈ 1 h', 'Interphase > 95%'],
         trick: '24 : 1 — 24 ghante me sirf 1 ghanta division. Isliye interphase 95%+.',
@@ -64,14 +59,11 @@
       },
       {
         id: 's4', c: '56,189,248', emoji: '🌿', t: 'Step 4 · G₁ phase (Gap 1)',
-        body: [
-          '**G₁** = **mitosis ke baad se DNA replication shuru hone tak** ka interval.',
-          'Cell **metabolically active** hai aur **continuously grow** karti hai, par **DNA replicate nahi** karti.',
-          'NCERT summary: cell grow karti + normal metabolism; **most organelle duplication** bhi isi phase me.',
-          '[PW] **RNA, proteins, ATP, amino acids, nucleotides** ban te hain — aage S phase ke liye (e.g., histone banane ke amino acids).',
-          '[PW] G₁ = **decision-making phase**: S phase me bahut energy lagti hai, isliye jab cell division ka decision ban jaata hai to wo **unfavourable conditions** me bhi division continue rakhti hai.',
-          '[PW] **Embryonic cells** me G₁ **chhota** hota hai → cell cycle fast.',
-          'Jo cells divide nahi karengi wo **G₁ se exit** karke **G₀** me chali jaati hain.'
+        body: [          "**G₁ (Gap 1)** mitosis ke baad start hota hai aur DNA replication shuru hone se pehle tak chalta hai. Yaani G₁, M phase aur S phase ke beech ka interval hai.",
+          "Is phase mein cell metabolically active hoti hai: normal cellular reactions chalti hain, cytoplasm grow karta hai aur cell apne functions perform karti rehti hai. Important point: **G₁ mein DNA replicate nahi hota**; DNA amount generally 2C hi rehta hai.",
+          "Cell aage S phase mein jaane ke liye material prepare karti hai. RNA, proteins, enzymes aur nucleotides jaise components ki availability important hoti hai; organelles ka duplication bhi largely interphase/G₁ preparation ka part hota hai. [PW] Histone proteins ki synthesis ko S phase ke saath bhi link kiya jaata hai.",
+          "[PW] G₁ mein cell decide kar sakti hai ki conditions aur signals ke basis par division cycle continue karna hai ya nahi. Jo cells further divide nahi karti, woh G₁ se exit karke G₀ mein ja sakti hain.",
+          "Embryonic cells mein G₁ comparatively short ho sakta hai, isliye rapid divisions possible hote hain. Is comparison ko universal rule nahi samajhna—cycle length cell type par depend karti hai."
         ],
         key: ['Mitosis → DNA replication ka gap', 'Metabolically active', 'No DNA replication', 'Organelle duplication'],
         trick: 'G₁ = "Grow" (G for Grow). S = "Synthesise DNA". G₂ = "Gear up for mitosis".',
@@ -79,13 +71,11 @@
       },
       {
         id: 's5', c: '244,63,94', emoji: '🧪', t: 'Step 5 · S phase (Synthesis) — DNA doubles, chromosome nahi',
-        body: [
-          '**S phase** = **DNA synthesis / replication** ka period. **DNA amount doubles: 2C → 4C**.',
-          '**Chromosome number nahi badhta** — G₁ me **2n** tha to S ke baad bhi **2n**; bas har chromosome ke **2 sister chromatids** ban jaate hain.',
-          'Animal cells me DNA replication **nucleus** me shuru hota hai aur usi time **centriole cytoplasm me duplicate** hota hai.',
-          '[PW] **Histone proteins** isi phase me bante hain (naya DNA turant nucleosome me pack ho sake). **DNA polymerase** active.',
-          '[PW] Centriole ki wajah se animal cell division **astral / amphiastral** hai; plant cells me centriole nahi → **anastral**.',
-          '**Fruit fly (NEET 2021):** G₁ me 8 chromosomes → S ke baad bhi **8** (chromatids = 16).'
+        body: [          "**S = Synthesis phase**. Isi phase mein DNA replication hoti hai. Agar G₁ mein DNA amount 2C tha, toh S phase ke end tak DNA amount **4C** ho jaata hai—genetic material ki copy ban chuki hoti hai.",
+          "Phir bhi chromosome number double nahi hota. Chromosome number centromere ke basis par count hota hai. Replication ke baad har chromosome mein **do sister chromatids** hoti hain jo ek centromere region se judi rehti hain. Isliye diploid cell 2n hi rehti hai, bas DNA content 2C se 4C hota hai.",
+          "Animal cells mein S phase ke dauraan nucleus ke andar DNA replication hoti hai; isi period mein cytoplasm ke **centriole** bhi duplicate hote hain. Ye later spindle organisation mein help karte hain.",
+          "[PW] Histone proteins newly made DNA ko nucleosomes mein package karne ke liye chahiye. DNA polymerase replication mein kaam karta hai. Animal cells mein centrioles/asters aam taur par spindle apparatus se associated hote hain; higher plant cells mein centrioles absent hote hain aur spindle anastral hota hai.",
+          "**Example:** fruit fly cell mein G₁ par 8 chromosomes hain. S phase ke baad bhi chromosomes **8** hi count honge, lekin chromatids **16** ho jaayengi. 'Chromosomes' aur 'chromatids' ko interchangeable mat samajhna."
         ],
         key: ['2C → 4C', 'Chromosome no. same (2n)', 'Centriole duplicates', 'Histone synthesis (PW)'],
         trick: 'Chromosome ginti = **centromere ginti**. DNA copies badhne se chromatids badhte hain, centromere nahi. "S = Same chromosomes, double DNA."',
@@ -93,12 +83,10 @@
       },
       {
         id: 's6', c: '139,92,246', emoji: '🔧', t: 'Step 6 · G₂ phase (Gap 2)',
-        body: [
-          '**G₂** = S phase ke baad aur M phase se pehle.',
-          '**Proteins synthesise** hote hain **mitosis ki preparation** me, aur **cytoplasmic growth continue** rehti hai.',
-          '[PW] **Tubulin** (spindle fibres ka protein) isi phase me banta hai; **mitochondria / chloroplast** jaise kuch organelles bhi duplicate.',
-          'DNA ab **4C** hai — G₂ aur M dono me DNA **4C** rehta hai, jab tak cell divide nahi hoti.',
-          '[PW] Jo cell **S phase me enter ho chuki**, wo divide hone ke liye **bound** maani jaati hai (decision G₁ me).'
+        body: [          "**G₂ (Gap 2)** DNA replication ke baad aur M phase se pehle ka interval hai. S phase mein DNA copy ho chuka hota hai; ab cell mitosis ke liye final preparation karti hai.",
+          "G₂ mein proteins synthesise hote hain, cytoplasmic growth continue rehti hai aur cell division ke liye zaroori machinery ready hoti hai. [PW] Tubulin, jo microtubules/spindle fibres ka major protein hai, mitotic spindle banane ke liye important hai.",
+          "DNA content ab bhi **4C** rehta hai. G₂ mein dobara S-phase jaisi DNA replication nahi hoti. Jab tak nuclear division complete nahi hoti, replicated DNA cell mein present rehta hai.",
+          "Isliye phase-wise yaad rakho: G₁ = growth, DNA replication nahi; S = DNA copy; G₂ = proteins + mitosis preparation."
         ],
         key: ['Proteins for mitosis', 'Tubulin (PW)', 'DNA = 4C', 'Growth continues'],
         trick: 'G₂ me DNA ready (4C), ab spindle ka saaman (tubulin) bana lo → phir M.',
@@ -106,12 +94,11 @@
       },
       {
         id: 's7', c: '34,197,94', emoji: '😴', t: 'Step 7 · G₀ — quiescent stage',
-        body: [
-          'Adult animals ke kuch cells **divide hi nahi karte** (e.g., **heart cells**; [PW] **neurons**) aur kai cells **kabhi-kabhi** divide karte hain — jab injury ya cell death se loss replace karna ho.',
-          'Jo cells aur divide nahi karte wo **G₁ se exit** karke ek inactive stage **quiescent stage (G₀)** me chale jaate hain.',
-          'G₀ me cells **metabolically active** rehte hain par **proliferate nahi** karte — jab tak organism ki zaroorat ke hisaab se **signal** na mile.',
-          '[PW] G₀ ka **decision G₁ ke end** me hota hai. [PW] Lining of stomach jaise cells (acid se damage) hafte me kai baar replace hote hain.',
-          '**NCERT box:** plants me **apical meristem + lateral cambium** (meristematic tissues) jeevan bhar divide karte hain; baaki cells nahi. Animals me **true meristem nahi**, par kuch tissues (epidermis, gut lining, blood) constantly replace hote hain [Extra: stem cells].'
+        body: [          "Kuch differentiated cells regular cell cycle se bahar nikal jaati hain. Jab cell G₁ se exit karke **G₀ (quiescent stage)** mein enter karti hai, toh woh normal proliferating cycle continue nahi karti.",
+          "G₀ ko 'inactive/dead' mat samajhna. NCERT ke according, G₀ cells **metabolically active** rehti hain aur apne specialised functions karti hain; bas normally divide/proliferate nahi karti. Organism ki requirement par kuch cells ko signal milne se cycle mein wapas laya ja sakta hai.",
+          "Adult animals mein kuch cells, jaise heart muscle cells, normally division show nahi karti; kuch cells sirf need par divide karti hain—injury ya cell loss ke baad replacement ke liye. [PW] Mature neurons ko bhi commonly G₀ example ke roop mein yaad karte hain.",
+          "Plants mein apical meristems aur lateral meristems (jaise vascular cambium) continuously dividing regions hain. Animals mein plant-type meristematic tissue nahi hota, lekin epidermis, gut lining aur blood-forming tissues mein cell replacement hota rehta hai. [Extra] Is renewal mein stem/progenitor cells ka role hota hai.",
+          "G₀ ka core idea: **cell alive + metabolically active, lekin proliferation se bahar**."
         ],
         key: ['G₀ = exit from G₁', 'Metabolically active', 'Heart cells, neurons', 'No proliferation'],
         trick: 'G₀ = "Gone from cycle" but alive. Cells "pause" nahi karti — wo cycle se **exit** karti hain (NEET 2019 wording).',
@@ -119,13 +106,11 @@
       },
       {
         id: 's8', c: '236,72,153', emoji: '🔢', t: 'Step 8 · Kaun mitosis se divide karta hai? + onion root tip counting',
-        body: [
-          'Animals me mitosis **diploid somatic cells** me. Exception: **male honey bees (drones)** — haploid cells mitosis se divide hote hain.',
-          'Plants me mitotic division **haploid + diploid dono** cells me hota hai.',
-          'Haploid cell me mitosis ka plant example (NCERT Ch3 ka idea): **bryophytes ka dominant gametophyte**, **pteridophytes ka prothallus**; spores germinate hokar haploid gametophyte banate hain jo mitosis se gametes banata hai [Extra].',
-          '**NCERT box (onion root tip, 2n = 16):** G₁ me **16** chromosomes → S ke baad **16** → M ke baad (har daughter cell me) **16**.',
-          'DNA agar M ke baad **2C** hai to: **G₁ = 2C, S ke baad = 4C, G₂ = 4C**.',
-          '[Extra] Chromatids: G₁ me 16 (har chromosome 1 chromatid); S/G₂ me 16 chromosomes × 2 = **32 chromatids**.'
+        body: [          "Mitosis sirf diploid cells tak restricted nahi hai. Animals mein mitosis commonly diploid somatic cells mein hoti hai, lekin **male honey bee (drone)** haploid hota hai aur uske cells bhi mitosis se divide karte hain.",
+          "Plants mein mitosis haploid aur diploid dono generations mein hoti hai. Bryophytes ka dominant gametophyte haploid hota hai; pteridophytes ka prothallus bhi haploid gametophyte hai. Ye haploid cells mitosis se grow karte aur gametes banate hain.",
+          "NCERT onion root-tip example mein chromosome number **2n = 16** diya gaya hai. G₁ mein 16 chromosomes. S phase ke baad bhi 16 chromosomes hi, kyunki har chromosome ab do sister chromatids rakhta hai. Mitosis complete hone par har daughter cell ko phir 16 chromosomes milte hain.",
+          "Agar daughter cell ka DNA content M phase ke baad 2C hai, toh parent cell mein G₁ = 2C, S ke end par = 4C aur G₂ = 4C. Yaani S phase DNA quantity badhata hai, chromosome-set number nahi.",
+          "[Extra] 16 chromosomes ka matlab G₁ mein 16 chromatids; S/G₂ ke baad 16 chromosomes × 2 chromatids = 32 chromatids. Counting ke sawal mein stage aur 'chromosome vs chromatid' wording pehle identify karo."
         ],
         key: ['Animals: diploid somatic', 'Male honey bee: haploid mitosis', 'Plants: haploid + diploid', 'Onion 2n = 16'],
         trick: 'Haploid + mitosis = "Bee ka drone ya plant ka gametophyte".',
@@ -134,13 +119,11 @@
       {
         id: 's9', c: '244,63,94', emoji: '🧶', t: 'Step 9 · M phase + Prophase',
         fig: 'f2',
-        body: [
-          '**M phase** = sabse **dramatic period** — lagbhag har cell component ka major reorganisation.',
-          'Parent aur progeny cells me **chromosome number same** → mitosis = **equational division**.',
-          'Convenience ke liye karyokinesis ke **4 stages**: **Prophase → Metaphase → Anaphase → Telophase**. Ye ek **progressive process** hai — stages ke beech clear-cut lines nahi.',
-          '**Prophase** S aur G₂ ke baad aata hai. S/G₂ me naye DNA molecules **intertwined** hote hain; prophase me **chromatin condensation** se ye **untangle** hote hain.',
-          'Prophase ke events: (a) chromosomes **compact mitotic chromosomes** ban jaate hain — **2 chromatids, centromere** par juden; (b) **centrosome** (S me duplicate hua) **opposite poles** ki taraf jaata hai; har centrosome se **asters** (microtubules); **2 asters + spindle fibres = mitotic apparatus**.',
-          'Prophase ke **end** par cell me **Golgi complex, ER, nucleolus aur nuclear envelope nahi dikhte**.'
+        body: [          "**M phase** cell cycle ka actual division period hai. Mitosis mein parent cell ke duplicated chromosomes do daughter nuclei mein is tarah distribute hote hain ki daughter cells ka chromosome number parent ke barabar rahe. Isi liye mitosis ko **equational division** kehte hain.",
+          "Karyokinesis ko samajhne ke liye chaar stages use karte hain: **Prophase → Metaphase → Anaphase → Telophase**. Ye ek continuous progression hai; stages ko textbook mein alag dikhaya jaata hai, lekin cell ke andar transitions gradual hote hain.",
+          "Prophase se pehle S phase mein DNA duplicate ho chuka hota hai. Prophase mein diffuse chromatin condense hokar compact, visible chromosomes banata hai. Har chromosome ab **do sister chromatids** ka bana hota hai jo centromere region par joined hote hain.",
+          "Interphase mein duplicate hua centrosome ab opposite poles ki taraf move karta hai. Animal cell mein har centrosome se microtubule arrays/asters radiate karte hain; spindle fibres ke saath milkar **mitotic apparatus** organise hota hai.",
+          "Prophase ke end tak chromosomal condensation prominent hoti hai. NCERT ke description ke mutabik Golgi complexes, ER, nucleolus aur nuclear envelope microscope mein visible nahi rehte; nuclear envelope ka complete breakdown metaphase transition ko mark karta hai."
         ],
         key: ['Chromatin condensation', '2 chromatids + centromere', 'Centrosomes → poles', 'No Golgi/ER/nucleolus/NE'],
         trick: 'Prophase = "Pack karo": DNA ko pack (condense), saaman (Golgi, ER, nucleolus, envelope) hata do, spindle lagao.',
@@ -148,13 +131,11 @@
       },
       {
         id: 's10', c: '245,158,11', emoji: '🎯', t: 'Step 10 · Metaphase',
-        body: [
-          '**Nuclear envelope ka complete disintegration** = metaphase ka start → chromosomes cytoplasm me phaile hote hain.',
-          '**Condensation complete** — chromosomes microscope me saaf dikhte hain: **morphology padhne ka best stage** (isliye chromosome counting bhi yahin).',
-          'Metaphase chromosome = **2 sister chromatids**, **centromere** se bandhe. Centromere ki surface par **kinetochores** (small disc-shaped structures) = **spindle fibres ke attachment sites**.',
-          'Saare chromosomes **equator** par aa jaate hain — **ek chromatid** ka kinetochore **ek pole** ke spindle fibre se, **sister chromatid** ka kinetochore **opposite pole** ke fibre se juda.',
-          'Equator par alignment ka plane = **metaphase plate**.',
-          '[PW] Equator par aane ko **congression / metakinesis** kehte hain; mitosis me plate **single**, meiosis I me **double** (bivalents).'
+        body: [          "Metaphase tab clearly start hoti hai jab **nuclear envelope completely disintegrate** ho chuka hota hai. Ab chromosomes cytoplasm mein present hote hain aur spindle apparatus unhe organise karta hai.",
+          "Is stage par chromosome condensation maximum/complete hoti hai. Chromosomes distinct dikhte hain, isliye unki morphology aur structure study karne ke liye **metaphase best stage** maana jaata hai.",
+          "Har metaphase chromosome mein do sister chromatids hoti hain, jo centromere par attached rehti hain. Centromere par disc-like **kinetochores** hote hain; spindle microtubules chromosomes ko in kinetochores par attach karte hain.",
+          "Chromosomes cell ke centre/equator par align hote hain. Ek sister chromatid ka kinetochore ek pole se aur doosri sister chromatid ka kinetochore opposite pole se attached hota hai. Alignment ki imaginary plane ko **metaphase plate** kehte hain.",
+          "[PW] Chromosomes ka equator tak aana congression/metakinesis naam se bhi refer kiya ja sakta hai. Mitosis mein individual chromosomes align hote hain; meiosis I mein homologous chromosome pairs (bivalents) align hote hain."
         ],
         key: ['Nuclear envelope gone', 'Kinetochore = attachment site', 'Metaphase plate', 'Best stage for morphology'],
         trick: 'Metaphase = "Middle": chromosomes Middle (equator) me, Maximum condensed, Morphology study.',
@@ -163,12 +144,10 @@
       {
         id: 's11', c: '139,92,246', emoji: '✂️', t: 'Step 11 · Anaphase',
         fig: 'f3',
-        body: [
-          'Metaphase plate par har chromosome **ek saath split** hota hai; **do daughter chromatids** (ab **daughter chromosomes**) **opposite poles** ki taraf chalne lagte hain.',
-          'Chalte time **centromere leading edge** par (pole ki taraf) rehta hai aur **arms peeche trailing**. [PW] Anaphasic movement ko **ATP** chahiye.',
-          'Key events: **centromeres split + chromatids separate**; **chromatids move to opposite poles**.',
-          'Movement ka karan: **kinetochore + spindle fibres** [PW].',
-          '[PW] Split ke baad cell me chromosomes (centromeres) ki ginti **temporarily double** ho jaati hai — cytokinesis ke baad har daughter cell wapas original count (2n).'
+        body: [          "Anaphase ke start par har chromosome ka **centromere split** hota hai. Isse sister chromatids ek-doosre se separate ho jaati hain. Separate hone ke baad har chromatid ko daughter chromosome kaha jaata hai.",
+          "Spindle fibres ke through daughter chromosomes opposite poles ki taraf move karte hain. Typical diagrams mein centromere leading side par aur chromosome arms trailing side par dikhte hain. [PW] Chromosome movement spindle microtubules aur motor proteins ki activity se associated hota hai; ATP energy use hoti hai.",
+          "Anaphase ka defining pair yaad rakho: **centromere division + sister chromatid separation**. Mitosis mein dono daughter sets opposite poles ki taraf jaate hain.",
+          "Ek cell ke andar centromeres split hote hi chromosome count temporarily double nazar aata hai, kyunki ab dono separated chromatids alag chromosomes count hote hain. Cytokinesis ke baad har daughter cell ko original chromosome number milta hai."
         ],
         key: ['Centromere splits', 'Chromatids → opposite poles', 'Centromere leads', 'ATP needed (PW)'],
         trick: 'Anaphase = "Apart": sister chromatids Apart. Meiosis I me homologues apart, mitosis me sisters apart.',
@@ -176,14 +155,11 @@
       },
       {
         id: 's12', c: '34,197,94', emoji: '🏁', t: 'Step 12 · Telophase + Cytokinesis',
-        body: [
-          '**Telophase** (karyokinesis ka last stage): poles par pahunche chromosomes **decondense** hokar individuality kho dete hain; chromatin material har pole par collect hota hai.',
-          'Events: chromosomes poles par cluster; **nuclear envelope** har cluster ke around bante → **2 daughter nuclei**; **nucleolus, Golgi complex, ER reform**. [PW] **Spindle disappear** hota hai; telophase ≈ **reverse of prophase**.',
-          '**Cytokinesis** = cytoplasm ka division, jisse cell division complete hota hai.',
-          '**Animal cell:** plasma membrane me **furrow** — gradually deepen (**centripetal**, bahar se andar) hokar centre me mil jaata hai.',
-          '**Plant cell:** relatively inextensible **cell wall** hai → wall formation **centre se bahar (centrifugal)** badhti hai; pehle simple precursor **cell plate** banta hai = **middle lamella** (do adjacent cells ke walls ke beech). [PW] Phragmoplast; precursor me chhote Golgi/ER parts.',
-          'Cytoplasmic division ke time **mitochondria, plastids** dono daughter cells me distribute hote hain.',
-          'Kuch organisms me karyokinesis ke baad cytokinesis nahi hota → **multinucleate condition = syncytium** (e.g., **liquid endosperm of coconut**). [PW] Jab cell walls hi nahi hoti to **coenocytic**.'
+        body: [          "**Telophase** karyokinesis ka final stage hai. Anaphase mein opposite poles par pahunche daughter chromosomes ab decondense hokar chromatin ki less compact state mein lautne lagte hain.",
+          "Har pole par chromosomes ka ek complete set collect hota hai. Unke around nuclear envelope dobara form hota hai; nucleolus, Golgi complex aur ER bhi reappear/reorganise hote hain. Is tarah ek parent nucleus se **do daughter nuclei** bante hain.",
+          "Nuclear division ke baad cytoplasm ka partition **cytokinesis** kehlata hai. Animal cell mein plasma membrane ka cleavage furrow outside se centre ki taraf deepen hota hai (centripetal); plant cell mein centre par cell plate form hoti hai aur sides ki taraf grow karti hai (centrifugal).",
+          "Plant cell wall rigid hoti hai, isliye animal cell jaisa furrow nahi ban sakta. Golgi-derived vesicles centre mein fuse hokar cell plate banate hain; ye future separating wall/middle lamella ka base banti hai. [PW] Phragmoplast cell-plate formation ko guide karta hai.",
+          "Agar karyokinesis ho jaaye lekin cytokinesis na ho, toh ek hi cytoplasm mein multiple nuclei reh sakte hain—isse **syncytium/coenocyte** type condition kehte hain. Example: coconut endosperm ka free-nuclear stage (NCERT-linked example)."
         ],
         key: ['Reverse of prophase', 'Animal: furrow', 'Plant: cell plate', 'Syncytium: coconut endosperm'],
         trick: 'Animal = "pinch" bahar se andar; Plant = "build" andar se bahar (cell plate).',
@@ -191,15 +167,10 @@
       },
       {
         id: 's13', c: '56,189,248', emoji: '💡', t: 'Step 13 · Significance of mitosis',
-        body: [
-          'Mitosis **usually diploid cells** me; par **kuch lower plants aur social insects** me haploid cells bhi mitosis karte hain.',
-          'Result: **diploid daughter cells, identical genetic complement**.',
-          '**Growth:** multicellular organism ki growth mitosis se (zygote → adult).',
-          '**Nucleo-cytoplasmic ratio:** cell grow karne se ratio bigadta hai; division se ratio **restore** hota hai. [PW] Low N/C ratio division stimulate karta hai.',
-          '**Cell repair / replacement:** upper epidermis ke cells, **gut lining**, **blood cells** constantly replace hote hain.',
-          '**Plants:** apical + lateral cambium ke mitosis se **life-long growth**. [PW] Leaves, fruits me bhi mitosis.',
-          '[PW] Unicellular organisms ka multiplication, wound healing, regeneration (lizard tail). **Uncontrolled mitosis → tumour / cancer**.',
-          '[PW] **Amitosis** (direct division): chromosomes + spindle differentiate nahi hote, **nuclear envelope tuta nahi**; nucleus elongate hokar beech me constrict hota hai. Eg: prokaryotes, kuch protozoans, foetal membranes, cartilage.'
+        body: [          "Mitosis ka sabse direct result chromosome number ko maintain karna hai. Ek diploid parent cell (2n) division ke baad do diploid daughter cells (2n each) banati hai; chromosome-set number same rehta hai.",
+          "Multicellular organisms mein mitosis growth ke liye cell number badhata hai. Embryonic development mein repeated mitotic divisions se zygote multicellular embryo banta hai; plants mein meristematic divisions se roots/shoots grow karte hain.",
+          "Mitosis damaged, old ya dead cells ko replace karne mein help karti hai—jaise skin/epidermis aur gut lining ke cells. Wound healing aur tissue repair mein bhi new cells chahiye hote hain.",
+          "Asexual reproduction mein mitosis se genetically similar offspring/cell populations ban sakti hain. Isliye mitosis generally genetic continuity maintain karti hai; meiosis ke comparison mein variation generate karna iska main role nahi."
         ],
         key: ['Growth', 'Repair', 'Replacement', 'N/C ratio restore', 'Identical diploid cells'],
         trick: 'GRR = Growth, Repair, Replacement. Mitosis ka kaam = same copy banana.',
@@ -207,13 +178,11 @@
       },
       {
         id: 's14', c: '236,72,153', emoji: '🧩', t: 'Step 14 · Meiosis — intro aur key features',
-        body: [
-          'Sexual reproduction = **2 haploid gametes ka fusion**; gametes **specialised diploid cells** se bante hain.',
-          '**Meiosis** = specialised division jo **chromosome number half** karke **haploid daughter cells** banata hai. **Fertilisation** diploid phase **restore** karta hai.',
-          'Hota kahan: **gametogenesis** (plants + animals). NEET 2013: meiosis **meiocyte** me.',
-          '**Key features:** (1) **do sequential divisions** (meiosis I + II) par **DNA replication sirf ek baar**; (2) Meiosis I **S phase ke baad** (sister chromatids ban chuke) shuru; (3) **homologous chromosomes ka pairing** + non-sister chromatids ke beech **recombination**; (4) end me **4 haploid cells**.',
-          'Phases: **Meiosis I** (Prophase I, Metaphase I, Anaphase I, Telophase I) → **Interkinesis** → **Meiosis II** (Prophase II … Telophase II).',
-          '[PW] Meiosis I = **reductional division**; Meiosis II = **equational division** (mitosis jaisa).'
+        body: [          "**Meiosis** ek specialised cell division hai jo chromosome number ko half kar deti hai. Diploid cell (2n) se haploid daughter cells (n) banti hain. Animals mein ye gamete formation se aur plants mein spore formation se associated hoti hai.",
+          "Meiosis mein DNA replication **sirf ek baar** hoti hai, lekin nuclear division **do baar**: Meiosis I aur Meiosis II. Isliye ek diploid parent cell se generally **four haploid cells** banti hain.",
+          "Meiosis I ko **reductional division** kehte hain, kyunki homologous chromosomes separate hote hain aur chromosome-set number 2n se n ho jaata hai. Meiosis II **equational division** hai—sister chromatids separate hoti hain; chromosome-set number n hi rehta hai.",
+          "Prophase I mein homologous chromosomes pairing (synapsis) karte hain aur crossing over ho sakta hai. Independent assortment aur crossing over se genetic variation banti hai—isi wajah se meiosis sexual reproduction aur evolution ke liye important hai.",
+          "Meiosis II se pehle S phase nahi hoti. Meiosis I ke baad chromosomes already replicated chromatids ke form mein hote hain, isliye second division se pehle unka DNA dobara copy nahi hota."
         ],
         key: ['2 divisions, 1 replication', 'Homologous pairing', 'Recombination', '4 haploid cells'],
         trick: 'Meiosis = "2 divide, 1 copy": DNA ek baar copy, cell do baar divide → 4 cells, half chromosomes.',
@@ -221,14 +190,11 @@
       },
       {
         id: 's15', c: '34,197,94', emoji: '🧵', t: 'Step 15 · Prophase I (1) — Leptotene aur Zygotene',
-        body: [
-          'Prophase I mitosis ke prophase se **zyada lamba aur complex**. Chromosomal behaviour ke basis par **5 substages**: **Leptotene → Zygotene → Pachytene → Diplotene → Diakinesis**.',
-          '**Leptotene:** chromosomes **gradually light microscope me visible** hone lagte hain; compaction poore stage me continue. [PW] Chromosomes **thin thread-like**; **bouquet stage** (telomeres centrosome ki taraf converge).',
-          '**Zygotene:** chromosomes **pair** karte hain — ye association = **synapsis**. Paired chromosomes = **homologous chromosomes**.',
-          'Zygotene me electron micrograph: synapsis ke saath **synaptonemal complex** banta hai.',
-          'Synapsed homologues ka complex = **bivalent** (ya **tetrad**) — pachytene me aur saaf dikhta hai.',
-          '[PW] Homologous = size, shape aur gene arrangement same; **ek paternal, ek maternal**.',
-          'Pehle do stages **short-lived** hain (pachytene se compare).'
+        body: [          "Prophase I meiosis ka longest aur most complex stage hai. Isse five substages mein describe karte hain: **Leptotene, Zygotene, Pachytene, Diplotene, Diakinesis**. Inhe sequence mein yaad karna aur har stage ka unique event identify karna zaroori hai.",
+          "**Leptotene:** chromosomes condense hona start karte hain aur thin thread-like structures ki tarah visible hone lagte hain. Har chromosome already replicated hota hai, lekin sister chromatids abhi clearly separate resolve nahi hoti.",
+          "**Zygotene:** homologous chromosomes—ek maternal aur ek paternal—ek-doosre ke paas aakar precise pairing karte hain. Is pairing ko **synapsis** kehte hain; synaptonemal complex formation mein help karta hai. Paired homologues ko bivalent kaha jaata hai.",
+          "Jab do homologous chromosomes pair hote hain, total four chromatids present hoti hain; is arrangement ko tetrad bhi kaha jaata hai. Synapsis ka key stage **zygotene** hai—ise pachytene ke crossing over event se confuse mat karna.",
+          "Prophase I ke next substages mein bivalent ke andar recombination, chiasmata visibility aur terminalisation hoti hai; unka sequence next step mein dekho."
         ],
         key: ['Leptotene: chromosomes visible', 'Zygotene: synapsis', 'Synaptonemal complex forms', 'Bivalent / tetrad'],
         trick: 'Zygotene = "Zip": zipper ki tarah homologues pair. Leptotene = "Lepto = thin" threads.',
@@ -236,13 +202,11 @@
       },
       {
         id: 's16', c: '244,63,94', emoji: '🔀', t: 'Step 16 · Prophase I (2) — Pachytene, Diplotene, Diakinesis',
-        body: [
-          '**Pachytene** (lamba stage): bivalent ke **4 chromatids distinct** → clearly **tetrads**.',
-          'Pachytene me **recombination nodules** dikhte hain = **crossing over ki jagah** (**non-sister chromatids of homologous chromosomes** ke beech).',
-          '**Crossing over** = 2 homologous chromosomes ke beech genetic material ka exchange; **enzyme-mediated** — enzyme **recombinase**. Result: **recombination**.',
-          '**Recombination pachytene ke end tak complete** hota hai; chromosomes crossover sites par linked rehte hain.',
-          '**Diplotene:** start = **synaptonemal complex ka dissolution**; recombined homologues bivalent me ek-dusre se **alag hone lagte** hain, sirf crossover sites par juden = **chiasmata (X-shaped)**. Kuch vertebrate **oocytes** me diplotene **months/years** chal sakta hai [PW: dictyotene].',
-          '**Diakinesis** (prophase I ka last): **terminalisation of chiasmata**; chromosomes **fully condensed**; **meiotic spindle assemble**; end tak **nucleolus gayab + nuclear envelope tuta** → metaphase me transition.'
+        body: [          "**Pachytene:** homologous chromosomes fully synapsed rehte hain; har bivalent mein four chromatids/tetrad hota hai. Non-sister chromatids ke beech DNA segments ka exchange **crossing over** kehlata hai. Recombination nodules aur enzymes is process se associated hote hain.",
+          "Crossing over ke baad non-parental allele combinations ban sakte hain—isi ko genetic recombination kehte hain. NCERT ke according recombination process pachytene ke end tak complete ho jaati hai; visible chiasmata baad mein diplotene mein dikhte hain.",
+          "**Diplotene:** synaptonemal complex dissolve hota hai aur homologous chromosomes ek-doosre se separate hona start karte hain. Lekin crossover points par woh attached rehte hain; ye X-shaped contact points **chiasmata** kehlate hain.",
+          "**Diakinesis:** chromosomes aur zyada condense hote hain, chiasmata chromosome ends ki taraf move karte dikhte hain—isse **terminalisation** kehte hain. Nucleolus aur nuclear envelope disappear hote hain; spindle apparatus prepare hota hai.",
+          "Fast distinction: zygotene = synapsis; pachytene = crossing over; diplotene = chiasmata visible + homologues separate hona start; diakinesis = terminalisation + final condensation."
         ],
         key: ['Pachytene: crossing over', 'Recombinase', 'Diplotene: SC dissolves + chiasmata', 'Diakinesis: terminalisation'],
         trick: 'Pachy = thick (crossing over), Diplo = double (X chiasmata), Dia-kinesis = "across/move": chiasmata slide to the ends.',
@@ -251,12 +215,11 @@
       {
         id: 's17', c: '56,189,248', emoji: '⚖️', t: 'Step 17 · Metaphase I → Anaphase I → Telophase I → Interkinesis',
         fig: 'f4',
-        body: [
-          '**Metaphase I:** **bivalents** equatorial plate par align hote hain. Spindle ke opposite poles se microtubules **homologous chromosomes ke kinetochores** se attach. [PW] **Double metaphase plate**.',
-          '**Anaphase I:** **homologous chromosomes separate** hote hain, par **sister chromatids centromere par juden rehte hain** (centromere split nahi). [PW] Ise **disjunction** kehte hain; har pole ko **half** chromosome number milta hai.',
-          '**Telophase I:** nuclear membrane + nucleolus reappear, **cytokinesis** → **dyad of cells**. Chromosomes thodi dispersion karte hain par **interphase nucleus jitne extended nahi**.',
-          '**Interkinesis:** do meiotic divisions ke beech ka stage — **short-lived**; **DNA replication nahi**. [PW] Centriole duplication ya RNA/protein synthesis ho sakta hai.',
-          'Interkinesis ke baad **prophase II** = prophase I se **bahut simple**.'
+        body: [          "Meiosis I ka central event homologous chromosome pairs ko separate karna hai. Isse chromosome-set number half ho jaata hai, lekin har chromosome abhi bhi two sister chromatids rakhta hai.",
+          "**Metaphase I:** bivalents cell ke equator par align hote hain. Har homologous pair ka orientation independently/random hota hai; ye independent assortment ka cytological basis hai.",
+          "**Anaphase I:** homologous chromosomes opposite poles ki taraf move karte hain. Is stage par centromere split nahi hota, isliye sister chromatids joined rehti hain. Ye mitotic anaphase se main difference hai.",
+          "**Telophase I + cytokinesis:** chromosomes poles par pahunch kar do cells form kar sakte hain. Har daughter cell haploid (n) hoti hai, lekin chromosome duplicated hai—har chromosome mein two chromatids, isliye DNA content per cell 2C hota hai.",
+          "Dono divisions ke beech **interkinesis** naam ka short interval aa sakta hai. Ismein DNA replication nahi hoti; cell seedha meiosis II ki preparation karti hai."
         ],
         key: ['Metaphase I: bivalents', 'Anaphase I: homologues apart', 'Dyad of cells', 'Interkinesis: no DNA replication'],
         trick: 'Anaphase I = "Pairs Apart" (homologues). Centromere intact → chromosome me 2 chromatids still.',
@@ -265,13 +228,11 @@
       {
         id: 's18', c: '245,158,11', emoji: '🔁', t: 'Step 18 · Meiosis II (mitosis jaisa)',
         fig: 'f5',
-        body: [
-          'Meiosis II **cytokinesis ke turant baad** shuru (usually chromosomes poori tarah elongate hone se pehle). Meiosis I ke **contrast** me ye **normal mitosis jaisa** hai.',
-          '**Prophase II:** nuclear membrane **end tak gayab**; chromosomes **dobara compact**. [PW] Prophase II me substages nahi.',
-          '**Metaphase II:** chromosomes **equator** par; opposite poles ke microtubules **sister chromatids ke kinetochores** se attach.',
-          '**Anaphase II:** **centromere ka simultaneous splitting** → sister chromatids opposite poles par (kinetochore microtubules ke shorten hone se).',
-          '**Telophase II:** 2 groups of chromosomes phir **nuclear envelope** me enclose; **cytokinesis** → **tetrad of cells = 4 haploid daughter cells**.',
-          'Meiosis II ke liye **koi S phase nahi**.'
+        body: [          "Meiosis II, meiosis I ke baad banti do haploid cells mein hoti hai. Iska overall pattern mitosis jaisa hai, kyunki ab homologous pairs nahi—**sister chromatids** separate hoti hain.",
+          "**Prophase II:** chromosomes dobara condense hote hain aur spindle apparatus organise hota hai. Kuch cells mein nuclear envelope present ho sakta hai; agar present ho, toh breakdown hota hai.",
+          "**Metaphase II:** chromosomes individually equator par align hote hain. Sister chromatids ke kinetochores opposite poles se spindle fibres attach karte hain.",
+          "**Anaphase II:** centromeres split hote hain aur sister chromatids opposite poles ki taraf move karti hain. Ab har separated chromatid daughter chromosome kehlati hai.",
+          "**Telophase II + cytokinesis:** nuclei reform hote hain aur cells divide hoti hain. Overall result: ek original diploid cell se **four haploid daughter cells**; each cell has n chromosomes and 1C DNA. Meiosis II se pehle S phase nahi hoti."
         ],
         key: ['Like mitosis', 'Centromere splits in AII', '4 haploid cells', 'No S phase before MII'],
         trick: 'Meiosis I = homologues alag (reduction). Meiosis II = sisters alag (equational, mitosis jaisa).',
@@ -279,12 +240,11 @@
       },
       {
         id: 's19', c: '139,92,246', emoji: '🌈', t: 'Step 19 · Significance of meiosis + gametes ka size',
-        body: [
-          'Meiosis se **species ka chromosome number generation-dar-generation conserve** hota hai — paradox: process khud number **half** karta hai, par fertilisation ke baad number restore.',
-          'Meiosis **genetic variability** badhata hai (crossing over/recombination se) — **variations evolution ke liye bahut important**.',
-          '**NCERT Ex. 9:** 4 daughter cells **equal size** — spermatogenesis (4 sperms), pollen (microspore tetrad) ; **unequal size** — oogenesis (1 bada ovum + 3 chhote polar bodies).',
-          '[Extra] Meiosis plants me **spore mother cell** me (microspore/megaspore mother cell); animals me **gamete mother cell (spermatocyte/oocyte)** me.',
-          'Life cycle: **meiosis haploid phase** + **fertilisation diploid phase** = alternate.'
+        body: [          "Meiosis chromosome number ko generation-to-generation stable rakhne mein help karti hai. Meiosis diploid chromosome number ko half karke haploid cells banati hai; fertilisation mein do haploid gametes fuse hokar diploid zygote restore kar dete hain.",
+          "Meiosis genetic variation bhi generate karti hai. Prophase I ka crossing over non-sister chromatids ke segments exchange karta hai; metaphase I mein bivalents ka independent/random orientation maternal aur paternal chromosomes ke combinations badalta hai.",
+          "Isi variation ki wajah se siblings genetically identical nahi hote (identical twins ko chhodkar) aur populations mein differences milte hain. Variation natural selection aur evolution ke liye raw material provide karti hai.",
+          "NCERT example: spermatogenesis mein ek primary spermatocyte se four equal-sized spermatids bante hain. Oogenesis mein cytoplasm unequal distribute hota hai—ek large ovum aur small polar bodies. Plants mein microspore tetrad four spores ka example hai.",
+          "Meiosis ka result sirf '4 cells' yaad karna nahi: **chromosome number half + genetic variation + sexual life cycle mein chromosome number conservation**—ye teen outcomes samjho."
         ],
         key: ['Chromosome number conserved', 'Variation', 'Evolution', 'Equal vs unequal gametes'],
         trick: 'Meiosis = "Minus half"; Fertilisation = "Fix it back". Dono saath na ho to number kabhi stable na rahe.',
@@ -292,14 +252,12 @@
       },
       {
         id: 's20', c: '244,63,94', emoji: '📐', t: 'Step 20 · N aur C tracker (chromosomes vs DNA) — calculation Qs',
-        body: [
-          'Convention: diploid cell G₁ = **2n chromosomes, 2C DNA**. (**n = chromosome set; C = DNA amount**).',
-          '**Mitosis:** G₁ (2n, 2C) → S (2n, 2C→**4C**) → G₂ (2n, 4C) → prophase/metaphase (2n, 4C) → anaphase (centromeres double; cell 4C) → telophase/cytokinesis: **har daughter cell 2n, 2C**.',
-          '**Meiosis:** G₁ (2n, 2C) → S (2n, **4C**) → Prophase I / Metaphase I / Anaphase I (2n, 4C) → **telophase I ke baad: n, 2C** (dyad) → Meiosis II → **telophase II ke baad: n, 1C** (4 cells).',
-          '**AIPMT 2015:** gamete = **n, C**. Somatic cell S ke baad = **2n, 4C** → **2× chromosomes, 4× DNA**.',
-          '**Chromatids:** S ke baad se anaphase tak chromatids = **2 × chromosomes**; anaphase ke baad har chromatid ek chromosome.',
-          '**Cell ginti:** n divisions → **2ⁿ cells**. 256 cells = **8 divisions**; 128 cells = **7** [PW]. Beaker puzzle: har minute doubling, 100 mL = 60 min ⇒ 50 mL = **59 min** [PW].',
-          '**Meiosis calculations [PW]:** G₂ me DNA = 200 units → telophase II ke baad har cell = **50 units**. Metaphase I me bivalents = **n** (2n = 100 → **50 bivalents**). 8 bivalents ⇒ 2n = 16 ⇒ meiosis I ke baad 8, meiosis II ke baad 8 chromosomes.'
+        body: [          "Counting questions ke liye do measures alag rakho: **n/2n = chromosome sets/number**, jabki **C = DNA quantity**. Is chapter mein diploid somatic cell ko G₁ par 2n, 2C maan kar tracking kar sakte ho.",
+          "**S phase:** DNA double hota hai, isliye 2n, 2C → 2n, 4C. Chromosome number same, lekin har chromosome mein two chromatids. G₂, prophase aur metaphase mein bhi 2n, 4C rehta hai.",
+          "**Mitosis anaphase:** centromeres split hone par ek cell ke andar daughter chromosomes count temporarily double ho sakte hain; cytokinesis ke baad each daughter cell 2n, 2C hoti hai.",
+          "**Meiosis:** starting 2n, 2C → S ke baad 2n, 4C. Meiosis I ke baad each cell n, 2C (homologues separate, sister chromatids joined). Meiosis II ke baad each of four cells n, 1C (sister chromatids separate).",
+          "Example: G₂ cell mein DNA 200 units hai. Meiosis I ke baad har cell mein 100 units; meiosis II ke baad har final cell mein 50 units. Total DNA ko cells ke beech distribute karna hai—har division mein per-cell amount change hota hai.",
+          "Cell number doubling: ek cell se n successive mitotic divisions ke baad ideal condition mein 2ⁿ cells banti hain. 256 = 2⁸, isliye 8 divisions; 128 = 2⁷, isliye 7 divisions."
         ],
         key: ['2C → 4C → 2C → 1C', '2n → n', 'Bivalents = n', 'Cells = 2ⁿ'],
         trick: 'C copies ginta hai (DNA), n/2n centromere ginta hai. S me C double, anaphase I/II ke baad n half.',
@@ -307,12 +265,11 @@
       },
       {
         id: 's21', c: '236,72,153', emoji: '🛡️', t: 'Step 21 · [Extra] Regulation — checkpoints, cyclin-CDK, cancer',
-        body: [
-          '[Extra — NCERT me nahi; PW "Regulation of cell cycle" ko critical concept bolta hai] Cell cycle **checkpoints** se control hota hai: **G₁/S** (restriction point: environment + DNA theek? → S me commit), **G₂/M** (DNA replication complete + damage-free?), **spindle assembly checkpoint** (saare kinetochores spindle se attach hone par hi anaphase).',
-          '**Cyclins + CDKs** (cyclin-dependent kinases): cyclin ka level cycle me badhta-ghatta hai; **cyclin–CDK complex** target proteins ko **phosphorylate** karke agla phase trigger karta hai. **MPF** (M-phase promoting factor) = **cyclin B–CDK1**.',
-          '**p53** = "guardian of the genome": DNA damage par cycle rokta hai ya **apoptosis**; mutation → **cancer**.',
-          '**Cancer** = checkpoints fail, **uncontrolled division**. **Mitogens** (growth factors; plants me cytokinin, auxin) division stimulate karte hain.',
-          '**Colchicine** spindle microtubules ko block karta hai → chromosome movement arrest (**metaphase arrest**) — karyotyping me use (PW LP Q21).'
+        body: [          "[Extra — NCERT ke main text se aage] Cell cycle checkpoints quality-control points ki tarah kaam karte hain. Ye ensure karte hain ki cell next phase mein tabhi jaaye jab pichhle phase ke important tasks complete hon.",
+          "**G₁/S checkpoint:** cell size, nutrients/growth signals aur DNA damage jaise conditions check hoti hain. **G₂/M checkpoint:** DNA replication complete hui ya nahi aur DNA damage toh nahi—ye check hota hai. **Spindle assembly checkpoint:** anaphase tab tak delay hoti hai jab tak chromosomes ke kinetochores spindle fibres se proper attach na hon.",
+          "**Cyclins aur CDKs:** cyclin proteins ka level cell cycle mein badalta hai. Cyclin, cyclin-dependent kinase (CDK) ko activate karke target proteins phosphorylate karwati hai; isse cell next stage mein progress kar sakti hai. MPF commonly cyclin B–CDK1 complex ko refer karta hai.",
+          "**p53** DNA damage par cell cycle arrest karne aur severe damage mein apoptosis trigger karne mein help karta hai. p53 pathway ya doosre checkpoint controls fail hon toh abnormal cells uncontrolled divide kar sakti hain—cancer development ka ek mechanism.",
+          "**Colchicine** microtubule polymerisation ko disturb karta hai; spindle formation/function block hone se cells metaphase ke aas-paas arrest ho sakti hain. Ye chromosome study/karyotyping ke context mein use hota hai. Ye section extra hai—pehle NCERT ke core stages aur N/C tracking strong karo."
         ],
         key: ['G₁/S, G₂/M, spindle checkpoints', 'Cyclin–CDK', 'p53', 'Cancer = unregulated division'],
         trick: 'Checkpoint = "Traffic signal": pehle check karo, phir aage badho.',
@@ -904,128 +861,209 @@
     { q: '16. Cell cycle ke har stage me N (chromosomes) aur C (DNA) kaise badalte hain?', a: 'Tables tab ka "N aur C tracker". Mitosis: G₁ 2n,2C → S 2n,4C → G₂/M 2n,4C → daughter 2n,2C. Meiosis: 2n,2C → 2n,4C → after MI n,2C → after MII n,1C.' }
   ];
 
-  CH.links = {
-    intro: 'Cell cycle akela chapter nahi — ye almost har chapter se juda hai. Yahan: (1) dusre chapters se connection, (2) "ye to pata hi nahi tha!" facts, (3) sochne wale sawal. Connections se NEET me "unexpected" Qs bhi easy lagte hain.',
-    map: {
-      t: '🗺️ Quick map: concept → kahan kahan milta hai',
-      c: '56,189,248',
-      head: ['Is chapter ka concept', 'Dusre chapter me kahan'],
-      rows: [
-        ['Nucleus, chromosome, centrosome, microtubules, Golgi, middle lamella', 'Class XI Ch 8 · Cell: The Unit of Life'],
-        ['Histones, nucleotides, enzymes, ATP', 'Class XI Ch 9 · Biomolecules'],
-        ['Haploid mitosis, alternation of generations', 'Class XI Ch 3 · Plant Kingdom'],
-        ['Meristems (apical, cambium) → secondary growth', 'Class XI Ch 6 · Anatomy of Flowering Plants'],
-        ['Growth phases, cytokinin, differentiation/dedifferentiation', 'Class XI Ch 13 · Plant Growth and Development'],
-        ['RBC/platelets formation, G₀ in heart, lymphocytes', 'Class XI Ch 15 · Body Fluids and Circulation'],
-        ['Neurons in G₀', 'Class XI Ch 18 · Neural Control'],
-        ['Meiosis in anther/ovule, syncytial endosperm', 'Class XII · Sexual Reproduction in Flowering Plants'],
-        ['Spermatogenesis/oogenesis, polar bodies', 'Class XII · Human Reproduction'],
-        ['Segregation, independent assortment, linkage, nondisjunction', 'Class XII · Principles of Inheritance and Variation'],
-        ['DNA replication, nucleosome/histone, bacteria replication', 'Class XII · Molecular Basis of Inheritance'],
-        ['Cancer, chemotherapy, lymphocyte proliferation', 'Class XII · Human Health and Disease'],
-        ['Variation → natural selection', 'Class XII · Evolution']
-      ]
-    },
-    connections: [
-      { ch: 'Class XI · Ch 8 — Cell: The Unit of Life', emoji: '🔬', c: '56,189,248', points: [
-        'Cell theory ka last point = "cells arise from pre-existing cells" — Ch10 usi ka mechanism hai.',
-        'Spindle = **microtubules** (cytoskeleton); **centrosome/centriole** = microtubule organising centre.',
-        'Chromosome structure (centromere, kinetochore, chromatin) + nucleolus/nuclear envelope jo prophase me gayab, telophase me reform.',
-        'Cytokinesis me **Golgi vesicles** + **middle lamella** (plant cell wall layers) = cell plate.',
-        'Mitochondria/plastids ka distribution cytokinesis me (semi-autonomous organelles).'
-      ], neet: 'Organelle + division mix Qs: "kaun si structure prophase me gayab?" / "spindle kisse bana?"' },
-      { ch: 'Class XI · Ch 9 — Biomolecules', emoji: '⚗️', c: '34,197,94', points: [
-        'Replication ke liye **nucleotides**; histones (basic proteins) S phase me; **tubulin** G₂ me.',
-        'Anaphase me chromosome movement **ATP** leta hai [PW].',
-        '**Recombinase** enzyme — crossing over; enzymes = biomolecules jo cycle ko drive karte hain (extra: cyclin–CDK kinases).'
-      ], neet: 'Enzyme-based Q: recombinase → pachytene (2012, 2014).' },
-      { ch: 'Class XI · Ch 3 — Plant Kingdom', emoji: '🌿', c: '34,197,94', points: [
-        'NCERT khud kehta hai: haploid cells me mitosis ke plant examples Ch3 se yaad karo.',
-        '**Bryophytes**: dominant haploid gametophyte (mitosis se grow); **pteridophytes**: prothallus; spores meiosis se.',
-        '**Zygotic meiosis** (Chlamydomonas), **sporic meiosis** (higher plants), **gametic** (animals/Fucus) — life cycles me meiosis ka location alag.',
-        'Haplontic / diplontic / haplo-diplontic life cycles = meiosis + fertilisation ka timing.'
-      ], neet: 'PW Q83: zygotic meiosis = Chlamydomonas.' },
-      { ch: 'Class XI · Ch 6 aur Ch 13 — Anatomy + Plant Growth', emoji: '🌱', c: '245,158,11', points: [
-        '**Meristems** (apical, lateral — vascular cambium, cork cambium) = mitosis ki jagah; secondary growth = lateral meristem ka division.',
-        'Growth ke phases: meristematic (mitosis) → elongation → maturation.',
-        '**Geometric growth** = repeated mitosis (2ⁿ) — exponential phase.',
-        '**Cytokinins** (naam cytokinesis se) division promote karte hain; auxin + cytokinin tissue culture me; **dedifferentiation → meristem → mitosis** (interfascicular cambium).',
-        'ABA division/growth inhibit karta hai.'
-      ], neet: 'PW Q43: mitogens = cytokinin, auxin, insulin; colchicine mitogen nahi.' },
-      { ch: 'Class XI · Ch 15 — Body Fluids and Circulation (tumhara agla/pichla file!)', emoji: '🫀', c: '244,63,94', points: [
-        '**RBC** red bone marrow me stem cells ke mitosis se bante hain; mature mammalian RBC me nucleus nahi → **divide nahi kar sakti**; 120 days baad replace.',
-        '**Platelets** = megakaryocytes ke fragments; megakaryocyte **polyploid** (DNA replicate par cell divide nahi) — NCERT Ex. 15 ("replication bina division?") ka real example.',
-        '**Heart (cardiac) cells** G₀ me — isliye heart attack ke baad damage mostly permanent.',
-        'Lymphocytes (B, T) infection par mitosis se **clonal expansion**; blood cancer = WBC ka uncontrolled division.',
-        'Lymph/tissue renewal: gut lining, epidermis, blood cells = mitosis ka significance (NCERT).'
-      ], neet: 'Dono chapters: "RBC anucleate", "heart cells G₀", "platelets from megakaryocytes".' },
-      { ch: 'Class XI · Ch 18 — Neural Control', emoji: '🧠', c: '139,92,246', points: [
-        '**Neurons G₀ me** — adult neurons divide nahi karte; isliye nerve damage ka repair limited.',
-        'Cell cycle exit = differentiation ka part.'
-      ], neet: 'NEET 2017: adult nerve cells G₀ state.' },
-      { ch: 'Class XII · Sexual Reproduction in Flowering Plants', emoji: '🌸', c: '236,72,153', points: [
-        '**Microspore/megaspore mother cell** = meiocyte (NEET 2013); meiosis → **microspore tetrad** (equal) → pollen; **megaspore** tetrad (3 degenerate).',
-        'Microspore **mitosis** → vegetative + generative cell; generative cell mitosis → 2 male gametes.',
-        'Megaspore ke **3 free-nuclear mitoses** → 8-nucleate embryo sac (syncytium-jaisa) → cellularisation.',
-        '**PEN (3n)** ke free-nuclear divisions → **coconut water** (liquid endosperm = syncytium, NCERT Ch10).'
-      ], neet: 'Syncytium = karyokinesis bina cytokinesis → coconut.' },
-      { ch: 'Class XII · Human Reproduction', emoji: '👶', c: '244,63,94', points: [
-        '**Spermatogonia mitosis** se multiply → primary spermatocyte (meiosis I) → 2 secondary → meiosis II → **4 equal spermatids**.',
-        '**Oogonia** foetal life me mitosis; **primary oocyte prophase I (diplotene/dictyotene)** me ruka hota hai puberty tak.',
-        '**Secondary oocyte metaphase II** me ruka rehta hai — meiosis II **sperm entry ke baad** complete.',
-        '1 ovum + 3 polar bodies = **unequal** division (NCERT Ex. 9).'
-      ], neet: 'Diplotene "months or years" (NCERT) = oocyte arrest.' },
-      { ch: 'Class XII · Principles of Inheritance and Variation', emoji: '🧬', c: '56,189,248', points: [
-        'Mendel ka **segregation** = anaphase I me homologues ka alag hona (PW Q84).',
-        '**Independent assortment** = metaphase I me bivalents ka random orientation.',
-        '**Crossing over** → recombination, linkage break; gene mapping.',
-        '**Nondisjunction** (anaphase I/II galti) → Down (21), Klinefelter (XXY), Turner (XO).'
-      ], neet: 'Meiosis stage ↔ genetics law matching Qs.' },
-      { ch: 'Class XII · Molecular Basis of Inheritance', emoji: '🧪', c: '34,197,94', points: [
-        '**Semi-conservative DNA replication** = S phase ka molecular detail; **DNA polymerase** active S me (PW Q15).',
-        '**Histones + nucleosome** → chromatin → condensation prophase me.',
-        '**Bacteria**: replication fission se pehle; E. coli ~20 min (PW).',
-        'Meselson–Stahl: cell generations ke across 15N → 14N DNA.'
-      ], neet: 'NEET 2017: bacterial DNA replication prior to fission.' },
-      { ch: 'Class XII · Human Health and Disease', emoji: '🎗️', c: '245,158,11', points: [
-        '**Cancer** = uncontrolled cell division (PW Q9); loss of contact inhibition; metastasis.',
-        '**Chemotherapy/radiotherapy** dividing cells ko target karti hai → side effects jahan cells jaldi divide hoti hain: hair follicles, gut lining, bone marrow.',
-        'Carcinogens (physical/chemical/viral) DNA damage → checkpoints fail [Extra].'
-      ], neet: 'Cancer ke Qs me "oncogene / checkpoints" concept.' },
-      { ch: 'Class XII · Evolution', emoji: '🦎', c: '139,92,246', points: [
-        'NCERT Ch10: "variations are very important for evolution" — variation ka source = **meiosis (crossing over + assortment)** + mutation.',
-        'Mitosis variation nahi deta (clone); asexual species me variation kam.'
-      ], neet: 'Variation ka cell-level source = meiosis.' },
-      { ch: 'Class XI · Ch 1 aur Ch 2 — Living World + Biological Classification', emoji: '🌍', c: '34,197,94', points: [
-        'Ch1: growth/reproduction defining nahi (accretion, mules, sterile bees) — Ch10 intro isi se juda.',
-        'Prokaryotes: **binary fission / amitosis**, no mitosis; yeast cycle 90 min; E. coli 20 min.',
-        'Fungi: **coenocytic hyphae** (aseptate) = karyokinesis bina cytokinesis ki natural example [Extra].',
-        'Fungi/Protista: dikaryon, karyogamy, zygotic meiosis (Chlamydomonas, many fungi).'
-      ], neet: 'Prokaryote vs eukaryote division Qs.' }
+  CH.link = {
+  "intro": "Cell Cycle & Cell Division ko isolated chapter ki tarah mat padho. Yahi process growth, plant meristems, blood-cell renewal, gamete formation aur inheritance ke chromosome-level events ko connect karta hai. Har link mein pehle concept ka bridge samjho, phir us chapter ke relevant point ko recall karo.",
+  "map": [
+    [
+      "Cell theory, nucleus, chromosome, centromere, kinetochore, spindle",
+      "Class XI · Ch 8 — Cell: The Unit of Life",
+      "Cell organelles aur chromosome structure ko yahan cell division ke stages mein use karte ho."
     ],
-    wow: [
-      { emoji: '🧓', c: '244,63,94', t: 'Heart cells ki "second chance" bahut kam', body: 'Adult heart cells (G₀) ka renewal bahut kam hota hai — isliye heart attack ke baad damaged muscle ki jagah mostly scar ban jaata hai. Kuch organs (gut lining) har kuch din me poori tarah replace ho jaate hain.' },
-      { emoji: '🩸', c: '236,72,153', t: 'Platelets ki mother cell "divide kiye bina" bahut DNA rakhti hai', body: 'Megakaryocyte me DNA baar-baar replicate hota hai par cell divide nahi hoti (endomitosis) — isliye ek giant polyploid cell se hazaron platelets (cell fragments) nikalte hain. NCERT Ex. 15 ka answer yahi hai!' },
-      { emoji: '🥚', c: '245,158,11', t: 'Egg cell prophase I me saalon rukti hai', body: 'Girl baby ke ovary me primary oocytes foetal life me hi prophase I (diplotene) tak pahunch kar ruk jaate hain — puberty tak, aur kuch oocytes 40–50 saal tak. Meiosis II to sperm entry ke baad hi complete hota hai. NCERT: "diplotene months or years".' },
-      { emoji: '🎲', c: '56,189,248', t: '23 pairs = 80 lakh+ combinations', body: 'Sirf metaphase I me bivalents ke random orientation se ek insaan 2²³ ≈ 83 lakh alag gametes bana sakta hai — crossing over alag se. Do parents ke gametes milao: 2⁴⁶ ≈ 70 trillion combinations!' },
-      { emoji: '🥥', c: '34,197,94', t: 'Coconut water = ek giant syncytium', body: 'Tender coconut ka paani **liquid (free-nuclear) endosperm** hai — ek cell me hazaron nuclei, cytokinesis nahi hua. Jab cell walls ban jaati hain to white malai (cellular endosperm) banti hai.' },
-      { emoji: '🐝', c: '245,158,11', t: 'Drone bee ka "baap" nahi hota', body: 'Male honey bee **unfertilised egg** se banta hai — haploid. Uske cells mitosis se divide hote hain (NCERT). Drone ka **maternal grandfather** (queen ka mate) hota hai par **father nahi**! Sperms bhi modified division se bante hain (meiosis jaisa halving nahi, kyunki already haploid) [Extra].' },
-      { emoji: '🔁', c: '56,189,248', t: 'Beaker puzzle = exponential growth', body: 'Har minute double hone wale cell se 100 mL beaker 60 min me bhare to 50 mL 59 min me! Last minute me hi aadha jump. Cancer/bacteria ki growth ka ye hi intuition (PW Multiconcept Q1).' },
-      { emoji: '🍉', c: '34,197,94', t: 'Seedless watermelon meiosis fail hone se', body: '[Extra] Triploid (3n) plant me 3 homologous chromosomes pair ho nahi paate → meiosis galat → viable gametes/seeds nahi. Colchicine se tetraploid banate hain, phir diploid se cross → triploid seedless fruit.' },
-      { emoji: '💊', c: '244,63,94', t: 'Chemotherapy se baal kyun jhadte hain?', body: 'Chemo drugs fast-dividing cells ko maarte hain (cancer cells). Hair follicle, gut lining aur bone marrow cells bhi tez divide hote hain — isliye hair loss, nausea, low blood count. Taxol, vinca alkaloids spindle microtubules par kaam karte hain (colchicine jaise) [Extra].' },
-      { emoji: '🦠', c: '139,92,246', t: 'E. coli 20 min me divide, par replication usse bhi lamba', body: '[Extra] E. coli chromosome replicate hone me ~40 min lagta hai, phir bhi 20 min me divide hota hai — kyunki naya round purane round khatam hone se pehle hi start ho jaata hai (multifork replication). Eukaryotes me replication/ division ek hi baar tight control me.' },
-      { emoji: '🧫', c: '236,72,153', t: 'HeLa — 1951 se lab me divide ho rahe cells', body: '[Extra] Human cells in culture ka NCERT example! HeLa cell line 1951 se alag-alag labs me roz divide ho rahi hai (cancer cells me checkpoints/telomerase deregulated). Normal somatic cells limited divisions (Hayflick limit ~50) ke baad ruk jaate hain.' },
-      { emoji: '🌱', c: '34,197,94', t: 'Cytokinin ka naam cytokinesis se', body: 'Pehla cytokinin (kinetin) cell division promote karne wale factor ki talaash me mila — naam hi **cyto-kin(esis)** se. Plant tissue culture me auxin + cytokinin ke ratio se callus division/organ formation control hota hai [Ch13 link].' }
+    [
+      "Nucleotides, histones, tubulin, ATP, enzymes",
+      "Class XI · Ch 9 — Biomolecules",
+      "DNA copy, chromatin packing, spindle construction aur chromosome movement ke molecular components."
     ],
-    think: [
-      { q: 'Agar meiosis II se pehle bhi S phase hota to kya hota?', a: 'DNA phir double ho jaata → gametes me bahut zyada DNA (chromatids) aur har generation me DNA load badhta; chromosome number half ka maqsad (conservation) fail hota. Isliye meiosis II me S phase nahi.' },
-      { q: 'Mature RBC aur neuron divide kyun nahi karte?', a: 'RBC me nucleus nahi (DNA hi nahi). Neurons differentiated hain aur G₀ me chale gaye — cell cycle se exit. (G₀ me cell metabolically active rehti hai.)' },
-      { q: 'Colchicine S phase me daalein to kya hoga?', a: 'S phase complete ho jaayega (DNA replicate), cell G₂ aur prophase/metaphase tak pahunchegi par spindle na banne se anaphase nahi → **metaphase arrest**; cells 2n, 4C ke saath accumulate. Isi se karyotyping karte hain.' },
-      { q: 'Cell me 200 DNA units G₂ me hain. Meiosis II ke baad har cell me?', a: '200 → (meiosis I) 100 → (meiosis II) **50** per cell. (4 cells × 50 = 200 total.)' },
-      { q: 'Anaphase I me centromere split ho jaye (galti se) to?', a: 'Sister chromatids bhi alag ho jaayenge → meiosis I ka reduction concept toot jaata hai, chromosomes ka imbalance/aneuploidy. Isliye NEET: anaphase I me centromere split nahi.' },
-      { q: 'Heart cells G₀ me hain to wo "metabolically dead" hain?', a: 'Nahi — G₀ me cells metabolically **active** hoti hain (NEET 2023 trap). Sirf proliferate nahi karti.' }
+    [
+      "Haploid gametophyte mein mitosis; alternation of generations",
+      "Class XI · Ch 3 — Plant Kingdom",
+      "Plants ke haploid stages bhi mitosis se grow karte hain; spores meiosis se bante hain."
+    ],
+    [
+      "Meristems, secondary growth, cytokinin",
+      "Class XI · Ch 6 / Ch 13 — Anatomy and Plant Growth",
+      "Meristematic tissues mitosis se cell number badhate hain; cytokinin cell division promote karta hai."
+    ],
+    [
+      "RBC replacement, megakaryocytes, G₀ heart cells, lymphocytes",
+      "Class XI · Ch 15 — Body Fluids and Circulation",
+      "Blood cells ki renewal aur megakaryocyte polyploidy cell-cycle concepts ko real physiology se jodti hai."
+    ],
+    [
+      "Meiosis, spermatogenesis, oogenesis, polar bodies",
+      "Class XII · Human Reproduction",
+      "Meiosis chromosome number half karti hai; male mein 4 equal products aur female mein unequal products."
+    ],
+    [
+      "Microspore/megaspore mother cell, pollen, embryo sac",
+      "Class XII · Sexual Reproduction in Flowering Plants",
+      "Plant life cycle mein meiosis spores banati hai; haploid gametophyte mitosis se develop hota hai."
+    ],
+    [
+      "Segregation, independent assortment, linkage, nondisjunction",
+      "Class XII · Principles of Inheritance and Variation",
+      "Meiosis I ke chromosome behaviour se Mendel ke laws aur chromosomal inheritance ka basis samajh aata hai."
+    ],
+    [
+      "DNA replication, nucleosome, bacterial fission",
+      "Class XII · Molecular Basis of Inheritance",
+      "S phase mein DNA replication ka molecular mechanism; bacteria mein cell cycle eukaryotic G₁/S/G₂/M jaisa nahi."
+    ],
+    [
+      "Uncontrolled division, checkpoints, cancer",
+      "Class XII · Human Health and Disease",
+      "Cell-cycle regulation fail hone par abnormal proliferation ho sakti hai; fast-dividing normal tissues bhi treatment se affect ho sakte hain."
+    ],
+    [
+      "Genetic variation and natural selection",
+      "Class XII · Evolution",
+      "Crossing over aur independent assortment meiotic variation banate hain; variation natural selection ka raw material hai."
     ]
-  };
+  ],
+  "cards": [
+    {
+      "emoji": "🔬",
+      "c": "56,189,248",
+      "t": "Cell structure → division machinery",
+      "links": [
+        "Cell: The Unit of Life mein **chromatin, chromosome, centromere aur kinetochore** ki structure padhi thi. Yahan wohi structures mitosis mein functional role play karte hain.",
+        "**Spindle fibres microtubules** se bante hain; microtubules ka organising centre animal cells mein centrosome hota hai. Isliye cytoskeleton aur cell division directly linked hain.",
+        "Prophase ke end tak nuclear envelope, nucleolus, Golgi aur ER visible nahi rehte; telophase mein nuclear organisation aur organelles dobara establish hote hain.",
+        "Plant cytokinesis mein Golgi vesicles cell plate banane mein contribute karte hain; cell plate future separating wall/middle lamella ka base hai."
+      ],
+      "miss": "Centromere aur kinetochore same structure nahi: centromere chromosome ka region hai; kinetochore us region par spindle attachment complex hai.",
+      "think": {
+        "q": "Metaphase mein spindle fibre chromosome se exactly kahan attach hota hai?",
+        "a": "Kinetochore par. Kinetochore centromere region par assemble hota hai; spindle microtubules yahin attach hokar chromosome ko align aur move karte hain."
+      }
+    },
+    {
+      "emoji": "⚗️",
+      "c": "34,197,94",
+      "t": "Biomolecules → DNA copy and spindle",
+      "links": [
+        "S phase mein DNA polymerase nucleotides ko jod kar DNA replicate karta hai. Iska result DNA amount 2C se 4C hona hai.",
+        "New DNA ko **histone proteins** ke around pack karke nucleosomes/chromatin banaya jaata hai; mitosis mein chromatin condense hota hai.",
+        "**Tubulin** microtubules aur spindle fibres ka protein component hai. [PW] G₂ mein mitosis preparation ke dauraan tubulin availability important hai.",
+        "Chromosome movement, motor proteins aur ATP-dependent processes se associated hai; recombinase crossing over mein enzyme role play karta hai."
+      ],
+      "miss": "Histone ka role DNA packaging hai; tubulin ka role microtubule/spindle structure banana. Dono proteins hain, kaam alag.",
+      "think": {
+        "q": "S phase mein DNA 2C se 4C ho jaata hai—kya histone/chromatin ki zaroorat tabhi padti hai?",
+        "a": "Haan, newly replicated DNA ko chromatin mein package karna hota hai. Histones DNA ko nucleosome structure mein organise karte hain."
+      }
+    },
+    {
+      "emoji": "🌿",
+      "c": "34,197,94",
+      "t": "Plant Kingdom → haploid mitosis",
+      "links": [
+        "Bryophytes ka dominant plant body **haploid gametophyte** hota hai. Spore germinate karke gametophyte banata hai aur gametophyte mitosis se gametes produce karta hai.",
+        "Pteridophytes mein heart-shaped **prothallus** haploid gametophyte hai; ye bhi mitosis se grow karta hai aur gametes banata hai.",
+        "Higher plants mein spore mother cells meiosis karke microspores/megaspore banati hain; spores haploid gametophyte mein mitosis se develop hote hain."
+      ],
+      "miss": "Mitosis ko sirf diploid cells ke saath associate mat karo. Plants mein haploid gametophyte bhi mitosis karta hai; male honey bee ek animal exception hai.",
+      "think": {
+        "q": "Haploid gametophyte mein mitosis ke baad chromosome number kya hota hai?",
+        "a": "Haploid hi rehta hai (n → n), kyunki mitosis chromosome-set number conserve karti hai."
+      }
+    },
+    {
+      "emoji": "🫀",
+      "c": "244,63,94",
+      "t": "Body Fluids → cell renewal and G₀",
+      "links": [
+        "RBCs red bone marrow mein precursor cells ke divisions se banti hain; mature mammalian RBC nucleus lose kar deti hai aur 120 days ke aas-paas remove hoti hai.",
+        "Platelets megakaryocytes ke fragments hain. Megakaryocytes mein DNA replication ke baad cell division complete na hone ki wajah se polyploid condition develop ho sakti hai (endomitosis; extra connection).",
+        "Heart muscle cells ka renewal limited hai; cell-cycle exit/G₀ ka concept heart cells ke context mein useful hai.",
+        "Lymphocytes immune response ke dauraan proliferate kar sakte hain; clonal expansion cell division ka physiological example hai."
+      ],
+      "miss": "G₀ ka matlab metabolically inactive nahi. Cell active reh sakti hai, lekin proliferate nahi karti.",
+      "think": {
+        "q": "Platelets fragments hain, toh woh kis large precursor cell se arise karte hain?",
+        "a": "Megakaryocyte se. Ye bone marrow ka large cell hota hai jo platelet fragments release karta hai."
+      }
+    },
+    {
+      "emoji": "👶",
+      "c": "236,72,153",
+      "t": "Human Reproduction → equal vs unequal meiotic products",
+      "links": [
+        "Spermatogenesis mein primary spermatocyte meiosis I aur II karke four haploid spermatids banata hai; cytoplasm broadly equal distribute hota hai.",
+        "Oogenesis mein meiotic divisions unequal cytoplasmic division karti hain: ek large ovum aur small polar bodies.",
+        "Primary oocyte prophase I ke diplotene/dictyotene stage par arrest ho sakta hai; secondary oocyte metaphase II par arrest rehta hai aur fertilisation ke baad meiosis II complete karta hai."
+      ],
+      "miss": "Meiosis ke four products hamesha four equal-sized functional gametes nahi hote. Oogenesis mein one ovum + polar bodies bante hain.",
+      "think": {
+        "q": "Oogenesis mein ek hi large ovum kyun banta hai?",
+        "a": "Cytoplasm aur stored resources ek large functional egg mein concentrate hote hain; baaki meiotic products small polar bodies bante hain."
+      }
+    },
+    {
+      "emoji": "🧬",
+      "c": "56,189,248",
+      "t": "Inheritance → Mendel ke laws ka chromosome basis",
+      "links": [
+        "Law of segregation ka cytological basis meiosis I mein homologous chromosomes ka separation hai—alleles different homologues par hote hain.",
+        "Independent assortment ka basis metaphase I mein bivalents ka independent/random orientation hai.",
+        "Crossing over prophase I ke pachytene mein non-sister chromatids ke beech hota hai; recombination naye allele combinations banata hai.",
+        "Nondisjunction mein chromosomes/chromatids properly separate nahi hote; aneuploid gametes ban sakte hain."
+      ],
+      "miss": "Anaphase I mein homologous chromosomes separate hote hain, centromeres split nahi hote. Sister chromatids anaphase II mein separate hoti hain.",
+      "think": {
+        "q": "Mendelian segregation aur independent assortment mein kaunsi meiosis events correspond karti hain?",
+        "a": "Segregation—homologues ka anaphase I mein separation; independent assortment—metaphase I par bivalents ki random orientation."
+      }
+    },
+    {
+      "emoji": "🧪",
+      "c": "34,197,94",
+      "t": "Molecular Basis → S phase",
+      "links": [
+        "S phase ka main event DNA replication hai. Molecular Basis chapter mein semi-conservative replication, DNA polymerase aur leading/lagging strand details milti hain.",
+        "Histones DNA ko nucleosome mein package karte hain; DNA + histone complex chromatin banata hai.",
+        "Bacteria binary fission se divide karte hain; unmein eukaryotic cell cycle ka classic G₁-S-G₂-M sequence nahi hota."
+      ],
+      "miss": "Bacterial DNA replication ko eukaryotic S phase kehna technically sahi nahi; S phase eukaryotic cell-cycle terminology hai.",
+      "think": {
+        "q": "Eukaryotic cell mein DNA replication cell cycle ke kis defined period mein hoti hai?",
+        "a": "S phase. Molecular mechanism Molecular Basis of Inheritance mein detail se aata hai."
+      }
+    },
+    {
+      "emoji": "🎗️",
+      "c": "245,158,11",
+      "t": "Human Health → cancer and cell-cycle control",
+      "links": [
+        "Normal cells division ko growth signals aur checkpoints ke through regulate karti hain. Control fail hone par cells uncontrolled proliferate kar sakti hain.",
+        "Chemotherapy/radiotherapy rapidly dividing cells ko target kar sakti hain; hair follicles, gut lining aur bone marrow jaise normal fast-renewing tissues bhi side effects show kar sakte hain. [Extra]"
+      ],
+      "miss": "Cancer ko sirf 'fast growth' tak reduce mat karo—cell-cycle regulation/checkpoint failure aur abnormal proliferation important concepts hain.",
+      "think": {
+        "q": "Cancer treatment se hair follicles aur gut lining bhi kyun affect ho sakte hain?",
+        "a": "In tissues ki normal cells bhi rapidly divide/renew hoti hain, isliye cell-division-targeting treatment unhe bhi affect kar sakti hai."
+      }
+    }
+  ],
+  "missed": [
+    {
+      "t": "Mitosis vs meiosis",
+      "body": "Mitosis: one division, sister chromatids separate, chromosome number conserved. Meiosis: two divisions; meiosis I homologues separate (2n → n), meiosis II sister chromatids separate."
+    },
+    {
+      "t": "S phase vs chromosome number",
+      "body": "S phase DNA amount ko double karti hai, chromosome number ko nahi. Chromosome count centromeres se hoti hai."
+    },
+    {
+      "t": "Interphase resting phase nahi",
+      "body": "Interphase >95% cycle le sakti hai aur G₁, S, G₂ mein cell metabolically active hoti hai."
+    },
+    {
+      "t": "Meiosis I ke baad",
+      "body": "Har cell haploid hoti hai, lekin har chromosome mein abhi two sister chromatids hoti hain—n, 2C."
+    }
+  ]
+};
 
   window.NCERT_CHAPTERS.push(CH);
   try { delete window.__NC10; } catch (_) { window.__NC10 = null; }
