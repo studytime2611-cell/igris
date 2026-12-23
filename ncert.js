@@ -312,6 +312,7 @@
   if (window.MutationObserver) new MutationObserver(mountViz).observe(document.documentElement, { childList: true, subtree: true });
   function linkThinkHTML(c) {
     var L = c.link, h = '<div class="nc-note" style="margin:0 0 10px">' + F(L.intro || '') + '</div>';
+    /* Format A (ch13-style): map + cards + missed */
     if (L.map) h += '<div class="nc-card"><h4>🗺️ Link map</h4><ul>' + L.map.map(function (r) { return '<li><b>' + F(r[0]) + '</b> — ' + F(r[1]) + '<br>' + F(r[2]) + '</li>'; }).join('') + '</ul></div>';
     (L.cards || []).forEach(function (k) {
       h += '<div class="nc-card" style="--c:' + (k.c || c.c) + '"><h4>' + (k.emoji || '🔗') + ' ' + F(k.t) + '</h4><ul>' + k.links.map(function (x) { return '<li>' + F(x) + '</li>'; }).join('') + '</ul>' +
@@ -319,6 +320,31 @@
         (k.think ? '<details><summary>🤔 ' + F(k.think.q) + '</summary><p>' + F(k.think.a) + '</p></details>' : '') + '</div>';
     });
     if (L.missed) h += '<div class="nc-card"><h4>🪤 Aksar miss hone wale points</h4>' + L.missed.map(function (m) { return '<p><b>' + F(m.t) + ':</b> ' + F(m.body) + '</p>'; }).join('') + '</div>';
+    /* Format B (ch12-style): chapters + hidden NCERT lines + think + wow */
+    (L.chapters || []).forEach(function (ch) {
+      h += '<div class="nc-card" style="--c:' + (ch.c || c.c) + '"><h4>' + (ch.emoji || '🔗') + ' ' + F(ch.t) + '</h4><ul>' +
+        (ch.pts || []).map(function (p) { return '<li>' + F(p) + '</li>'; }).join('') + '</ul></div>';
+    });
+    if (L.hidden && L.hidden.length) {
+      h += '<div class="nc-card" style="--c:139,92,246"><h4>📜 NCERT ki chhupi / exact lines (statement Qs yahin se)</h4><div class="nc-note" style="margin:0 0 8px">Pehle exact NCERT line, uske niche kyun important.</div>';
+      L.hidden.forEach(function (m) {
+        h += '<div class="nc-qa"><b class="q">' + F(m.t) + '</b>' +
+          (m.nc ? '<p style="margin:4px 0;padding:8px 10px;border-radius:10px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.4);font-size:12.5px;line-height:1.7"><b>NCERT:</b> ' + F(m.nc) + '</p>' : '') +
+          (m.why ? '<p style="margin:2px 0 8px;font-size:12.5px;line-height:1.7">💡 ' + F(m.why) + '</p>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    if (L.think && L.think.length) {
+      h += '<div class="nc-card" style="--c:45,212,191"><h4>🤔 Think &amp; answer</h4>';
+      L.think.forEach(function (t, i) {
+        h += '<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700;font-size:13px">Q' + (i + 1) + '. ' + F(t.q) + '</summary><p style="margin:6px 0 0;font-size:12.5px;line-height:1.75">' + F(t.a) + '</p></details>';
+      });
+      h += '</div>';
+    }
+    if (L.wow && L.wow.length) {
+      h += '<div class="nc-card" style="--c:245,158,11"><h4>✨ Wow facts</h4><ul>' + L.wow.map(function (w) { return '<li>' + F(w) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if (L.vizTip) h += '<div class="nc-card" style="--c:56,189,248"><h4>🎬 3D &amp; Animation — kaise use karein</h4><ul>' + L.vizTip.map(function (x) { return '<li>' + F(x) + '</li>'; }).join('') + '</ul></div>';
     return h;
   }
   function linksHTML(c) {
