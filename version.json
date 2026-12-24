@@ -1,1 +1,1 @@
-{"version":"2026.12.24-1","notes":"Subject HQ: YouTube Lecture tabs (One-Shots / Revision / PYQs) with custom links + completion tracker."}
+{"version":"2026.12.24-2","notes":"Fix YouTube live-link parsing and custom lecture save; add customizable chapter to-do priorities; remove remote font import for faster initial render."}

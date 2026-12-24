@@ -38,7 +38,7 @@
   function extractYoutubeId(url) {
     if (!url) return null;
     const u = String(url).trim();
-    let m = u.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    let m = u.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/);
     if (m) return m[1];
     m = u.match(/^[A-Za-z0-9_-]{11}$/);
     return m ? m[0] : null;
@@ -242,7 +242,7 @@
         <div class="muted" style="font-size:12px;margin-top:6px">Choose from the playlist to play inside this chapter.</div>
       </div>`;
     }
-    const embed = `https://www.youtube.com/embed/${encodeURIComponent(lec.videoId)}?rel=0&modestbranding=1&enablejsapi=1`;
+    const embed = `https://www.youtube.com/embed/${encodeURIComponent(lec.videoId)}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1`;
     return `<div class="lec-player-wrap">
       <div class="lec-iframe-box">
         <iframe
@@ -446,6 +446,7 @@
         return false;
       }
       const list = loadCustom();
+      const wasEditing = !!hqEditCustomId;
       if (hqEditCustomId) {
         const idx = list.findIndex(x => x.id === hqEditCustomId);
         if (idx >= 0) {
@@ -477,7 +478,7 @@
       saveCustom(list);
       hqShowAddForm = false;
       hqEditCustomId = null;
-      if (global.toast) global.toast(hqEditCustomId ? 'Lecture updated' : 'Custom lecture added');
+      if (global.toast) global.toast(wasEditing ? 'Lecture updated' : 'Custom lecture added');
       if (typeof global.keepScroll === 'function') global.keepScroll(global.render);
       else if (typeof global.render === 'function') global.render();
       return false;

@@ -1954,11 +1954,12 @@ function subjects(){
               const v=k==='done'?(focus.done?'1':''):((focus.t||{})[k]||'');
               return `<button type="button" class="hq-tick ${v?'on':''}" onclick="toggleCell('${focus.id}','${k}')"><span class="hq-tick-box">${v?'✓':''}</span><span>${esc(l)}</span>${r&&v&&v!=='1'?`<small>${shortDate(v)}</small>`:''}</button>`;
             }).join('')}</div>
-            <div class="section-head" style="margin:14px 0 8px"><h3>To-do</h3><small>CHAPTER TASKS</small></div>
+            <div class="section-head" style="margin:14px 0 8px"><h3>To-do</h3><small>CHAPTER TASKS</small><button type="button" class="btn secondary mini" onclick="hqAddTodoPriority('${focus.id}')">＋ Priority</button></div>
             <div class="hq-todos">
-              ${todos.length?todos.map(t=>`<label class="hq-todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="hqToggleTodo('${focus.id}','${t.id}')"><span>${esc(t.text)}</span><button type="button" class="icon-btn" style="padding:2px 6px;margin-left:auto" onclick="event.preventDefault();hqDeleteTodo('${focus.id}','${t.id}')">×</button></label>`).join(''):'<div class="muted" style="font-size:11px;margin-bottom:8px">Abhi koi to-do nahi.</div>'}
+              ${todos.length?todos.map(t=>`<label class="hq-todo ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="hqToggleTodo('${focus.id}','${t.id}')"><span>${esc(t.text)}</span>${t.priority?`<small class="tag blue">${esc(t.priority)}</small>`:''}<button type="button" class="icon-btn" style="padding:2px 6px;margin-left:auto" onclick="event.preventDefault();hqDeleteTodo('${focus.id}','${t.id}')">×</button></label>`).join(''):'<div class="muted" style="font-size:11px;margin-bottom:8px">Abhi koi to-do nahi.</div>'}
               <form class="hq-inline-form" onsubmit="hqAddTodo(event,'${focus.id}')">
                 <input name="text" required placeholder="e.g. DPP 1 / NCERT revise" style="flex:1">
+                <select name="priority" style="max-width:115px">${(focus.todoPriorities||['Lecture','DPP']).map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select>
                 <button class="btn" type="submit">＋ Add</button>
               </form>
             </div>
@@ -8156,9 +8157,17 @@ window.hqAddTodo=(e,chId)=>{
   const text=(e.target.text&&e.target.text.value||'').trim();
   if(!text)return;
   c.todos=c.todos||[];
-  c.todos.push({id:crypto.randomUUID(),text,done:false,at:Date.now()});
+  const priority=String(e.target.priority&&e.target.priority.value||'').trim();
+  c.todos.push({id:crypto.randomUUID(),text,priority,done:false,at:Date.now()});
   e.target.reset();
   save();keepScroll(render);toast('To-do added ✅');
+};
+window.hqAddTodoPriority=(chId)=>{
+  const cfg=TRACK[trackTab];const c=(db.chapters[cfg.sub]||[]).find(x=>x.id===chId);if(!c)return;
+  const name=prompt('New to-do priority name (e.g. NCERT, Module, Test):');if(!name)return;
+  const p=name.trim();if(!p)return;c.todoPriorities=c.todoPriorities||['Lecture','DPP'];
+  if(c.todoPriorities.some(x=>String(x).toLowerCase()===p.toLowerCase())){toast('Priority already exists');return}
+  c.todoPriorities.push(p);save();keepScroll(render);toast('Priority added ✅');
 };
 window.hqToggleTodo=(chId,todoId)=>{
   const cfg=TRACK[trackTab];

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+/* External font import removed for faster startup; system font fallbacks are used. */
 :root{--bg:#09090d;--panel:#111117;--panel2:#17171f;--line:#272731;--text:#f2f1f5;--muted:#92919e;--red:#e33b4b;--red2:#8f1e2b;--soft:#30151c;--green:#65c99a;--gold:#e6bd68}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}
