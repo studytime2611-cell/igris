@@ -27,12 +27,15 @@
         id: 's1', c: '34,197,94', emoji: '🗺️', t: 'Step 1 · Big picture — zygote se mature plant tak',
         fig: 'f1', viz: true,
         body: [
-          'Plant ki zindagi ek zygote (2n) se start hoti hai. Is ek cell me **pura blueprint** hota hai — “organism kaise banana hai” ki complete information.',
-          'Sequence yaad rakho: **zygote → embryo → seed → seedling → plantlet → mature plant → senescence → death.** Is pure safar ko NCERT **development** bolta hai.',
-          'Seed tabhi germinate karta hai jab **favourable conditions** ho: **water, O₂, suitable temperature, light** (kuch seeds me) aur **internal factors** bhi ready ho. Warna seed **rest/dormancy** me chala jaata hai — growth suspended.',
-          'Conditions mil gayi to seed **metabolic activities resume** karta hai: radicle (root) aur plumule (shoot) nikalte hain. Fig 13.1 (bean) me **hypocotyl, epicotyl, cotyledons, epicotyl hook** dekho — hypocotyl cotyledons ko mitti ke upar uthata hai.',
-          '**Primary growth** = SAM + RAM se **length** badhti hai. **Secondary growth** = lateral meristem (vascular cambium + cork cambium) se **girth** badhti hai (dicots & gymnosperms).',
-          'Sawal: saare cells zygote se bane to **structure/function alag kyun?** Jawab: **alag-alag genes express hote hain** — jaise **RuBisCO** leaf me active (photosynthesis), stem me bhi hai par inactive form me.'
+          ">> Development is the sum of two processes: growth and differentiation.",
+          "Ye ek line poore chapter ki **spine** hai: **Development = Growth + Differentiation.** Growth = size/number badhna; differentiation = cell ka apne kaam ke hisaab se specialise hona. Dono milkar **zygote se mature plant** tak ka safar banate hain.",
+          ">> ...the development of a mature plant from a zygote (fertilised egg) follow a precise and highly ordered succession of events.",
+          "Safar ka sequence: **zygote → embryo → seed → seedling → plantlet → mature plant → senescence → death.** Ek zygote (2n) me **poora blueprint** hota hai, aur plant ke baaki saare cells isi ke **descendants** hain.",
+          "Yahin NCERT ka bada sawal aata hai: jab sab cells ek hi zygote se bane, to **structure aur function alag kyun?** Jawab: **alag-alag genes express (ON/OFF) hote hain** — DNA same, par kaun sa gene chalega ye cell ki jagah aur stage decide karti hai. [Extra] Jaise photosynthesis ke enzymes (**RuBisCO**) leaf me highly expressed, root me nahi.",
+          ">> The seed germinates when favourable conditions for growth exist in the environment.",
+          "**Favourable = water, O₂, suitable temperature, light (kuch seeds me)** + internal factors ready. Inme se kuch bhi kam to seed **suspended growth / rest (dormancy)** me chala jaata hai. Condition aate hi **metabolic activities resume** hoti hain aur **radicle (root) + plumule (shoot)** nikalte hain.",
+          "Fig 13.1 (bean) ko step-by-step padho: **hypocotyl** pehle arch banata hai aur **cotyledons ko mitti ke upar khinch laata hai** (**epicotyl hook** naazuk shoot tip ki hifazat karta hai); phir hook seedha hota hai aur **epicotyl** se patte nikalte hain. Yaad: **epicotyl = cotyledon ke upar, hypocotyl = cotyledon ke neeche (radicle ke upar).**",
+          "Aur ek cheez jo chapter me baar-baar aayegi: **primary growth** = SAM + RAM se **length**; **secondary growth** = vascular cambium + cork cambium se **girth** (dicots aur gymnosperms). Neeche button se 3D cell-division animation bhi dekh sakte ho."
         ],
         key: ['Zygote = 2n blueprint', 'Seed → favourable conditions → germination', '1° growth = length, 2° growth = girth', 'Different genes express → different cells'],
         trick: '**Z-E-S-S-P-M**: **Z**ygote → **E**mbryo → **S**eed → **S**eedling → **P**lantlet → **M**ature plant. Fir senescence → death.',
@@ -45,11 +48,13 @@
       {
         id: 's2', c: '56,189,248', emoji: '📏', t: 'Step 2 · Growth kya hota hai? (definition + ek jaal)',
         body: [
-          '**NCERT:** “Growth is an irreversible permanent increase in size of an organ or its parts or even of an individual cell.”',
-          'Matlab: size badha **aur wapas nahi** — temporary swelling growth nahi. Growth me **metabolism** (anabolic + catabolic) chalta hai aur **energy** kharch hoti hai. Simple rule: **Anabolism > Catabolism ⇒ growth ↑.**',
-          'Example: **leaf ka expand hona = growth** (permanent, protoplasm badh raha hai).',
-          '**NCERT trap:** sookhi lakdi / raisin paani me phool jaaye — **growth nahi**. Ye **imbibition** hai: **reversible** (sukhao to wapas), aur isme **protoplasm / metabolism ka increase nahi**.',
-          'Growth living organisms ka **characteristic** hai, par **defining feature nahi** (defining = metabolism, cellular organisation, consciousness). Plants me growth bahut **conspicuous** (saaf dikhta) hai.'
+          ">> Growth can be defined as an irreversible permanent increase in size of an organ or its parts or even of an individual cell.",
+          "Definition ke **3 keywords**: **irreversible** (wapas nahi ho sakta), **permanent** (hamesha rehta hai), **increase in size** (organ, uska hissa, ya ek akela cell). Inme se ek bhi missing ho to wo growth nahi.",
+          ">> Generally, growth is accompanied by metabolic processes (both anabolic and catabolic), that occur at the expense of energy.",
+          "Matlab growth **free me nahi** hoti — **anabolism (banana) + catabolism (todna)** dono chalte hain aur **energy kharch** hoti hai (respiration se ATP). Class-notes ka rule: **Anabolism > Catabolism ⇒ growth ↑.** Example: **leaf ka expand hona = growth.**",
+          ">> How would you describe the swelling of piece of wood when placed in water?",
+          "NCERT ka jaal! Ye **growth nahi, imbibition** hai. Teen wajah: **(1) reversible** — sukhane par wapas; **(2) permanent nahi**; **(3) protoplasm/metabolism ka koi increase nahi** — sirf physical roop se paani absorb hua. Isliye “swelling of wood = growth” wala option NEET me **hamesha galat** hota hai.",
+          "Aakhri point: growth living organism ki **characteristic** hai par **defining feature nahi** (defining = metabolism, cellular organisation, consciousness). Plants me bas ye bahut **conspicuous (saaf dikhta)** hai."
         ],
         key: ['Irreversible + permanent', 'Anabolism > catabolism', 'Imbibition ≠ growth', 'Growth = characteristic, not defining'],
         trick: 'Growth = **I.P.** → **I**rreversible + **P**ermanent. Jo wapas ho sakta ho (phoolna-sookhna) wo growth nahi.',
@@ -60,12 +65,14 @@
         id: 's3', c: '168,85,247', emoji: '♾️', t: 'Step 3 · Plant growth indeterminate (open) kyun hai?',
         fig: 'f2',
         body: [
-          'Animals ek size par ruk jaate hain; plants **poori life** badhte rehte hain — kyunki unke body me **meristems** hote hain.',
-          '**NCERT:** meristem cells **divide** karte hain aur **self-perpetuate** (khud ko banaye rakhte) hain. Ek daughter meristem rehta hai, doosra divide band karke **plant body ka part** ban jaata hai.',
-          'Isliye new cells hamesha add hote rehte hain → **open form of growth** = **indeterminate growth**. Agar meristem divide band kar de to growth ruk jaayegi — plants me ye normally nahi hota.',
-          'Par **leaf, flower, fruit** ka growth **determinate** hai — dimensions limited, periodically fall. Isliye NCERT likhta hai: plant growth **generally** indeterminate.',
-          '**Apical meristems (SAM, RAM)** = primary growth (**length**). Kabhi-kabhi **intercalary meristem** (grasses, node ke paas) bhi elongation me help. **Lateral meristems** (vascular + cork cambium) dicots/gymnosperms me **late** aate hain → secondary growth (**girth**).',
-          '[Extra] **Differentiation bhi open** hai — ek hi meristem ke cells alag-alag structure me mature hote hain (Step 10).'
+          ">> Plant growth is unique because plants retain the capacity for unlimited growth throughout their life.",
+          "Animals ek size par ruk jaate hain, plants **poori zindagi** badhte hain. Raaz hai **meristems** — body me fixed jagahon par baithe dividing cells.",
+          ">> The cells of such meristems have the capacity to divide and self-perpetuate.",
+          "**Self-perpetuate** ka matlab: har division me **ek daughter cell meristem bana rehta hai** (stock kabhi khatam nahi hota) aur **doosra divide karna band karke plant body ka hissa** ban jaata hai (differentiate hota hai).",
+          ">> This form of growth wherein new cells are always being added to the plant body by the activity of the meristem is called the open form of growth.",
+          "Naye cells hamesha **add hote rehte hain** → **open = indeterminate growth.** NCERT ka sawal “meristem divide karna band kar de to?” — growth ruk jaayegi; plants me normally aisa hota nahi. **Par:** leaf, flower, fruit ki dimensions **limited** hain aur ye **periodically gir** jaate hain, isliye inka growth **determinate** hai. Isi wajah se NCERT likhta hai: plant growth **generally** indeterminate.",
+          "Kaun sa meristem kya badhata hai: **SAM + RAM (apical)** → primary growth, **length**. Grasses me **intercalary meristem** node ke paas elongation me madad karta hai. **Lateral meristems (vascular cambium + cork cambium)** dicots/gymnosperms me **later in life** aate hain → **girth** (secondary growth, Fig 13.2).",
+          "[Extra] Sirf growth hi nahi, **differentiation bhi open** hai — ek hi meristem ke cells alag-alag structure me mature hote hain (Step 10)."
         ],
         key: ['Meristem = divide + self-perpetuate', 'Open growth = indeterminate', 'Leaf/flower/fruit = determinate', 'Lateral meristem → girth'],
         trick: '**M**eristem = **M**aker of cells. Maker chalu = growth chalu. Plant me maker kabhi retire nahi hota (open).',
@@ -76,12 +83,14 @@
       {
         id: 's4', c: '245,158,11', emoji: '🧮', t: 'Step 4 · Growth ko napein kaise? (measurable)',
         body: [
-          'Cell level par growth = **protoplasm badhna**. Par protoplasm seedha napna **bahut mushkil** hai, isliye uske **proportional** koi cheez napte hain.',
-          'Parameters: **fresh weight, dry weight, length, area, volume, cell number.**',
-          'Examples (numbers pakke!): **maize root apical meristem → 17,500+ new cells per hour** (growth = **cell number** ↑). **Watermelon cell → size 3,50,000 times tak** (growth = **cell size** ↑).',
-          '**Pollen tube** = **length** se napte hain. **Dorsiventral leaf** = **surface area** se. **Fruit** = **volume** se.',
-          'Class notes ka point: **fresh weight variable** (paani ke saath badalta rehta hai) aur **dry weight roughly constant** — isliye dry weight zyada reliable.',
-          'NCERT Q2: ek parameter poori life ke liye kyun kaafi nahi? Kyunki **alag stage/organ me alag parameter** kaam karta hai — jaise cell division ke time cell number, baad me cell size/length, leaf me area, fruit me volume.'
+          ">> Growth, at a cellular level, is principally a consequence of increase in the amount of protoplasm.",
+          "Problem: protoplasm ko seedha napna lagbhag **impossible** hai. Solution: aisi cheez napo jo **protoplasm ke roughly proportional** ho.",
+          ">> Growth is, therefore, measured by a variety of parameters some of which are: increase in fresh weight, dry weight, length, area, volume and cell number.",
+          "Chhe parameters: **fresh weight, dry weight, length, area, volume, cell number.** Class-notes ka point: **fresh weight variable** hai (paani ke saath upar-neeche), **dry weight roughly constant** — isliye dry weight zyada reliable.",
+          ">> ...one single maize root apical meristem can give rise to more than 17,500 new cells per hour, whereas cells in a watermelon may increase in size by upto 3,50,000 times.",
+          "Dono example **alag parameter** dikhate hain: maize → **cell number** (division se), watermelon → **cell size** (enlargement se). Numbers pakke: **17,500 per hour** aur **3,50,000× (3.5 lakh)**.",
+          "Organ ke hisaab se parameter badalta hai: **pollen tube → length**, **dorsiventral leaf → surface area**, **fruit → volume.**",
+          "NCERT Q2 ka jawab yahin se: **ek parameter poori life ke liye kaafi kyun nahi?** Kyunki growth ka **mode stage/organ ke saath badalta hai** — shuru me cell number, phir cell size/length, leaf me area, fruit me volume."
         ],
         key: ['17,500 cells/hr (maize RAM)', '3,50,000× (watermelon cell)', 'Pollen tube → length', 'Leaf → area · Fruit → volume'],
         trick: '**Maize = Make cells** (number), **Watermelon = Wide cells** (size). **Pollen tube = Phaila length.**',
@@ -92,12 +101,15 @@
         id: 's5', c: '16,185,129', emoji: '🌿', t: 'Step 5 · Growth ke 3 phases — meristematic, elongation, maturation',
         fig: 'f3', figs: ['g07', 'g06'],
         body: [
-          'Root tip ko dekho. **Neeche (apex) se upar** 3 regions milte hain (class notes me proximal-distal likha hai — NCERT apex se **proximal** = apex se door/upar ki taraf).',
-          '**1) Meristematic phase** (root & shoot apex): constantly dividing cells. **Protoplasm rich, large conspicuous nuclei, thin cellulosic primary wall, abundant plasmodesmata.** Root cap (thimble-like) is region ko protect karta hai aur soil me raasta banata hai.',
-          '**2) Elongation phase** (meristem ke just **proximal**): **increased vacuolation, cell enlargement, new cell wall deposition.**',
-          '**3) Maturation phase** (elongation se aur door): cells **maximum size** par — **wall thickening + protoplasmic modification**. Yahin cells differentiate hote hain; root hairs bhi yahin (water absorption ↑).',
-          '**Parallel line technique**: root/coleoptile par equal distance par lines lagao. Baad me dekho kaunsi lines ke beech **gap sabse zyada badha** — wahi **elongation zone**. Fig 13.3 me A–D elongate hue (apex ke just peeche), F–G nahi.',
-          'Class notes ke example me **B→E** region of elongation hai; A–B aur E–F **elongate nahi** karte.'
+          ">> The period of growth is generally divided into three phases, namely, meristematic, elongation and maturation.",
+          "Root tip ko **apex se upar ki taraf** padho — teen zones ek ke baad ek: **dividing → enlarging → maturing.** Ye ek cell ki life-story ka **spatial map** hai: neeche banta hai, beech me bada hota hai, upar jaakar mature hota hai.",
+          ">> The cells in this region are rich in protoplasm, possess large conspicuous nuclei. Their cell walls are primary in nature, thin and cellulosic with abundant plasmodesmatal connections.",
+          "**1) Meristematic phase** (root & shoot apex): constant division. Chaar fingerprints: **protoplasm-rich, large nucleus, thin cellulosic primary wall, plasmodesmata ↑.** Root cap (thimble jaisa) is zone ko protect karta hai aur soil me raasta banata hai.",
+          ">> Increased vacuolation, cell enlargement and new cell wall deposition are the characteristics of the cells in this phase.",
+          "**2) Elongation phase** (meristem ke **just proximal** — apex se thoda door): **vacuolation ↑ → cell enlarge → wall me naya material judta hai.** NEET trap: plasmodesmata ya large nucleus yahan ke lakshan **nahi** hain (wo meristematic phase ke hain).",
+          ">> The cells of this zone, attain their maximal size in terms of wall thickening and protoplasmic modifications.",
+          "**3) Maturation phase** (aur door): cells **maximum size** par, **wall thickening + protoplasmic modification.** Yahin differentiation poori hoti hai; jo tissues/cell types tumne pehle padhe wo zyadatar isi phase ke hain. Root hairs bhi yahin (absorption ↑).",
+          "**Parallel line technique** (Fig 13.3): organ par equal doori par lines lagao → baad me dekho kahan **gap sabse zyada badha** = **elongation zone.** NCERT caption: apex ke just peeche wale zones (A–D) sabse zyada elongate hue; class-notes example (3D tab) me labelling **B→E** hai — labelling alag, idea same: **apex ke thik peeche ka zone lamba hota hai, door wale F–G nahi.**"
         ],
         key: ['Meristematic → Elongation → Maturation', 'Elongation: vacuolation ↑', 'Maturation: wall thick', 'Parallel line technique'],
         trick: '**M-E-M** = “**M**eri → **E**longate → **M**ature”. Elongation = **V**acuole **V**olume ↑ (VVip!).',
@@ -109,12 +121,14 @@
         id: 's6', c: '56,189,248', emoji: '➕', t: 'Step 6 · Arithmetic growth — constant, seedha rasta',
         fig: 'f4', figs: ['f5', 'g08'],
         body: [
-          '**Growth rate** = **per unit time** growth. Do tarah ka: arithmetic aur geometric.',
-          '**Arithmetic growth**: mitotic division ke baad **sirf ek daughter cell** divide karta hai, **doosra differentiate hokar mature** ho jaata hai (permanent cell).',
-          'Result: cells **1 → 2 → 3 → 4 → 5…** (har step me **+1**). Example: **root jo constant rate par elongate ho raha ho.**',
-          'Graph: **length vs time = straight line (linear curve)**. Graph **origin se start nahi** hota — kam se kam **ek cell** division ke liye chahiye (class notes).',
-          '**NCERT formula:** **Lₜ = L₀ + rt**  (Lₜ = t time par length, L₀ = initial length, r = elongation per unit time, t = time). Graph = **straight line** (origin se start nahi — kam se kam 1 cell chahiye).',
-          '**Re-NEET 2026 ka sawal:** L_{0} = 20 cm, r = 30 cm/day, t = 7 din → L_{t} = 20 + 30 × 7 = 20 + 210 = **230 cm**. (170 cm ka trap — L_{0} bhool jaana!)'
+          ">> The increased growth per unit time is termed as growth rate.",
+          "Growth rate se hi pata chalta hai ki cells **kis pattern** me badh rahe hain. Do pattern: **arithmetic** aur **geometric** (Fig 13.4).",
+          ">> In arithmetic growth, following mitotic cell division, only one daughter cell continues to divide while the other differentiates and matures.",
+          "Matlab har division ke baad **ek cell meristem me rehta hai, doosra permanent ban jaata hai.** Isliye dividing cells hamesha **sirf 1** rehte hain aur total cells **har step me sirf +1**: **1 → 2 → 3 → 4 → 5…**",
+          ">> The simplest expression of arithmetic growth is exemplified by a root elongating at a constant rate.",
+          "Har step me same lambai judti hai, isliye **length vs time = straight line (linear curve)** (Fig 13.5). Graph **origin se start nahi** hota — shuru me kam se kam **ek cell / initial length** hoti hai (class notes).",
+          "Formula: **L_{t} = L_{0} + rt** — L_{t} = t time par length, L_{0} = shuru ki length, r = growth rate (elongation per unit time). Padhne ka tarika: **final = jahan se shuru + (rate × time).**",
+          "**Re-NEET 2026 ka sawal:** L_{0} = 20 cm, r = 30 cm/day, t = 7 din → L_{t} = 20 + 30 × 7 = 20 + 210 = **230 cm.** (170 cm ka trap — L_{0} bhool jaana!)"
         ],
         ex: [
           { t: 'Class-notes example', q: 'Initial length 5 cm, rate 1 cm/day. 5 din baad length?', steps: ['L_{t} = L_{0} + rt', '= 5 + (1 × 5)', '= 5 + 5'], ans: '10 cm' },
@@ -129,13 +143,17 @@
         id: 's7', c: '244,63,94', emoji: '✖️', t: 'Step 7 · Geometric growth aur sigmoid (S) curve',
         fig: 'f6', figs: ['g10'], viz: true,
         body: [
-          '**Geometric (exponential) growth**: mitosis ke baad **dono daughter cells divide** karte rehte hain → cells **1 → 2 → 4 → 8 → 16 → 32…** (doubling).',
-          'Zygote **shuru me geometric** division prefer karta hai (fast & robust); baad me embryo **arithmetic** me switch karta hai (Fig 13.4c).',
-          'Curve ke 3 phases: **Lag phase** (shuruat me slow, initial number kam) → **Log / exponential phase** (**sabse tez growth, maximum rate**) → **Stationary phase** (nutrients ↓, inhibitors ↑ ⇒ growth slow/ruk jaati hai).',
-          'Plot karne par **S-shaped sigmoid curve** milta hai — natural environment me **sabhi cells, tissues, organs** ka typical curve. NCERT ka sawal: **seasonal activity wale tree** ka curve bhi **sigmoid** (annual) hota hai.',
-          '**NCERT formula:** **W₁ = W₀ e^{rt}**  (W₁ final size, W₀ initial, r = **relative growth rate / efficiency index**, t = time, e = base of natural log). Final size **W₀ par depend** karti hai.',
-          'Yahan **r** = relative growth rate = **efficiency index** (plant kitni achhi tarah naya material banata hai). Final size **W_{0} par depend** karti hai.',
-          'NCERT summary me phases: **lag, log, senescent** (stationary ki jagah **senescent phase** bhi likha hai) — dono naam same cheez ke liye.'
+          ">> Here, both the progeny cells following mitotic cell division retain the ability to divide and continue to do so.",
+          "Arithmetic se asli fark yahi hai: **dono daughter cells meristematic** rehte hain, isliye cells **double** hote jaate hain: **1 → 2 → 4 → 8 → 16 → 32…** Zygote/embryo me shuru me yahi **geometric phase** chalta hai; baad me embryo **arithmetic phase** me switch karta hai (Fig 13.4c).",
+          ">> In most systems, the initial growth is slow (lag phase), and it increases rapidly thereafter – at an exponential rate (log or exponential phase).",
+          "**Lag:** shuruaat me cells kam hain, to doubling ka absolute faayda chhota → **slow.** **Log/exponential:** cells zyada ho gaye, har doubling me bada number judta hai → **sabse tez growth (maximum rate).**",
+          ">> However, with limited nutrient supply, the growth slows down leading to a stationary phase.",
+          "Nutrients limited, inhibitors ↑ → growth **slow/ruk jaati hai** = **stationary phase.** (NCERT summary me ise **senescent phase** bhi likha hai — dono naam same cheez ke liye.) Teeno phases jodo to **S-shaped sigmoid curve** milta hai (Fig 13.6).",
+          ">> A sigmoid curve is a characteristic of living organism growing in a natural environment.",
+          "Ye **sabhi cells, tissues aur organs** ka typical curve hai. NCERT ka sawal: **seasonal activity wale tree** me bhi har season ek S-curve banta hai (annual sigmoid).",
+          "Exponential formula: **W_{1} = W_{0} e^{rt}** — W_{1} final size, W_{0} initial size, **r = relative growth rate**, t = time, e = natural logarithm ka base.",
+          ">> Here, r is the relative growth rate and is also the measure of the ability of the plant to produce new plant material, referred to as efficiency index.",
+          "**r = efficiency index**: plant naya material kitni achhi tarah banata hai. Aur kyunki W_{1} me W_{0} bhi hai, **final size initial size par bhi depend** karta hai — chhota start, chhota end (same r par). Ye hi logic agle step ke relative growth rate me kaam aayega."
         ],
         key: ['Both daughters divide', 'Lag → Log → Stationary', 'Sigmoid curve typical', 'r = efficiency index'],
         trick: '**L-L-S** = “**L**azy start, **L**og = Lightning, **S**top”. Max growth = **log phase** (NEET 2020 ✔).',
@@ -149,12 +167,12 @@
         id: 's8', c: '236,72,153', emoji: '⚖️', t: 'Step 8 · Absolute vs Relative growth rate',
         fig: 'f7', figs: ['g11'],
         body: [
-          '**Absolute growth rate** = **total growth per unit time** (final − initial). Jaise 5 cm² badha, ya 3 cm/day.',
-          '**Relative growth rate** = growth per unit time **common basis par** — yaani **initial size** ke relative: **absolute growth ÷ initial size** (×100 = %).',
-          'Fig 13.7: leaf A (5 → 10 cm²) aur leaf B (50 → 55 cm²). **Dono ka absolute growth = 5 cm²** (same).',
-          'Relative: A = 5/5 = 1 = **100%**; B = 5/50 = 0.1 = **10%**. ⇒ **Leaf A ka relative growth rate kahin zyada** — kyunki uska initial size chhota tha.',
-          'Class-notes rule: **absolute same ho sakta hai par relative alag**, aur **relative rate initial size/parameter par depend** karta hai.',
-          'Aur yaad rakho: exponential formula me **r = relative growth rate** hota hai (absolute nahi).'
+          ">> ...measurement and the comparison of total growth per unit time is called the absolute growth rate.",
+          ">> The growth of the given system per unit time expressed on a common basis, e.g., per unit initial parameter is called the relative growth rate.",
+          "Dono ko ek line me: **Absolute = kitna badha (final − initial)**; **Relative = kitna badha, apne starting size ke hisaab se (absolute ÷ initial)**, aur ise **%** me bhi likhte hain.",
+          "Fig 13.7 ka NCERT sawal: leaf A (5 → 10 cm²), leaf B (50 → 55 cm²). **Absolute dono ka 5 cm² — same.** **Relative: A = 5/5 = 1 = 100%**, **B = 5/50 = 0.1 = 10%** ⇒ **A ka relative growth rate 10× zyada**, kyunki A ka initial size chhota tha.",
+          "Samajhne ka tarika: **5 cm² ka addition chhote leaf ke liye “double” hai, bade leaf ke liye sirf “thoda sa”.** Isliye relative rate batata hai ki growth **kitni efficient** hai.",
+          "Rules: **absolute same ho sakta hai par relative alag**; **relative rate initial size par depend** karta hai. Aur Step 7 ke exponential formula me **r = relative growth rate** hai, absolute nahi."
         ],
         ex: [{ t: 'Fig 13.7 hisaab', q: 'Leaf A: 5 → 10 cm². Leaf B: 50 → 55 cm². Dono ka relative growth?', steps: ['Absolute: A = 10 − 5 = 5, B = 55 − 50 = 5', 'Relative A = 5 ÷ 5 = 1 → 100%', 'Relative B = 5 ÷ 50 = 0.1 → 10%'], ans: 'A ka relative growth rate 10× zyada.' }],
         key: ['Absolute = final − initial', 'Relative = absolute ÷ initial', 'Same absolute, different relative', 'Small initial → high relative'],
@@ -164,12 +182,15 @@
       {
         id: 's9', c: '56,189,248', emoji: '💧', t: 'Step 9 · Growth ke liye conditions',
         body: [
-          '**Water** — cell **enlargement** ke liye; **turgidity** extension growth me help karti hai; enzymatic reactions ka medium (plant body ka ~70%). Plant growth ≈ **water status** se jura hua.',
-          '**Oxygen** — **respiration** se **metabolic energy (ATP)** milti hai jo growth me lagti hai.',
-          '**Nutrients (macro + micro)** — **protoplasm synthesis** ke liye aur **energy source** ke roop me.',
-          '**Temperature** — har plant ka ek **optimum range** hota hai (enzyme activity). Isse bahar jaana **detrimental** hai.',
-          '**Light & gravity** — growth ke kuch **phases/stages** ko affect karte hain (phototropism, geotropism, photosynthesis ↑).',
-          'Factors ka classification: **Intrinsic** = intracellular (**genetic/genomic**) + intercellular (**PGRs**). **Extrinsic** = light, temperature, water, O₂, nutrition (class notes me gravity bhi).'
+          ">> The plant cells grow in size by cell enlargement which in turn requires water. Turgidity of cells helps in extension growth.",
+          "**Water** sabse pehli shart: cell enlargement = vacuole me paani bharna → **turgor** → wall stretch. Upar se paani **enzyme reactions ka medium** bhi hai. Isliye NCERT: growth aur development ka **water status se gehra rishta.**",
+          ">> Oxygen helps in releasing metabolic energy essential for growth activities.",
+          "**O₂ → aerobic respiration → ATP**, jo anabolism aur cell enlargement me lagta hai (pichla chapter yahin kaam aata hai).",
+          ">> Nutrients (macro and micro essential elements) are required by plants for the synthesis of protoplasm and act as source of energy.",
+          "**Nutrients** = protoplasm ke **building blocks** (Step 4: growth = protoplasm ↑), aur energy ka source bhi.",
+          ">> ...every plant organism has an optimum temperature range best suited for its growth.",
+          "**Temperature:** enzymes optimum range me best chalte hain; usse bahar jaana **detrimental.** **Light aur gravity:** growth ke **kuch phases/stages** ko affect karte hain (phototropism, geotropism).",
+          "Factors ki sorting: **Intrinsic** = intracellular (**genetic/genomic**) + intercellular (**PGRs**). **Extrinsic** = light, temperature, water, O₂, nutrition (class notes me gravity bhi). Yahi classification Step 11 me development ke control me wapas aayegi."
         ],
         key: ['Water = turgidity + medium', 'O₂ = ATP', 'Nutrients = protoplasm', 'Optimum temperature', 'Light, gravity'],
         trick: '**W-O-N-T-L** = “**W**ater, **O**₂, **N**utrients, **T**emperature, **L**ight”.',
@@ -179,12 +200,15 @@
         id: 's10', c: '168,85,247', emoji: '🔄', t: 'Step 10 · Differentiation → Dedifferentiation → Redifferentiation',
         figs: ['g15'],
         body: [
-          '**Differentiation**: RAM, SAM aur cambium ke naye cells **mature hokar specific function** ke liye badalte hain. **Cell wall + protoplasm** me structural changes aate hain, aur **dividing capacity khatam**.',
-          'Example: **tracheary element** (tracheid/vessel) — **protoplasm lost**, **strong, elastic, lignocellulosic secondary wall** → lambi doori tak paani extreme tension me bhi ja sake. Fibre bhi lignified. **Parenchyma/collenchyma** me protoplasm zyada.',
-          '**Dedifferentiation**: **living differentiated** cells (jo divide karna chhod chuke the) **dobara division capacity** pa lete hain. Example: **interfascicular cambium** aur **cork cambium** — **fully differentiated parenchyma** se.',
-          '**Redifferentiation**: dedifferentiated cells divide karke naye cells banate hain jo phir **loose capacity + mature** hokar specific function karte hain (secondary xylem, secondary phloem, cork…).',
-          'NCERT puchhta hai: **tumour** kya? — cells jo **control ke bina divide** karte hain (dedifferentiation jaisa). **Tissue culture me controlled division wale parenchyma cells = callus.**',
-          '**Open differentiation**: same meristem ke cells **location** ke hisaab se alag mature hote hain — apex se door = **root cap**, periphery me pushed = **epidermis**, epidermis ke neeche = **hypodermis**.'
+          ">> This act leading to maturation is termed as differentiation.",
+          "RAM, SAM aur cambium ke naye cells **mature hokar specific function** ke liye badalte hain → **cell wall + protoplasm me structural changes** aur **dividing capacity khatam.** NCERT example: **tracheary element** — **protoplasm lost**, **strong, elastic, lignocellulosic secondary wall**, taaki lambi doori tak paani extreme tension me bhi chadh sake. Structure function ke hisaab se: **parenchyma/collenchyma protoplasm-rich**, tracheids/vessels/fibres lignified.",
+          ">> The living differentiated cells, that by now have lost the capacity to divide can regain the capacity of division under certain conditions. This phenomenon is termed as dedifferentiation.",
+          "Keyword **living** — dead cells dedifferentiate nahi kar sakte. NCERT example: **fully differentiated parenchyma → interfascicular cambium** (dicot stem) aur **cork cambium.**",
+          ">> ...such meristems/tissues are able to divide and produce cells that once again lose the capacity to divide but mature to perform specific functions, i.e., get redifferentiated.",
+          "Poora chakra: **meristem → permanent (differentiation) → (De) meristem → (Re) permanent.** Woody dicot me redifferentiation se bane: **secondary xylem, secondary phloem, cork.** **Dedifferentiation redifferentiation ka prerequisite hai** (NEET 2025).",
+          "NCERT ke do sawal: **tumour** = control ke bina dividing cells; **plant tissue culture me lab me controlled divide karwaye gaye parenchyma cells = callus** (undifferentiated cell mass).",
+          ">> ...even differentiation in plants is open, because cells/tissues arising out of the same meristem have different structures at maturity.",
+          "**Open differentiation:** ek hi meristem ke cells ka final structure **location** decide karti hai — RAM se door hataye gaye = **root cap**, periphery me pushed = **epidermis**, uske neeche = **hypodermis** (class notes)."
         ],
         key: ['Differentiation = mature + specialise', 'Dedifferentiation = regain division', 'Redifferentiation = specialise again', 'Interfascicular & cork cambium = dedifferentiation', 'Callus = tissue culture'],
         trick: '**De** = **Delete** specialisation (cell dobara meristem), **Re** = **Again** specialise. Flow: **Meristem → Permanent → (De) Meristem → (Re) Permanent.**',
@@ -199,12 +223,12 @@
         id: 's11', c: '245,158,11', emoji: '🧬', t: 'Step 11 · Development aur plasticity (heterophylly)',
         fig: 'f8', fig2: 'f9', viz: false,
         body: [
-          '**Development** = **seed germination se senescence tak** ke saare changes = **Growth + Differentiation**.',
-          'Cell ki development (Fig 13.8): **Meristematic cell** → **plasmatic growth/cell division** → **expansion (elongation)** → **differentiation + maturation** → **mature cell** → **senescence → death.**',
-          '**Plasticity**: plants **phase of life** ya **environment** ke response me **alag-alag pathways** le kar **alag structures** banate hain.',
-          '**Heterophylly (phase of life)**: **cotton, coriander, larkspur** — juvenile aur mature leaves ka shape alag.',
-          '**Heterophylly (environment)**: **buttercup** — **air** me bani leaves vs **water** me bani leaves alag shape (water wali **narrow/dissected**).',
-          'Control: **Intrinsic** (genes — intracellular; **PGRs — intercellular**) aur **Extrinsic** (light, temperature, water, O₂, nutrition).'
+          ">> Development is a term that includes all changes that an organism goes through during its life cycle from germination of the seed to senescence.",
+          "**Development = growth + differentiation** (Step 1 ki spine). Ek cell ka development (Fig 13.8): **meristematic cell → plasmatic growth / cell division → expansion (elongation) → differentiation + maturation → mature cell → senescence → death.** Ye Step 5 ke 3 phases aur Step 10 ka seedha jod hai.",
+          ">> Plants follow different pathways in response to environment or phases of life to form different kinds of structures. This ability is called plasticity.",
+          "**Plasticity = ek hi genome, alag condition → alag structure.** Trigger do tarah ka: **(1) phase of life** — **cotton, coriander, larkspur**: juvenile aur mature leaves ka shape alag. **(2) environment** — **buttercup**: **air** me bani leaves vs **water** me bani leaves alag (water wali **narrow/dissected**). Dono ko **heterophylly** kehte hain (Fig 13.9).",
+          ">> Development in plants (i.e., both growth and differentiation) is under the control of intrinsic and extrinsic factors.",
+          "**Intrinsic:** intracellular (**genetic**) + intercellular (**PGRs**). **Extrinsic:** light, temperature, water, oxygen, nutrition. Aage ke saare PGR steps isi “intrinsic–intercellular” box ki detail hain."
         ],
         key: ['Development = growth + differentiation', 'Plasticity', 'Heterophylly: cotton, coriander, larkspur (life phase)', 'Buttercup (environment)'],
         trick: 'Heterophylly = **Hetero** (alag) + **phyll** (leaf). **“Cotton-Coriander-Larkspur = Juvenile/Adult; Buttercup = Water/Air.”**',
@@ -216,13 +240,14 @@
         id: 's12', c: '34,197,94', emoji: '🧪', t: 'Step 12 · PGRs — introduction, classification, chemical nature',
         figs: ['g20', 'g21'],
         body: [
-          '**PGRs** (plant growth regulators / substances / **phytohormones**) = **small, simple molecules** jo apni site of synthesis se **site of action** tak travel karte hain. Chemical composition **diverse**.',
-          'Chemical nature: **Auxin = indole compound** (IAA), **Cytokinin = adenine (purine) derivative** (kinetin = N⁶-furfurylamino purine), **GA = terpene** (GA₃), **ABA = carotenoid derivative**, **Ethylene = gas** (C₂H₄).',
-          '**Function ke hisaab se 2 groups:** (i) **Growth promoters** — cell division, enlargement, pattern formation, tropic growth, flowering, fruiting, seed formation: **Auxin, GA, Cytokinin.** (ii) **Growth inhibitors** — wounds/stress response, **dormancy, abscission**: **ABA.**',
-          '**Ethylene** dono groups me aa sakta hai par **mostly inhibitor** hai (senescence, abscission).',
-          'Class-notes shortcuts: **Auxin precursor = tryptophan** (Zn²⁺ chahiye) · **GA precursor = acetyl CoA** · **Cytokinin precursor = adenine** · **ABA = carotenoid.**',
-          'Bioassay (NEET favourite): **Auxin → Avena curvature** · **GA → dwarf maize / α-amylase test** · **Cytokinin → chlorophyll preservation test** · **ABA → stomatal closure** · **Ethylene → triple response.**',
-          '[Extra] Baaki PGR-like: brassinosteroids, jasmonic acid, salicylic acid, polyamines, nitric oxide (Brush-Up booklet fig).'
+          ">> The plant growth regulators (PGRs) are small, simple molecules of diverse chemical composition.",
+          "Teen naam, ek cheez: **plant growth substances = plant hormones = phytohormones.** Ye **site of synthesis se site of action tak travel** karte hain. Chemical nature alag-alag hai — NEET ka favourite match:",
+          ">> They could be indole compounds (indole-3-acetic acid, IAA); adenine derivatives (N⁶-furfurylamino purine, kinetin), derivatives of carotenoids (abscisic acid, ABA); terpenes (gibberellic acid, GA₃) or gases (ethylene, C₂H₄).",
+          "Decode: **Auxin = indole · Cytokinin = adenine (purine) derivative · ABA = carotenoid derivative · GA = terpene · Ethylene = gas.** Class notes: **auxin precursor = tryptophan (Zn²⁺ chahiye)**, **GA precursor = acetyl CoA.**",
+          ">> The PGRs can be broadly divided into two groups based on their functions in a living plant body.",
+          "**Group 1 — promoters:** cell division, enlargement, pattern formation, tropic growth, flowering, fruiting, seed formation → **auxin, GA, cytokinin.** **Group 2 — inhibitors:** wounds/stress responses, **dormancy, abscission** → **ABA.** **Ethylene** dono group me fit ho sakta hai, par NCERT: **largely an inhibitor.**",
+          "Bioassay (NEET favourite): **Auxin → Avena curvature** · **GA → dwarf maize / α-amylase test** · **Cytokinin → chlorophyll preservation test** · **ABA → stomatal closure** · **Ethylene → triple response.**",
+          "[Extra] Baaki PGR-like substances: brassinosteroids, jasmonic acid, salicylic acid, polyamines, nitric oxide."
         ],
         key: ['Auxin: indole', 'GA: terpene', 'CK: adenine derivative', 'ABA: carotenoid', 'Ethylene: gas', 'Promoters: auxin, GA, CK', 'Inhibitor: ABA'],
         trick: '**“I-T-A-C-G”** → **I**ndole (auxin), **T**erpene (GA), **A**denine (CK), **C**arotenoid (ABA), **G**as (ethylene). Class notes: **GA = GTA** (**G**ibberellic → **T**erpene → **A**cetyl CoA), **ABC** = **A**BA → **C**arotenoid.',
@@ -234,12 +259,18 @@
         id: 's13', c: '56,189,248', emoji: '🔬', t: 'Step 13 · PGRs ki discovery — accidental kahaniyan',
         fig: 'f10', figs: ['g22', 'g24', 'g26'],
         body: [
-          'NCERT: **paanchon PGRs ki discovery accidental** thi.',
-          '**Auxin**: **Charles & Francis Darwin** ne **canary grass ke coleoptile** ko unilateral light me **light ki taraf bend** hote dekha (**phototropism**). Experiments se pata chala **coleoptile ka tip** “transmissible influence” banata hai jo bending karwata hai. **Tip cover = no bending.** Darwin ne sirf **discover** kiya, **isolate nahi**. **F.W. Went** ne **oat (Avena sativa) seedling tip** se auxin **isolate** kiya. Animals me auxin pehle **human urine** se mila.',
-          '**Gibberellin**: **Bakanae (foolish seedling) disease** of rice — fungus **Gibberella fujikuroi**; **E. Kurosawa (1926)** ne sterile fungal filtrate se symptoms paida kiye → active substance = **gibberellic acid**. Symptoms: **lamba internode (bolting)**.',
-          '**Cytokinin**: **F. Skoog** — tobacco stem ke **internodal segment ka callus** tabhi proliferate hua jab auxin ke saath **vascular tissue extract / yeast extract / coconut milk / DNA** mila. **Miller et al. (1955)** ne **autoclaved herring sperm DNA** se **kinetin** crystallise kiya (term bhi unhi ka).',
-          '**ABA**: **mid-1960s** me teen alag groups ne **Inhibitor-B, Abscission II (Abscisin II), Dormin** report kiye — baad me **chemically same = ABA**.',
-          '**Ethylene**: **H.H. Cousins (1910)** — **pake santre se nikli volatile gas** ne paas rakhe **kachche kele** ko jaldi pakaya. Baad me = **ethylene**.'
+          ">> Interestingly, the discovery of each of the five major groups of PGRs have been accidental.",
+          "Har PGR ki ek chhoti kahani hai — **kahani yaad = discoverer yaad = match-the-column ke free marks.** Order: **Auxin → GA → Cytokinin → ABA → Ethylene.**",
+          ">> ...it was concluded that the tip of coleoptile was the site of transmittable influence that caused the bending of the entire coleoptile.",
+          "**1) Auxin —** **Charles & Francis Darwin:** canary grass ka coleoptile unilateral light me **light ki taraf bend** hua (**phototropism**). Tip cover karo → **bending nahi** (Fig 13.10). Darwin ne sirf **site** pehchani; auxin **isolate F.W. Went** ne kiya (**oat seedling coleoptile tip**). Auxin sabse pehle **human urine** se bhi mila tha.",
+          ">> E. Kurosawa (1926) reported the appearance of symptoms of the disease in rice seedlings when they were treated with sterile filtrates of the fungus.",
+          "**2) Gibberellin —** Rice ki **bakanae (foolish seedling)** disease, jiska karan fungus **Gibberella fujikuroi** hai. Sirf fungus ka filtrate lagane par bhi symptoms (**lambe, kamzor seedlings — internode elongation**) aaye → active substance = **gibberellic acid.**",
+          ">> Miller et al. (1955), later identified and crystallised the cytokinesis promoting active substance that they termed kinetin.",
+          "**3) Cytokinin —** Pehle **F. Skoog**: tobacco stem ke internodal segment ka **callus** tabhi badha jab auxin ke saath **vascular tissue extract / yeast extract / coconut milk / DNA** mila. Phir **Miller (1955)** ne **autoclaved herring sperm DNA** se active molecule crystallise kiya = **kinetin** (naam bhi unhi ka).",
+          ">> During mid-1960s, three independent researches reported the purification and chemical characterisation of three different kinds of inhibitors: inhibitor-B, abscission II and dormin.",
+          "**4) ABA —** Teeno **chemically same** nikle → **ABA.** Naam hi kaam batate hain: inhibitor, abscission, dormancy.",
+          ">> H.H. Cousins (1910) confirmed the release of a volatile substance from ripened oranges that hastened the ripening of stored unripened bananas.",
+          "**5) Ethylene —** Pake **santre** se nikli gas ne paas rakhe kachche **kele** jaldi pakaye → **ethylene.**"
         ],
         key: ['Darwin: phototropism, canary grass', 'Went: isolated auxin, oat', 'Kurosawa 1926: bakanae', 'Skoog & Miller: kinetin 1955', 'Mid-1960s: ABA 3 names', 'Cousins 1910: orange-banana'],
         trick: '**“D-W-K-S/M-A-C”** → **D**arwin, **W**ent, **K**urosawa, **S**koog/**M**iller, **A**BA (3 names), **C**ousins. Order = **Auxin → GA → CK → ABA → Ethylene**.',
@@ -251,12 +282,14 @@
         id: 's14', c: '34,197,94', emoji: '🌾', t: 'Step 14 · Auxins — functions + apical dominance + 2,4-D',
         fig: 'f11', figs: ['g32', 'g33'], viz: true,
         body: [
-          '**Auxin** (Greek **auxein = to grow**). Natural: **IAA, IBA**. Synthetic: **NAA, 2,4-D**. **Growing apices** (stem + root tips) me banta hai aur **action site** tak jaata hai.',
-          '**Functions:** **stem cuttings me rooting** (propagation) · **flowering promote** (pineapple) · **early fruit & leaf drop rokna** par **old mature leaves/fruits ka abscission promote** · **parthenocarpy** (tomato — seedless fruit) · **xylem differentiation + cell division**.',
-          '**Herbicide**: **2,4-D** **dicot weeds** ko maarta hai par **mature monocots** (grass, wheat) ko nahi — isliye **weed-free lawns**.',
-          '**Apical dominance**: growing **apical bud** **lateral (axillary) buds** ko grow hone se rokta hai. **Decapitation (shoot tip removal)** → lateral buds branches ban jaati hain. **Tea plantation, hedge-making** me use.',
-          'Reason: apical bud se **auxin neeche** aa kar lateral buds ko inhibit karta hai (**auxin vs cytokinin antagonist**). Tip hatao → auxin ruk gaya → lateral bud grow.',
-          'Rooting me **ethylene** bhi help karta hai par **initiate auxin karta hai**; pineapple me flowering **auxin promote** karta hai, **initiate ethylene** (class notes).'
+          ">> Auxins (from Greek ‘auxein’ : to grow) was first isolated from human urine.",
+          "**Natural: IAA, IBA. Synthetic: NAA, 2,4-D.** Banta kahan hai: **growing apices (stem + root tips)** me, wahan se **site of action** tak migrate karta hai.",
+          "**Functions ek nazar me:** **stem cuttings me rooting** (propagation) · **flowering promote** (pineapple) · **early fruit & leaf drop rokna** par **mature leaves/fruits ka abscission promote** · **parthenocarpy** (tomato — seedless fruit) · **xylem differentiation + cell division.**",
+          ">> 2, 4-D, widely used to kill dicotyledonous weeds, does not affect mature monocotyledonous plants.",
+          "Isiliye **weed-free lawn**: grass (monocot) bach jaati hai, chaudi patti wale (dicot) weeds mar jaate hain.",
+          ">> In most higher plants, the growing apical bud inhibits the growth of the lateral (axillary) buds, a phenomenon called apical dominance.",
+          "NCERT puchhta hai: tea plantation aur hedge me tip kyun kaatte hain? Jawab: apical bud se **auxin neeche** aakar lateral buds ko **inhibit** karta hai. **Decapitation** = auxin ka source gaya → **lateral buds branches me grow** → **bushy plant, zyada patti/branches** (tea me zyada leaves). **Cytokinin apical dominance overcome** karta hai (auxin–cytokinin antagonist, Step 16). 3D animation me khud try karo.",
+          "Class-notes ka fine print: rooting me ethylene bhi madad karta hai par **initiate auxin karta hai**; pineapple me flowering **auxin promote** karta hai, par **initiate ethylene** karta hai."
         ],
         key: ['IAA, IBA natural · NAA, 2,4-D synthetic', 'Rooting in cuttings', 'Apical dominance', 'Parthenocarpy (tomato)', '2,4-D kills dicots'],
         trick: 'Class notes: **“Christ Xavier Had RAP AD PerFormance”** → **C**ell division · **X**ylem differentiation · **H**erbicide (2,4-D) · **R**ooting · **A**bscission · **P**arthenocarpy · **A**pical **D**ominance · **P**ineapple **F**lowering.',
@@ -271,13 +304,14 @@
         id: 's15', c: '245,158,11', emoji: '🍇', t: 'Step 15 · Gibberellins (GA)',
         figs: ['g25', 'g35'],
         body: [
-          '**100 se zyada GAs** (GA₁, GA₂, GA₃…), **fungi + higher plants** dono me. **Sab acidic.** **GA₃ (gibberellic acid)** sabse pehle mila aur **sabse zyada studied**. Chemical = **terpene**.',
-          '**Axis (internode) ki length badhata hai** → **grape stalk lambe**, **apple elongate + shape improve**, **sugarcane stem lamba** → yield **20 tonnes/acre tak** badhta hai.',
-          '**Senescence delay** karta hai → fruits tree par zyada der rakh sakte ho → market period extend.',
-          '**GA₃ → α-amylase activate** → starch → maltose/glucose → **malting speed up** (brewing industry). Seed germination me bhi help.',
-          '**Juvenile conifers** par spray → **maturity hasten** → **early seed production**.',
-          '**Bolting** = flowering se pehle **internode elongation** — **beet, cabbage, rosette plants** me GA se.',
-          '**ABA ≈ antagonist of GA** (dormancy vs germination). GA seed/bud dormancy **todta** hai.'
+          ">> Gibberellins are another kind of promotory PGR. There are more than 100 gibberellins reported from widely different organisms such as fungi and higher plants.",
+          "**GA₁, GA₂, GA₃…** (100+), **sab acidic**, chemically **terpene.** **GA₃ = gibberellic acid** sabse pehle mila aur aaj bhi **most studied.**",
+          ">> Their ability to cause an increase in length of axis is used to increase the length of grapes stalks.",
+          "Core idea = **axis / internode lamba karna.** Isi se: **grape stalks lambe**, **apple elongate + shape improve**, **sugarcane stem lamba** (yield **20 tonnes/acre tak**), aur **rosette plants me bolting.**",
+          ">> Gibberellins also promotes bolting (internode elongation just prior to flowering) in beet, cabbages and many plants with rosette habit.",
+          "**Bolting:** flowering se thik pehle internode elongation. Rosette plants me internodes bahut chhote hote hain — GA unhe khol deta hai.",
+          "**Delay senescence** → fruits tree par zyada der rakh sakte ho → **market period ↑.** **Brewing:** GA₃ **α-amylase activate** karta hai → starch → sugars → **malting speed up.** **Juvenile conifers** par spray → **maturity jaldi → early seed production.** Seed germination me bhi madad.",
+          "**GA ≈ ABA ka antagonist:** GA seed/bud dormancy **todta** hai, ABA dormancy **laata** hai."
         ],
         key: ['GA₃ most studied', 'Terpene', 'Grape stalk, apple shape', 'Sugarcane +20 t/acre', 'Malting', 'Conifers early seeds', 'Bolting'],
         trick: 'Class notes: **“Malti DaS Applied for BSC LS”** → **Malt**ing · **D**elay **S**enescence · **A**pple shape · **B**olting, **S**ugarcane, **C**onifers · **L**ength of **S**talk.',
@@ -289,11 +323,13 @@
         id: 's16', c: '236,72,153', emoji: '✂️', t: 'Step 16 · Cytokinins',
         figs: ['g37'],
         body: [
-          '**Cytokinesis** (cell division) par specific effect → naam **cytokinin**. Pehle **kinetin** mila = **modified adenine (purine)**, **autoclaved herring sperm DNA** se. **Kinetin plants me naturally nahi**.',
-          '**Natural cytokinin: zeatin** — **corn kernels (Zea mays) + coconut milk** se. Ab kai natural + synthetic cytokinins pata hain.',
-          'Synthesis **jahan rapid cell division**: **root apices, developing shoot buds, young fruits** (class notes: SAM, RAM, small flowers, growing fruits).',
-          'Functions: **new leaves, chloroplasts, lateral shoot growth, adventitious shoot formation** · **apical dominance overcome** · **nutrient mobilisation → leaf senescence delay** (isliye **anti-senescence**).',
-          'Tissue culture: **auxin → rooting**, **cytokinin → shooting** (callus se). Dono ratio se organogenesis control hota hai (**high CK : IAA = shoots; high IAA : CK = roots**) [Extra].'
+          ">> Cytokinins have specific effects on cytokinesis, and were discovered as kinetin (a modified form of adenine, a purine) from the autoclaved herring sperm DNA.",
+          "Naam = cytokinesis par asar. **Kinetin** = modified adenine, **plants me naturally nahi milta.** **Natural cytokinin = zeatin** (corn kernels + coconut milk se).",
+          ">> Natural cytokinins are synthesised in regions where rapid cell division occurs, for example, root apices, developing shoot buds, young fruits etc.",
+          "Logic simple hai: jahan **division tez**, wahin cytokinin banta hai (RAM, SAM, small flowers, growing fruits).",
+          ">> Cytokinins help overcome the apical dominance. They promote nutrient mobilisation which helps in the delay of leaf senescence.",
+          "**Do mukhya kaam:** **(1)** apical dominance todna → lateral shoot growth (auxin ka antagonist). **(2) Nutrient mobilisation → leaf senescence delay:** cytokinin nutrients ko leaf ki taraf **kheench laata** hai, isliye leaf **hara rehta hai** (**chlorophyll preservation bioassay**). Saath me: **new leaves, chloroplasts, lateral shoot growth, adventitious shoot formation.**",
+          "[Extra] Tissue culture me callus se **auxin → rooting**, **cytokinin → shooting**; **high cytokinin : auxin = shoots, high auxin : cytokinin = roots.**"
         ],
         key: ['Adenine derivative', 'Kinetin = artificial', 'Zeatin = natural', 'Nutrient mobilisation → delay senescence', 'Overcome apical dominance'],
         trick: 'Class notes: **“Ticket Collection ADvances Said CM”** → **T**issue **C**ulture (shooting) · **Col**lection = **Chlor**oplast ↑ · **AD** = **A**pical **D**ominance ↓ · **S**hooting · **C**ytokinesis, **M**orphogenesis, **M**obility of nutrients.',
@@ -305,13 +341,13 @@
         id: 's17', c: '244,63,94', emoji: '🍌', t: 'Step 17 · Ethylene (C₂H₄) — gaseous PGR',
         figs: ['g29', 'g39'],
         body: [
-          '**Simple gaseous PGR.** Banta hai **senescing tissues** aur **ripening fruits** me bahut zyada. Commercial source = **ethephon** (aqueous solution me absorb + transport hota hai, **ethylene slowly release** karta hai). Class notes: Ethylene molecular wt = **28**.',
-          '**Dicot seedling ka triple response** (bioassay): **vertical growth ruk jaati**, **horizontal growth + axis thickening**, **apical hook formation**.',
-          '**Senescence + abscission** promote (leaves, flowers) → cotton, cherry, walnut ki **thinning**. **Fruit ripening** (apple, banana, tomato) → **respiration rate ↑ = respiratory climactic**.',
-          '**Breaks seed & bud dormancy**: **peanut germination**, **potato tuber sprouting**.',
-          '**Deep-water rice**: **internode + petiole rapid elongation** → leaves/shoot paani ke upar.',
-          '**Root growth + root hair formation** ↑ → absorption surface ↑.',
-          '**Flowering**: **pineapple me initiation + synchronised fruit set**, **mango me flowering induce**. **Cucumber me female flowers ↑** → yield ↑ (NEET 2022).'
+          ">> Ethylene is a simple gaseous PGR. It is synthesised in large amounts by tissues undergoing senescence and ripening fruits.",
+          "**Source:** senescing tissues + ripening fruits. **Commercial: ethephon** — aqueous solution me absorb + transport hota hai aur **ethylene slowly release** karta hai. (Class notes: molecular weight = 28.)",
+          ">> Ethylene is highly effective in fruit ripening. It enhances the respiration rate during ripening of the fruits. This rise in rate of respiration is called respiratory climactic.",
+          "**Ripening chain:** ethylene ↑ → respiration ↑ (**respiratory climactic**) → fruit pakta hai. Isliye **sada fruit kachche fruits ko jaldi pakata hai** (NCERT Q10c). Tomato, apple, banana.",
+          "**Dicot seedling ka triple response:** vertical growth ↓, **horizontal growth + axis thickening**, **apical hook formation.**",
+          "**Dormancy todna:** peanut germination, potato tuber sprouting. **Deep-water rice:** internode/petiole **rapid elongation** → leaves paani ke upar. **Root growth + root hair formation** ↑ → absorption surface ↑.",
+          "**Senescence + abscission** promote (leaves, flowers; cotton, cherry, walnut ki thinning). **Flowering:** **pineapple (initiate + synchronised fruit-set)**, **mango.** **Cucumber me female flowers ↑** → yield ↑ (NEET 2022)."
         ],
         key: ['Gaseous', 'Ethephon', 'Triple response', 'Respiratory climactic', 'Deep-water rice', 'Root hair', 'Cucumber ♀ flowers'],
         trick: 'Class notes: **“Add Some Raw Peanut Butter on BreaD”** → **A**bscission · **S**enescence · **R**ipening/**R**oot hair · **P**eanut **G**erminate · **B**reak **B**ud **D**ormancy.',
@@ -322,11 +358,13 @@
       {
         id: 's18', c: '168,85,247', emoji: '🌵', t: 'Step 18 · Abscisic acid (ABA) — stress hormone',
         body: [
-          '**ABA** = **general growth inhibitor + metabolism inhibitor**. **Carotenoid derivative.** Discover hua **abscission + dormancy** ke role ke liye.',
-          'Functions: **seed germination inhibit** · **seed development, maturation, dormancy** — dormancy se **seeds desiccation aur unfavourable conditions** jhel pate hain · **stomata closure** · **stress tolerance ↑**.',
-          'Isliye **“stress hormone”** (NCERT Q5: water stress → stomata band → water loss kam).',
-          'Aksar **GA ka antagonist** hai. **Abscission: leaf, flower, fruit** me promote (class notes).',
-          'Mid-1960s ke teen naam: **Inhibitor-B** (metabolism ↓), **Abscisin II** (abscission ↑), **Dormin** (seed dormancy ↑).'
+          ">> It acts as a general plant growth inhibitor and an inhibitor of plant metabolism.",
+          "ABA = **carotenoid derivative**; abscission aur dormancy ke role ke liye discover hua. **General growth + metabolism inhibitor.**",
+          ">> ABA stimulates the closure of stomata and increases the tolerance of plants to various kinds of stresses. Therefore, it is also called the stress hormone.",
+          "Chain (NCERT Q5): **water stress → ABA ↑ → stomata band → water loss ↓ → plant survive** + **stress tolerance ↑.** Isliye **stress hormone.** Growth rokna yahan *useful* hai — plant bure waqt me energy bachata hai.",
+          "Seeds me: **seed development, maturation aur dormancy** me ABA ka role — dormancy se seeds **desiccation aur unfavourable conditions** jhel paate hain; ABA **seed germination inhibit** karta hai.",
+          ">> In most situations, ABA acts as an antagonist to GAs.",
+          "**GA = germination/growth, ABA = dormancy/stop.** Mid-1960s ke teeno naam (Inhibitor-B, Abscission II, Dormin) Step 13 me. Abscission: leaf, flower, fruit me promote (class notes)."
         ],
         key: ['Stress hormone', 'Stomata close', 'Dormancy ↑', 'Antagonist of GA', 'Carotenoid derived'],
         trick: '**ABA = A**ll **B**ad **A**ctivities for growth: **A**bscission, **B**uds/seeds dormant, **A**ntagonist of GA.',
@@ -336,12 +374,13 @@
       {
         id: 's19', c: '245,158,11', emoji: '🎯', t: 'Step 19 · PGR kab kaun? — NCERT Q8 + interactions',
         body: [
-          '**(a) Twig me rooting** → **auxin** (IBA/NAA). **(b) Fruit jaldi pakana** → **ethylene/ethephon**. **(c) Leaf senescence delay** → **cytokinin** (GA bhi delay karta hai par NCERT answer cytokinin).',
-          '**(d) Axillary buds me growth** → **cytokinin** (ya decapitation). **(e) Rosette plant bolt karwana** → **GA**. **(f) Immediate stomatal closure** → **ABA**.',
-          'PGR **individualistic ya synergistic**, **complementary ya antagonistic** — jaise **GA–ABA antagonist**; **auxin–cytokinin** apical dominance me antagonist, tissue culture me partners.',
-          'Kai events me **ek se zyada PGR** milkar kaam karte hain: **dormancy, abscission, senescence, apical dominance, vernalisation, flowering, seed germination, plant movements**.',
-          'PGR **sirf ek tarah ka intrinsic control** hai. Baaki: **genomic control** aur **extrinsic factors** (light/temperature) — ye bhi kai baar **PGR ke through** kaam karte hain.',
-          '**NCERT Q10:** (a) GA₃ rice seedlings par → **bakanae jaisa**: lambe, weak (internode ↑). (b) Dividing cells differentiate nahi karein → **organs/tissues nahi bante, cell mass hi rahegi**. (c) Sada fruit kachche fruits ke saath → **ethylene** se sab **jaldi pak/sad** jaayenge. (d) Culture me cytokinin na dala → **cell division/shoot formation nahi** (callus nahi badhega).'
+          ">> ...for any and every phase of growth, differentiation and development of plants, one or the other PGR has some role to play.",
+          "**NCERT Q8 ka jawab — kaun sa PGR kab:** **(a) twig me rooting → auxin** (IBA/NAA). **(b) fruit jaldi pakana → ethylene/ethephon.** **(c) leaf senescence delay → cytokinin** (nutrient mobilisation; GA bhi delay karta hai par NCERT answer cytokinin). **(d) axillary buds me growth → cytokinin** (apical dominance overcome; ya decapitation). **(e) rosette plant bolt karwana → GA.** **(f) immediate stomatal closure → ABA.**",
+          ">> Such roles could be complimentary or antagonistic. These could be individualistic or synergistic.",
+          "**Pairs yaad rakho:** **GA–ABA antagonist** (germination vs dormancy); **auxin–cytokinin** apical dominance me antagonist par tissue culture me **partners.** Jin events me **ek se zyada PGR** kaam karte hain: **dormancy, abscission, senescence, apical dominance, vernalisation, flowering, seed germination, plant movements.**",
+          ">> Remember, the role of PGR is of only one kind of intrinsic control.",
+          "PGR ke alawa **genomic control** aur **extrinsic factors** bhi hain; light, temperature jaise kai extrinsic factors khud **PGR ke through** kaam karte hain.",
+          "**NCERT Q10:** **(a)** GA₃ rice seedlings par → **bakanae jaisa**: lambe, weak (internode ↑). **(b)** Dividing cells differentiate nahi karein → **organs/tissues nahi bante, sirf cell mass.** **(c)** Sada fruit kachche fruits ke saath → **ethylene** se sab **jaldi pak/sad** jaayenge. **(d)** Culture me cytokinin na dala → **cell division/shoot formation nahi** (callus nahi badhega)."
         ],
         key: ['Rooting: Auxin', 'Ripening: Ethylene', 'Delay senescence: CK', 'Bolting: GA', 'Stomata close: ABA'],
         trick: '**“A-E-C-C-G-A”** → **A**uxin rooting, **E**thylene ripening, **C**ytokinin senescence, **C**ytokinin axillary bud, **G**A bolting, **A**BA stomata.',
@@ -350,12 +389,12 @@
       {
         id: 's20', c: '16,185,129', emoji: '☀️', t: 'Step 20 · [Extra] Photoperiodism aur vernalisation (NCERT Q7 & Q9)',
         body: [
-          '[Extra] **Photoperiodism** = flowering par **din/raat ki length** ka asar. **Short-day plants (SDP)**: critical length se **kam light + zyada dark** par flower (jaise chrysanthemum, soyabean, tobacco). **Long-day plants (LDP)**: critical se **zyada light** par (wheat, radish, spinach). **Day-neutral**: photoperiod se farak nahi (tomato, cotton, maize).',
-          'Asli factor **dark period ki length** hai — ek hi jagah par SDP aur LDP **dono simultaneously flower** kar sakte hain kyunki unke **critical photoperiods alag** hote hain (NCERT Q7).',
-          '**Light perception ki site = leaf** (NEET 2019, 2021), shoot apex nahi. Leaf me **phytochrome** (chromoprotein, Pr ↔ Pfr) light notice karta hai aur **florigen** (hypothetical flowering hormone) leaf se **shoot apex** tak jaata hai.',
-          'Is liye **defoliated plant photoperiodic cycle ko respond nahi karta** (NCERT Q9) — jahan perceive karne wale leaves hi nahi.',
-          '**Vernalisation** = **low temperature (cold) treatment** se flowering induce/fast — jaise winter wheat, barley, rye. Perception **shoot apex** par hota hai.',
-          'NCERT ke mutabik light aur temperature bhi PGR ke through kaam karte hain (vernalisation, flowering, dormancy, seed germination, plant movements).'
+          ">> Many of the extrinsic factors such as temperature and light, control plant growth and development via PGR.",
+          "Isi line se ye [Extra] step jurta hai. **Photoperiodism** = flowering par **din/raat ki length** ka asar. **Short-day plants (SDP):** critical length se **kam light + zyada dark** par flower (chrysanthemum, soyabean, tobacco). **Long-day plants (LDP):** critical se **zyada light** par (wheat, radish, spinach). **Day-neutral:** photoperiod se farak nahi (tomato, cotton, maize).",
+          "Asli factor **dark period ki length** hai. Isi wajah se ek hi jagah SDP aur LDP **dono simultaneously flower** kar sakte hain — unke **critical photoperiods alag** hote hain (NCERT Q7).",
+          "**Light perception ki site = leaf** (NEET 2019, 2021), shoot apex nahi. Leaf me **phytochrome** (chromoprotein, Pr ↔ Pfr) light notice karta hai aur **florigen** (hypothetical flowering hormone) leaf se **shoot apex** tak jaata hai.",
+          "Isliye **defoliated plant photoperiodic cycle ko respond nahi karta** (NCERT Q9) — perceive karne wale leaves hi nahi.",
+          "**Vernalisation** = **low temperature (cold) treatment** se flowering induce/fast (winter wheat, barley, rye). Perception **shoot apex** par hota hai."
         ],
         key: ['SDP / LDP / Day-neutral', 'Dark period matters', 'Leaf = perception', 'Florigen', 'Vernalisation = cold'],
         trick: '**“Leaf dekhe, Apex bole”** — photoperiod leaf perceive karta hai; vernalisation **apex** perceive karta hai.',
@@ -579,69 +618,33 @@
     ],
 
     link: {
-      intro: 'NEET me marks wahan katte hain jahan **ek chapter ka concept doosre chapter se judta hai**. Plant growth ka sabse bada link: **meristem = Anatomy (Ch 6)**, **PGRs = Photosynthesis / Respiration / Transport**, **tissue culture = Biotechnology (Class 12)**. Neeche map + cards + miss-points + **3D tab kaise use karein** — pehle padho, phir animation se solid karo.',
+      intro: 'NEET me marks wahan katte hain jahan **ek chapter ka concept doosre chapter se judta hai**. Plant growth ka sabse bada link: **meristem = Anatomy (Ch 6)**, **PGRs = Photosynthesis/Respiration/Transport**, **tissue culture = Biotechnology (Class 12)**. **Is tab me ek card “3D diagrams kaise use karein” bhi hai** — pehle usse padho, phir 🎬 3D & Animation tab kholo.',
       map: [
-        ['Anatomy of Flowering Plants (Ch 6)', 'Meristems, cambium, secondary growth', '**SAM/RAM** = primary growth (length). **Vascular + cork cambium** = secondary growth (girth). Interfascicular cambium = **dedifferentiation** ka classic example (permanent cells wapas meristem ban jaate hain).'],
-        ['Transport in Plants / Mineral Nutrition', 'Turgor, water, nutrients, Zn²⁺', 'Growth ke liye **water + minerals** zaroori. **Zn²⁺** IAA (auxin) synthesis me cofactor — deficiency se auxin ↓ → growth defects.'],
-        ['Photosynthesis / Respiration', 'ATP, chlorophyll, climacteric', '**Cytokinin** chlorophyll delay karta hai (senescence slow). **Ethylene** climacteric fruits me **respiratory rise** trigger karta hai. Growth = energy demand → respiration.'],
-        ['Biotechnology: Principles & Processes (Class 12)', 'Callus, totipotency, micropropagation', 'Mature cell → **dedifferentiation → callus**. Auxin : cytokinin ratio se **rooting / shooting**. Plantlet = **redifferentiation**. Totipotency = har cell me full genome.'],
-        ['Cell Cycle & Division (Ch 10)', 'Mitosis, cytokinesis', 'Meristem cells continuously **mitosis** karte hain. **Cytokinin** naam hi cytokinesis se — cell division promote.']
+        ['Anatomy of Flowering Plants (Ch 6)', 'Meristems, cambium, secondary growth', 'Primary/secondary growth, cork cambium, interfascicular cambium (dedifferentiation).'],
+        ['Transport in Plants / Mineral Nutrition', 'Turgor, water, nutrients', 'Growth ke liye water + nutrients; Zn²⁺ for IAA synthesis.'],
+        ['Photosynthesis / Respiration', 'ATP, chlorophyll, climacteric respiration', 'Cytokinin → chlorophyll; ethylene → respiratory climactic; O₂ → ATP.'],
+        ['Biotechnology: Tissue culture (Class 12)', 'Callus, totipotency', 'Dedifferentiation → callus; auxin–cytokinin ratio → rooting/shooting.'],
+        ['Cell Cycle & Division (Ch 10)', 'Mitosis, cytokinesis', 'Meristem division, cytokinin = cytokinesis.']
       ],
       cards: [
-        { t: 'Tissue culture = poora chapter ek jagah', emoji: '🧫', c: '34,197,94',
-          links: [
-            'Leaf mesophyll (permanent, specialised) → **dedifferentiation** → undifferentiated **callus**.',
-            'Callus + **auxin + cytokinin** ratio: high auxin → roots; high cytokinin → shoots; balanced → both.',
-            'Plantlet banne par cells **redifferentiate** (phir se specialised). Yehi **plasticity + totipotency** ka practical proof.'
-          ],
-          miss: 'NEET 2023: callus formation = **dedifferentiation**, “development / senescence” nahi. Differentiation ≠ dedifferentiation ≠ redifferentiation — teen alag processes.',
-          think: { q: 'Callus medium me sirf cytokinin ho to kya hoga?', a: '**Shooting ↑**, rooting kam (auxin nahi). Dono hormones ka **ratio** zaruri hai — sirf ek se complete plantlet nahi.' }
-        },
-        { t: 'Apical dominance — 3 PGR ka mix', emoji: '✂️', c: '244,63,94',
-          links: [
-            '**Auxin** apical bud se neeche flow karke **lateral buds ko inhibit** karta hai (apical dominance ON).',
-            '**Cytokinin** lateral buds ko free karta hai — apical dominance overcome.',
-            '**Decapitation** (shoot tip kaato) = auxin source hat gaya → lateral branches grow → bushy plant (tea, hedge).'
-          ],
-          miss: 'Apical dominance ≠ “apical meristem growth”. Dominance = **lateral bud suppression**.',
-          think: { q: 'Hedge / tea plantation ko regular kaatne se wo bushy kyun hota hai?', a: 'Tip kaatne se **apical auxin** hat jaata hai → lateral buds free → **more branches**.' }
-        },
-        { t: 'Seed dormancy — GA vs ABA vs ethylene', emoji: '🌰', c: '168,85,247',
-          links: [
-            '**ABA** = dormancy **promote** + stress hormone (stomatal closure).',
-            '**GA** = dormancy **break** + α-amylase induction (aleurone → starch → sugar for embryo).',
-            '**Ethylene** = peanut / potato me dormancy todta hai; fruit ripening + abscission bhi.'
-          ],
-          miss: 'Sab PGR “growth promoter” nahi. **ABA** aur mostly **ethylene** = inhibitors. GA dormancy todta hai, promote nahi karta dormancy.',
-          think: { q: 'Agar seed me ABA high aur GA low ho to germination?', a: '**Dormancy continue** — germination nahi. GA/ABA ratio germination control karta hai.' }
-        },
-        { t: 'Growth maths — arithmetic vs geometric', emoji: '🧮', c: '56,189,248',
-          links: [
-            '**Arithmetic:** sirf 1 daughter meristematic → linear graph → **Lₜ = L₀ + rt**.',
-            '**Geometric:** dono daughters divide → exponential → **W₁ = W₀ e^{rt}** → natural me **sigmoid (lag → log → stationary)**.',
-            '**Absolute** growth rate = total increase; **relative** = increase ÷ initial size (efficiency).'
-          ],
-          miss: 'Re-NEET 2026 numerical: L₀ mat bhoolna. 20 + 30×7 = **230**, na ki 210.',
-          think: { q: 'Leaf A: 5→10 cm², Leaf B: 50→55 cm². Absolute same, relative kaun zyada?', a: 'Absolute dono = 5. Relative A = 5/5 = **100%**, B = 5/50 = **10%** → A 10× efficient.' }
-        }
+        { t: '🎬 3D diagrams kaise use karein (4 diagrams, step-wise)', emoji: '🕹️', c: '56,189,248', links: ['**Kahan milte hain:** upar tab bar me **🎬 3D & Animation** — ya kisi step me **“🎬 Animation dekho”** button dabao. Har diagram ke **neeche** “Is diagram ko kaise use karein” box bhi hai.', '**Step 5 (3 phases) → 3-D root tip:** **▶ Growth chalao** → sirf B→E elongate hota hai = parallel line technique. Drag karke root cap, meristematic, elongation, maturation zones pehchano.', '**Step 6–7 (arithmetic vs geometric) → 3-D cell division:** **Geometric ×2** aur **Arithmetic +1** dono me **Division ▶** dabao; 1-2-4-8 vs 1-2-3-4 ka farak seedha dikhega.', '**Step 7 (S-curve) → Sigmoid curve:** Play/Time slider se lag → log → stationary dekho; **Dono** button se linear ke saath compare karo.', '**Step 14 & 16 (auxin, cytokinin) → 3-D apical dominance:** **✂ Decapitate** dabao ya **Cytokinin slider** badhao; lateral buds ⊣ inhibited se grow hone lagte hain.', '**Tarika:** pehle step ka text padho → diagram me khud prediction karo (“ab kya hoga?”) → button dabake check karo → Learn tab ka CYU sawal solve karo.'], miss: 'Diagram sirf dekhne ke liye nahi — **har baar button dabane se pehle apna answer socho.** Isse NEET ke statement-type sawal pakke hote hain.', think: { q: 'Geometric me dividing cells aur arithmetic me dividing cells ki sankhya kaise badalti hai?', a: 'Geometric me **sab cells divide** karte hain (1,2,4,8…). Arithmetic me **sirf ek** cell divide karta hai, baaki permanent ho jaate hain, isliye total sirf **+1** badhta hai.' } },
+        { t: 'Plant hormones ↔ Transport in Plants (water, stomata, turgor)', emoji: '💧', c: '56,189,248', links: ['**Cell enlargement = water + turgor** (Step 9) — Transport/water relations chapter ka seedha application.', '**ABA → stomata closure → transpiration ↓** — Transport in Plants me stomatal movement + water loss se jodo.', '**Ethylene (deep-water rice)** — internode/petiole elongation se leaves paani ke upar rehte hain, taaki gaseous exchange chale.'], miss: 'ABA “stress hormone” isliye hai kyunki wo **water stress me stomata band** karke paani bachata hai — sirf definition ratna kaafi nahi.', think: { q: 'Water stress me ABA stomata kyun band karwata hai?', a: 'Taaki **transpiration se paani ka loss ghate** aur plant stress me survive kar sake.' } },
+        { t: 'Ethylene ↔ Respiration (pichla chapter)', emoji: '🍌', c: '244,63,94', links: ['**Respiratory climactic** = ripening ke time respiration rate me achanak badhoti — Respiration chapter ke ATP/O₂/mitochondria se jodo.', '**Growth ke liye O₂ → respiration → ATP** (Step 9): bina ATP ke cell enlargement aur anabolism nahi chalenge.', '**Sada fruit** kachche fruits ke saath: ethylene gas phailti hai → sab fruits ki respiration aur ripening ↑.'], miss: 'Climactic ka matlab sirf “ripening” nahi — **respiration rate ka badhna** hai.', think: { q: 'Fruit ripening me respiration rate badhna kyun zaroori hoga?', a: 'Ripening me bahut saari biochemical changes (starch → sugar, softening, colour) hoti hain — inke liye **zyada ATP/energy** chahiye, jo **zyada respiration** se aati hai.' } },
+        { t: 'Cytokinin & light ↔ Photosynthesis', emoji: '🌱', c: '34,197,94', links: ['**Cytokinin → chloroplast development + leaf senescence delay** — patta hara rehta hai to photosynthesis chalti rehti hai.', '**Light** extrinsic factor hai: growth ke kuch phases aur photoperiod (Step 20) ko control karta hai.', '**Nutrient mobilisation** (cytokinin) — kaha se kaha nutrients jaate hain, ye Mineral Nutrition ke mobile/immobile concept se judta hai.'], miss: 'Chlorophyll preservation bioassay = **cytokinin** ka test.', think: { q: 'Cytokinin dene se kata hua patta der tak hara kyun rehta hai?', a: 'Kyunki cytokinin **nutrient mobilisation** karke leaf **senescence delay** karta hai, isliye chlorophyll toot-ta nahi.' } },
+        { t: 'GA & Auxin ↔ Biomolecules (enzymes, amino acids) + Mineral Nutrition', emoji: '🧪', c: '168,85,247', links: ['**GA₃ → α-amylase** activate → **starch → sugars** — Biomolecules (enzymes, polysaccharides) + brewing/malting.', '**Auxin precursor = tryptophan** (amino acid) aur synthesis me **Zn²⁺** chahiye — amino acids + micronutrient (Mineral Nutrition).', '**Kinetin = modified adenine (purine)** — Biomolecules/Molecular basis: nucleic acid base se link.'], miss: 'Zn²⁺ ka link **auxin (IAA) synthesis** se aata hai — micronutrient list me yahi function yaad rakho.', think: { q: 'Seed germination me GA starch todne me kaise madad karta hai?', a: 'GA **α-amylase enzyme ko activate** karta hai, jo starch ko sugars me todta hai — embryo ko energy/food milta hai.' } },
+        { t: 'Tissue culture = poora chapter ek jagah', emoji: '🧫', c: '34,197,94', links: ['Leaf mesophyll cells → **dedifferentiation → callus**.', 'Callus (undifferentiated) + **auxin + cytokinin** ratio → **roots/shoots**.', 'Plantlet → **redifferentiation**.'], miss: 'NEET 2023: callus formation = **dedifferentiation**, “development/senescence” nahi.', think: { q: 'Callus me sirf cytokinin ho to?', a: 'Shooting ↑ par rooting kam (auxin kam). Dono ratio zaruri.' } },
+        { t: 'Apical dominance — 3 PGR ka mix', emoji: '✂️', c: '244,63,94', links: ['**Auxin** (apical bud) lateral bud ko inhibit.', '**Cytokinin** isse overcome karta hai.', 'Decapitation ya cytokinin = branching.'], think: { q: 'Hedge ko kaatne se wo bushy kyun hota hai?', a: 'Apical auxin hat gaya → lateral buds grow.' } },
+        { t: 'Seed dormancy — GA vs ABA vs ethylene', emoji: '🌰', c: '168,85,247', links: ['**ABA** dormancy promote.', '**GA** break karta + α-amylase.', '**Ethylene** peanut/potato dormancy todta.'], miss: 'Sab PGR “growth promoter” nahi — ABA/Ethylene mostly inhibitor.' }
       ],
       missed: [
-        { t: 'Sigmoid curve har jagah', body: 'NCERT: natural environment me **sabhi cells, tissues, organs** ka typical curve = **sigmoid**. Sirf “whole plant” nahi.' },
-        { t: 'Zeatin vs kinetin', body: '**Zeatin** = natural cytokinin (corn kernels, coconut milk). **Kinetin** = artificial (herring sperm DNA se isolate). NEET match-the-following me twist.' },
-        { t: 'Pineapple flowering', body: '**Auxin** promote karta hai; **ethylene** initiate / synchronise karta hai — dono lines NCERT me hain, ek mat chhodo.' },
-        { t: 'Plant growth generally indeterminate', body: 'NEET 2023 trap: “plant growth is generally **determinate**” = **galat**. Sahi = **indeterminate** (meristems lifelong). Leaf/flower/fruit = determinate.' },
-        { t: 'Imbibition ≠ growth', body: 'Sookhi lakdi / raisin paani me phoolna = **reversible physical process**, protoplasm/metabolism nahi badhta → growth nahi.' }
-      ],
-      vizTip: [
-        '**🎬 3-D cell division (arithmetic vs geometric):** Division ▶ dabao. Geometric me cells ×2 ×2 (sab blue = meristematic); arithmetic me sirf 1 blue rehta hai, baaki orange = permanent. Corner graph linear vs S-start dikhata hai. Formula yaad karne ka best visual.',
-        '**📈 Sigmoid curve:** Play/slider se lag → log → stationary phases live dekho. Log phase me slope maximum = NEET 2020 answer. Linear (arithmetic) se side-by-side compare karo.',
-        '**🌱 3-D root tip + parallel lines:** Growth chalao — sirf **B→E** (apex ke just peeche) elongate hota hai. Meristematic (cyan) → elongation (yellow, vacuolation) → maturation + root hairs (green). Drag se rotate. Fig 13.3 ka interactive version.',
-        '**✂️ 3-D apical dominance:** Default = auxin neeche flow, lateral buds ⊣ inhibited. **Decapitate** button se tip kaato → branches grow. **Cytokinin slider** badhao → tip intact hone par bhi lateral free. Tea/hedge practice yahi hai.',
-        'Learn tab me jahan “🎬 Animation dekho” button hai, wahan se seedha is tab par jump kar sakte ho. Pehle concept padho → animation chalao → CYU solve karo.'
+        { t: 'Intrinsic vs extrinsic', body: 'PGR **intercellular intrinsic** factor hain, genes **intracellular intrinsic.** Light, temperature, water, O₂, nutrition **extrinsic.**' },
+        { t: 'Elongation vs maturation', body: 'Vacuolation + enlargement = **elongation**; wall thickening + protoplasmic modification = **maturation.** Plasmodesmata/large nucleus = **meristematic.**' },
+        { t: 'Sigmoid curve har jagah', body: 'Ye sirf organism ka nahi, har **cell, tissue, organ** ka natural-environment curve hai.' },
+        { t: 'Zeatin vs kinetin', body: 'Natural vs artificial — NEET ka favourite twist.' },
+        { t: 'Pineapple', body: 'Auxin promote, ethylene initiate/synchronise — dono mention.' }
       ]
     },
 
-    
     viz: [],
     pyq: null
   };
@@ -1020,6 +1023,31 @@
     { id: 'root3d', t: '3-D root tip — 3 zones + parallel line technique', c: '16,185,129', desc: 'Growth chalao: sirf B→E elongate hota hai. Root cap, meristematic, elongation, maturation (root hairs). Rotate karne ke liye drag.', mount: mountRoot3D },
     { id: 'apical3d', t: '3-D apical dominance — auxin, cytokinin, decapitation', c: '245,158,11', desc: 'Auxin neeche flow, lateral buds ⊣ inhibited. Decapitate karo ya cytokinin slider badhao → branches grow.', mount: mountApical3D }
   ];
+  var VIZ_HOW = {
+    "div3d": [
+      "Pehle upar se mode chuno: **Geometric ×2** ya **Arithmetic +1** (shuru me Geometric rakho).",
+      "**Division ▶** baar-baar dabao — har dabane par ek generation aur cells 3-D layers me badhte dikhte hain. **Geometric me 1 → 2 → 4 → 8 → 16 → 32**, saare cells meristematic (dividing). **Arithmetic me 1 → 2 → 3 → 4…**, sirf ek cell meristematic, baaki permanent.",
+      "Corner wale graph ko dekho: arithmetic = **straight line**, geometric = **S-curve ki shuruaat.** Yahi Step 6–7 ka seedha proof hai.",
+      "**Reset** se generation 0 par wapas jao; **⟳ Auto** model ko khud ghumata hai, aur drag karke bhi tum 3-D me ghuma sakte ho."
+    ],
+    "sigm": [
+      "**⏯ Play/Pause** dabao ya **Time slider** khud kheencho — curve dheere-dheere draw hota hai.",
+      "Neeche ka text dekhte raho: **phase ka naam badalta hai (Lag → Log → Stationary)** aur **slope** ka number bhi. **Log phase me slope sabse zyada** = sabse tez growth (NEET 2020).",
+      "**Sigmoid / Linear / Dono** buttons se compare karo: **linear (arithmetic) ka slope hamesha constant**, sigmoid ka slope badalta rehta hai. **Dono** dabane par dono curves ek saath dikhte hain, to seedha farak dikh jaata hai: seedhi line vs S-shape."
+    ],
+    "root3d": [
+      "**▶ Growth chalao** dabao ya **Time slider** khud chalao. Root ke 6 segments (A–B … F–G) bante hain.",
+      "Text me har segment ka multiple (1.0× …) badalta dikhega — **sirf B→E (apex ke just peeche) lamba hota hai**, baaki same rehte hain. Yahi **parallel line technique** (Fig 13.3) ka result hai: jahan gap badha wahi elongation zone.",
+      "Root ko drag karke ghumao aur **4 hisse pehchano:** root cap → meristematic zone → elongation zone → maturation zone (root hairs). **Reset** se wapas shuru; **⟳ Auto** se model khud ghoomta hai."
+    ],
+    "apical3d": [
+      "Pehle plant ko dekho: **apical bud se auxin neeche flow** karta hai aur **lateral buds ⊣ inhibited** hain (Apical dominance ON).",
+      "**✂ Decapitate** dabao → shoot tip kat gaya, auxin ka source gaya → **lateral buds branches me grow** karte hain (button ka naam badalkar “Tip wapas lagao” ho jaata hai — dobara dabane par tip wapas). Yahi tea plantation aur hedge-making ka logic hai.",
+      "Phir (decapitate kiye bina) **Cytokinin slider** badhao → lateral buds grow karne lagte hain = **cytokinin apical dominance overcome karta hai.** Khud se pucho: auxin vs cytokinin me kaun lateral bud rokta hai aur kaun kholta hai?",
+      "**⟳ Auto** se plant ghoomta hai; drag karke bhi alag angle se dekh sakte ho."
+    ]
+  };
+  VIZ_META.forEach(function (v) { if (VIZ_HOW[v.id]) v.how = VIZ_HOW[v.id]; });
   CH.viz = VIZ_META;
 
   window.NCERT_CHAPTERS.push(CH);
