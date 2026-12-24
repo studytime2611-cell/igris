@@ -167,7 +167,7 @@ let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPan
 let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
-let practiceLogTab='progress', practiceLogSubject='Biology', practiceLogFilterSource='All', showPracticeLogForm=false, showRevisionForm=false;
+let practiceLogTab='progress', practiceLogSubject='Biology', practiceLogFilterSource='All', showPracticeLogForm=false, showRevisionForm=false, practiceLogPrefill=null;
 let skipDrill=false, drillNet=0, drillForced=0, drillRight=0, drillWrong=0, drillSkip=0;
 let mockBuild={step:'subject', subjects:['Physics','Chemistry','Biology'], chapters:[], source:'both', count:45};
 let quizReview=new Set(); // question ids marked for review in active quiz
@@ -1876,6 +1876,60 @@ window.updateWeakTopics=(sub,id,val)=>{
   if(c){c.weakTopics=val.trim();save()}
 };
 
+function hqArg(v){return JSON.stringify(v).replace(/'/g,'\\u0027')}
+function hqNormChapter(s){
+  return String(s||'').replace(/^topic\s*·\s*/i,'').replace(/[—–]/g,'-').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
+function hqSheetBelongsToChapter(sheet, chapterName){
+  const sn=hqNormChapter(sheet.chapter), cn=hqNormChapter(chapterName);
+  if(sn===cn || hqNormChapter(sheet.book)===cn) return true;
+  if(hqNormChapter(sheet.book)===hqNormChapter('Classification and Periodicity') &&
+     (cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity'))) return true;
+  const key=String(sheet.dataKey||sheet.id||'').toLowerCase();
+  if(key.includes('bio_soa_allen_topic_') || key.includes('bio_soa_allen_all') || key.includes('bio-allen-soa-'))
+    return cn===hqNormChapter('Structural Organisation in Animals');
+  if(key.includes('chem_periodic_topic_'))
+    return cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity');
+  return false;
+}
+function hqPracticeLogSectionHTML(focus, subject){
+  const sub=['Physical','Inorganic','Organic'].includes(subject)?'Chemistry':subject;
+  const sheets=(typeof PRACTICE_SHEET_CATALOG!=='undefined'?PRACTICE_SHEET_CATALOG:[]).filter(s=>s.subject===sub&&hqSheetBelongsToChapter(s,focus.name));
+  const logs=(db.practiceLogs||[]).filter(p=>p&&p.subject===sub&&hqNormChapter(p.chapter)===hqNormChapter(focus.name));
+  const targets=(db.practiceTargets||[]).filter(t=>t&&t.subject===sub&&hqNormChapter(t.chapter)===hqNormChapter(focus.name));
+  const sourceKeys=[...new Set([...targets.map(t=>t.source),...logs.map(p=>p.source)])].filter(Boolean);
+  const progressRows=sourceKeys.map(source=>{
+    const target=getPracticeTarget(sub,source,focus.name);
+    const done=(db.practiceLogs||[]).filter(p=>p.subject===sub&&p.source===source&&hqNormChapter(p.chapter)===hqNormChapter(focus.name)).reduce((n,p)=>n+(+p.questions||0),0);
+    const total=target?Math.max(0,+target.total||0):0;
+    return `<div class="list-item" style="align-items:center"><div style="min-width:0;flex:1"><b>${esc(source)}</b><div class="muted" style="font-size:10px">${total?`${done} / ${total} Q · ${Math.max(0,total-done)} remaining`:`${done} Q logged · total not set`}</div>${total?`<div class="bar" style="margin-top:5px;max-width:220px"><span style="width:${Math.min(100,Math.round(done/Math.max(1,total)*100))}%"></span></div>`:''}</div><button type="button" class="btn secondary mini" onclick='hqAddPracticeLog(${hqArg(sub)},${hqArg(source)},${hqArg(focus.name)},${hqArg(total||"")})'>＋ Log</button></div>`;
+  }).join('');
+  const sheetRows=sheets.map(sheet=>{
+    const atts=(db.quizAttempts||[]).filter(q=>q.sheetId===sheet.id);
+    const loggedSource=`Sheet · ${sheet.book} — ${sheet.chapter}`;
+    const target=getPracticeTarget(sub,loggedSource,focus.name);
+    const logged=(db.practiceLogs||[]).filter(p=>p.subject===sub&&p.source===loggedSource&&hqNormChapter(p.chapter)===hqNormChapter(focus.name)).reduce((n,p)=>n+(+p.questions||0),0);
+    const total=target?Math.max(0,+target.total||0):(+sheet.count||0);
+    const acc=atts.length?Math.round(atts.reduce((n,q)=>n+(+q.accuracy||0),0)/atts.length):0;
+    const label=String(sheet.chapter||'').replace(/^Topic\s*·\s*/i,'');
+    return `<div class="sub-group-box" style="margin:7px 0;padding:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><b style="font-size:11px">${esc(sheet.book)} · ${esc(label)}</b><div class="muted" style="font-size:10px">${total?`${logged} / ${total} logged · ${Math.max(0,total-logged)} left`:`${sheet.count||0} Q total`} · ${atts.length?`${atts.length} quiz attempt${atts.length===1?'':'s'} · ${acc}% avg acc`:'Not attempted'}</div></div><button type="button" class="btn secondary mini" onclick='hqAddPracticeLog(${hqArg(sub)},${hqArg(loggedSource)},${hqArg(focus.name)},${hqArg(total||sheet.count||"")})'>＋ Log</button></div>${total?`<div class="bar" style="margin-top:6px"><span style="width:${Math.min(100,Math.round(logged/Math.max(1,total)*100))}%"></span></div>`:''}</div>`;
+  }).join('');
+  return `<div class="section-head" style="margin:14px 0 8px"><h3>Practice Log & Sheets</h3><small>${sheets.length} SHEETS · ${sourceKeys.length} TRACKED</small></div><div class="card" style="padding:11px">
+    ${sheetRows||'<div class="muted" style="font-size:11px;margin-bottom:8px">Is chapter ke liye catalog sheet nahi mili.</div>'}
+    ${progressRows?`<div class="section-head" style="margin:10px 0 4px"><h3>Tracked sources</h3><small>LOGGED PROGRESS</small></div>${progressRows}`:'<div class="muted" style="font-size:11px;margin:8px 0">Practice Log me is chapter ka source abhi tracked nahi hai.</div>'}
+    <button type="button" class="btn" style="margin-top:8px" onclick='hqAddPracticeLog(${hqArg(sub)},${hqArg("Chapter practice")},${hqArg(focus.name)},${hqArg("")})'>＋ Add practice log</button>
+  </div>`;
+}
+window.hqAddPracticeLog=(subject,source,chapter,total)=>{
+  subject=['Physical','Inorganic','Organic'].includes(subject)?'Chemistry':subject;
+  db.customPracticeSources=db.customPracticeSources||{Physics:[],Chemistry:[],Biology:[]};
+  db.customPracticeSources[subject]=db.customPracticeSources[subject]||[];
+  if(source&&!((PRACTICE_SOURCES[subject]||[]).includes(source))&&!db.customPracticeSources[subject].includes(source)){
+    db.customPracticeSources[subject].push(source);save();
+  }
+  practiceLogSubject=subject; practiceLogPrefill={subject,source,chapter,total}; showPracticeLogForm=true; navigate('practicelog');
+};
+
 function subjects(){
   title('Subject HQ');
   try{if(window.IGRIS_LECTURES)IGRIS_LECTURES.ensureLoaded()}catch(_){}
@@ -2017,7 +2071,8 @@ function subjects(){
                 </div>
               </details>
             </div>
-            <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
+${hqPracticeLogSectionHTML(focus,subName)}
+                        <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
             <div class="hq-todos">${anTopicsHtml}</div>
             ${(() => {
               const om = openMistakesForChapter(anSub, focus.name);
@@ -6264,6 +6319,7 @@ window.savePracticeLogEntry = () => {
     }
   }
   showPracticeLogForm = false;
+  practiceLogPrefill=null;
   save(); render(); toast(`+${questions} Qs logged • ${source}`);
 };
 
@@ -6389,12 +6445,12 @@ function practiceLogView(){
             </select>
           </div>
           <div class="field"><label>SOURCE</label>
-            <select name="source" onchange="onPracticeLogSourceChange(this)">${sourceSelectHTML(subject, sources[0])}</select>
+            <select name="source" onchange="onPracticeLogSourceChange(this)">${sourceSelectHTML(subject, (practiceLogPrefill&&practiceLogPrefill.subject===subject&&practiceLogPrefill.source)||sources[0])}</select>
           </div>
         </div>
         <div class="form-grid">
           <div class="field"><label>CHAPTER (LIST)</label>
-            <select name="chapter"><option value="">— select or type below —</option>${chapters.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
+            <select name="chapter"><option value="">— select or type below —</option>${[...new Set([...chapters,...((practiceLogPrefill&&practiceLogPrefill.subject===subject&&practiceLogPrefill.chapter)?[practiceLogPrefill.chapter]:[])])].map(c=>`<option value="${esc(c)}" ${(practiceLogPrefill&&practiceLogPrefill.subject===subject&&hqNormChapter(c)===hqNormChapter(practiceLogPrefill.chapter))?'selected':''}>${esc(c)}</option>`).join('')}</select>
           </div>
           <div class="field"><label>OR TYPE CHAPTER / TOPIC</label>
             <input name="chapterText" placeholder="e.g. Cell Cycle and Cell Division">
@@ -6410,7 +6466,7 @@ function practiceLogView(){
         </div>
         <div class="form-grid">
           <div class="field"><label>TOTAL Qs IN SOURCE (OPTIONAL)</label>
-            <input name="totalQs" type="number" min="0" max="5000" placeholder="e.g. 200">
+            <input name="totalQs" type="number" min="0" max="5000" value="${practiceLogPrefill&&practiceLogPrefill.subject===subject?esc(practiceLogPrefill.total||''):''}" placeholder="e.g. 200">
           </div>
           <div class="field"><label>NOTE (OPTIONAL)</label>
             <input name="note" placeholder="e.g. Exercise 1 only">
