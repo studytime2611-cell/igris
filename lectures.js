@@ -203,7 +203,7 @@
 
   /* ===== UI builders ===== */
 
-  function lectureCardHTML(lec, activeId) {
+  function lectureCardHTML(lec, activeId, subject, chapterName, chapterId) {
     const done = isDone(lec);
     const date = getDoneDate(lec);
     const active = activeId && lec.id === activeId && lec.source === (hqActiveLecture && hqActiveLecture.source);
@@ -226,6 +226,7 @@
         ${done
           ? `<button type="button" class="btn secondary lec-mini" onclick="event.stopPropagation();IGRIS_LECTURES.unmarkDone('${esc(lec.id)}','${esc(lec.source)}')">↩ Undo</button>`
           : `<button type="button" class="btn lec-mini" onclick="event.stopPropagation();IGRIS_LECTURES.markDone('${esc(lec.id)}','${esc(lec.source)}')">✓ Mark as Done</button>`}
+        <button type="button" class="btn secondary lec-mini" onclick="event.stopPropagation();IGRIS_LECTURES.addToToday('${esc(lec.id)}','${esc(lec.source)}','${esc(subject)}','${esc(chapterName)}','${esc(chapterId)}','${esc(hqLectureTab)}')">＋ Daily Mission</button>
         ${lec.source === 'custom'
           ? `<button type="button" class="btn secondary lec-mini" onclick="event.stopPropagation();IGRIS_LECTURES.editCustom('${esc(lec.id)}')">Edit</button>
              <button type="button" class="btn danger lec-mini" onclick="event.stopPropagation();IGRIS_LECTURES.deleteCustom('${esc(lec.id)}')">Delete</button>`
@@ -356,9 +357,9 @@
         </div>
         <div class="lec-playlist-col">
           <div class="lec-group-label">📚 Official Lectures</div>
-          ${listOfficial.length ? listOfficial.map(l => lectureCardHTML(l, activeId)).join('') : '<div class="muted" style="font-size:11px;padding:8px 0">No official lectures for this chapter yet.</div>'}
+          ${listOfficial.length ? listOfficial.map(l => lectureCardHTML(l, activeId, subject, chapterName, chapterId)).join('') : '<div class="muted" style="font-size:11px;padding:8px 0">No official lectures for this chapter yet.</div>'}
           <div class="lec-group-label" style="margin-top:12px">👤 My Custom Lectures</div>
-          ${listCustom.length ? listCustom.map(l => lectureCardHTML(l, activeId)).join('') : '<div class="muted" style="font-size:11px;padding:8px 0">No custom lectures. Use + Add My Lecture.</div>'}
+          ${listCustom.length ? listCustom.map(l => lectureCardHTML(l, activeId, subject, chapterName, chapterId)).join('') : '<div class="muted" style="font-size:11px;padding:8px 0">No custom lectures. Use + Add My Lecture.</div>'}
         </div>
       </div>
     </div>`;
@@ -514,6 +515,25 @@
         } catch (_) {}
         if (typeof global.keepScroll === 'function') global.keepScroll(global.render);
         else if (typeof global.render === 'function') global.render();
+      });
+    },
+
+    addToToday(id, source, subject, chapterName, chapterId, category) {
+      let lec = null;
+      if (source === 'custom') {
+        lec = loadCustom().find(x => String(x.id) === String(id));
+      } else {
+        const found = (officialCache || []).find(x => String(x.id) === String(id) || ('off-' + x.videoId) === String(id) || String(x.videoId) === String(id));
+        if (found) lec = found;
+      }
+      if (!lec) { if (global.toast) global.toast('Lecture not found'); return; }
+      if (typeof global.hqAddLectureMission !== 'function') {
+        if (global.toast) global.toast('Daily Mission integration unavailable'); return;
+      }
+      global.hqAddLectureMission({
+        lectureId: id, source: source || 'custom', title: lec.title || 'Untitled',
+        subject: subject || lec.subject || 'Physics', chapter: chapterName || lec.chapter || '',
+        chapterId: chapterId || '', category: category || lec.category || 'oneshot'
       });
     },
 

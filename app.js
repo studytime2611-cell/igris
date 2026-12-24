@@ -1586,8 +1586,9 @@ function taskHTML(t){
   const remActions=t.reminderAt?`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Snooze 10m" onclick="snoozeTaskReminder('${t.id}',10)">+10m</button><button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Clear reminder" onclick="clearTaskReminder('${t.id}')">🔕</button>`:'';
   const fBtn=t.focusMins?`<button type="button" class="btn secondary" style="padding:2px 7px;font-size:10px" onclick="startMissionFocus('${t.id}')" title="Bina camera focus">▶ ${t.focusMins}m</button>`:'';
   const camBtn=t.focusMins?`<button type="button" class="btn" style="padding:2px 7px;font-size:10px" onclick="startMissionCamStudy('${t.id}')" title="Cam Study + mission timer">◉ Cam</button>`:'';
+  const lectureOpen=t.lectureHQLink?`<button type="button" class="btn secondary mini" style="padding:2px 7px;font-size:10px" onclick="openLectureMission('${t.id}')">▶ Open HQ</button>`:'';
   const back=`<button type="button" class="icon-btn" style="padding:2px 6px;font-size:10px" title="Closed list me wapas" onclick="moveTask('${t.id}','closed')">↩</button>`;
-  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${diffTag}${old}${rem}${remActions}${fBtn}${camBtn}${sub}${back}${del}</label>`;
+  return `<label class="task"><input type="checkbox" onchange="toggleTask('${t.id}',this.checked)"><span class="task-text">${esc(t.text)}</span>${tag}${diffTag}${old}${rem}${remActions}${fBtn}${camBtn}${lectureOpen}${sub}${back}${del}</label>`;
 }
 
 function groupedMissionsHTML(list,emptyMsg){
@@ -1796,6 +1797,41 @@ function missions(){
   ${deployModal}`;
 }
 
+
+window.hqAddLectureMission=(payload)=>{
+  if(!payload)return;
+  const todayDate=today();
+  db.tasks=db.tasks||[];
+  const exists=db.tasks.find(t=>!t.done&&t.date===todayDate&&t.lectureHQLink&&String(t.lectureHQLink.lectureId)===String(payload.lectureId)&&t.lectureHQLink.source===payload.source);
+  if(exists){toast('Lecture already added to today');return}
+  const chapter=(db.chapters[payload.subject==='Biology'?'Biology':payload.subject==='Physics'?'Physics':'Chemistry']||[]).find(c=>c.id===payload.chapterId);
+  db.tasks.push({
+    id:crypto.randomUUID(),date:todayDate,stage:'today',text:`Lecture: ${payload.title||'Untitled'}`,
+    subject:payload.subject||'Physics',missionType:'Lecture',difficulty:'medium',done:false,focusMins:0,source:'lecture-hq',
+    lectureHQLink:{lectureId:payload.lectureId,source:payload.source||'custom',subject:payload.subject||'Physics',
+      chapter:payload.chapter||'',chapterId:payload.chapterId||'',category:payload.category||'oneshot',branch:chapter&&chapter.branch||''}
+  });
+  save();toast('Added to today’s Daily Mission ✅');render();
+};
+
+window.openLectureMission=(taskId)=>{
+  const task=(db.tasks||[]).find(t=>t.id===taskId);
+  const link=task&&task.lectureHQLink;
+  if(!link){toast('Lecture link unavailable');return}
+  const sub=String(link.subject||'Physics');
+  let tab=sub==='Biology'?'Biology':sub==='Physics'?'Physics':(link.branch||'Physical');
+  const cfg=TRACK[tab];
+  if(!cfg){toast('Subject HQ mapping unavailable');return}
+  const chapters=db.chapters[cfg.sub]||[];
+  const chapter=chapters.find(c=>c.id===link.chapterId)||chapters.find(c=>String(c.name||'').toLowerCase()===String(link.chapter||'').toLowerCase()&&(!cfg.branch||c.branch===cfg.branch));
+  if(!chapter){toast('Chapter not found in Subject HQ');navigate('subjects');return}
+  trackTab=tab;hqFocusChapterId=chapter.id;
+  navigate('subjects');
+  if(window.IGRIS_LECTURES){
+    IGRIS_LECTURES.setTab(link.category||'oneshot');
+    IGRIS_LECTURES.play(link.lectureId,link.source||'custom');
+  }
+};
 
 window.generateWeakMissions=()=>{
   const weak=backlogDueList().slice(0,5);
