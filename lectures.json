@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "updated": "2026-12-24",
+  "lectures": [
+    {
+      "id": "phy-msl-oneshot-1",
+      "subject": "Physics",
+      "chapter": "Motion in a Straight Line",
+      "category": "oneshot",
+      "title": "Motion in a Straight Line — Complete One Shot",
+      "teacher": "Physics Wallah",
+      "videoId": "dQw4w9WgXcQ",
+      "duration": "2:15:00"
+    },
+    {
+      "id": "phy-msl-rev-1",
+      "subject": "Physics",
+      "chapter": "Motion in a Straight Line",
+      "category": "revision",
+      "title": "MSL Quick Revision + Formulas",
+      "teacher": "Physics Wallah",
+      "videoId": "dQw4w9WgXcQ",
+      "duration": "28:00"
+    },
+    {
+      "id": "phy-msl-pyq-1",
+      "subject": "Physics",
+      "chapter": "Motion in a Straight Line",
+      "category": "pyq",
+      "title": "MSL NEET PYQs Solved",
+      "teacher": "Physics Wallah",
+      "videoId": "dQw4w9WgXcQ",
+      "duration": "45:00"
+    },
+    {
+      "id": "bio-cell-oneshot-1",
+      "subject": "Biology",
+      "chapter": "Cell Cycle and Cell Division",
+      "category": "oneshot",
+      "title": "Cell Cycle & Cell Division — One Shot",
+      "teacher": "NCERT Focus",
+      "videoId": "dQw4w9WgXcQ",
+      "duration": "1:40:00"
+    },
+    {
+      "id": "chem-periodic-oneshot-1",
+      "subject": "Chemistry",
+      "chapter": "Classification of Elements and Periodicity in Properties",
+      "category": "oneshot",
+      "title": "Periodic Table — Complete One Shot",
+      "teacher": "Chemistry Faculty",
+      "videoId": "dQw4w9WgXcQ",
+      "duration": "1:55:00"
+    }
+  ]
+}

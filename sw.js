@@ -1,4 +1,4 @@
-const CACHE_NAME = 'igris-neet-v21';
+const CACHE_NAME = 'igris-neet-v22';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,9 @@ const CORE_ASSETS = [
   './camstudy.css',
   './manifest.json',
   './theme-dark.css',
-  './theme-dark.js'
+  './theme-dark.js',
+  './lectures.js',
+  './lectures.json'
 ];
 
 self.addEventListener('install', e => {

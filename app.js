@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.21-8'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.24-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -163,6 +163,7 @@ let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSe
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
 let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPanelTab='cards', showMissionDeploy=false;
+/* Lecture system state lives in IGRIS_LECTURES (lectures.js) */
 let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
 let testCenterTab='log', testLogMode='detailed', analysisFocusTestId=null;
@@ -1841,6 +1842,7 @@ window.updateWeakTopics=(sub,id,val)=>{
 
 function subjects(){
   title('Subject HQ');
+  try{if(window.IGRIS_LECTURES)IGRIS_LECTURES.ensureLoaded()}catch(_){}
   const cfg=TRACK[trackTab],cols=trackCols(cfg),allList=tabChapters(cfg),doneN=allList.filter(c=>c.done).length;
   const list=strengthFilter==='All'?allList:allList.filter(c=>(c.strength||'Medium')===strengthFilter);
   const cnt=k=>allList.filter(c=>k==='done'?c.done:(c.t||{})[k]).length;
@@ -1992,6 +1994,7 @@ function subjects(){
             })()}
           </div>
         </div>
+        ${typeof IGRIS_LECTURES!=='undefined'?IGRIS_LECTURES.renderForChapter(subName,focus.name,focus.id):''}
       </div>
     </div>`;
   }
@@ -8144,7 +8147,7 @@ function igrisSameChapter(a,b){
 
 /* ===== Subject HQ merged helpers ===== */
 window.hqOpenChapter=id=>{hqFocusChapterId=id;hqShowMaterialForm=false;keepScroll(render)};
-window.hqCloseChapter=()=>{hqFocusChapterId=null;keepScroll(render)};
+window.hqCloseChapter=()=>{hqFocusChapterId=null;try{if(window.IGRIS_LECTURES)IGRIS_LECTURES.resetOnClose()}catch(_){}keepScroll(render)};
 window.hqAddTodo=(e,chId)=>{
   e.preventDefault();
   const cfg=TRACK[trackTab];
