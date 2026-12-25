@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.24-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.25-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -162,7 +162,7 @@ let camStudySessionSubject='Physics', camStudySessionTopic='';
 let breakMode=false, breakStartedAt=0, breakEndAt=0, breakInterval=null, breakSeconds=0;
 let timerMissionId=null, missionRanSecs=0, runStartedAt=0, missionSessionId=null, lastMissionFlush=0;
 let vaultChapterFilter='All', mistakeOpenGroups=new Set(), vaultOpenGroups=new Set(), topicOpenGroups=new Set(), activeQuizKey=null, activeQuizArgs=null;
-let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPanelTab='cards', showMissionDeploy=false;
+let hqFocusChapterId=null, hqShowMaterialForm=false, hqShowTodoForm=false, hqPanelTab='cards', showMissionDeploy=false, showTrackColsEditor=false;
 /* Lecture system state lives in IGRIS_LECTURES (lectures.js) */
 let showMistakeForm=false;
 let mockLabFix=8, mockLabFocusId=null;
@@ -1864,7 +1864,124 @@ window.generateWeakMissions=()=>{
 function branchOf(c){if(c.branch)return c.branch;const i=NEET_SYLLABUS.Chemistry.findIndex(n=>n.toLowerCase()===c.name.trim().toLowerCase());return i<0||i<8?'Physical':i<12?'Inorganic':'Organic'}
 function tabChapters(cfg){return(db.chapters[cfg.sub]||[]).filter(c=>!cfg.branch||branchOf(c)===cfg.branch)}
 function shortDate(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
-function trackCols(cfg){return[['done','Done',0],...cfg.cols.map(([k,l])=>[k,l,0]),...Array.from({length:cfg.rev},(_,i)=>['r'+(i+1),'Rev '+(i+1),1])]}
+function getTrackCustom(tab){
+  try{
+    db.settings=db.settings||{};
+    db.settings.customTrackCols=db.settings.customTrackCols||{};
+    return db.settings.customTrackCols[tab]||null;
+  }catch(_){return null}
+}
+function effectiveTrackCfg(tab){
+  const base=TRACK[tab]||TRACK.Physics;
+  const custom=getTrackCustom(tab);
+  if(!custom) return {...base, cols:(base.cols||[]).map(x=>[...x]), rev:base.rev};
+  const cols=Array.isArray(custom.cols)&&custom.cols.length
+    ? custom.cols.map(x=>[String(x[0]),String(x[1])])
+    : (base.cols||[]).map(x=>[...x]);
+  let rev=Number.isFinite(+custom.rev)?Math.min(10,Math.max(0,+custom.rev)):base.rev;
+  return {...base, cols, rev};
+}
+function ensureTrackCustom(tab){
+  db.settings=db.settings||{};
+  db.settings.customTrackCols=db.settings.customTrackCols||{};
+  if(!db.settings.customTrackCols[tab]){
+    const base=TRACK[tab]||TRACK.Physics;
+    db.settings.customTrackCols[tab]={cols:(base.cols||[]).map(x=>[...x]), rev:base.rev};
+  }
+  return db.settings.customTrackCols[tab];
+}
+function trackCols(cfg){
+  const cols=cfg&&cfg.cols?cfg.cols:[];
+  const rev=cfg&&Number.isFinite(+cfg.rev)?+cfg.rev:0;
+  return[['done','Done',0],...cols.map(([k,l])=>[k,l,0]),...Array.from({length:rev},(_,i)=>['r'+(i+1),'Rev '+(i+1),1])];
+}
+function slugTrackColKey(label){
+  const s=String(label||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,18);
+  return 'x_'+(s||'col')+'_'+Date.now().toString(36).slice(-4);
+}
+window.openTrackColsEditor=()=>{showTrackColsEditor=true;keepScroll(render)};
+window.closeTrackColsEditor=()=>{showTrackColsEditor=false;keepScroll(render)};
+window.addTrackCol=()=>{
+  const name=prompt('New column name (e.g. KPP, Allen Module, Error Book):');
+  if(!name||!name.trim())return;
+  const tab=trackTab;
+  const custom=ensureTrackCustom(tab);
+  const key=slugTrackColKey(name.trim());
+  custom.cols.push([key, name.trim()]);
+  save();keepScroll(render);toast('Column added: '+name.trim());
+};
+window.renameTrackCol=idx=>{
+  const tab=trackTab;
+  const custom=ensureTrackCustom(tab);
+  const cur=custom.cols[idx];
+  if(!cur)return;
+  const name=prompt('Rename column:', cur[1]);
+  if(!name||!name.trim()||name.trim()===cur[1])return;
+  custom.cols[idx]=[cur[0], name.trim()];
+  save();keepScroll(render);toast('Renamed to '+name.trim());
+};
+window.deleteTrackCol=idx=>{
+  const tab=trackTab;
+  const custom=ensureTrackCustom(tab);
+  const cur=custom.cols[idx];
+  if(!cur)return;
+  if(!confirm('Remove column "'+cur[1]+'"? Tick data stays in storage but column will hide.'))return;
+  custom.cols.splice(idx,1);
+  save();keepScroll(render);toast('Column removed');
+};
+window.moveTrackCol=(idx,dir)=>{
+  const tab=trackTab;
+  const custom=ensureTrackCustom(tab);
+  const j=idx+dir;
+  if(j<0||j>=custom.cols.length)return;
+  const t=custom.cols[idx];custom.cols[idx]=custom.cols[j];custom.cols[j]=t;
+  save();keepScroll(render);
+};
+window.setTrackRev=val=>{
+  const tab=trackTab;
+  const custom=ensureTrackCustom(tab);
+  const n=Math.min(10,Math.max(0, parseInt(val,10)||0));
+  custom.rev=n;
+  save();keepScroll(render);toast('Revision columns: '+n);
+};
+window.resetTrackCols=()=>{
+  if(!confirm('Reset columns for this subject to default?'))return;
+  db.settings=db.settings||{};
+  db.settings.customTrackCols=db.settings.customTrackCols||{};
+  delete db.settings.customTrackCols[trackTab];
+  save();keepScroll(render);toast('Columns reset to default');
+};
+function trackColsEditorHTML(cfg){
+  if(!showTrackColsEditor) return '';
+  const custom=getTrackCustom(trackTab);
+  const cols=(custom&&custom.cols)||cfg.cols||[];
+  const rev=(custom&&Number.isFinite(+custom.rev))?+custom.rev:cfg.rev;
+  return `<div class="card" style="margin-bottom:12px;border-color:rgba(227,59,75,.35)">
+    <div class="section-head" style="margin-top:0">
+      <h3 style="margin:0">Matrix columns · ${esc(cfg.label||trackTab)}</h3>
+      <button type="button" class="btn secondary" style="padding:4px 10px" onclick="closeTrackColsEditor()">Close</button>
+    </div>
+    <p class="muted" style="font-size:11px;margin:0 0 10px;line-height:1.55">Add / rename / reorder property columns for this subject. Ticks stay linked per chapter. Done + Rev columns are fixed; only middle properties are editable.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+      ${cols.map((c,i)=>`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="tag" style="min-width:28px;text-align:center">${i+1}</span>
+        <b style="font-size:12px;min-width:120px;flex:1">${esc(c[1])}</b>
+        <button type="button" class="btn secondary" style="padding:4px 8px" onclick="moveTrackCol(${i},-1)" title="Move up">↑</button>
+        <button type="button" class="btn secondary" style="padding:4px 8px" onclick="moveTrackCol(${i},1)" title="Move down">↓</button>
+        <button type="button" class="btn secondary" style="padding:4px 8px" onclick="renameTrackCol(${i})">Edit</button>
+        <button type="button" class="btn danger" style="padding:4px 8px" onclick="deleteTrackCol(${i})">Delete</button>
+      </div>`).join('') || '<div class="empty">No property columns — add one.</div>'}
+    </div>
+    <div class="actions" style="margin-bottom:10px">
+      <button type="button" class="btn" onclick="addTrackCol()">＋ Add column</button>
+      <button type="button" class="btn secondary" onclick="resetTrackCols()">Reset defaults</button>
+    </div>
+    <div class="field" style="max-width:220px;margin:0">
+      <label>REVISION COLUMNS (0–10)</label>
+      <input type="number" min="0" max="10" value="${rev}" onchange="setTrackRev(this.value)">
+    </div>
+  </div>`;
+}
 
 window.setStrengthFilter=f=>{strengthFilter=f;render()};
 window.updateChapterStrength=(sub,id,val)=>{
@@ -1933,7 +2050,7 @@ window.hqAddPracticeLog=(subject,source,chapter,total)=>{
 function subjects(){
   title('Subject HQ');
   try{if(window.IGRIS_LECTURES)IGRIS_LECTURES.ensureLoaded()}catch(_){}
-  const cfg=TRACK[trackTab],cols=trackCols(cfg),allList=tabChapters(cfg),doneN=allList.filter(c=>c.done).length;
+  const cfg=effectiveTrackCfg(trackTab),cols=trackCols(cfg),allList=tabChapters(cfg),doneN=allList.filter(c=>c.done).length;
   const list=strengthFilter==='All'?allList:allList.filter(c=>(c.strength||'Medium')===strengthFilter);
   const cnt=k=>allList.filter(c=>k==='done'?c.done:(c.t||{})[k]).length;
   const weakCount=allList.filter(c=>c.strength==='Weak').length;
@@ -2119,6 +2236,7 @@ ${hqPracticeLogSectionHTML(focus,subName)}
         <option value="Strong" ${strengthFilter==='Strong'?'selected':''}>🟢 Strong (${allList.filter(c=>(c.strength||'Medium')==='Strong').length})</option>
       </select>
       <button type="button" class="btn secondary" style="padding:7px 10px" onclick="loadSyllabus()">⬇ Load NEET chapters</button>
+      ${hqPanelTab==='matrix'?`<button type="button" class="btn" style="padding:7px 10px" onclick="openTrackColsEditor()">＋ / Edit columns</button>`:''}
     </div>
   </div>
   <div class="tabs tracktabs">${TRACK_ORDER.map(k=>`<button type="button" class="tab ${trackTab===k?'active':''}" onclick="setTrackTab('${k}')">${TRACK[k].label}<b>${tabChapters(TRACK[k]).length}</b></button>`).join('')}</div>
@@ -2127,6 +2245,7 @@ ${hqPracticeLogSectionHTML(focus,subName)}
     <span class="hq-pill">🎯 Topics ${anDone}/${anTopics||0}</span>
     <span class="hq-pill">✅ Done ${doneN}/${allList.length}</span>
   </div>
+  ${hqPanelTab==='matrix'?trackColsEditorHTML(cfg):''}
   ${hqPanelTab==='matrix'?matrixHTML:cardsHTML}
   ${modal}
   <form class="card addrow" onsubmit="addTrackChapter(event)" style="margin-top:12px">
@@ -5748,8 +5867,8 @@ const TRACK={
 
 function keepScroll(fn){const w=document.querySelector('.track-wrap'),x=w?w.scrollLeft:0,y=window.scrollY;fn();const n=document.querySelector('.track-wrap');if(n)n.scrollLeft=x;window.scrollTo(0,y)}
 window.setTrackTab=k=>{trackTab=k;hqFocusChapterId=null;render()};
-window.toggleCell=(id,key)=>{const cfg=TRACK[trackTab],c=(db.chapters[cfg.sub]||[]).find(x=>x.id===id);if(!c)return;if(key==='done')c.done=!c.done;else{c.t=c.t||{};if(c.t[key])delete c.t[key];else c.t[key]=today()}save();keepScroll(render)};
-window.addTrackChapter=e=>{e.preventDefault();const cfg=TRACK[trackTab],name=e.target.chapter.value.trim();if(!name)return;const ch={id:crypto.randomUUID(),name,done:false,strength:'Medium',weakTopics:''};if(cfg.branch)ch.branch=cfg.branch;db.chapters[cfg.sub].push(ch);save();keepScroll(render);toast('Chapter added.')};
+window.toggleCell=(id,key)=>{const cfg=effectiveTrackCfg(trackTab),c=(db.chapters[cfg.sub]||[]).find(x=>x.id===id);if(!c)return;if(key==='done')c.done=!c.done;else{c.t=c.t||{};if(c.t[key])delete c.t[key];else c.t[key]=today()}save();keepScroll(render)};
+window.addTrackChapter=e=>{e.preventDefault();const cfg=effectiveTrackCfg(trackTab),name=e.target.chapter.value.trim();if(!name)return;const ch={id:crypto.randomUUID(),name,done:false,strength:'Medium',weakTopics:''};if(cfg.branch)ch.branch=cfg.branch;db.chapters[cfg.sub].push(ch);save();keepScroll(render);toast('Chapter added.')};
 function allRevs(){const out=db.revisions.map(r=>({id:r.id,date:r.date,chapter:r.chapter,subject:r.subject,kind:r.kind,r3:r.r3,r7:r.r7,r21:r.r21}));for(const sub of Object.keys(db.chapters))for(const c of db.chapters[sub])for(const [k,d] of Object.entries(c.t||{}))if(/^r\d$/.test(k))out.push({date:d,chapter:c.name,subject:sub,kind:'Revision '+k.slice(1)});return out.sort((a,b)=>b.date.localeCompare(a.date))}
 function covg(k,key){const l=tabChapters(TRACK[k]);return l.length?Math.round(l.filter(c=>key==='done'?c.done:(c.t||{})[key]).length/l.length*100):0}
 
