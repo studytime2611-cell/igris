@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.25-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.25-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1240,27 +1240,38 @@ async function renderPdfInto(container,blob,token){
   }
 }
 window.previewFile=async(fileId)=>{
-  const rec=await getStoredFile(fileId);
-  if(!rec){toast('File not found in local vault.');return}
-  revokePreviewUrl();
-  const token=++previewToken;
-  document.getElementById('previewTitle').textContent=rec.name;
-  const body=document.getElementById('previewBody');
-  const isPdf=rec.type==='application/pdf'||/\.pdf$/i.test(rec.name||'');
-  const blob=await blobOfRec(rec);
-  const imgSrc=isPdf?'':(activePreviewUrl=URL.createObjectURL(blob));
-  body.innerHTML=`<div class="preview-actions"><button type="button" class="btn" onclick="shareStoredFile('${fileId}')">📤 Open with… (ReadEra / Drive)</button><button type="button" class="btn secondary" onclick="downloadStoredFile('${fileId}')">⬇ Download</button></div>`
-    +(isPdf?'<div id="pdfPages" class="pdf-pages"><div class="muted" style="font-size:11px;padding:20px">PDF load ho rahi hai…</div></div>':`<img src="${imgSrc}" alt="${esc(rec.name)}">`);
-  document.getElementById('previewModal').classList.add('open');
-  if(isPdf){
-    try{
-      await renderPdfInto(document.getElementById('pdfPages'),blob,token);
-    }catch(e){
-      if(token===previewToken){
-        const box=document.getElementById('pdfPages');
-        if(box)box.innerHTML='<div class="muted" style="font-size:11px;line-height:1.7;padding:20px">In-app PDF viewer load nahi hua (internet chahiye). Upar <b>Open with…</b> ya <b>Download</b> se ReadEra / Drive me khol lo.</div>';
+  try{
+    if(fileId&&typeof fileId==='object')fileId=fileId.id||null;
+    if(!fileId){toast('File id missing');return}
+    const rec=await getStoredFile(fileId);
+    if(!rec){toast('File not found in local vault.');return}
+    revokePreviewUrl();
+    const token=++previewToken;
+    const titleEl=document.getElementById('previewTitle');
+    const body=document.getElementById('previewBody');
+    const modal=document.getElementById('previewModal');
+    if(!body||!modal){toast('Preview UI missing');return}
+    if(titleEl)titleEl.textContent=rec.name||'Preview';
+    const isPdf=rec.type==='application/pdf'||/\.pdf$/i.test(rec.name||'');
+    const blob=await blobOfRec(rec);
+    const imgSrc=isPdf?'':(activePreviewUrl=URL.createObjectURL(blob));
+    const safeId=String(fileId).replace(/'/g,"\\'");
+    body.innerHTML=`<div class="preview-actions"><button type="button" class="btn" onclick="shareStoredFile('${safeId}')">📤 Open with… (ReadEra / Drive)</button><button type="button" class="btn secondary" onclick="downloadStoredFile('${safeId}')">⬇ Download</button></div>`
+      +(isPdf?'<div id="pdfPages" class="pdf-pages"><div class="muted" style="font-size:11px;padding:20px">PDF load ho rahi hai…</div></div>':`<img src="${imgSrc}" alt="${esc(rec.name||'file')}">`);
+    modal.classList.add('open');
+    if(isPdf){
+      try{
+        await renderPdfInto(document.getElementById('pdfPages'),blob,token);
+      }catch(e){
+        if(token===previewToken){
+          const box=document.getElementById('pdfPages');
+          if(box)box.innerHTML='<div class="muted" style="font-size:11px;line-height:1.7;padding:20px">In-app PDF viewer load nahi hua (internet chahiye). Upar <b>Open with…</b> ya <b>Download</b> se ReadEra / Drive me khol lo.</div>';
+        }
       }
     }
+  }catch(err){
+    console.warn('previewFile',err);
+    toast('File open nahi hui — Open with / Download try karo');
   }
 };
 window.closePreview=()=>{
@@ -4957,14 +4968,41 @@ function chapterOptionsHTML(sub,selected=''){
   return '<option value="">— General (no chapter) —</option>'+list.map(ch=>`<option value="${esc(ch)}" ${ch===selected?'selected':''}>${esc(ch)}</option>`).join('');
 }
 window.refreshVaultChapters=sub=>{const sel=document.getElementById('vaultChapterSelect');if(sel)sel.innerHTML=chapterOptionsHTML(sub)};
+function vaultFileId(v){
+  if(!v)return null;
+  const f=v.fileId;
+  if(!f)return null;
+  if(typeof f==='object')return f.id||null;
+  return f;
+}
+function normalizeVaultFileIds(){
+  let changed=false;
+  for(const v of (db.vault||[])){
+    if(v&&v.fileId&&typeof v.fileId==='object'){
+      const o=v.fileId;
+      if(o.id){
+        v.fileName=v.fileName||o.name||'';
+        v.fileType=v.fileType||o.type||'';
+        v.fileId=o.id;
+        changed=true;
+      }
+    }
+  }
+  if(changed)try{save()}catch(_){}
+}
 window.openVaultLink=id=>{
   const v=(db.vault||[]).find(x=>x.id===id);
   if(v&&/^https?:\/\//i.test(v.link||''))window.open(v.link,'_blank','noopener');
+  else toast('Valid link nahi mila');
 };
 window.openVaultItem=id=>{
+  try{normalizeVaultFileIds()}catch(_){}
   const v=(db.vault||[]).find(x=>x.id===id);
-  if(!v)return;
-  if(v.fileId)previewFile(v.fileId);else openVaultLink(id);
+  if(!v){toast('Material nahi mila');return}
+  const fid=vaultFileId(v);
+  if(fid){previewFile(fid);return}
+  if(v.link&&/^https?:\/\//i.test(v.link)){openVaultLink(id);return}
+  toast('Is material me file / link nahi hai');
 };
 window.deleteVaultItem=async(id)=>{
   const item=(db.vault||[]).find(x=>x.id===id);
@@ -8405,13 +8443,13 @@ window.hqSaveMaterial=async(chId)=>{
   const category=String(fd.get('category')||'Screenshot / Diagram');
   const link=String(fd.get('link')||'').trim();
   const file=fd.get('file');
-  let fileId=null,fileType='';
+  let fileId=null,fileName='',fileType='';
   try{
     if(file&&file.size){
-      if(typeof storeFile==='function'){
-        fileId=await storeFile(file);
-        fileType=file.type||'';
-      }
+      const saved=await storeFile(file);
+      fileId=saved&&saved.id?saved.id:null;
+      fileName=(saved&&saved.name)||file.name||'';
+      fileType=(saved&&saved.type)||file.type||'';
     }
   }catch(err){console.warn(err);toast('File save fail');return}
   if(!fileId&&!link){toast('File ya link zaroori hai');return}
@@ -8424,6 +8462,7 @@ window.hqSaveMaterial=async(chId)=>{
     category,
     link:link||'',
     fileId,
+    fileName,
     fileType,
     at:Date.now(),
     date:today()
