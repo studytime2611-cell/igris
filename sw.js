@@ -1,9 +1,10 @@
-const CACHE_NAME = 'igris-neet-v27';
+const CACHE_NAME = 'igris-neet-v28';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './backup.js',
   './camstudy.js',
   './music.js',
   './guide.js',
@@ -66,7 +67,12 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(async () => {
+        // offline: same file with another ?v=, and index.html only for page loads
+        const hit = await caches.match(e.request, { ignoreSearch: true });
+        if (hit) return hit;
+        return e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error();
+      });
     })
   );
 });
