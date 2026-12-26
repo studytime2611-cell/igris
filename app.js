@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.26-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.26-4'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -6709,8 +6709,8 @@ function practiceLogView(){
     <button type="button" class="btn pl-add-btn" onclick="showPracticeLogForm=true;render()">＋ Add practice log</button>
   </div>
   ${subTabs}
-  ${weekChart}
   ${pcCardHTML()}
+  ${weekChart}
   ${remainHTML}
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
     <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
