@@ -1,4 +1,4 @@
-const CACHE_NAME = 'igris-neet-v33';
+const CACHE_NAME = 'igris-neet-v35';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -67,6 +67,18 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  // page itself: network first, so a new upload shows up; cache only when offline/slow
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request.url, { cache: 'no-cache', signal: AbortSignal.timeout(5000) }).then(res => {
+        if (!res.ok) throw new Error(res.status);
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
+        return res;
+      }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || caches.match('./index.html'))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;

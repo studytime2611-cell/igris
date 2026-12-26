@@ -37,8 +37,8 @@ async function exportFull(withFiles){
     localStorage.setItem('igris-last-backup',String(Date.now()));
     igrisDismissBar('backup');
     if(skipped.length)alert('Backup ban gaya, par ye '+skipped.length+' file(s) padhi nahi gayi, inhe dobara add karna:\n'+skipped.join('\n'));
-    else toast('Backup downloaded ✅');
-  }catch(e){toast('Backup fail: '+(e.message||e))}
+    else toast('Backup downloaded ✅ (v4)');
+  }catch(e){toast('Backup fail (v4): '+(e.message||e))}
 }
 window.igrisExportBackup=()=>exportFull();
 
