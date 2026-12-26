@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.26-4'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.27-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -2182,6 +2182,7 @@ function subjects(){
                 <button class="btn" type="submit">＋ Add</button>
               </form>
               <button type="button" class="btn" style="margin-top:8px;width:100%" onclick="igAddMission('${focus.id}')">⚔️ Add to Daily Mission</button>
+              ${hqPracticeLogSectionHTML(focus,subName)}
             </div>
           </div>
           <div>
@@ -2201,14 +2202,14 @@ function subjects(){
                 </div>
               </details>
             </div>
-${hqPracticeLogSectionHTML(focus,subName)}
+
                         <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
             <div class="hq-todos">${anTopicsHtml}</div>
             ${(() => {
               const om = openMistakesForChapter(anSub, focus.name);
               if(!om.length) return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>0</small></div><div class="muted" style="font-size:11px">Is chapter pe open mistake nahi 🎉</div>`;
               return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>${om.length} OPEN · RETEST</small></div>
-              <div class="hq-mist-list">${om.slice(0,8).map(m=>`<div class="hq-mist-item"><div><b>${esc((m.error||'').slice(0,90))}</b><div class="muted" style="font-size:10px">${esc(m.type||'Untagged')}${m.fix?' · '+esc(String(m.fix).slice(0,40)):''}</div></div></div>`).join('')}</div>
+              <div class="hq-mist-list">${om.slice(0,8).map(m=>`<div class="hq-mist-item"><div><b>${esc(((window.igSheet?igSheet(m):'')+(m.error||'')).slice(0,130))}</b><div class="muted" style="font-size:10px">${esc(m.type||'Untagged')}${m.fix?' · '+esc(String(m.fix).slice(0,40)):''}</div></div></div>`).join('')}</div>
               <div class="actions" style="margin-top:8px">
                 <button type="button" class="btn" onclick="hqRetestChapterMistakes('${esc(anSub)}','${esc(focus.name).replace(/'/g,"\\'")}')">🔁 Retest ${om.length} mistakes</button>
                 <button type="button" class="btn secondary" onclick="hqCloseChapter();mistakeSubjectFilter='${anSub}';navigate('mistakes')">Open Mistake Hunter</button>
@@ -2217,6 +2218,7 @@ ${hqPracticeLogSectionHTML(focus,subName)}
           </div>
         </div>
         ${typeof IGRIS_LECTURES!=='undefined'?IGRIS_LECTURES.renderForChapter(subName,focus.name,focus.id):''}
+      ${window.igTips?igTips(subName):''}
       </div>
     </div>`;
   }
@@ -4799,7 +4801,7 @@ function mistakeItemHTML(m){
           <div>
             <b>${esc(m.chapter)}</b> ${isWrongMcq?'<span class="tag" style="background:#5e141f;color:#fca5a5;border-color:#ef4444">WRONG MCQ</span>':''}
             <div class="muted" style="margin:4px 0">${esc(m.subject)} • ${esc(m.type)}${m.whyNote?` (${esc(m.whyNote)})`:''} • ${m.date}</div>
-            <div style="${isWrongMcq?'color:#fecaca;font-weight:600':''}">${esc(m.error)}</div>
+            <div style="${isWrongMcq?'color:#fecaca;font-weight:600':''}">${esc((window.igSheet?igSheet(m):'')+(m.error||''))}</div>
             ${m.fix?`<div style="color:#86efac;margin-top:5px"><b>True Answer / Fix:</b> ${esc(m.fix)}</div>`:''}
             <div class="actions" style="margin-top:8px">
               ${!m.closed?`<button type="button" class="btn" style="padding:6px 10px" onclick="focusMistakeRetest('${m.id}')">↺ Fix loop</button>`:''}
@@ -5015,7 +5017,7 @@ window.deleteVaultItem=async(id)=>{
 
 function vaultCardHTML(v){
   return `
-          <div class="vault-card">
+          <div class="vault-card${v.done?' ig-done':''}">
             <div class="vault-thumb" onclick="openVaultItem('${v.id}')">
               <div class="pdf-badge">${!v.fileId?'🔗 ONLINE LINK (DRIVE)':(v.fileType==='application/pdf'?'📄 PDF DOCUMENT':'🖼 SCREENSHOT / IMAGE')}<div style="font-size:9px;color:#8f8d99;margin-top:4px;text-align:center">Tap to open</div></div>
             </div>
@@ -5025,7 +5027,7 @@ function vaultCardHTML(v){
             </div>
             <div class="actions" style="margin-top:auto;flex-wrap:wrap">
               <button type="button" class="btn secondary" style="flex:1;padding:6px" onclick="openVaultItem('${v.id}')">Open</button>
-              <button type="button" class="btn" style="flex:1;padding:6px" onclick="vaultMakeQuiz('${v.id}')">⚡ Quiz</button>
+              <button type="button" class="btn" style="flex:1;padding:6px" onclick="igDone('${v.id}',this)">${v.done?'✅ Done':'Mark done ✅'}</button>
               ${v.fileId&&v.link?`<button type="button" class="icon-btn" style="padding:5px 9px" title="Open Drive link" onclick="openVaultLink('${v.id}')">🔗</button>`:''}
               <button type="button" class="icon-btn" style="padding:5px 9px" onclick="deleteVaultItem('${v.id}')">×</button>
             </div>

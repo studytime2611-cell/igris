@@ -53,6 +53,10 @@ window.igAddMission=id=>{
   document.body.appendChild(m);f.elements.text.focus();
 };
 
+window.igSheet=m=>{const r=m.qtKey&&(db.qtSessions||[]).find(x=>m.qtKey.startsWith(x.id+':'));return r&&r.source?'['+r.source+'] ':''};
+window.igDone=(id,btn)=>{const v=(db.vault||[]).find(x=>x.id===id);if(!v)return;v.done=!v.done;save();btn.closest('.vault-card').classList.toggle('ig-done',v.done);btn.textContent=v.done?'✅ Done':'Mark done ✅'};
+const TIPS={Physics:['Formula sheet bina dekhe likho, phir match karo.','Har galat numerical 2–3 din baad bina solution dekhe dobara lagao.','DPP/PYQ timer ke saath lagao.'],Chemistry:['Physical: roz thode numericals, units check karo.','Organic: reactions aur mechanism likh ke revise karo.','Inorganic: NCERT lines aur tables baar-baar padho.'],Biology:['NCERT line-by-line padho, diagrams ke labels bhi.','Padhne ke baad book band karke yaad karke bolo.','PYQ aur galat sawaal har hafte dohrao.']};
+window.igTips=sub=>`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">💡 Practice & revision tips</h3><ul style="margin:0;padding-left:18px;font-size:12px">${[...(TIPS[realSub(sub)]||TIPS.Biology),'Revision 1, 3, 7 aur 21 din ke gap pe karo.'].map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
 function timesChart(){
   const days=focusWeekSeries().map(d=>{
     const s=(db.sessions||[]).filter(x=>x.date===d.date&&x.startTs&&x.endTs),base=new Date(d.date+'T00:00').getTime();
@@ -77,13 +81,15 @@ focusWeekChartHTML=()=>{
   return week()+`<div class="ig-premium"><div class="ig-tiles">${tile('TOTAL · 7 DAYS',hm(t))}${tile('DAILY AVG',hm(t/7))}${tile('BEST · '+fmt(best.date),hm(best.mins))}${tile('AAJ VS KAL',(diff<0?'−':'+')+hm(Math.abs(diff)))}</div><div class="ig-days">${s.map(d=>`<span>${d.label}<br><b>${(d.mins/60).toFixed(1)}h</b></span>`).join('')}</div></div>`;
 };
 const room=focus;
-focus=()=>{const h=room(),w=focusWeekChartHTML();return banner('focus','Focus Time','Aaj: '+hm(focusWeekSeries()[6].mins))+h.replace(w,()=>'')+w+timesChart()};
+focus=()=>{const h=room(),w=focusWeekChartHTML();const i=w.indexOf('<div class="ig-premium">');return banner('focus','Focus Time','Aaj: '+hm(focusWeekSeries()[6].mins))+w.slice(i)+h.replace(w,()=>'')+w.slice(0,i)+timesChart()};
 const cal=calendarView;
 calendarView=()=>{const al=calAlertsHTML(),h=cal().replace('class="cal-hero"','class="cal-hero ig-hero"');return al?h.replace(al,()=>'')+al:h};
 const pl=practiceLogView;
 practiceLogView=()=>banner('practice','Practice Log','Har question count hota hai')+pl();
 function place(){
   const view=document.getElementById('view');if(!view)return;
+  const hero=view.querySelector('.hq-hero');
+  if(hero&&!hero.previousElementSibling?.classList.contains('ig-ican'))hero.insertAdjacentHTML('beforebegin','<div class="ig-ican" role="img" aria-label="I can"></div>');
   const ins=view.querySelector('.cal-insights');
   if(ins&&!ins.parentNode.classList.contains('ig-two')){const w=document.createElement('div');w.className='ig-two';ins.before(w);w.appendChild(ins);w.insertAdjacentHTML('beforeend',timesChart())}
   const row=document.getElementById('customMinInput')?.closest('.custom-time-row');
@@ -95,13 +101,11 @@ const st=document.createElement('style');
 st.textContent=`
 .ig-banner{min-height:210px;border-radius:18px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-start;padding:14px 18px;margin-bottom:14px;box-shadow:0 8px 24px #0004}
 .ig-banner h2,.ig-banner p{color:#fff;margin:0;text-shadow:0 2px 8px #000}
-.hq-hero{background:linear-gradient(180deg,#000b,#0000 60%),url(bg-subject.jpg) center 65%/cover!important;min-height:270px;align-items:flex-start!important}
-.hq-hero .hq-circles{background:#fffaf0ee;border-radius:16px;padding:8px}
-.hq-hero h1,.hq-hero h2,.hq-hero p,.hq-hero .hq-eyebrow{color:#fff!important;-webkit-text-fill-color:#fff}
-.hq-hero [class*=ring]{background-color:#fffd;border-radius:14px}
+.ig-ican{aspect-ratio:2.1;border-radius:18px;background:url(bg-subject.jpg) center 72%/cover;margin-bottom:12px;box-shadow:0 8px 24px #0004}
+.ig-done{opacity:.45;filter:grayscale(.7)}
 .hq-card{position:relative;padding-bottom:56px!important}
 .hq-card-meta{display:flex;flex-wrap:wrap;gap:4px}
-.hq-card-meta>span:not(.ig-chips),.ig-chips>span{background:#1c1917;color:#e8c98f;border-radius:7px;padding:3px 7px;font-size:10px;box-shadow:0 0 8px #e8c98f66}
+.hq-card-meta>span:not(.ig-chips),.ig-chips>span{border:1.5px solid #000;border-radius:7px;padding:2px 7px;font-size:10px}
 .ig-chips{display:contents}
 .ig-ring{position:absolute;right:9px;bottom:9px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 10px #e8c98f88}
 .ig-ring b{width:32px;height:32px;border-radius:50%;background:#1c1917;color:#e8c98f;display:grid;place-items:center;font-size:9px}
