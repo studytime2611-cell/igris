@@ -1,10 +1,12 @@
-const CACHE_NAME = 'igris-neet-v28';
+const CACHE_NAME = 'igris-neet-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './backup.js',
+  './upgrade.js',
+  './cal-bg.jpg',
   './camstudy.js',
   './music.js',
   './guide.js',

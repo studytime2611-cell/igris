@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.26-1'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.26-2'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -2030,7 +2030,7 @@ function hqPracticeLogSectionHTML(focus, subject){
     const target=getPracticeTarget(sub,source,focus.name);
     const done=(db.practiceLogs||[]).filter(p=>p.subject===sub&&p.source===source&&hqNormChapter(p.chapter)===hqNormChapter(focus.name)).reduce((n,p)=>n+(+p.questions||0),0);
     const total=target?Math.max(0,+target.total||0):0;
-    return `<div class="list-item" style="align-items:center"><div style="min-width:0;flex:1"><b>${esc(source)}</b><div class="muted" style="font-size:10px">${total?`${done} / ${total} Q · ${Math.max(0,total-done)} remaining`:`${done} Q logged · total not set`}</div>${total?`<div class="bar" style="margin-top:5px;max-width:220px"><span style="width:${Math.min(100,Math.round(done/Math.max(1,total)*100))}%"></span></div>`:''}</div><button type="button" class="btn secondary mini" onclick='hqAddPracticeLog(${hqArg(sub)},${hqArg(source)},${hqArg(focus.name)},${hqArg(total||"")})'>＋ Log</button></div>`;
+    return `<div class="list-item" style="align-items:center"><div style="min-width:0;flex:1"><b>${esc(source)}</b>${window.igSourceExtra?igSourceExtra(sub,source,focus.name):''}<div class="muted" style="font-size:10px">${total?`${done} / ${total} Q · ${Math.max(0,total-done)} remaining`:`${done} Q logged · total not set`}</div>${total?`<div class="bar" style="margin-top:5px;max-width:220px"><span style="width:${Math.min(100,Math.round(done/Math.max(1,total)*100))}%"></span></div>`:''}</div><button type="button" class="btn secondary mini" onclick='hqAddPracticeLog(${hqArg(sub)},${hqArg(source)},${hqArg(focus.name)},${hqArg(total||"")})'>＋ Log</button></div>`;
   }).join('');
   const sheetRows=sheets.map(sheet=>{
     const atts=(db.quizAttempts||[]).filter(q=>q.sheetId===sheet.id);
@@ -2095,6 +2095,7 @@ function subjects(){
         <span>📁 ${matN}</span>
         <span>☐ ${todoDone}/${todos.length}</span>
       </div>
+        ${window.igCardStats?igCardStats(c,subName,ticks,maxT):''}
       ${c.weakTopics?`<div class="hq-card-weak">⚡ ${esc(String(c.weakTopics).slice(0,48))}</div>`:''}
     </button>`;
   }).join('')}</div>`:'<div class="card"><div class="empty">No chapters match this filter. Load NEET chapters or add one below.</div></div>';
@@ -2180,6 +2181,7 @@ function subjects(){
                 <select name="priority" style="max-width:115px">${(focus.todoPriorities||['Lecture','DPP']).map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select>
                 <button class="btn" type="submit">＋ Add</button>
               </form>
+              <button type="button" class="btn" style="margin-top:8px;width:100%" onclick="igAddMission('${focus.id}')">⚔️ Add to Daily Mission</button>
             </div>
           </div>
           <div>
@@ -6675,7 +6677,7 @@ function practiceLogView(){
       const linkBtn=isQt?`<button type="button" class="btn ghost" style="padding:3px 8px;font-size:10px" onclick="plOpenQt('${esc(p.qtId)}')">${qtRec?'⏱ Open set':'⏱ Timer set'}</button>`:'';
       return `<div class="list-item" style="align-items:flex-start;gap:8px">
         <div style="flex:1;min-width:0"><div><b>${esc(p.chapter||'')}</b> · ${esc(p.source||'')} · ${p.questions||0} Qs${isQt?' <span class="tag">⏱ Timer</span>':''}</div>${noteHTML}</div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="muted" style="font-size:11px">${esc(p.date||'')}</span><span style="display:flex;gap:4px">${linkBtn}<button type="button" class="icon-btn" style="padding:2px 7px;font-size:11px" title="Delete" onclick="plDeleteEntry('${esc(p.id)}')">🗑</button></span></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="muted" style="font-size:11px">${esc(window.igFmt?igFmt(p.date):p.date||'')}</span><span style="display:flex;gap:4px">${linkBtn}<button type="button" class="icon-btn" style="padding:2px 7px;font-size:11px" title="Delete" onclick="plDeleteEntry('${esc(p.id)}')">🗑</button></span></div>
       </div>`;
     };
     return `<div class="stats">
