@@ -88,8 +88,6 @@ const pl=practiceLogView;
 practiceLogView=()=>banner('practice','Practice Log','Har question count hota hai')+pl();
 function place(){
   const view=document.getElementById('view');if(!view)return;
-  const hero=view.querySelector('.hq-hero');
-  if(hero&&!hero.previousElementSibling?.classList.contains('ig-ican'))hero.insertAdjacentHTML('beforebegin','<div class="ig-ican" role="img" aria-label="I can"></div>');
   const ins=view.querySelector('.cal-insights');
   if(ins&&!ins.parentNode.classList.contains('ig-two')){const w=document.createElement('div');w.className='ig-two';ins.before(w);w.appendChild(ins);w.insertAdjacentHTML('beforeend',timesChart())}
   const row=document.getElementById('customMinInput')?.closest('.custom-time-row');
@@ -101,7 +99,9 @@ const st=document.createElement('style');
 st.textContent=`
 .ig-banner{min-height:210px;border-radius:18px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-start;padding:14px 18px;margin-bottom:14px;box-shadow:0 8px 24px #0004}
 .ig-banner h2,.ig-banner p{color:#fff;margin:0;text-shadow:0 2px 8px #000}
-.ig-ican{aspect-ratio:2.1;border-radius:18px;background:url(bg-subject.jpg) center 72%/cover;margin-bottom:12px;box-shadow:0 8px 24px #0004}
+.hq-hero{background:linear-gradient(90deg,#000b,#0002 45%,#0006),url(bg-subject.jpg) center 68%/cover!important}
+.hq-hero *{color:#fff!important;-webkit-text-fill-color:#fff;text-shadow:0 1px 5px #000}
+.hq-hero p{max-width:30ch}
 .ig-done{opacity:.45;filter:grayscale(.7)}
 .hq-card{position:relative;padding-bottom:56px!important}
 .hq-card-meta{display:flex;flex-wrap:wrap;gap:4px}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'igris-neet-v32';
+const CACHE_NAME = 'igris-neet-v33';
 const CORE_ASSETS = [
   './',
   './index.html',
