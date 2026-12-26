@@ -14,10 +14,20 @@ async function exportFull(withFiles){
     Object.keys(localStorage).forEach(k=>{if(/^igris/.test(k)&&!SKIP.test(k))ls[k]=localStorage.getItem(k)});
     let list=[];
     try{list=await files()}catch(_){toast('PDFs read nahi hue, baaki data ka backup ban raha hai')}
-    if(withFiles===undefined)withFiles=!!list.length&&confirm(list.length+' files (PDF/screenshots, '+Math.ceil(list.reduce((s,f)=>s+(f.blob?.size||0),0)/1048576)+' MB) bhi backup me daalein?');
+    if(withFiles===undefined)withFiles=!!list.length&&confirm(list.length+' files (PDF/screenshots, '+Math.ceil(list.reduce((s,f)=>s+(f.blob?.size||f.dataUrl?.length*.75||0),0)/1048576)+' MB) bhi backup me daalein?');
     // built in parts so big files don't become one giant string
     const parts=[JSON.stringify({...data,_igrisExtra:{v:1,ls}}).slice(0,-2),',"files":['];
-    if(withFiles)for(let i=0;i<list.length;i++){const {blob,...meta}=list[i];parts.push((i?',':'')+JSON.stringify({...meta,data:await toURL(blob)}))}
+    const skipped=[];let added=0;
+    // files may be stored as blob (new), dataUrl (old) or raw bytes; one bad file must not stop the backup
+    if(withFiles)for(const {blob,dataUrl,...meta} of list){
+      try{
+        let data=typeof dataUrl==='string'&&dataUrl?dataUrl:'';
+        if(blob instanceof Blob)data=await toURL(blob);
+        else if(!data&&blob&&(blob instanceof ArrayBuffer||ArrayBuffer.isView(blob)))data=await toURL(new Blob([blob],{type:meta.type}));
+        if(!data)throw new Error('empty');
+        parts.push((added++?',':'')+JSON.stringify({...meta,data}));
+      }catch(_){skipped.push(meta.name||meta.id)}
+    }
     parts.push(']}}');
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));
@@ -26,7 +36,8 @@ async function exportFull(withFiles){
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     localStorage.setItem('igris-last-backup',String(Date.now()));
     igrisDismissBar('backup');
-    toast('Backup downloaded ✅');
+    if(skipped.length)alert('Backup ban gaya, par ye '+skipped.length+' file(s) padhi nahi gayi, inhe dobara add karna:\n'+skipped.join('\n'));
+    else toast('Backup downloaded ✅');
   }catch(e){toast('Backup fail: '+(e.message||e))}
 }
 window.igrisExportBackup=()=>exportFull();
