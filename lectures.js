@@ -147,6 +147,8 @@
 
   function matchChapter(lecChapter, chapterName) {
     if (!lecChapter || !chapterName) return false;
+    const known = window.pyqSameChapter ? window.pyqSameChapter(lecChapter, chapterName) : null;
+    if (known !== null) return known;
     const a = normalizeChapterKey(lecChapter);
     const b = normalizeChapterKey(chapterName);
     if (a === b) return true;

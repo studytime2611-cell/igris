@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.27-5'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.27-7'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1872,7 +1872,7 @@ window.generateWeakMissions=()=>{
   if(n)navigate('missions');
 };
 
-function branchOf(c){if(c.branch)return c.branch;const i=NEET_SYLLABUS.Chemistry.findIndex(n=>n.toLowerCase()===c.name.trim().toLowerCase());return i<0||i<8?'Physical':i<12?'Inorganic':'Organic'}
+function branchOf(c){if(c.branch)return c.branch;const i=NEET_SYLLABUS.Chemistry.findIndex(n=>n.toLowerCase()===c.name.trim().toLowerCase());return i<0||i<10?'Physical':i<16?'Inorganic':'Organic'}
 function tabChapters(cfg){return(db.chapters[cfg.sub]||[]).filter(c=>!cfg.branch||branchOf(c)===cfg.branch)}
 function shortDate(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 function getTrackCustom(tab){
@@ -2012,12 +2012,12 @@ function hqSheetBelongsToChapter(sheet, chapterName){
   const sn=hqNormChapter(sheet.chapter), cn=hqNormChapter(chapterName);
   if(sn===cn || hqNormChapter(sheet.book)===cn) return true;
   if(hqNormChapter(sheet.book)===hqNormChapter('Classification and Periodicity') &&
-     (cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity'))) return true;
+     (cn===hqNormChapter('Classification of Elements and Periodicity') || cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity'))) return true;
   const key=String(sheet.dataKey||sheet.id||'').toLowerCase();
   if(key.includes('bio_soa_allen_topic_') || key.includes('bio_soa_allen_all') || key.includes('bio-allen-soa-'))
     return cn===hqNormChapter('Structural Organisation in Animals');
   if(key.includes('chem_periodic_topic_'))
-    return cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity');
+    return cn===hqNormChapter('Classification of Elements and Periodicity') || cn===hqNormChapter('Classification of Elements and Periodicity in Properties') || cn===hqNormChapter('Classification and Periodicity');
   return false;
 }
 function hqPracticeLogSectionHTML(focus, subject){
@@ -2060,6 +2060,7 @@ window.hqAddPracticeLog=(subject,source,chapter,total)=>{
 
 function subjects(){
   title('Subject HQ');
+  chapterMigrate();chapterFixNames();
   try{if(window.IGRIS_LECTURES)IGRIS_LECTURES.ensureLoaded()}catch(_){}
   const cfg=effectiveTrackCfg(trackTab),cols=trackCols(cfg),allList=tabChapters(cfg),doneN=allList.filter(c=>c.done).length;
   const list=strengthFilter==='All'?allList:allList.filter(c=>(c.strength||'Medium')===strengthFilter);
@@ -2204,7 +2205,7 @@ function subjects(){
             </div>
 
                         <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
-            <div class="hq-todos">${pyqTopicsHTML(anSub,focus.name,anBlock?anTopicsHtml:'')}</div>
+            <div class="hq-todos">${pyqTopicsHTML(anSub,focus.name)}</div>
             ${(() => {
               const om = openMistakesForChapter(anSub, focus.name);
               if(!om.length) return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>0</small></div><div class="muted" style="font-size:11px">Is chapter pe open mistake nahi 🎉</div>`;
@@ -2218,7 +2219,7 @@ function subjects(){
           </div>
         </div>
         ${typeof IGRIS_LECTURES!=='undefined'?IGRIS_LECTURES.renderForChapter(subName,focus.name,focus.id):''}
-      <div class="pyq-pair"><div>${window.igTips?igTips(subName):''}</div>${pyqGraphHTML(focus.name)}</div>
+      <div class="pyq-pair"><div>${window.igTips?igTips(subName):''}</div>${pyqGraphHTML(focus.name,anSub)}</div>
       </div>
     </div>`;
   }
@@ -2232,7 +2233,7 @@ function subjects(){
     <div class="hq-circles">
       ${circleProgress(cfg.label, doneN, allList.length, 88)}
       ${circleProgress('Overall', ovDone, ovTotal, 88)}
-      ${circleProgress('Topics', anDone, anTopics, 88)}
+      ${circleProgress('Topics', pyqCount(anSub).d, pyqCount(anSub).t||1, 88)}
     </div>
   </div>
 
@@ -5893,11 +5894,11 @@ function analytics(){
 }
 
 const NEET_SYLLABUS={
-  Physics:['Physics and Measurement','Kinematics','Laws of Motion','Work, Energy and Power','Rotational Motion','Gravitation','Properties of Solids and Liquids','Thermodynamics','Kinetic Theory of Gases','Oscillations and Waves','Electrostatics','Current Electricity','Magnetic Effects of Current and Magnetism','Electromagnetic Induction and Alternating Currents','Electromagnetic Waves','Optics','Dual Nature of Matter and Radiation','Atoms and Nuclei','Electronic Devices','Experimental Skills'],
-  Chemistry:['Some Basic Concepts in Chemistry','Atomic Structure','Chemical Bonding and Molecular Structure','Chemical Thermodynamics','Solutions','Equilibrium','Redox Reactions and Electrochemistry','Chemical Kinetics','Classification of Elements and Periodicity in Properties','p-Block Elements','d- and f-Block Elements','Coordination Compounds','Purification and Characterisation of Organic Compounds','Some Basic Principles of Organic Chemistry','Hydrocarbons','Organic Compounds Containing Halogens','Organic Compounds Containing Oxygen','Organic Compounds Containing Nitrogen','Biomolecules','Principles Related to Practical Chemistry'],
+  Physics:PYQ_NAMES.Physics,
+  Chemistry:PYQ_NAMES.Chemistry,
   Biology:['The Living World','Biological Classification','Plant Kingdom','Animal Kingdom','Morphology of Flowering Plants','Anatomy of Flowering Plants','Floral Families (Malvaceae, Cruciferae, Leguminosae, Compositae, Gramineae)','Animal Tissues','Frog (Morphology and Anatomy)','Cell: The Unit of Life','Biomolecules and Enzymes','Cell Cycle and Cell Division','Photosynthesis in Higher Plants','Respiration in Plants','Plant Growth and Development','Breathing and Exchange of Gases','Body Fluids and Circulation','Excretory Products and Their Elimination','Locomotion and Movement','Neural Control and Coordination','Chemical Coordination and Integration','Sexual Reproduction in Flowering Plants','Human Reproduction','Reproductive Health','Principles of Inheritance and Variation','Molecular Basis of Inheritance','Evolution','Human Health and Disease','Microbes in Human Welfare','Biotechnology: Principles and Processes','Biotechnology and Its Applications','Organisms and Populations','Ecosystem','Biodiversity and Conservation']
 };
-function loadSyllabus(silent){let added=0;for(const sub of Object.keys(NEET_SYLLABUS)){const have=new Set((db.chapters[sub]||[]).map(c=>c.name.trim().toLowerCase()));db.chapters[sub]=db.chapters[sub]||[];for(const [i,name] of NEET_SYLLABUS[sub].entries())if(!have.has(name.toLowerCase())){db.chapters[sub].push({id:crypto.randomUUID(),name,done:false,strength:'Medium',weakTopics:'',...(sub==='Chemistry'?{branch:i<8?'Physical':i<12?'Inorganic':'Organic'}:{})});added++}}db.syllabusLoaded=true;save();if(!silent){render();toast(added?`${added} chapters added.`:'All syllabus chapters already added.')}return added}
+function loadSyllabus(silent){let added=0;for(const sub of Object.keys(NEET_SYLLABUS)){const have=new Set((db.chapters[sub]||[]).map(c=>c.name.trim().toLowerCase()));db.chapters[sub]=db.chapters[sub]||[];for(const [i,name] of NEET_SYLLABUS[sub].entries())if(!have.has(name.toLowerCase())){db.chapters[sub].push({id:crypto.randomUUID(),name,done:false,strength:'Medium',weakTopics:'',...(sub==='Chemistry'?{branch:i<10?'Physical':i<16?'Inorganic':'Organic'}:{})});added++}}db.syllabusLoaded=true;save();if(!silent){render();toast(added?`${added} chapters added.`:'All syllabus chapters already added.')}return added}
 window.loadSyllabus=loadSyllabus;
 
 const TRACK_ORDER=['Physics','Physical','Inorganic','Organic','Biology'];
@@ -7933,6 +7934,7 @@ window.removeItem=(list,id)=>{db[list]=db[list].filter(x=>x.id!==id);save();rend
 
 const exportBtnEl=document.getElementById('exportBtn');
 if(exportBtnEl)exportBtnEl.onclick=()=>igrisExportBackup();
+try{chapterMigrate();chapterFixNames()}catch(e){console.warn('chapter migrate',e)}
 try{
   if(!db.syllabusLoaded&&Object.values(db.chapters||{}).every(a=>!(a&&a.length)))loadSyllabus(true);
 }catch(e){console.warn('syllabus seed',e)}

@@ -10,8 +10,8 @@ const sum=(a,k)=>a.reduce((n,p)=>n+(+p[k]||0),0);
 const acc=a=>{const c=sum(a,'c'),t=c+sum(a,'w');return t?Math.round(c*100/t)+'%':'—'};
 
 window.igCardStats=(c,sub,ticks,max)=>{
-  const td=c.todos||[],total=max+td.length,l=logsOf(sub,c.name);
-  const pct=(c.t||{}).done?100:total?Math.round((ticks+td.filter(t=>t.done).length)*100/total):0;
+  const td=c.todos||[],tp=window.pyqStat?pyqStat(realSub(sub),c):{d:0,t:0},total=max+td.length+tp.t,l=logsOf(sub,c.name);
+  const pct=c.done||(c.t||{}).done?100:total?Math.round((ticks+td.filter(t=>t.done).length+tp.d)*100/total):0;
   return `<span class="ig-chips"><span>${sum(l,'questions')} Qs</span><span>🎯 ${acc(l)}</span></span><span class="ig-ring" style="background:conic-gradient(var(--acc) ${pct*3.6}deg,#8884 0)"><b>${pct}%</b></span>`;
 };
 window.igSourceExtra=(sub,src,ch)=>{
