@@ -1867,3 +1867,11 @@ html.theme-light .lec-title{color:#1E1E1E}
 html.theme-light .lec-player-empty{background:#F5F0EB;border-color:#DACDBD}
 html.theme-dark .lec-section{border-top-color:rgba(var(--ig-acc-rgb),.2)}
 html.theme-dark .lec-tab.active{background:rgb(var(--ig-acc-rgb)/.2);border-color:rgb(var(--ig-acc-rgb)/.5);color:rgb(var(--ig-acc-rgb))}
+
+.pyq-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start;margin:10px 0}.pyq-pair:empty{display:none}
+.pyq-box{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11px;line-height:1.5}.pyq-box h3{margin:0}
+.pyq-years{display:flex;gap:5px;align-items:flex-end;margin:8px 0}.pyq-years div{flex:1;text-align:center;font-size:9px}.pyq-years b{display:block;background:var(--gold);border-radius:3px 3px 0 0}.pyq-years em,.pyq-years span{display:block;font-style:normal}
+.pyq-row{display:grid;grid-template-columns:1.6fr 1fr 20px;gap:6px;align-items:center;margin:3px 0}.pyq-row i{height:6px;background:#8883;border-radius:4px}.pyq-row b{display:block;height:100%;background:var(--gold);border-radius:4px}.pyq-row em{font-style:normal}
+.pyq-warn{color:#c2410c}
+.pl-done{background:#0b0b0b radial-gradient(#c9a86a66 1px,transparent 1.5px) 0 0/5px 5px;color:#f3e2bd;border:1px solid #c9a86a;border-radius:6px;padding:4px 8px;font-size:9px;font-weight:800;letter-spacing:1px}
+.pl-remain-row .btn{justify-self:end}

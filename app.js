@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.27-4'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.27-5'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -2204,7 +2204,7 @@ function subjects(){
             </div>
 
                         <div class="section-head" style="margin:14px 0 8px"><h3>High-yield topics</h3><small>PYQ · ${anBlock?anBlock.n+' signal':'—'}</small></div>
-            <div class="hq-todos">${anTopicsHtml}</div>
+            <div class="hq-todos">${pyqTopicsHTML(anSub,focus.name,anBlock?anTopicsHtml:'')}</div>
             ${(() => {
               const om = openMistakesForChapter(anSub, focus.name);
               if(!om.length) return `<div class="section-head" style="margin:14px 0 8px"><h3>Open mistakes</h3><small>0</small></div><div class="muted" style="font-size:11px">Is chapter pe open mistake nahi 🎉</div>`;
@@ -2218,7 +2218,7 @@ function subjects(){
           </div>
         </div>
         ${typeof IGRIS_LECTURES!=='undefined'?IGRIS_LECTURES.renderForChapter(subName,focus.name,focus.id):''}
-      ${window.igTips?igTips(subName):''}
+      <div class="pyq-pair"><div>${window.igTips?igTips(subName):''}</div>${pyqGraphHTML(focus.name)}</div>
       </div>
     </div>`;
   }
@@ -2393,7 +2393,7 @@ html.theme-dark #qtBox{--qt-fg:#f4f2ff;--qt-in:#15121f;--qt-track:rgba(255,255,2
 const qtEl=id=>document.getElementById(id);
 function qtFmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function qtStats(items){let c=0,w=0,s=0,u=0;(items||[]).forEach(i=>{if(i.st==='c')c++;else if(i.st==='w')w++;else if(i.st==='s')s++;else u++});const a=c+w;return{c,w,s,u,acc:a?Math.round(c/a*100):0,score:c*4-w}}
-function qtSegs(p){let h='';for(let i=0;i<qt.n&&i<300;i++){const it=qt.items[i];const col=it?(QT_ST[it.st]?QT_ST[it.st][2]:'#64748b'):'var(--qt-track)';h+=`<i id="${p}S${i}" style="flex:1;height:8px;border-radius:3px;background:${col}"></i>`}return `<div style="display:flex;gap:2px;margin:12px 0 6px">${h}</div>`}
+function qtSegs(p){let h='';for(let i=qt.start||0;i<qt.n&&i<(qt.start||0)+300;i++){const it=qt.items[i-(qt.start||0)];const col=it?(QT_ST[it.st]?QT_ST[it.st][2]:'#64748b'):'var(--qt-track)';h+=`<i id="${p}S${i}" style="flex:1;height:8px;border-radius:3px;background:${col}"></i>`}return `<div style="display:flex;gap:2px;margin:12px 0 6px">${h}</div>`}
 function qtCardHTML(){return `<div id="qtBox" class="card" style="margin:14px 0 12px;padding:14px;border-style:dashed">${qtInner()}</div>`}
 function qtInner(){
   if(qt.phase==='run')return qtRunHTML('qt',false);
@@ -2587,16 +2587,16 @@ function qtReviewBody(rec){
 function qtReviewPageHTML(){
   const rec=(db.qtSessions||[]).find(r=>r.id===qt.sid);
   if(!rec)return `<p class="muted">Session nahi mila.</p><button type="button" class="btn" onclick="qtNew()">Naya set</button>`;
-  return `<div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:12px">${rec.final?'🔒 Final saved':'✅ Set complete — ab answer key se match karo'}</h3><small>${rec.items.length}/${rec.n} Qs</small></div>
+  return `<div class="section-head" style="margin:0 0 6px"><h3 style="margin:0;font-size:12px">${rec.final?'🔒 Final saved':'✅ Set complete — ab answer key se match karo'}</h3><small>${(rec.start||0)+rec.items.length}/${rec.n} Qs</small></div>
   <div class="field"><label>SHEET NAME</label><input value="${esc(rec.name||'')}" maxlength="80" placeholder="Sheet name" onchange="qtRename('${rec.id}',this.value)"${rec.final?' readonly':''}></div>
-  <div id="qtEntry_${rec.id}">${qtReviewBody(rec)}</div>
+  <div id="qtEntry_${rec.id}">${qtReviewBody(rec)}</div>${pyqContBtn(rec)}
   <div class="actions" style="justify-content:center;margin-top:10px"><button type="button" class="btn" onclick="qtNew()">＋ Naya set</button></div>`;
 }
 function qtHistoryHTML(){
   const list=(db.qtSessions||[]).slice().reverse().slice(0,60);
   if(!list.length)return '<div class="empty">Abhi koi practice set nahi. Pehla set khatam karo, yahan dikhega.</div>';
   return list.map(r=>{const st=qtStats(r.items);return `<details class="group" style="margin-bottom:6px"><summary style="display:flex;justify-content:space-between;gap:8px"><span><b>${r.final?'🔒 ':''}${esc(r.name||'Untitled sheet')}</b><span class="muted" style="font-size:10px;display:block">${esc(r.date)} · ${r.subject?esc(r.subject)+' · ':''}${r.items.length}/${r.n} Qs · ${r.per}s/Q · ${r.mode==='light'?'🌿 Light':'⚡ Strict'}</span></span><span class="tag">${st.c}✅ ${st.w}❌ ${st.s}⏭${st.u?' '+st.u+'⏳':''}</span></summary>
-  <div class="group-body" style="padding-bottom:10px"><div class="field"><label>SHEET NAME</label><input value="${esc(r.name||'')}" maxlength="80" placeholder="Sheet name" onchange="qtRename('${r.id}',this.value)"${r.final?' readonly':''}></div><div id="qtEntry_${r.id}">${qtReviewBody(r)}</div><div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" style="font-size:11px" onclick="qtDelete('${r.id}')">🗑 Delete</button></div></div></details>`}).join('');
+  <div class="group-body" style="padding-bottom:10px">${pyqContBtn(r)}<div class="field"><label>SHEET NAME</label><input value="${esc(r.name||'')}" maxlength="80" placeholder="Sheet name" onchange="qtRename('${r.id}',this.value)"${r.final?' readonly':''}></div><div id="qtEntry_${r.id}">${qtReviewBody(r)}</div><div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" style="font-size:11px" onclick="qtDelete('${r.id}')">🗑 Delete</button></div></div></details>`}).join('');
 }
 function qtFullDoneHTML(){
   const rec=(db.qtSessions||[]).find(r=>r.id===qt.sid);const st=qtStats(rec&&rec.items);
@@ -2650,6 +2650,7 @@ function qtEnd(natural){
   if(!qt.items.length){qt.phase='setup';qtRefresh();return}
   db.qtSessions=Array.isArray(db.qtSessions)?db.qtSessions:[];
   const rec={id:crypto.randomUUID(),date:today(),ts:Date.now(),name:qt.name||'',subject:qt.subject||'Biology',source:qt.source||'',n:qt.n,per:qt.per,mode:qt.mode,startTs:qt.startTs||null,endTs:Date.now(),items:qt.items.map(i=>({...i}))};
+  if(qt.start){rec.start=qt.start;if(qt.contTotal)rec.totalQ=qt.contTotal}
   db.qtSessions.push(rec);qt.sid=rec.id;qt.phase='review';qt.pick='';qt.flag=false;qt.rf='all';
   try{
     const totalSecs=rec.items.reduce((a,i)=>a+(i.secs||0),0);
@@ -2668,6 +2669,7 @@ function qtEnd(natural){
 window.qtMode=m=>{qt.mode=m==='light'?'light':'strict';qtRefresh()};
 window.qtHint=()=>{const n=parseInt((qtEl('qtN')||{}).value,10)||0,p=parseInt((qtEl('qtP')||{}).value,10)||0,h=qtEl('qtHint');if(n>0)qt.n=n;if(p>0)qt.per=p;if(h)h.textContent='Total: '+qtFmt(n*p)};
 window.qtStart=()=>{
+  qt.start=0;
   const n=parseInt((qtEl('qtN')||{}).value,10),p=parseInt((qtEl('qtP')||{}).value,10);
   if(!(n>=1&&n<=300)||!(p>=5&&p<=3600)){toast('Questions 1–300 aur seconds 5–3600 daalo.');return}
   qt.n=n;qt.per=p;qt.name=((qtEl('qtName')||{}).value||qt.name||'').trim().slice(0,80);
@@ -2691,7 +2693,7 @@ window.qtSetFlag=(id,idx)=>{
 window.qtSetTotal=(id,v)=>{
   const rec=(db.qtSessions||[]).find(r=>r.id===id);if(!rec||qtLocked(rec))return;
   const n=parseInt(v,10);
-  if(!(n>=1&&n<=999)||n<rec.items.length){toast('Total questions kam se kam '+rec.items.length+' (attempted) hone chahiye.');qtRedrawEntry(rec);return}
+  if(!(n>=1&&n<=999)||n<(rec.start||0)+rec.items.length){toast('Total questions kam se kam '+rec.items.length+' (attempted) hone chahiye.');qtRedrawEntry(rec);return}
   rec.totalQ=n;qtSyncLog(rec);save();toast('Sheet total '+n+' Qs — progress '+rec.items.length+' / '+n+' ✅');
 };
 window.qtFinal=id=>{
@@ -2733,6 +2735,7 @@ function qtUpsertTarget(d,rec,l){
   const tot=rec.totalQ>0?rec.totalQ:0;
   if(!tot){if(t)d.practiceTargets=d.practiceTargets.filter(x=>x!==t);return}
   const key=practiceLogKey(l.subject,l.source,l.chapter);
+  if(rec.start){const same=d.practiceTargets.filter(x=>x&&practiceLogKey(x.subject,x.source,x.chapter)===key);if(same.length){same.forEach(x=>x.total=tot);return}}
   if(!t){
     const manual=d.practiceTargets.find(x=>x&&!x.qtId&&practiceLogKey(x.subject,x.source,x.chapter)===key);
     if(manual)return;
@@ -6369,6 +6372,7 @@ function getPracticeTarget(subject, source, chapter){
   ) || null;
 }
 function syllabusChaptersFor(subject){
+  const own=(db.chapters[subject]||[]).map(c=>c.name); if(own.length) return own;
   if(typeof NEET_SYLLABUS !== 'undefined' && NEET_SYLLABUS[subject]) return NEET_SYLLABUS[subject];
   return (db.chapters[subject]||[]).map(c=>c.name);
 }
@@ -6611,7 +6615,7 @@ function practiceLogView(){
         </div>
         <div class="form-grid">
           <div class="field"><label>CHAPTER (LIST)</label>
-            <select name="chapter"><option value="">— select or type below —</option>${[...new Set([...chapters,...((practiceLogPrefill&&practiceLogPrefill.subject===subject&&practiceLogPrefill.chapter)?[practiceLogPrefill.chapter]:[])])].map(c=>`<option value="${esc(c)}" ${(practiceLogPrefill&&practiceLogPrefill.subject===subject&&hqNormChapter(c)===hqNormChapter(practiceLogPrefill.chapter))?'selected':''}>${esc(c)}</option>`).join('')}</select>
+            <select name="chapter" onchange="plNewChapter(this)"><option value="">— select or type below —</option>${[...new Set([...chapters,...((practiceLogPrefill&&practiceLogPrefill.subject===subject&&practiceLogPrefill.chapter)?[practiceLogPrefill.chapter]:[])])].map(c=>`<option value="${esc(c)}" ${(practiceLogPrefill&&practiceLogPrefill.subject===subject&&hqNormChapter(c)===hqNormChapter(practiceLogPrefill.chapter))?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new__">＋ New chapter…</option></select>
           </div>
           <div class="field"><label>OR TYPE CHAPTER / TOPIC</label>
             <input name="chapterText" placeholder="e.g. Cell Cycle and Cell Division">
@@ -6654,7 +6658,8 @@ function practiceLogView(){
     return {sub, source, chapter, done, total, remaining: total ? Math.max(0, total - done) : null, pct: total ? Math.min(100, Math.round(done/total*100)) : null};
   }).filter(Boolean).sort((a,b)=> b.done - a.done);
 
-  const remainChart = rows.filter(r=>r.total>0).slice(0,8);
+  const remainChart = rows.filter(r=>r.total>0&&r.done<r.total);
+  const doneSheets = rows.filter(r=>r.total>0&&r.done>=r.total);
   const remainHTML = remainChart.length ? `<div class="card pl-remain-card">
     <div class="section-head" style="margin-top:0"><h3>Sheets remaining</h3><small>TARGET − DONE</small></div>
     <div class="pl-remain-list">${remainChart.map(r=>{
@@ -6662,7 +6667,7 @@ function practiceLogView(){
       return `<div class="pl-remain-row">
         <div class="pl-remain-lab"><b>${esc(r.chapter)}</b><small>${esc(r.source)}</small></div>
         <div class="pl-remain-bar"><i style="width:${pct}%"></i></div>
-        <span class="pl-remain-n">${r.done}/${r.total}</span>
+        <span class="pl-remain-n">${r.done}/${r.total}</span><button type="button" class="btn" style="padding:4px 9px;font-size:10px" onclick='hqAddPracticeLog(${hqArg(r.sub)},${hqArg(r.source)},${hqArg(r.chapter)},${r.total||0})'>＋ Log</button>
       </div>`;
     }).join('')}</div>
   </div>` : '';
@@ -6708,12 +6713,12 @@ function practiceLogView(){
     ${circleProgress('Streak', Math.min(streak,30), 30, 80)}
   </div>
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
-    <button type="button" class="btn pl-add-btn" onclick="showPracticeLogForm=true;render()">＋ Add practice log</button>
+    <button type="button" class="btn pl-add-btn" onclick="practiceLogPrefill=null;showPracticeLogForm=true;render()">＋ Add practice log</button>
   </div>
   ${subTabs}
   ${pcCardHTML()}
   ${weekChart}
-  ${remainHTML}
+  <div class="pyq-pair">${remainHTML}${doneSheets.length?`<div class="card"><div class="section-head" style="margin-top:0"><h3>Sheets completed</h3><small>${doneSheets.length} DONE</small></div>${doneSheets.map(r=>`<div class="list-item"><div><b>${esc(r.chapter)}</b><div class="muted" style="font-size:10px">${esc(r.source)} · ${r.done}/${r.total}</div></div><span class="pl-done">COMPLETED</span></div>`).join('')}</div>`:''}</div>
   <div class="actions" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
     <button type="button" class="btn ${practiceLogFilterSource==='All'?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('All')">All sources</button>
     ${sources.map(s=>`<button type="button" class="btn ${practiceLogFilterSource===s?'':'secondary'}" style="padding:6px 10px;font-size:11px" onclick="setPracticeLogFilterSource('${s.replace(/'/g,"\\\\'")}')">${esc(s)}</button>`).join('')}
@@ -6724,7 +6729,7 @@ function practiceLogView(){
       <div><b>${esc(r.chapter)}</b><div class="muted" style="font-size:10px">${esc(r.source)}</div>
       ${r.total?`<div class="bar" style="margin-top:6px;max-width:220px"><span style="width:${r.pct||0}%"></span></div>`:''}
       </div>
-      <span class="muted">${r.done}${r.total?(' / '+r.total):''} Qs${r.remaining!=null?' · left '+r.remaining:''}</span>
+      <span class="muted">${r.done}${r.total?(' / '+r.total):''} Qs${r.remaining!=null?' · left '+r.remaining:''}</span> <button type="button" class="btn" style="padding:4px 9px;font-size:10px" onclick='hqAddPracticeLog(${hqArg(r.sub)},${hqArg(r.source)},${hqArg(r.chapter)},${r.total||0})'>＋ Log</button>
     </div>`).join(''):'<div class="empty">Abhi progress nahi — ＋ Add practice log se pehli entry daalo.</div>'}
   </div>
   ${formModal}`;
