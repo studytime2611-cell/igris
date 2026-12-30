@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.27-7'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.30-1'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1492,13 +1492,12 @@ function dashboard(){
         </div>
       </div>
       ${quickLogHTML()}
-      ${camStudyDashHTML()}
+      ${qsCardHTML()}
     </div>
   </div>
   <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • deeper shade = more hours (5h · 10h marks)</small></div>
   <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
-  <div class="section-head"><h2>Cam Study — last 7 days</h2><small>CAMERA SESSIONS ONLY · minutes</small></div>
-  <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>camStudyMinsOn(k)))}</div>
+  ${testCalHTML()}
   <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
   <div class="card" style="margin-bottom:14px">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
   ${revRadarRowHTML()}
@@ -2219,7 +2218,7 @@ function subjects(){
           </div>
         </div>
         ${typeof IGRIS_LECTURES!=='undefined'?IGRIS_LECTURES.renderForChapter(subName,focus.name,focus.id):''}
-      <div class="pyq-pair"><div>${window.igTips?igTips(subName):''}</div>${pyqGraphHTML(focus.name,anSub)}</div>
+      <div class="pyq-pair"><div>${window.igTips?igTips(subName):''}${hqRevHTML(anSub,focus.name)}</div>${pyqGraphHTML(focus.name,anSub)}</div>
       </div>
     </div>`;
   }
@@ -4808,7 +4807,7 @@ function mistakeItemHTML(m){
             <div style="${isWrongMcq?'color:#fecaca;font-weight:600':''}">${esc((window.igSheet?igSheet(m):'')+(m.error||''))}</div>
             ${m.fix?`<div style="color:#86efac;margin-top:5px"><b>True Answer / Fix:</b> ${esc(m.fix)}</div>`:''}
             <div class="actions" style="margin-top:8px">
-              ${!m.closed?`<button type="button" class="btn" style="padding:6px 10px" onclick="focusMistakeRetest('${m.id}')">↺ Fix loop</button>`:''}
+              ${!m.closed?`<button type="button" class="btn" style="padding:6px 10px" onclick="focusMistakeRetest('${m.id}')">↺ Fix loop</button>`:''}${qtLinkBtn(m)}
               <button type="button" class="btn ${m.closed?'ghost':'secondary'}" style="padding:6px 10px" onclick="toggleMistake('${m.id}')">${m.closed?'↺ Reopen':'✓ Mark fixed'}</button>
               ${m.fileId?`<button type="button" class="btn ghost" style="padding:6px 10px" onclick="previewFile('${m.fileId}')">📎 View ${m.fileType==='application/pdf'?'PDF':'Screenshot'}</button>`:''}
             </div>
@@ -4821,7 +4820,7 @@ function retestListHTML(list){
   list.slice().reverse().forEach(m=>{const ch=String(m.chapter||'General').trim()||'General';const k='rt|'+(m.subject||'')+'|'+ch.toLowerCase();(g[k]=g[k]||{key:k,subject:m.subject||'',chapter:ch,list:[]}).list.push(m)});
   const arr=Object.values(g).sort((a,b)=>b.list.length-a.list.length||a.chapter.localeCompare(b.chapter));
   return `<div class="muted" style="font-size:10px;margin-bottom:8px">${list.length} open • ${arr.length} chapters (chapter pe tap karke kholo)</div><div class="rt-scroll">`
-    +arr.map(x=>`<details class="group" data-key="${esc(x.key)}" ${mistakeOpenGroups.has(x.key)?'open':''} ontoggle="toggleMistakeGroup(this)"><summary><span><b>📂 ${esc(x.chapter)}</b> <span class="muted" style="font-size:10px">${esc(x.subject)}</span></span><span class="tag">${x.list.length} open</span></summary><div class="group-body">${x.list.map(m=>`<div class="list-item rt-row"><div class="rt-txt" title="tap = poora text" onclick="this.classList.toggle('open')">${esc(String(m.error||'').replace(/^Wrong MCQ\s*/i,''))}</div><div class="rt-act"><span class="tag">${esc(m.type||'Untagged')}</span><button type="button" class="btn secondary" style="padding:4px 9px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button></div></div>`).join('')}</div></details>`).join('')+'</div>';
+    +arr.map(x=>`<details class="group" data-key="${esc(x.key)}" ${mistakeOpenGroups.has(x.key)?'open':''} ontoggle="toggleMistakeGroup(this)"><summary><span><b>📂 ${esc(x.chapter)}</b> <span class="muted" style="font-size:10px">${esc(x.subject)}</span></span><span class="tag">${x.list.length} open</span></summary><div class="group-body">${x.list.map(m=>`<div class="list-item rt-row"><div class="rt-txt" title="tap = poora text" onclick="this.classList.toggle('open')">${esc(String(m.error||'').replace(/^Wrong MCQ\s*/i,''))}</div><div class="rt-act"><span class="tag">${esc(m.type||'Untagged')}</span><button type="button" class="btn secondary" style="padding:4px 9px;font-size:10px" onclick="focusMistakeRetest('${m.id}')">Fix</button>${qtLinkBtn(m)}</div></div>`).join('')}</div></details>`).join('')+'</div>';
 }
 function mistakeGroupsHTML(ml){
   const g={};
@@ -5076,18 +5075,18 @@ function dueRevisionsList(){
 
 window.deleteRevision=id=>{
   const r=db.revisions.find(x=>x.id===id);if(!r)return;
-  if(!confirm('Ye revision entry remove karni hai?\n"'+(r.chapter||'')+'" — iske due dates bhi hat jayenge.'))return;
+  igAsk('"'+(r.chapter||'')+'" ki revision entry aur iski due dates hat jayengi.',()=>{
   db.revisions=db.revisions.filter(x=>x.id!==id);
-  save();render();toast('Revision entry removed 🗑');
+  save();render();toast('Revision entry removed 🗑');});
 };
 window.deleteChapterRev=btn=>{
   const sub=btn.dataset.sub,ch=btn.dataset.ch,d=btn.dataset.d,k=(btn.dataset.k||'').replace(/^Revision\s*/,'');
-  if(!confirm('Ye revision entry remove karni hai?\n"'+ch+'"'))return;
+  igAsk('"'+ch+'" ki '+btn.dataset.k+' entry hat jayegi.',()=>{
   const arr=(db.chapters&&db.chapters[sub])||[];
   const c=arr.find(x=>x.name===ch&&x.t&&x.t['r'+k]===d);
   if(!c){toast('Entry nahi mili.');return}
   delete c.t['r'+k];
-  save();render();toast('Revision entry removed 🗑');
+  save();render();toast('Revision entry removed 🗑');});
 };
 window.markRevisionDone=id=>{
   const r=db.revisions.find(x=>x.id===id);
@@ -5197,12 +5196,7 @@ function revision(){
   </div>
   <div class="card">
     <div class="section-head" style="margin-top:0"><h3>Revision history</h3><small>LATEST</small></div>
-    ${hist.length?hist.slice(0,40).map(r=>{
-      const rec=r.id?db.revisions.find(x=>x.id===r.id):db.revisions.find(x=>x.chapter===r.chapter&&x.date===r.date);
-      const p=rec?revisionPending(rec):null;
-      const isRed=p&&p.state==='red';
-      return `<div class="list-item" style="align-items:flex-start"><div><b>${esc(r.chapter)}</b> ${isRed?'<span class="tag red">RED</span>':''}<div class="muted" style="margin:3px 0 5px">${esc(r.subject)} • ${esc(r.kind)}</div>${rec?revChipsHTML(rec):''}</div><span class="muted">${shortDate(r.date)}</span></div>`;
-    }).join(''):'<div class="empty">No revision history yet.</div>'}
+    ${hist.length?hist.slice(0,40).map(revItemHTML).join(''):'<div class="empty">No revision history yet.</div>'}
   </div>
   ${formModal}`;
 }
@@ -6887,7 +6881,7 @@ window.calOpenDayModal=iso=>{
   d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="calCloseDayModal()">×</button></div>
   <div class="cal-modal-stats"><div><small>STUDY</small><b>${calFmtMins(s.mins)}</b></div><div><small>QS</small><b>${s.qs}</b></div><div><small>MISSIONS</small><b>${s.done}/${s.total}</b></div><div><small>SESSIONS</small><b>${s.sessions}</b></div></div>
   ${timeline}
-  <div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div>${pcDayQs(iso)?`<div class="actions" style="justify-content:center"><button type="button" class="btn secondary mini" onclick="calCloseDayModal();pcOpenDay('${iso}')">🎯 Practice detail (${pcDayQs(iso)} Qs)</button></div>`:''}</div>`;
+  ${calMissionMini(iso)}<div class="cal-modal-sec"><h4>Schedule</h4>${evHTML}</div><div class="cal-modal-sec"><h4>Study sessions</h4>${sesHTML}</div>${pcDayQs(iso)?`<div class="actions" style="justify-content:center"><button type="button" class="btn secondary mini" onclick="calCloseDayModal();pcOpenDay('${iso}')">🎯 Practice detail (${pcDayQs(iso)} Qs)</button></div>`:''}</div>`;
   document.body.appendChild(d);
 };
 
@@ -9208,3 +9202,48 @@ render = function(){
     }
   }catch(_){}
 })();
+
+/* ===== v2026.12.30 : revision ticks, total Qs, test calendar ===== */
+var tcCur=null, rvOpen=new Set();
+function igPop(html){igPopClose();const d=document.createElement('div');d.id='igPop';d.className='ig-modal';d.onclick=e=>{if(e.target===d)igPopClose()};d.innerHTML=`<div class="ig-modal-card" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(d)}
+window.igPopClose=()=>{const m=document.getElementById('igPop');if(m)m.remove()};
+function igAsk(msg,yes){igPop(`<h3>♦ Are you sure?</h3><p style="font-size:13px">${esc(msg)}</p><div class="actions" style="justify-content:flex-end"><button type="button" class="btn ghost" onclick="igPopClose()">Cancel</button><button type="button" class="btn" id="igYes">Haan, delete</button></div>`);document.getElementById('igYes').onclick=()=>{igPopClose();yes()}}
+function revTicksHTML(r){const d=revisionScheduleDates(r),ms=r.milestones||{},p=revisionPending(r);
+  return REV_STEPS.map(([k,l,g],i)=>{const done=ms[k],next=p&&p.key===k,date=d['d'+g];
+    const st=done?'Done '+shortDate(done):next&&p.state==='red'?'Missed · due '+shortDate(date):next&&p.state==='today'?'Aaj due':'Upcoming '+shortDate(date);
+    return `<label class="rv-tick ${done?'ok':next&&p.state==='red'?'late':''}"><input type="checkbox" ${done?'checked disabled':next?'':'disabled'} onchange="this.checked=false;markRevisionDone('${r.id}')"><b>${['1st','2nd','3rd'][i]} revision</b><span>${st}</span></label>`}).join('')}
+window.rvToggle=el=>{el.open?rvOpen.add(el.dataset.k):rvOpen.delete(el.dataset.k)};
+function revItemHTML(r){const rec=r.id&&db.revisions.find(x=>x.id===r.id);
+  if(!rec)return `<div class="rv-item rv-flat"><label class="rv-tick ok"><input type="checkbox" checked disabled><b>${esc(r.chapter)}</b><span>${esc(r.kind)} · ${shortDate(r.date)}</span></label><button type="button" class="icon-btn" aria-label="Delete" data-sub="${esc(r.subject)}" data-ch="${esc(r.chapter)}" data-d="${esc(r.date)}" data-k="${esc(r.kind)}" onclick="deleteChapterRev(this)">🗑</button></div>`;
+  const p=revisionPending(rec),n=REV_STEPS.filter(s=>(rec.milestones||{})[s[0]]).length;
+  return `<details class="group rv-item" data-k="${rec.id}" ${rvOpen.has(rec.id)?'open':''} ontoggle="rvToggle(this)"><summary><span><b>${esc(r.chapter)}</b><small class="muted">${esc(r.subject)} · ${esc(r.kind||'')} · ${shortDate(r.date)}</small></span><span class="tag ${p&&p.state==='red'?'red':n===3?'green':''}">${n}/3</span></summary><div class="group-body">${revTicksHTML(rec)}<button type="button" class="btn ghost mini" onclick="deleteRevision('${rec.id}')">🗑 Delete</button></div></details>`}
+function hqRevHTML(sub,name){const list=allRevs().filter(r=>r.subject===sub&&igrisSameChapter(r.chapter,name));
+  return `<div class="card" style="margin-top:12px"><h3 style="margin-top:0">↻ Revision log</h3><div class="actions" style="gap:8px;margin-bottom:8px"><select id="hqRevKind" style="flex:1">${['Full chapter','Short notes','NCERT','Active recall','Questions / PYQs'].map(x=>`<option>${x}</option>`).join('')}</select><button type="button" class="btn" data-sub="${esc(sub)}" data-ch="${esc(name)}" onclick="hqLogRev(this)">＋ Log revision</button></div>${list.length?list.map(revItemHTML).join(''):'<div class="muted" style="font-size:11px">Is chapter ka abhi koi revision log nahi.</div>'}</div>`}
+window.hqLogRev=b=>{const d=today(),id=crypto.randomUUID();db.revisions.push({id,date:d,r3:addDays(d,3),r7:addDays(d,7),r21:addDays(d,21),chapter:b.dataset.ch,subject:b.dataset.sub,kind:document.getElementById('hqRevKind').value});rvOpen.add(id);save();render();toast('Revision logged (+3d / +7d / +21d).')};
+function qtLinkBtn(m){const r=m.qtKey&&(db.qtSessions||[]).find(x=>m.qtKey.startsWith(x.id+':'));return r?`<button type="button" class="btn ghost" style="padding:4px 9px;font-size:10px" onclick="igOpenSet('${r.id}')">⏱ Timer set</button>`:''}
+window.igOpenSet=id=>{const r=(db.qtSessions||[]).find(x=>x.id===id);if(!r)return;qt.rf='w';igPop(`<div style="display:flex;justify-content:space-between;gap:8px"><h3>⏱ ${esc(r.name||'Practice set')}</h3><button type="button" class="icon-btn" onclick="igPopClose();render()">×</button></div><div id="qtEntry_${r.id}">${qtReviewBody(r)}</div>`)};
+function qsByDate(){const m={},add=(d,n)=>{if(d&&+n>0)m[d]=(m[d]||0)+ +n};(db.sessions||[]).forEach(x=>add(x.date,x.questions));(db.quizAttempts||[]).forEach(x=>add(x.date,x.total));(db.practiceLogs||[]).forEach(x=>add(x.date,x.questions));return m}
+function qsCardHTML(){const m=qsByDate(),sum=a=>a.reduce((x,k)=>x+(m[k]||0),0);
+  return `<div class="card qs-card" style="margin-bottom:14px"><h3 style="margin-top:0">♦ Total questions practiced</h3><div class="qs-big">${sum(Object.keys(m)).toLocaleString('en-IN')}</div><div class="muted" style="font-size:11px">Aaj ${m[today()]||0} · Last 7 days ${sum(dayKeys(7))}</div></div>`}
+function testCalHTML(){const c=tcCur||(tcCur=new Date(today()+'T12:00:00')),y=c.getFullYear(),mo=c.getMonth(),qs=qsByDate(),up=db.upcomingTests||[],tests=db.tests||[];
+  const last=tests.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).pop(),next=up.filter(t=>t.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  let cells='<i></i>'.repeat(new Date(y,mo,1).getDay());
+  for(let d=1,n=new Date(y,mo+1,0).getDate();d<=n;d++){const iso=calISO(y,mo,d),u=up.find(t=>t.date===iso),s=tests.filter(t=>t.date===iso).pop();
+    cells+=`<button type="button" class="tc-day${u?' has':''}${iso===today()?' now':''}" onclick="tcDay('${iso}')"><b>${d}</b>${u?`<em>📝 ${esc(u.name)}</em>`:''}${s?`<em class="sc">🏆 ${esc(s.score)}</em>`:''}${qs[iso]?`<small>${qs[iso]} Q</small>`:''}</button>`}
+  return `<div id="tcCard"><div class="section-head"><h2>Test Calendar</h2><small>Tests, score aur questions</small></div><div class="card tc-card"><div class="tc-bar"><button type="button" class="icon-btn" aria-label="Previous month" onclick="tcShift(-1)">‹</button><b>${calMonthLabel(c)}</b><button type="button" class="icon-btn" aria-label="Next month" onclick="tcShift(1)">›</button><button type="button" class="btn mini" onclick="tcDay('${today()}')">＋ Add test</button></div>
+  <div class="muted" style="font-size:11px;margin-bottom:8px">Last score: <b>${last?esc(last.score)+' ('+esc(last.name)+')':'—'}</b> · Next test: <b>${next?esc(next.name)+', '+shortDate(next.date):'—'}</b></div>
+  <div class="tc-grid">${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}${cells}</div></div></div>`}
+function tcRedraw(){const e=document.getElementById('tcCard');if(e)e.outerHTML=testCalHTML()}
+window.tcShift=n=>{tcCur=new Date(tcCur.getFullYear(),tcCur.getMonth()+n,1,12);tcRedraw()};
+window.tcDay=iso=>{const up=(db.upcomingTests||[]).filter(t=>t.date===iso),done=(db.tests||[]).filter(t=>t.date===iso);
+  igPop(`<div style="display:flex;justify-content:space-between"><h3>${esc(dateText(iso))}</h3><button type="button" class="icon-btn" onclick="igPopClose()">×</button></div><p class="muted" style="font-size:12px">${qsByDate()[iso]||0} questions practiced</p>
+  ${done.map(t=>`<div class="list-item"><b>${esc(t.name)}</b><span class="tag green">${esc(t.score)}</span></div>`).join('')}
+  ${up.map(t=>`<div class="list-item"><div><b>📝 ${esc(t.name)}</b><div class="muted">${esc(t.time||'')} ${esc(t.syllabus||'')}</div></div><span>${t.fileId?`<button type="button" class="btn ghost mini" onclick="igPopClose();previewFile('${t.fileId}')">📎 View</button>`:''}<button type="button" class="icon-btn" aria-label="Delete test" onclick="igPopClose();deleteUpcomingTest('${t.id}')">🗑</button></span></div>`).join('')}
+  <form class="tc-form" onsubmit="tcAdd(event)"><b>Upcoming test add karo</b><input name="name" required placeholder="Test ka naam"><input name="date" type="date" required min="${today()}" value="${iso<today()?today():iso}"><input name="time" type="time"><input name="syllabus" placeholder="Syllabus"><label>Screenshot / PDF <input name="file" type="file" accept="image/*,application/pdf"></label><button class="btn">Save test</button></form>`)};
+window.tcAdd=async e=>{e.preventDefault();const f=e.target,q=n=>f.querySelector(`[name=${n}]`),file=q('file').files[0],btn=f.querySelector('button');btn.disabled=true;let meta=null;
+  if(file){try{meta=await storeFile(file)}catch(_){toast('File save nahi hui, bina file ke save kar raha hoon.')}}
+  db.upcomingTests=db.upcomingTests||[];
+  const rec={id:crypto.randomUUID(),name:q('name').value.trim(),date:q('date').value,time:q('time').value||'',syllabus:q('syllabus').value.trim(),...(meta?{fileId:meta.id,fileName:meta.name,fileType:meta.type}:{})};
+  rec.notified=igrisPassedTestStages(rec);db.upcomingTests.push(rec);save();igPopClose();render();toast('Upcoming test added ✅')};
+function calMissionMini(iso){if(iso<today())return '';
+  return `<details class="group"><summary><b>＋ Mission</b></summary><form class="tc-form" onsubmit="saveCalendarMission(event);calCloseDayModal()"><input name="text" required maxlength="120" placeholder="Mission likho"><input type="hidden" name="date" value="${iso}"><select name="subject">${['Physics','Chemistry','Biology','General'].map(x=>`<option>${x}</option>`).join('')}</select><select name="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button class="btn">Add mission</button></form></details>`}
