@@ -16,6 +16,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261230a'+window.__ig
   <link rel="stylesheet" href="camstudy.css?v=20261213c">
   <link rel="stylesheet" href="journal.css?v=20261222a">
   <link rel="stylesheet" href="theme-dark.css?v=20261221i">
+  <link rel="stylesheet" href="habits.css?v=2">
 </head>
 <body>
 <div class="top-live-banner" id="topFocusBanner" hidden>
@@ -45,6 +46,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261230a'+window.__ig
     <div class="brand"><div class="brand-mark" title="IGRIS">⚔</div><div><b>IGRIS 💙</b><small>NEET COMMAND CENTER</small></div></div>
     <div class="side-label">COMMAND</div>
     <button class="nav active" data-view="dashboard">⌂ <span>Dashboard</span></button>
+    <button class="nav" data-view="habits">🌱 <span>Habit Tracker</span></button>
     <button class="nav" data-view="missions">⚔ <span>Daily Missions</span></button>
     <button class="nav" data-view="calendar">▦ <span>Study Calendar</span></button>
     <button class="nav" data-view="subjects">▤ <span>Subject HQ</span></button>
@@ -100,7 +102,7 @@ document.write('<link rel="stylesheet" href="styles.css?v=20261230a'+window.__ig
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 <script>
-['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','lectures.js?v=20261230a','pyq.js?v=20261230a','app.js?v=20261230a','backup.js?v=20261227d','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','upgrade.js?v=20261230a','ncert-img-1.js?v=20261223a','ncert-ch1-bio.js?v=20261223f','ncert-ch1.js?v=20261223a','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-img-12.js?v=20261223d','ncert-img-10.js?v=20261219a','ncert-img-4-bio.js?v=20261223b','ncert-img-5.js?v=20261221a','ncert-img-8.js?v=20261221a','ncert-img-4-phy.js?v=20261223c','ncert-img-5-phy.js?v=20261221b','ncert-img-chem4.js?v=20261223a','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert-ch12.js?v=20261223d','ncert-img-13.js?v=20261223a','ncert-ch13.js?v=20261223a','ncert-ch10.js?v=20261219a','ncert-ch4-bio.js?v=20261223b','ncert-ch5.js?v=20261221a','ncert-ch8.js?v=20261221a','ncert-ch4-phy.js?v=20261223c','ncert-ch5-phy.js?v=20261221b','ncert-chem4.js?v=20261223a','ncert-img-6.js?v=20261226a','ncert-img-c11-5.js?v=20261226a','ncert-c11-ch5.js?v=20261226a','ncert-ch6.js?v=20261226a','ncert-img-2.js?v=20261229a','ncert-ch2.js?v=20261229a','ncert.js?v=20261223f','journal.js?v=20261222a','theme-dark.js?v=20261221i'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
+['practice-sheets-data.js?v=20261128a','practice-sheets-soa-data.js?v=20261208a','practice-sheets-body-fluids-data.js?v=20261218c','practice-sheets-ncert-w2w-body-fluids-data.js?v=20261218c','lectures.js?v=20261230a','pyq.js?v=20261230a','app.js?v=20261230a','backup.js?v=20261227d','camstudy.js?v=20261213c','music.js?v=20261213c','guide-content-a.js?v=20261216c','guide-content-b.js?v=20261216c','guide.js?v=20261216c','upgrade.js?v=20261230a','habits.js?v=2','ncert-img-1.js?v=20261223a','ncert-ch1-bio.js?v=20261223f','ncert-ch1.js?v=20261223a','ncert-img-17.js?v=20261218a','ncert-img-15.js?v=20261218b','ncert-img-12.js?v=20261223d','ncert-img-10.js?v=20261219a','ncert-img-4-bio.js?v=20261223b','ncert-img-5.js?v=20261221a','ncert-img-8.js?v=20261221a','ncert-img-4-phy.js?v=20261223c','ncert-img-5-phy.js?v=20261221b','ncert-img-chem4.js?v=20261223a','ncert-ch17.js?v=20261218a','ncert-ch15.js?v=20261218b','ncert-ch12.js?v=20261223d','ncert-img-13.js?v=20261223a','ncert-ch13.js?v=20261223a','ncert-ch10.js?v=20261219a','ncert-ch4-bio.js?v=20261223b','ncert-ch5.js?v=20261221a','ncert-ch8.js?v=20261221a','ncert-ch4-phy.js?v=20261223c','ncert-ch5-phy.js?v=20261221b','ncert-chem4.js?v=20261223a','ncert-img-6.js?v=20261226a','ncert-img-c11-5.js?v=20261226a','ncert-c11-ch5.js?v=20261226a','ncert-ch6.js?v=20261226a','ncert-img-2.js?v=20261229a','ncert-ch2.js?v=20261229a','ncert.js?v=20261223f','journal.js?v=20261222a','theme-dark.js?v=20261221i'].forEach(function(s){document.write('<script src="'+s+window.__igBust()+'"><\/script>')});
 </script>
   <script>
 if ('serviceWorker' in navigator) {
