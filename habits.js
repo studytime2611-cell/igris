@@ -64,7 +64,7 @@ function card(h,index=0){
   <div class="hb-card-title-row"><h3>${esc(h.name)}</h3><span class="hb-card-streak" title="Current / best streak">🔥 ${x.cur}<small> / ${x.best}</small></span></div>
   <div class="hb-card-meta">
     <span>◈ ${esc(h.cat||'Study')}</span>
-    ${p.per?`<span>${p.times}× / ${esc(p.per)}</span>`:`<span>${(p.days||[]).length} days / week</span>`}
+    ${p.per?`<span>${p.times} times / ${p.per==='week'?'week':'month'}</span>`:`<span>${(p.days||[]).length} selected days / week</span>`}
     <span>Since ${esc(h.start)}</span>
   </div>
   ${h.cue?`<div class="hb-card-cue"><b>TRIGGER / CUE</b><span>🎯 ${esc(h.cue)}</span></div>`:''}
@@ -76,14 +76,15 @@ function card(h,index=0){
     ?`<button data-a="restore">Restore</button><button data-a="del">Delete</button>`
     :`<button data-a="done" class="hb-main">${s==='done'?'✓ Done · Undo':'✓ Mark done'}</button><button data-a="log">Log</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`}
   </div>
-  ${h.arch?'':insight(h)}
+  ${insight(h)}
   </article>`;
 }
 function yearHeat(list,t){
   let cells='<i></i>'.repeat(P(year+'-01-01').getDay());
   for(let k=year+'-01-01';k.startsWith(String(year));k=add(k,1)){
-    const a=list.map(h=>st(h,k)),done=a.filter(s=>s==='done').length,tot=a.filter(s=>['done','part','miss','pending'].includes(s)).length;
-    const c=k>t?'future':done?'l'+Math.ceil(done/tot*4):a.includes('part')?'l1':a.includes('miss')?'miss':a.includes('skip')?'skip':'off';
+    const a=list.map(h=>st(h,k)),done=a.filter(s=>s==='done').length,part=a.filter(s=>s==='part').length,miss=a.filter(s=>s==='miss').length,skip=a.filter(s=>s==='skip').length,tot=done+part+miss;
+    const level=tot?Math.max(1,Math.min(4,Math.ceil((done+part*.5)/tot*4))):0;
+    const c=k>t?'future':done||part?(level?'l'+level:'off'):miss?'miss':skip?'skip':'off';
     cells+=`<button class="hb-c ${c}" data-d="${k}" title="${k}: ${done}/${tot} done" aria-label="${k}: ${done} of ${tot} done"></button>`;
   }
   return cells;
@@ -125,6 +126,7 @@ function view(){
     ${ranked.length?`<p style="margin-top:12px">Sabse consistent: <b>${esc(ranked[0].h.name)}</b> (${ranked[0].r.rate}%)${ranked.length>1?` · Dhyan chahiye: <b>${esc(ranked.at(-1).h.name)}</b> (${ranked.at(-1).r.rate}%)`:''}</p>`:''}
   </div>
   ${all.some(h=>h.arch)?`<details class="card"><summary>Archived habits</summary>${all.filter(h=>h.arch).map(card).join('')}</details>`:''}
+  <section class="card hb-consistency"><div class="hb-section-head"><h3>📈 Consistency graph · ${year}</h3><small>Monthly completion trend</small></div><div class="hb-consistency-grid">${months}</div><p>Monthly score recorded from scheduled/logged activity.</p></section>
   <details class="card hb-how" ${all.length?'':'open'}>
     <summary>✦ How habits work</summary>
     <div class="hb-how-grid">
@@ -151,8 +153,9 @@ function form(h){
     f('name','Habit name',h?.name,'required placeholder="e.g. NCERT Biology 20 Qs"')+
     f('icon','Icon (emoji)',h?.icon||'🌱','placeholder="🌱"')+
     `<label>Category<select name="cat">${[...new Set([...cats(),h?.cat||cats()[0]])].map(c=>`<option ${c===h?.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`+
-    `<label>Frequency<select name="per"><option value="">Selected days</option>${['week','month'].map(x=>`<option value="${x}" ${p.per===x?'selected':''}>X times per ${x}</option>`).join('')}</select></label>`+
-    f('times','X (week/month)',p.times||3,'type="number" min="1" max="31"')+
+    `<label>How often? (Frequency)<select name="per"><option value="">Choose specific weekdays</option>${['week','month'].map(x=>`<option value="${x}" ${p.per===x?'selected':''}>Any days in a ${x}</option>`).join('')}</select><small>Week = Monday–Sunday ke beech jitni baar. Month = ek calendar month ke andar jitni baar.</small></label>`+
+    f('times','Kitni baar? (week/month)',p.times||3,'type="number" min="1" max="31"')+
+    `<small class="hb-form-help">Target = har baar ka goal (jaise 20 questions). Selected weekdays = kin dino karna hai. Minimum version = busy day par chhota fallback. Cue = kis kaam ke baad habit shuru hogi.</small>`+
     `<label><input type="checkbox" name="remind" ${h?.remind?'checked':''}> Reminder at preferred time (app khula ho tab)</label>`+
     f('cue','Cue / trigger',h?.cue,'placeholder="Lecture ke baad · subah 7 baje"')+
     f('min','Minimum version',h?.min,'placeholder="Sirf 5 Qs / 2 min"')+
@@ -181,9 +184,17 @@ function log(h,k){
   });
 }
 function day(k){
-  const list=H().filter(h=>st(h,k)!=='off'||(plan(h,k).per&&active(h,k)));
-  dlg.innerHTML=`<h3 style="padding:16px 16px 0">${k}</h3><div style="padding:8px 16px 16px">${list.map(h=>`<button data-l="${h.id}">${esc(h.name)}: ${st(h,k)}${L(h.id)[k]?.note?' · '+esc(L(h.id)[k].note):''}</button>`).join('')||'<p>Is din kuch scheduled nahi.</p>'}<button data-l="">Close</button></div>`;
-  dlg.onclose=null;dlg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;dlg.close();dlg.onclick=null;const h=H().find(x=>x.id===b.dataset.l);if(h)log(h,k)};dlg.showModal();
+  const list=H().filter(h=>active(h,k)&&(st(h,k)!=='off'||(plan(h,k).per&&active(h,k)))||h.arch&&h.arch===k);
+  const detail=h=>{
+    const p=plan(h,k),r=L(h.id)[k]||{},status=st(h,k);
+    return `<section class="hb-day-detail"><div class="hb-day-head"><b>${esc(h.icon||'✦')} ${esc(h.name)}</b><span class="hb-card-badge">${esc(statusLabel[status]||status)}</span></div>
+    <p><b>Category:</b> ${esc(h.cat||'Study')} · <b>Target:</b> ${p.target} · <b>Frequency:</b> ${p.per?`${p.times} times per ${p.per}`:(p.days||[]).map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ')}</p>
+    <p><b>Cue:</b> ${esc(h.cue||'Not set')} · <b>Minimum:</b> ${esc(h.min||'Not set')} · <b>Preferred time:</b> ${esc(h.time||'Not set')}</p>
+    <p><b>Progress:</b> ${r.q??0}/${p.target} · <b>Note:</b> ${esc(r.note||'No note')} · <b>Started:</b> ${h.start}${h.end?' · End: '+h.end:''}${h.arch?' · Archived: '+h.arch:''}</p>
+    <button data-l="${h.id}">Edit this date's log</button>${insight(h)}</section>`;
+  };
+  dlg.innerHTML=`<div style="padding:16px;max-height:82vh;overflow:auto"><h3>Habit details · ${k}</h3>${list.map(detail).join('')||'<p>Is din koi habit scheduled/logged nahi.</p>'}<button data-l="">Close</button></div>`;
+  dlg.onclose=null;dlg.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const id=b.dataset.l;dlg.close();dlg.onclick=null;const h=H().find(x=>x.id===id);if(h)log(h,k)};dlg.showModal();
 }
 const cats=()=>db.habitCats||['Study & Learning','Personal Development','Fitness & Movement','Mindfulness','Daily Routine','Productivity'];
 function editCats(){

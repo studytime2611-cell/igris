@@ -335,3 +335,17 @@ html[data-theme*="dark"] .hb-card{
 }
 @media(max-width:420px){.hb-hero{min-height:180px;padding:16px}.hb-card{padding:13px}.hb-card .hb-row{gap:5px}.hb-card .hb-row button{font-size:9px;padding:6px 7px}.hb-card-meta{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.hb-card,.hb-card:hover{transition:none;transform:none}}
+
+/* Requested Habit Tracker detail/form clarity and consistency trend graph */
+.hb-dlg .hb-form-help{display:block;padding:10px 12px;border:1px solid rgba(139,124,246,.22);border-radius:10px;background:rgba(139,124,246,.07);font-size:12px;line-height:1.55;color:var(--text)}
+.hb-day-detail{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(139,124,246,.08),transparent),var(--panel)}
+.hb-day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hb-day-detail p{font-size:12px;line-height:1.55;margin:8px 0;color:var(--text)}
+.hb-day-detail .hb-insight{margin-top:8px}
+.hb-consistency-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:12px 0;align-items:end}
+.hb-consistency-grid>div{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.hb-consistency-grid>div small{font-size:10px;color:var(--muted)}
+.hb-consistency-grid>div b{width:100%;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--hb2),var(--hb));box-shadow:0 0 12px -4px var(--hb-glow)}
+.hb-consistency p{font-size:11px;color:var(--muted);line-height:1.5}
+.hb .hb-c.l1,.hb .hb-c.l2,.hb .hb-c.l3,.hb .hb-c.l4{box-shadow:0 0 10px -1px var(--hb-glow),inset 0 0 0 1px rgba(255,255,255,.14)}
+.hb .hb-c.l1{background:#d9d2ff;border-color:#b7acfa}.hb .hb-c.l2{background:#b7aaff;border-color:#9687f5}.hb .hb-c.l3{background:#9987f4;border-color:#7d69e9}.hb .hb-c.l4{background:#7058e8;border-color:#5b46d9;box-shadow:0 0 16px 1px rgba(112,88,232,.75)}
