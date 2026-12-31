@@ -1,6 +1,6 @@
 const KEY='igris-neet-v1';
 const QUIZ_KEY='igris-neet-v1-quizzes';
-const APP_VERSION='2026.12.31-2'; // bump this AND version.json on every release
+const APP_VERSION='2026.12.31-3'; // bump this AND version.json on every release
 const BASE_TITLE='IGRIS — NEET Command Center';
 const MISSION_TYPES=['Practice','Revision','Lecture'];
 /* Custom "day starts at" (default 12:00 AM). Stored in db.settings.dayStartMin (+ localStorage mirror for early boot). */
@@ -1498,6 +1498,7 @@ function dashboard(){
   <div class="section-head"><h2>Focus — last 7 days</h2><small>HOURS • deeper shade = more hours (5h · 10h marks)</small></div>
   <div class="card">${barChartHours(dayKeys(7).map(dayLabel),dayKeys(7).map(k=>db.sessions.filter(x=>x.date===k).reduce((a,x)=>a+x.minutes,0)))}</div>
   ${testCalHTML()}
+  ${typeof window.habitsDashHTML==='function'?window.habitsDashHTML():''}
   <div class="section-head"><h2>Subject Progress</h2><small>CHAPTERS MARKED COMPLETE</small></div>
   <div class="card" style="margin-bottom:14px">${['Physics','Chemistry','Biology'].map(s=>{const arr=Array.isArray(db.chapters[s])?db.chapters[s]:[];return progress(s,arr.filter(c=>c.done).length,arr.length)}).join('')||'No chapters yet'}</div>
   ${revRadarRowHTML()}
