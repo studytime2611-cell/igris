@@ -50,29 +50,31 @@ function insight(h){
   }
   return `<details class="hb-insight"><summary>Insight</summary><p>${esc(m)}</p><small>${why}</small></details>`;
 }
-function card(h){
+function card(h,index=0){
   const t=today(),s=st(h,t),p=plan(h,t),r=L(h.id)[t],w=stats([h],add(t,-6),t),x=streak(h);
   const q=r&&!r.skip?r.q:0;
   const badge=statusLabel[s]||s;
-  return `<article class="card hb-card hb-${s}" data-id="${h.id}">
+  const tone=s==='done'?'#34d399':s==='miss'?'#fb7185':s==='part'?'#fbbf24':s==='skip'?'#94a3b8':'#a78bfa';
+  const progress=Math.max(0,Math.min(100,Math.round((q/Math.max(1,p.target))*100)));
+  return `<article class="card hb-card hb-${s}" data-id="${h.id}" style="--hb-card-accent:${tone}">
   <div class="hb-card-top">
     <div class="hb-card-icon">${esc(h.icon||'✦')}</div>
-    <span class="hb-card-badge">${esc(badge)}</span>
+    <div class="hb-card-top-right"><span class="hb-card-idx">${String(index+1).padStart(2,'0')}</span><span class="hb-card-badge">${esc(badge)}</span></div>
   </div>
-  <h3>${esc(h.name)}</h3>
+  <div class="hb-card-title-row"><h3>${esc(h.name)}</h3><span class="hb-card-streak" title="Current / best streak">🔥 ${x.cur}<small> / ${x.best}</small></span></div>
   <div class="hb-card-meta">
-    <span>${esc(h.cat||'Study')}</span>
-    <span>since ${h.start}</span>
-    ${p.per?`<span>${p.times}×/${p.per}</span>`:`<span>${(p.days||[]).length} din/week</span>`}
-    <span>streak ${x.cur} · best ${x.best}</span>
+    <span>◈ ${esc(h.cat||'Study')}</span>
+    ${p.per?`<span>${p.times}× / ${esc(p.per)}</span>`:`<span>${(p.days||[]).length} days / week</span>`}
+    <span>Since ${esc(h.start)}</span>
   </div>
-  ${h.cue?`<div class="hb-card-cue">🎯 Cue: ${esc(h.cue)}</div>`:''}
-  ${h.min?`<small>Minimum: ${esc(h.min)}</small>`:''}
-  <progress max="${p.target}" value="${q}"></progress>
-  <small>${s==='off'?'Aaj rest':s==='skip'?'Skipped':`${q}/${p.target}`} · 7 din ${pc(w.rate)}${h.time?' · ⏰ '+esc(h.time):''}</small>
+  ${h.cue?`<div class="hb-card-cue"><b>TRIGGER / CUE</b><span>🎯 ${esc(h.cue)}</span></div>`:''}
+  ${h.min?`<div class="hb-card-min"><small>MINIMUM VERSION</small><span>${esc(h.min)}</span></div>`:''}
+  <div class="hb-card-progress-head"><small>TODAY'S TARGET</small><b>${s==='off'?'Rest day':s==='skip'?'Skipped':`${q} / ${p.target}`}</b></div>
+  <div class="hb-card-progress"><progress max="${p.target}" value="${q}"></progress><span>${progress}%</span></div>
+  <div class="hb-card-foot"><small>7-day completion <b>${pc(w.rate)}</b>${h.time?' · ⏰ '+esc(h.time):''}</small></div>
   <div class="hb-row">${h.arch
     ?`<button data-a="restore">Restore</button><button data-a="del">Delete</button>`
-    :`<button data-a="done" class="hb-main">${s==='done'?'Undo':'Done'}</button><button data-a="log">Log</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`}
+    :`<button data-a="done" class="hb-main">${s==='done'?'✓ Done · Undo':'✓ Mark done'}</button><button data-a="log">Log</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`}
   </div>
   ${h.arch?'':insight(h)}
   </article>`;
@@ -93,9 +95,20 @@ function view(){
   const cells=yearHeat(list,t);
   const months=[...Array(12)].map((_,i)=>{const m=year+'-'+String(i+1).padStart(2,'0'),r=stats(list,m+'-01',K(new Date(year,i+1,0,12))).rate;return `<div><small>${pc(r)}</small><b style="height:${Math.max(3,(r||0)*0.7)}px"></b><small>${'JFMAMJJASOND'[i]}</small></div>`}).join('');
   const ranked=live.map(h=>({h,r:stats([h],year+'-01-01',t)})).filter(x=>x.r.n>=4).sort((a,b)=>b.r.rate-a.r.rate);
+  const completedToday=ss.filter(s=>s==='done').length;
+  const todayRate=n?Math.round(completedToday/n*100):0;
   return `<div class="hb">
-  <div class="card hb-today"><div><h2>Aaj, ${P(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}</h2><small>${n} scheduled · ${d} done · ${n-d} pending · ${ss.filter(s=>s==='skip').length} skipped</small><progress max="${n||1}" value="${d}"></progress></div><strong>${n?Math.round(d/n*100)+'%':'–'}</strong><button data-a="new" class="hb-main">Add habit</button><button data-a="cats">Categories</button></div>
-  <div class="hb-grid">${live.map(card).join('')||'<div class="card">Koi habit nahi hai. "Add habit" se ek chhoti habit shuru karo — cue + chhota target.</div>'}</div>
+  <section class="hb-hero hq-hero" aria-label="Habit Tracker dashboard">
+    <div class="hb-hero-content"><span class="hb-hero-kicker hq-eyebrow">IGRIS SYSTEM · PERSONAL GROWTH</span><h2 class="hq-glow-title">🌱 Habit Tracker</h2><p>Small actions. Clear cues. Consistent progress.</p></div>
+    <div class="hb-hero-stats" aria-label="Habit overview">
+      <div class="hb-hero-stat"><b>${live.length}</b><small>ACTIVE</small></div>
+      <div class="hb-hero-stat"><b>${completedToday}</b><small>DONE TODAY</small></div>
+      <div class="hb-hero-stat"><b>${todayRate}%</b><small>COMPLETION</small></div>
+    </div>
+  </section>
+  <div class="card hb-today"><div class="hb-today-copy"><span class="hb-today-kicker">TODAY'S OVERVIEW</span><h2>Aaj, ${P(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}</h2><small>${n} scheduled · ${completedToday} done · ${Math.max(0,n-completedToday)} remaining · ${ss.filter(s=>s==='skip').length} skipped</small><progress max="${n||1}" value="${completedToday}"></progress></div><div class="hb-today-rate"><strong>${n?todayRate+'%':'–'}</strong><small>DAILY SCORE</small></div><div class="hb-today-actions"><button data-a="new" class="hb-main">＋ Add habit</button><button data-a="cats">Categories</button></div></div>
+  <div class="hb-section-label"><div><span>YOUR ROUTINES</span><h3>Habit cards</h3></div><small>${live.length} ACTIVE HABITS</small></div>
+  <div class="hb-grid">${live.map((h,i)=>card(h,i)).join('')||'<div class="card hb-empty">Koi habit nahi hai. "Add habit" se ek chhoti habit shuru karo — cue + chhota target.</div>'}</div>
   ${extra(list)}
   <div class="card">
     <div class="hb-section-head"><h3>📊 Saal ka record · ${year}</h3>
@@ -230,7 +243,7 @@ window.habitsDashHTML=function(){
         <span class="hb-card-badge">${esc(statusLabel[s]||s)}</span>
       </div>`;
     }).join('');
-    return `<div class="section-head"><h2>🌱 Habits</h2><small>TODAY · CUE → ACTION</small></div>
+    return `<section class="hb-dash-banner"><div><span>IGRIS • PERSONAL GROWTH</span><h2>🌱 Habit Tracker</h2><p>TODAY · CUE → ACTION</p></div></section>
     <div class="hb-dash card">
       <div class="hb-dash-head">
         <h3>Aaj ka habit board</h3>
