@@ -36,12 +36,22 @@ function score(list,k){let d=0,n=0;list.forEach(h=>{const s=st(h,k);if(s==='skip
 function avg(list,a,b){let d=0,n=0;for(let k=a;k<=b&&k<=today();k=add(k,1)){const x=score(list,k);d+=x.d;n+=x.n}return n?Math.round(d/n*100):null}
 function graph(list,t){let pts=[],dots='';for(let i=0;i<30;i++){const k=add(t,i-29),x=score(list,k);if(!x.n)continue;const X=30+i*9.5,Y=100-x.p*.9;pts.push(X+','+Y);dots+=`<circle cx="${X}" cy="${Y}" r="3.5"><title>${k}: ${x.d}/${x.n}</title></circle>`}
 return `<svg class="hb-line" viewBox="0 0 315 120"><path d="M28 10H310M28 55H310M28 100H310"/><text x="0" y="13">100%</text><text x="6" y="58">50%</text><text x="12" y="103">0</text><text x="28" y="115">${add(t,-29).slice(5)}</text><text x="292" y="115">Aaj</text><polyline points="${pts.join(' ')}"/>${dots}</svg>`}
-function notDone(h,k){open(`<h3>✗ ${esc(h.name)} nahi hua</h3><label>Kyun? (explanation)<textarea name="note" rows="3">${esc(L(h.id)[k]?.note||'')}</textarea></label>`,fd=>{L(h.id)[k]={q:0,skip:false,no:true,note:fd.get('note')}})}
-function hist(h){const rows=Object.entries(L(h.id)).sort().reverse().map(([k,r])=>`<p><b>${k}</b> · ${statusLabel[st(h,k)]} · ${r.q||0}${r.note?' · 📝 '+esc(r.note):''}</p>`).join('');open(`<h3>📜 ${esc(h.name)}</h3><p>${h.start} → ${h.arch||'abhi'}</p>${rows||'<p>Koi log nahi.</p>'}`,()=>{})}
+const QS=[[/study/i,['Aaj kitne questions attempt karne hain?','Kaunsa subject / chapter?','Accuracy target (%)?']],[/personal/i,['Book reading ya journaling?','Kitne pages / lines?','Kis topic pe?']],[/fitness/i,['Kaunsi exercise?','Kitne minute / reps?','Kahan karoge?']],[/mind/i,['Kaunsi practice?','Kitne minute?']],[/routine/i,['Kis time karna hai?','Pehle aur baad me kya?']],[/product/i,['Kaunsa kaam?','Done kab maanoge?']]];
+const qsFor=c=>(QS.find(x=>x[0].test(c))?.[1]||['Is habit ka goal kya hai?']).map(q=>({q,a:''}));
+const qRow=(x,ro)=>`<div class="hb-qa"><div class="hb-q"><input name="qq" value="${esc(x.q)}" placeholder="Apna question" ${ro?'readonly':''}><button type="button" data-qe>✎ Edit</button></div><input name="qa" value="${esc(x.a)}" placeholder="Jawab"></div>`;
+const whyHTML=r=>(r?.why||[]).filter(x=>x.a).map(x=>`<p><b>❓ ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('');
+function notDone(h,k){
+  const ask=['Kyun nahi hua?','Beech me kya aaya?','Agli baar kya badloge?'];
+  open(`<h3>✗ ${esc(h.name)} nahi hua</h3>${ask.map((q,i)=>`<label>${q}<textarea name="w" rows="2" ${i?'':'required'}></textarea></label>`).join('')}<small>Save ke baad aaj ka record final ho jayega.</small>`,fd=>{const a=fd.getAll('w');L(h.id)[k]={q:0,skip:false,no:true,final:true,note:a[0],why:ask.map((q,i)=>({q,a:a[i]}))}});
+}
+function hist(h){const rows=Object.entries(L(h.id)).sort().reverse().map(([k,r])=>`<p><b>${k}</b> · ${statusLabel[st(h,k)]} · ${r.q||0}${r.note?' · 📝 '+esc(r.note):''}</p>${whyHTML(r)}`).join('');open(`<h3>📜 ${esc(h.name)}</h3><p>${h.start} → ${h.arch||'abhi'}</p>${rows||'<p>Koi log nahi.</p>'}`,()=>{})}
 function streak(h){
-  let cur=0,best=0;
-  for(let k=h.start;k<=today();k=add(k,1)){const s=st(h,k);if(s==='done')best=Math.max(best,++cur);else if(s==='miss'||(s==='part'&&k<today()))cur=0;if(short(h,k))cur=0}
-  return{cur,best};
+  let cur=0,best=0,br=0,wk,total=0;
+  const miss=n=>{if(n&&(br+=n)>=2)cur=0};
+  for(let k=h.start;k<=today();k=add(k,1)){const w=range('week',k)[0];if(w!==wk){wk=w;br=0}const s=st(h,k);if(s==='done')best=Math.max(best,++cur);else if(s==='miss'||(s==='part'&&k<today()))miss(1);miss(short(h,k))}
+  if(wk!==range('week',today())[0])br=0;
+  if(h.end){let days=0;for(let k=h.start;k<=h.end;k=add(k,1)){days++;const p=plan(h,k);if(!p.per&&p.days.includes(P(k).getDay()))total++}const p=plan(h,h.end);if(p.per)total=Math.ceil(days/(p.per==='week'?7:30)*p.times)}
+  return{cur,best,br,total};
 }
 const pc=r=>r===null?'–':r+'%';
 const statusLabel={done:'Done',part:'Partial',pending:'Pending',miss:'Missed',skip:'Skipped',off:'Rest',future:'Upcoming'};
@@ -63,12 +73,13 @@ function card(h,index=0){
   const badge=statusLabel[s]||s;
   const tone=s==='done'?'#34d399':s==='miss'?'#fb7185':s==='part'?'#fbbf24':s==='skip'?'#94a3b8':'#a78bfa';
   const progress=Math.max(0,Math.min(100,Math.round((q/Math.max(1,p.target))*100)));
-  return `<article class="card hb-card hb-${s}" data-id="${h.id}" style="--hb-card-accent:${tone}">
+  return `<article class="card hb-card hb-${s}${x.br>=2?' hb-broken':''}" data-id="${h.id}" style="--hb-card-accent:${tone}">
   <div class="hb-card-top">
     <div class="hb-card-icon">${esc(h.icon||'✦')}</div>
     <div class="hb-card-top-right"><span class="hb-card-idx">${String(index+1).padStart(2,'0')}</span><span class="hb-card-badge">${esc(badge)}</span></div>
   </div>
-  <div class="hb-card-title-row"><h3>${esc(h.name)}</h3><span class="hb-card-streak" title="Current / best streak">🔥 ${x.cur}<small> / ${x.best}</small></span></div>
+  <div class="hb-card-title-row"><h3>${esc(h.name)}</h3><span class="hb-card-streak" title="Current / best streak">🔥 ${x.cur}${x.total?'/'+x.total:''}${x.br?' · 💔 '+x.br:''}</span></div>
+  ${x.br>=2?'<p class="hb-warn">⚠️ Is hafte 2 streak break. Count 0 se shuru.</p>':''}
   <div class="hb-card-meta">
     <span>◈ ${esc(h.cat||'Study')}</span>
     ${p.per?`<span>${p.times} times / ${p.per==='week'?'week':'month'}</span>`:`<span>${p.days.length===7?'Daily':p.days.map(d=>DN[d]).join(' ')}</span>`}
@@ -82,7 +93,7 @@ function card(h,index=0){
   ${r?.note?`<div class="hb-card-cue"><b>Note</b><span>📝 ${esc(r.note)}</span></div>`:''}
   <div class="hb-row">${h.arch
     ?`<button data-a="stats">📊 Stats</button><button data-a="hist">📜 History</button><button data-a="restore">Restore</button><button data-a="del">Delete</button>`
-    :`<button data-a="done" class="hb-main">${s==='done'?'✓ Done · Undo':'✓ Mark done'}</button><button data-a="no">✗ Not done</button><button data-a="log">Log</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`}
+    :r?.final?`<button disabled>✅ Saved</button><button data-a="log">Log</button><button data-a="hist">📜 History</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`:`<button data-a="done" class="hb-main">${s==='done'?'✓ Done · Undo':'✓ Mark done'}</button><button data-a="no">✗ Not done</button><button data-a="log">Log</button><button data-a="hist">📜 History</button><button data-a="stats">Stats</button><button data-a="edit">Edit</button><button data-a="arch">Archive</button>`}
   </div>
   ${insight(h)}
   </article>`;
@@ -153,7 +164,7 @@ function form(h){
   open(`<h3>${h?'Edit habit':'Nayi habit'}</h3>`+
     f('name','Habit ka naam',h?.name,'required','Jo karna hai. e.g. 7 hr sleep, Wake up, 20 Biology Qs')+
     f('icon','Icon',h?.icon||'🌱','','Card pe dikhne wala emoji')+
-    `<label>Category<select name="cat">${[...new Set([...cats(),h?.cat||cats()[0]])].map(c=>`<option ${c===h?.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><small>Habit ka group</small></label>`+
+    `<label>Category<select name="cat">${[...new Set([...cats(),h?.cat||cats()[0]])].map(c=>`<option ${c===h?.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><small>Habit ka group</small></label><div id="hbq"></div><button type="button" data-qadd>＋ Naya question</button>`+
     `<label>Kab karni hai?<select name="per"><option value="">Fixed din (roz ya chune hue din)</option>${['week','month'].map(x=>`<option value="${x}" ${p.per===x?'selected':''}>${x==='week'?'Hafte':'Mahine'} mein kuch baar, din koi bhi</option>`).join('')}</select><small>Sleep / wake up = Fixed din, saaton tick. Gym 3 baar/hafta = Hafte mein.</small></label>`+
     '<fieldset><legend>Kaunse din?</legend>'+DN.map((d,i)=>`<label><input type="checkbox" name="d" value="${i}" ${p.days.includes(i)?'checked':''}>${d}</label>`).join('')+'</fieldset>'+
     f('times','Kitne din? (hafte/mahine mein)',p.times||3,'type="number" min="1" max="31"','e.g. 3 = koi bhi 3 din')+
@@ -166,8 +177,8 @@ function form(h){
     `<label><input type="checkbox" name="remind" ${h?.remind?'checked':''}> Is time pe reminder (app khula ho)</label>`+
     f('notes','Kyun? (optional)',h?.notes,'','Tumhari wajah'),
   fd=>{
-    const o=Object.fromEntries(fd),s={days:fd.getAll('d').map(Number),target:Math.max(1,+o.target),per:o.per,times:Math.max(1,+o.times||1)};delete o.d;delete o.target;delete o.per;delete o.times;
-    o.remind=!!o.remind;if(o.remind&&window.Notification)Notification.requestPermission();
+    const qa=fd.getAll('qq').map((q,i)=>({q:q.trim(),a:fd.getAll('qa')[i]})).filter(x=>x.q);const o={...Object.fromEntries(fd),qa};delete o.qq;const s={days:fd.getAll('d').map(Number),target:Math.max(1,+o.target),per:o.per,times:Math.max(1,+o.times||1)};delete o.d;delete o.target;delete o.per;delete o.times;
+    o.qa=qa;o.remind=!!o.remind;if(o.remind&&window.Notification)Notification.requestPermission();
     if(s.per)s.days=[0,1,2,3,4,5,6];
     if(!s.days.length)return toast('Kam se kam ek din chuno');
     if(!h)return H().push({id:'h'+Date.now(),...o,sched:[{from:o.start,...s}]});
@@ -176,12 +187,14 @@ function form(h){
     h.sched=h.sched.filter(x=>x.from<from).concat({from,...s});
   });
   const e=dlg.querySelector('[name=per]'),sync=()=>{dlg.querySelector('[name=times]').closest('label').hidden=!e.value;dlg.querySelector('fieldset').hidden=!!e.value};e.onchange=sync;sync();
+  const c=dlg.querySelector('[name=cat]'),box=dlg.querySelector('#hbq'),fill=()=>box.innerHTML=(h?.qa&&c.value===h.cat?h.qa:qsFor(c.value)).map(x=>qRow(x,1)).join('');c.onchange=fill;fill();
+  dlg.onclick=ev=>{if(ev.target.closest('[data-qadd]'))box.insertAdjacentHTML('beforeend',qRow({q:'',a:''}));const b=ev.target.closest('[data-qe]');if(b){const i=b.previousElementSibling;i.readOnly=false;i.focus()}};
 }
 function log(h,k){
   const r=L(h.id)[k]||{},p=plan(h,k);
   open(`<h3>${esc(h.name)} · ${k}</h3><label>Kitna kiya (target ${p.target})<input name="q" type="number" min="0" value="${r.q??p.target}"></label><label><input type="checkbox" name="skip" ${r.skip?'checked':''}> Intentionally skipped</label><label>Note<input name="note" value="${esc(r.note||'')}"></label>`,fd=>{
     const q=+fd.get('q'),skip=!!fd.get('skip'),note=fd.get('note');
-    if(!q&&!skip&&!note)delete L(h.id)[k];else L(h.id)[k]={q,skip,note};
+    if(!q&&!skip&&!note)delete L(h.id)[k];else L(h.id)[k]={...(r.why&&!q&&!skip?{why:r.why,final:true,no:true}:{}),q,skip,note};
   });
 }
 function day(k,id){
@@ -189,9 +202,7 @@ function day(k,id){
   const detail=h=>{
     const p=plan(h,k),r=L(h.id)[k]||{},status=st(h,k);
     return `<section class="hb-day-detail"><div class="hb-day-head"><b>${esc(h.icon||'✦')} ${esc(h.name)}</b><span class="hb-card-badge">${esc(statusLabel[status]||status)}</span></div>
-    <p><b>Category:</b> ${esc(h.cat||'Study')} · <b>Target:</b> ${p.target} · <b>Frequency:</b> ${p.per?`${p.times} times per ${p.per}`:(p.days||[]).map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(', ')}</p>
-    <p><b>Cue:</b> ${esc(h.cue||'Not set')} · <b>Minimum:</b> ${esc(h.min||'Not set')} · <b>Preferred time:</b> ${esc(h.time||'Not set')}</p>
-    <p><b>Progress:</b> ${r.q??0}/${p.target} · <b>Note:</b> ${esc(r.note||'No note')} · <b>Started:</b> ${h.start}${h.end?' · End: '+h.end:''}${h.arch?' · Archived: '+h.arch:''}</p>
+    ${[['📂 Category',h.cat||'Study'],['🎯 Target',p.target],['⚡ Frequency',p.per?p.times+' times per '+p.per:p.days.map(d=>DN[d]).join(', ')],['🔗 Cue',h.cue],['🌱 Minimum',h.min],['⏰ Time',h.time],['📈 Progress',(r.q??0)+'/'+p.target],['🗓 Dates',h.start+' → '+(h.end||h.arch||'abhi')],...(h.qa||[]).map(x=>['❓ '+x.q,x.a]),['📝 Note',r.note]].map(([a,b])=>`<div class="hb-kv"><b>${esc(a)}</b><span>${esc(String(b||'Not set'))}</span></div>`).join('')}${whyHTML(r)}
     <button data-l="${h.id}">Edit this date's log</button>${insight(h)}</section>`;
   };
   dlg.innerHTML=`<div style="padding:16px;max-height:82vh;overflow:auto"><h3>Habit details · ${k}</h3>${list.map(detail).join('')||'<p>Is date tak koi habit start nahi hui thi.</p>'}<button data-l="">Close</button></div>`;
@@ -210,7 +221,7 @@ function extra(list){
   let c=['S','M','T','W','T','F','S'].map(d=>`<small>${d}</small>`).join('')+'<i></i>'.repeat(P(a).getDay());
   for(let k=a;k<=b;k=add(k,1)){
     const q=score(list,k),s=k>today()||!q.n?'':q.d===q.n?'done':q.d?'part':k===today()?'pending':'miss';
-    c+=`<button data-d="${k}" class="${s}" aria-label="${k} ${s}">${+k.slice(8)}<br>${mark[s]||'·'}</button>`;
+    c+=`<button data-d="${k}" class="${s}${k===today()?' today':''}" aria-label="${k} ${s}">${+k.slice(8)}<br>${mark[s]||'·'}</button>`;
   }
   const [x,y]=range(rv,t),[m,n]=range(rv,add(x,-1)),now=stats(list,x,y),was=stats(list,m,n);
   const each=list.filter(h=>!h.arch).map(h=>({h,r:stats([h],x,y)})).filter(e=>e.r.n).sort((p,q)=>q.r.rate-p.r.rate),low=each.at(-1);
