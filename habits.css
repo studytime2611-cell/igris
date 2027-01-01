@@ -399,3 +399,9 @@ html:not([data-theme*="dark"]) :is(.hb-dash-stat,.hb-dash-item){background:#fffa
 html:not([data-theme*="dark"]) .hb-dash :is(b,h3){color:#1c1712!important}
 html:not([data-theme*="dark"]) .hb-dash-banner{background:#1c1712!important;border-color:#c9a564!important}
 html:not([data-theme*="dark"]) .hb-cubes b{background:#f4ecdd!important;color:#1c1712!important;border-color:#c9a564!important;box-shadow:none!important}
+
+.hb-dlg .hb-q input,.hb-dlg .hb-qa input{font-size:13px;font-weight:400}
+.hb-dlg .hb-kv b{font-size:12px;font-weight:500}
+.hb-check p{font-size:14px;font-weight:400;margin:10px 0;color:var(--text)}
+.hb-check small{color:var(--muted)}
+.hb-check textarea{width:100%;font-size:13px;padding:9px;border-radius:10px;border:1px solid var(--hb);background:transparent;color:var(--text)}

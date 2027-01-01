@@ -39,10 +39,24 @@ return `<svg class="hb-line" viewBox="0 0 315 120"><path d="M28 10H310M28 55H310
 const QS=[[/study/i,['Aaj kitne questions attempt karne hain?','Kaunsa subject / chapter?','Accuracy target (%)?']],[/personal/i,['Book reading ya journaling?','Kitne pages / lines?','Kis topic pe?']],[/fitness/i,['Kaunsi exercise?','Kitne minute / reps?','Kahan karoge?']],[/mind/i,['Kaunsi practice?','Kitne minute?']],[/routine/i,['Kis time karna hai?','Pehle aur baad me kya?']],[/product/i,['Kaunsa kaam?','Done kab maanoge?']]];
 const qsFor=c=>(QS.find(x=>x[0].test(c))?.[1]||['Is habit ka goal kya hai?']).map(q=>({q,a:''}));
 const qRow=(x,ro)=>`<div class="hb-qa"><div class="hb-q"><input name="qq" value="${esc(x.q)}" placeholder="Apna question" ${ro?'readonly':''}><button type="button" data-qe>✎ Edit</button></div><input name="qa" value="${esc(x.a)}" placeholder="Jawab"></div>`;
-const whyHTML=r=>(r?.why||[]).filter(x=>x.a).map(x=>`<p><b>❓ ${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('');
+const whyHTML=r=>(r?.why||[]).filter(x=>x.a).map(x=>`<p>❓ ${esc(x.q)}<br>${esc(x.a)}</p>`).join('');
+function steps(h,items,text,finish){
+  let i=0;const ans=[];dlg.onclose=dlg.onclick=null;
+  const show=()=>{
+    dlg.innerHTML=`<form class="hb-check"><small>${esc(h.name)} · ${i+1}/${items.length}</small><p>${items[i]}</p>${text?`<textarea rows="3" aria-label="Jawab" ${i?'':'required'}></textarea>`:''}<div class="hb-row"><button class="hb-main">${text?(i===items.length-1?'Save':'Next →'):'✓ Yes'}</button><button type="button" data-x>${text?'Close':'✗ No'}</button></div></form>`;
+    const f=dlg.firstChild;
+    f.querySelector('[data-x]').onclick=()=>dlg.close();
+    f.onsubmit=e=>{e.preventDefault();if(text)ans[i]=f.querySelector('textarea').value;if(++i<items.length)return show();dlg.close();finish(ans);save();render()};
+  };
+  show();dlg.showModal();
+}
+function markDone(h,k){
+  const p=plan(h,k),qs=h.qa||qsFor(h.cat||'');
+  steps(h,[`Aaj ka target (${p.target}) pura hua?`,...qs.map(x=>`${esc(x.q)}<br><small>${x.a?'Plan: '+esc(x.a)+' · ':''}Ye ho gaya?</small>`)],false,()=>{L(h.id)[k]={...L(h.id)[k],q:p.target,skip:false,no:false}});
+}
 function notDone(h,k){
   const ask=['Kyun nahi hua?','Beech me kya aaya?','Agli baar kya badloge?'];
-  open(`<h3>✗ ${esc(h.name)} nahi hua</h3>${ask.map((q,i)=>`<label>${q}<textarea name="w" rows="2" ${i?'':'required'}></textarea></label>`).join('')}<small>Save ke baad aaj ka record final ho jayega.</small>`,fd=>{const a=fd.getAll('w');L(h.id)[k]={q:0,skip:false,no:true,final:true,note:a[0],why:ask.map((q,i)=>({q,a:a[i]}))}});
+  steps(h,ask,true,a=>{L(h.id)[k]={q:0,skip:false,no:true,final:true,note:a[0],why:ask.map((q,i)=>({q,a:a[i]}))}});
 }
 function hist(h){const rows=Object.entries(L(h.id)).sort().reverse().map(([k,r])=>`<p><b>${k}</b> · ${statusLabel[st(h,k)]} · ${r.q||0}${r.note?' · 📝 '+esc(r.note):''}</p>${whyHTML(r)}`).join('');open(`<h3>📜 ${esc(h.name)}</h3><p>${h.start} → ${h.arch||'abhi'}</p>${rows||'<p>Koi log nahi.</p>'}`,()=>{})}
 function streak(h){
@@ -305,7 +319,7 @@ window.render=function(){
     if(a==='no')return notDone(h,t);
     if(a==='week'||a==='month'){rv=a;return render()}
     if(a==='mprev'||a==='mnext'){const d=P(mon+'-15');d.setMonth(d.getMonth()+(a==='mprev'?-1:1));mon=K(d).slice(0,7);return render()}
-    if(a==='done'){if(st(h,t)==='done')delete L(h.id)[t];else L(h.id)[t]={...L(h.id)[t],q:plan(h,t).target,skip:false,no:false}}
+    if(a==='done'){if(st(h,t)!=='done')return markDone(h,t);delete L(h.id)[t]}
     if(a==='arch')h.arch=t;
     if(a==='restore'){for(let k=h.arch;k<t;k=add(k,1))if(!L(h.id)[k]&&plan(h,k).days.includes(P(k).getDay()))L(h.id)[k]={q:0,skip:true};delete h.arch}
     if(a==='del'){if(b.textContent==='Delete'){b.textContent='Pakka delete?';return}db.habits=H().filter(x=>x!==h);delete db.habitLog?.[h.id]}
